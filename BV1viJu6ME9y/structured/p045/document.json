@@ -1,0 +1,742 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p045",
+  "title": "3-5 分组交换——原理：简单确定性排队模型（修订版）",
+  "source_sha256": "487f9991a13049a76c5071c1",
+  "block_count": 72,
+  "annotation_count": 22,
+  "level_counts": {
+    "2": 15,
+    "3": 0,
+    "4": 1,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 15,
+    "wavy": 7
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3-5 分组交换——原理：简单确定性排队模型（修订版）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 11 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=45)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "用累计到达量和离开量描述队列"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "路由器的输出接口需要队列，在多个分组争用同一条输出链路时暂存数据。排队时延随队列占用量变化。理解一个队列如何增长和排空，有助于理解端到端时延以及网络内部的动态行"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "先建立一个简单的确定性排队模型。分组可以从路由器的任意输入接口进入，再经相应的输出链路离开。对某个输出队列，定义以下变量。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "符号 | 含义"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "到达量、离开量和占用量可以按分组、字节或比特计量，但计算时必须保持单位一致。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "讲师将队列类比为一桶水。水不断流入，以一定速率流出，已经流入但尚未流出的部分就是桶中的存量。对应到网络中，\\(A(t)\\) 表示累计进入的字节，\\(D(t)\\)"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"累计到达量 A(t)\"] --> Q[\"队列占用量 Q(t)\"]\n    Q --> S[\"输出链路以速率 R 提供服务\"]\n "
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:41",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "将这一过程画在坐标系中，横轴表示时间，纵轴表示累计数据量。分组通过输入链路到达时，\\(A(t)\\) 上升，其斜率对应输入速率。两个分组之间存在空隙时，累计到达量"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:41",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "离开曲线 \\(D(t)\\) 的形状取决于服务方式。采用存储转发时，路由器必须收齐一个分组，才能开始发送。分组开始离开后，\\(D(t)\\) 以斜率 \\(R\\) 上"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:41",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "因此，只要知道到达过程、输出速率和转发规则，就能画出队列随时间演变的轨迹。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:41",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "从曲线间距读出占用量与时延"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "累计曲线的价值在于，它能直接给出队列的两个重要性质。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "在任意时刻 \\(t\\)，已到达而尚未离开的数据量满足"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{Q(t)=A(t)-D(t)} \\]"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "这里假设系统初始为空，且没有丢弃数据。在图上画一条竖线，\\(A(t)\\) 与 \\(D(t)\\) 之间的垂直距离就是该时刻的队列占用量。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "再考察某个特定字节。假设它在时刻 \\(t\\) 到达，在时刻 \\(t'\\) 离开，那么它在系统中的停留时间为"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "\\[ d(t)=t'-t. \\]"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "在累计数据量相同的高度上，两条曲线之间的水平距离就是这个字节经历的时延。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "这一解释依赖于先到先服务（FCFS），也就是这里的先进先出（FIFO）。字节按照到达顺序离开时，累计到达曲线与累计离开曲线上相同序号的数据才对应同一个字节。若发"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "编者说明：这里的时延由所选系统边界决定。若字节在输出链路上发送后才计入 \\(D(t)\\)，水平距离表示它从进入系统到离开系统的停留时间，其中包含模型计入的接收等"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:01",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "讲师强调，画出这两条累计曲线是建立队列直觉的有效方法，他在分析系统动态时也经常使用这样的草图。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:01",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "计算一个周期内的平均队列占用量"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:53",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "考虑一个周期性到达的例子。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "04:53",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "参数 | 数值"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:53",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "一个分组完整到达所需的时间为"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:53",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "\\[ T_{\\mathrm{in}}=\\frac{100}{1000}=0.1\\text{ 秒}. \\]"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:53",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "输出这 \\(100\\) 比特需要"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:53",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "\\[ T_{\\mathrm{out}}=\\frac{100}{500}=0.2\\text{ 秒}. \\]"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:53",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "本例允许数据到达后立即开始流出，与前面用于示意的存储转发规则有所不同。讲师指出，题目没有明确规定转发方式，因此求解时需要选定模型。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "在每个一秒周期开始后的前 \\(0.1\\) 秒，输入和输出同时进行。队列的净增长速率为"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "\\[ 1000-500=500\\text{ 比特/秒}. \\]"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "到 \\(0.1\\) 秒时，队列达到最大占用量"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "\\[ Q_{\\max}=500\\times0.1=50\\text{ 比特}. \\]"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "此后输入停止，输出继续以每秒 \\(500\\) 比特的速率排空队列，再经过 \\(0.1\\) 秒，队列降至零。剩余 \\(0.8\\) 秒没有数据到达，队列保持为空。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "以每个周期的起点为 \\(t=0\\)，队列占用量为"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "\\[ Q(t)= \\begin{cases} 500t, & 0\\le t\\le0.1,\\\\ 100-500t, & 0.1<t\\le0.2,\\\\ 0, & 0"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b039.json",
+      "annotation_count": 2,
+      "preview": "占用量曲线形成一个底边为 \\(0.2\\) 秒、高为 \\(50\\) 比特的三角形。时间平均占用量等于曲线下面积除以观察时间，因此"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\overline Q =\\frac{\\tfrac12\\times0.2\\times50}{1} =\\boxed{5\\text{ 比特}}. \\]"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "也可以先计算前 \\(0.2\\) 秒的平均占用量，得到 \\(25\\) 比特，再按整个周期加权"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\overline Q =25\\times0.2+0\\times0.8 =5\\text{ 比特}. \\]"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "06:00",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "小分组如何通过流水线降低端到端时延"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:53",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "为什么要把一条消息拆成多个小分组？讲师从端到端时延出发，比较整条消息一次发送与拆分发送的过程。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:53",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "设消息长度为 \\(M\\)，从源主机经过三个路由器到达目的主机，共经过四条链路。第 \\(i\\) 条链路的速率为 \\(R_i\\)，长度为 \\(l_i\\)，传播速度为"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:53",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "在存储转发条件下，如果将整条消息作为一个大分组发送，每个路由器都必须先收齐整条消息，才能向下一条链路转发。忽略处理时延和额外排队时延，总时延为"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:53",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "\\[ T_{\\mathrm{whole}} =\\sum_{i=1}^{4}\\frac{M}{R_i} +\\sum_{i=1}^{4}\\frac{l_i}{c_i"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:53",
+      "file": "blocks/b048.json",
+      "annotation_count": 2,
+      "preview": "其中，\\(M/R_i\\) 是将整条消息发送到第 \\(i\\) 条链路所需的发送时延，\\(l_i/c_i\\) 是该链路的传播时延。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:39",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "若把消息拆成长度为 \\(P\\) 的分组，第一个分组经过各链路时，每一跳只需等待 \\(P/R_i\\) 的发送时间。第一个分组完整到达路由器后便可继续转发，此时源主"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:39",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 源主机\n    participant R1 as 路由器 R1\n    partic"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:39",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "这就是流水线效应。不同链路可以同时传输同一条消息中的不同分组。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:39",
+      "file": "blocks/b052.json",
+      "annotation_count": 1,
+      "preview": "为清楚计算这一收益，取各链路速率均为 \\(R\\)，并假设 \\(M\\) 是 \\(P\\) 的整数倍。分组数为 \\(N=M/P\\)，第一个分组到达后，其余分组每隔 \\"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:39",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "\\[ T_{\\mathrm{packet}} =\\frac{4P}{R}+\\frac{(N-1)P}{R} +\\sum_{i=1}^{4}\\frac{l_i}{"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:39",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "其中，剩余分组的额外发送时间为"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:39",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\frac{(N-1)P}{R}=\\frac{M-P}{R}. \\]"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:39",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "当 \\(M\\gg P\\) 时，这一项可近似为 \\(M/R\\)。整条消息一次发送需要在每一跳承担 \\(M/R\\) 的发送时间，拆分后的流水线则让这些发送过程重叠。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "07:39",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "统计复用与缓冲区的作用"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:55",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "再考虑 \\(n\\) 条速率均为 \\(R\\) 的输入链路，它们共同向一条速率为 \\(R\\) 的输出链路发送数据。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:55",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "如果所有输入持续满速运行，总输入速率就是 \\(nR\\)，输出只能处理 \\(R\\)。队列将以"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:55",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "\\[ (n-1)R \\]"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:55",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "的速率增长。有限缓冲区填满后，超出处理能力的数据会被丢弃。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:55",
+      "file": "blocks/b062.json",
+      "annotation_count": 1,
+      "preview": "实际流量通常具有突发性，各输入也未必同时达到峰值。只要平均负载足够低，输出链路就有机会在突发之间排空队列。利用不同流量峰谷错开的机会，让多路流共享输出能力，便产"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:55",
+      "file": "blocks/b063.json",
+      "annotation_count": 1,
+      "preview": "缓冲区进一步吸收短时过载。容量越大，能够容纳聚合输入速率超过输出速率的时间通常越长。有限缓冲区对可吸收的突发规模存在限制，因此平均负载较低仍可能出现丢包。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:59",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "讲师用两条流的速率曲线说明这一点。设两条流的瞬时到达速率分别为 \\(a(t)\\) 和 \\(b(t)\\)，各自峰值均为 \\(C\\)。若分别配置链路，需要的峰值容量"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:59",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "两条流的峰谷没有完全对齐时，聚合峰值"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:59",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "\\[ R_{\\mathrm{peak}}=\\max_t\\{a(t)+b(t)\\} \\]"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:59",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "可能小于 \\(2C\\)。按无需缓冲即可承载聚合峰值的口径，统计复用增益可写为"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:59",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "\\[ G_{\\mathrm{peak}}=\\frac{2C}{R_{\\mathrm{peak}}}. \\]"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:41",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "另一种口径将缓冲区也纳入考虑。给定容量为 \\(B\\) 的缓冲区，可以选用比聚合峰值更低的输出速率 \\(R_B\\)。当输入暂时超过 \\(R_B\\) 时，多余数据进"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:41",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "只要整个到达过程中积累的数据量不超过 \\(B\\)，就能容纳这些波动。此时可定义"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:41",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "\\[ G_B=\\frac{2C}{R_B}. \\]"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:41",
+      "file": "blocks/b072.json",
+      "annotation_count": 2,
+      "preview": "缓冲区允许采用更低的输出速率，因此这一口径下的增益通常更大。具体数值取决于各流的到达过程、峰值是否重合，以及可用缓冲区容量。比较统计复用增益时，需要明确是否计入"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:51+08:00"
+}

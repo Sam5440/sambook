@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="有向图与无向图邻接表存储对比。有向图每条弧存一个边结点，无向图每条边在两个端点的边表中各存一个结点。">
+  <title>有向图与无向图邻接表存储对比</title>
+  <desc>按行从左向右读。有向图中，A 的边表记录 B 的下标 1，B 的边表记录 C 的下标 2，C 的边表为空。无向图中，同一条边 A—B 在 A 的边表中记录 1，在 B 的边表中记录 0。红色双向虚线标出这一对记录。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="pairArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#be123c" stroke-width="2" stroke-linejoin="round"/>
+    </marker>
+    <g id="vertex">
+      <rect width="110" height="40" rx="8" fill="#e4f1ea" stroke="#9fbead"/>
+    </g>
+    <g id="node">
+      <rect width="160" height="40" rx="8" fill="#e3eefb" stroke="#a0bad7"/>
+    </g>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .sub { font-size:13px; fill:#53615b }
+      .section { font-size:21px; font-weight:700 }
+      .column { font-size:14px; font-weight:600; fill:#53615b }
+      .vertex { font-size:18px; font-weight:700; fill:#1f6f54 }
+      .field { font-size:17px; fill:#225fa3 }
+      .link { stroke:#1f6f54; stroke-width:2; fill:none; marker-end:url(#arrow) }
+      .formula { font-size:19px; font-weight:650 }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">有向图与无向图邻接表存储对比</text>
+  <text x="32" y="63" class="sub">括号内为顶点下标，边结点的 <tspan class="mono">adjvex</tspan> 字段记录邻接顶点的下标。</text>
+
+  <g transform="translate(28 84)">
+    <rect width="442" height="352" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="22" y="37" class="section">有向图</text>
+    <text x="420" y="36" text-anchor="end" class="mono" font-size="18" fill="#53615b">A → B → C</text>
+    <path d="M22 56 H420" stroke="#d2ddd5"/>
+    <text x="77" y="85" class="column" text-anchor="middle">顶点表</text>
+    <text x="280" y="85" class="column" text-anchor="middle">出边表</text>
+
+    <use href="#vertex" x="22" y="100"/>
+    <use href="#node" x="200" y="100"/>
+    <path d="M132 120 H199" class="link"/>
+    <text x="77" y="126" class="mono vertex" text-anchor="middle">A(0)</text>
+    <text x="280" y="126" class="mono field" text-anchor="middle">adjvex = <tspan font-weight="700">1</tspan></text>
+    <text x="280" y="164" text-anchor="middle" font-size="15" style="fill:#225fa3">弧 A→B，仅存 1 份</text>
+
+    <use href="#vertex" x="22" y="192"/>
+    <use href="#node" x="200" y="192"/>
+    <path d="M132 212 H199" class="link"/>
+    <text x="77" y="218" class="mono vertex" text-anchor="middle">B(1)</text>
+    <text x="280" y="218" class="mono field" text-anchor="middle">adjvex = <tspan font-weight="700">2</tspan></text>
+
+    <use href="#vertex" x="22" y="278"/>
+    <path d="M132 298 H199" class="link"/>
+    <text x="77" y="304" class="mono vertex" text-anchor="middle">C(2)</text>
+    <text x="211" y="304" font-size="16" style="fill:#53615b"><tspan class="mono">NULL</tspan>（空表）</text>
+  </g>
+
+  <g transform="translate(490 84)">
+    <rect width="442" height="352" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="22" y="37" class="section">无向图</text>
+    <text x="420" y="36" text-anchor="end" class="mono" font-size="18" fill="#53615b">A — B</text>
+    <path d="M22 56 H420" stroke="#d2ddd5"/>
+    <text x="77" y="85" class="column" text-anchor="middle">顶点表</text>
+    <text x="280" y="85" class="column" text-anchor="middle">边表</text>
+
+    <use href="#vertex" x="22" y="100"/>
+    <use href="#node" x="200" y="100"/>
+    <path d="M132 120 H199" class="link"/>
+    <text x="77" y="126" class="mono vertex" text-anchor="middle">A(0)</text>
+    <text x="280" y="126" class="mono field" text-anchor="middle">adjvex = <tspan font-weight="700">1</tspan></text>
+
+    <use href="#vertex" x="22" y="192"/>
+    <use href="#node" x="200" y="192"/>
+    <path d="M132 212 H199" class="link"/>
+    <text x="77" y="218" class="mono vertex" text-anchor="middle">B(1)</text>
+    <text x="280" y="218" class="mono field" text-anchor="middle">adjvex = <tspan font-weight="700">0</tspan></text>
+
+    <path d="M280 142 V190" fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="5 4" marker-start="url(#pairArrow)" marker-end="url(#pairArrow)"/>
+    <text x="295" y="172" font-size="14" style="fill:#be123c">同一条边</text>
+    <rect x="22" y="269" width="398" height="55" rx="9" fill="#ffe4e6"/>
+    <text x="221" y="303" text-anchor="middle" font-size="17" font-weight="650" style="fill:#a61036">同一条边被存了两份（冗余）</text>
+  </g>
+
+  <g>
+    <rect x="28" y="454" width="904" height="66" rx="12" fill="#e4f1ea" stroke="#b7cebf"/>
+    <path d="M480 470 V504" stroke="#b7cebf"/>
+    <text x="249" y="494" text-anchor="middle" class="formula">有向图边结点数 = <tspan class="mono" font-size="23" fill="#1f6f54">|E|</tspan></text>
+    <text x="711" y="494" text-anchor="middle" class="formula">无向图边结点数 = <tspan class="mono" font-size="23" fill="#1f6f54">2|E|</tspan></text>
+  </g>
+</svg>

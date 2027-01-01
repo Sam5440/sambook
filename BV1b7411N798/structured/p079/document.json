@@ -1,0 +1,1036 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p079",
+  "title": "7.3.3 1 红黑树的定义和性质",
+  "source_sha256": "52ca30801947143a5228d603",
+  "block_count": 101,
+  "annotation_count": 317,
+  "level_counts": {
+    "2": 240,
+    "3": 37,
+    "4": 35,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 50,
+    "blue_bold": 169,
+    "underline": 31,
+    "highlight": 33,
+    "italic": 6,
+    "wavy": 28
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.3.3 红黑树的定义和性质"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 26 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=79)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 19,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 红黑树的由来与考查定位"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "(约 00:00:00–00:07:12)"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "红黑树是为「降低插入删除后的调整开销」而生的二叉排序树优化版：查找效率与 AVL 树同级，维护成本却低得多。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "1.1 查找二叉树家族的时间线"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 4,
+      "preview": "二叉排序树、平衡二叉树、红黑树 是同一家族的三代成员，都服务于查找："
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 5,
+      "preview": "年份 | 结构 | 英文缩写 | 平衡约束"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"查找类二叉树家族\"]) --> B[\"二叉排序树 BST<br/>1960\"]\n    A --> C[\"平衡二叉树 "
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "1.2 AVL 树的痛点：平衡条件太脆弱"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "AVL 的平衡条件很容易被一次 插入 或 删除 打破，而一旦失衡，就必须走完下面这条昂贵流程："
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 5,
+      "preview": "计算各节点的平衡因子——把每个节点的左右子树高度差重新算一遍；"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：这三步是每次插入删除后都要做的常规动作，不是偶发开销，因此 AVL 的维护代价被显著放大。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "1.3 红黑树的优势与选型场景"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b017.json",
+      "annotation_count": 7,
+      "preview": "相比之下，红黑树在插入删除后很多时候根本不破坏特性，于是既不用重算平衡因子，也不用找最小不平衡子树。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 8,
+      "preview": "多数情况免调整：插入删除后特性常常仍然成立，树形原封不动；"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 8,
+      "preview": "对比维度 | 平衡二叉树 AVL | 红黑树 RBT"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：工程开发中几乎不用 AVL 树，实际容器底层（如 C++ `std::map`、Java `TreeMap`）用的都是红黑树——实用性才是分水岭。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "1.4 408 考查定位：重点在哪、可以弱化什么"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2022 年大纲改版把实用性更强的结构纳入考查，但复习时间有限，讲师给出了明确的取舍方向："
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 9,
+      "preview": "必考（选择题为主）：红黑树的定义与性质，形式类似 2015 年那道考 AVL 特性的选择题；"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 4,
+      "preview": "📌 复习策略：把时间压在「定义性质 + 插入过程」两块上，删除与代码实现先放过。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "2. 红黑树的定义与节点结构"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "(约 00:07:12–00:10:16)"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "红黑树首先是一棵二叉排序树，其次才是在节点上多了一个颜色字段与一个父指针的「带色 BST」。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.1 前提：首先必须满足左根右"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 4,
+      "preview": "红黑树 是 二叉排序树 的优化，因此第一条硬性要求就是 左子树关键字 < 根 < 右子树关键字。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 5,
+      "preview": "这是 二叉排序树 的典型特征，也是红黑树 判定题的第一道关卡；"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "2.2 节点字段：颜色 + 父指针"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 4,
+      "preview": "对比 AVL 节点保存 平衡因子，红黑树节点改为保存颜色，并额外增加父指针："
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "typedef enum { RED, BLACK } Color;   // 颜色枚举：只有红、黑两种取值\n\ntypedef struct RBNode {\n"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "红黑树节点结构字段示意图"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b036.json",
+      "annotation_count": 9,
+      "preview": "颜色字段：取值只有 2 种——红或黑，可用 `0/1`、布尔型或枚举型表示；"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "2.3 特性一、二、三：非红即黑、根黑、叶黑"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 8,
+      "preview": "特性一：每个节点要么红、要么黑，没有第三种可能；"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 9,
+      "preview": "⚠️ 易错排雷：红黑树里的「叶子节点」指的是 查找失败的外部节点，也叫 NIL 节点 或空节点，不是最下面那层带关键字的实际节点。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "红黑树根节点与外部叶节点示意图"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3. 五条核心特性与记忆口诀"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "(约 00:10:16–00:16:25)"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "五条特性可压缩成四句口诀：左根右、根叶黑、不红红、黑路同——背下这四句，判定题基本通吃。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.1 特性四：不红红（父子不能同红）"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 6,
+      "preview": "不红红 的含义是：红节点 的父节点与孩子节点必须都是黑色，即查找路径上 不能出现连续两个红节点。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 7,
+      "preview": "违规情形：红节点 17 的孩子 15 也是红色 → 路径上出现「红—红」，违反不红红；"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：判断标准只有一条——两个红节点之间是否存在父子边；兄弟同红完全 OK。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "3.2 特性五：黑路同（一条路走到黑，黑节点数相同）"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 5,
+      "preview": "黑路同 要求：从任一节点出发，到达其下任一外部节点的所有简单路径上，经过的 黑节点数目 都相同。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 5,
+      "preview": "以根 13 为例：走 13→8→1→NIL、13→8→11→NIL、13→17→15→NIL 等各条路，黑节点数 均为 3（含 NIL）；"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "红黑树黑路同路径计数示意图"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "3.3 口诀与速记"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:15:14",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "红黑树五条特性口诀总结"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 12,
+      "preview": "口诀 | 对应特性 | 一句话解释"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：左根右，根叶黑，不红红，黑路同——「一条路走到黑，黑节点数都一样」。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "4. 判定练习与黑高概念"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 1,
+      "preview": "(约 00:16:25–00:21:19)"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "判定一棵树是不是红黑树，就是拿四句口诀逐条过筛：先看结构，再看颜色，最后数黑节点。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "4.1 三个反例速判"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "动态演示：红黑树判定四步过筛"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 12,
+      "preview": "反例一：树中出现父子连续两个红节点 → 违反不红红；"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "4.2 改色之后还要回头查左根右"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 3,
+      "preview": "把节点 6 改成红色后，黑路同 确实满足了，但这棵树依然不是红黑树——问题出在结构上。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 5,
+      "preview": "节点 7 被放在了节点 8 的右侧，违反左根右；"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：判定顺序建议「先结构（左根右）→ 再根叶（根叶黑）→ 再相邻（不红红）→ 最后数数（黑路同）」，避免改完颜色才发现结构错了。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 1,
+      "preview": "🎯 出题套路：给 A/B/C/D 四个选项让你挑出符合定义的树，考试时树不会这么复杂，套四句口诀即可。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "4.3 黑高：黑路同的直接推论"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:19:36",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "黑高定义与路径计数示意图"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 7,
+      "preview": "黑高 是每个节点都具备的属性：从该节点出发（不含该节点自身）到其下任一外部节点的路径上，黑节点总数。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 12,
+      "preview": "为什么可以只数一条路：因为 黑路同 保证了各条路径黑节点数相同，任选一条即可；"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 3,
+      "preview": "编者说明：黑高的「不含自身、含外部叶节点」口径与《算法导论》第 13 章一致，本讲沿用该口径。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "5. 性质推导与查找操作"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 1,
+      "preview": "(约 00:21:19–00:24:04)"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "由「不红红 + 黑路同」可推出：最长路径不超过最短路径的两倍，从而高度为 O(log n)、查找为 O(log n)。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "5.1 性质一：最长路径 ≤ 最短路径的 2 倍"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "动态演示：最长路径与最短路径对比"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "推导链条非常干净："
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 10,
+      "preview": "由 黑路同，根到任一 NIL 的黑节点数相同，设均为 $k$；"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"特性四 不红红\"] --> C[\"红节点只能夹在黑节点之间\"]\n    B[\"特性五 黑路同\"] --> D[\"每条路径"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "5.2 性质二：高度 h 为 O(log n)"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 5,
+      "preview": "若红黑树含 n 个内部节点（即 n 个关键字），则其高度 $h \\le 2\\log_2(n+1)$，量级上就是 O(log n)。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 4,
+      "preview": "本讲不展开该式的严格证明，只需抓住 高度与 n 的数量级关系；"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "5.3 查找操作：与二叉排序树完全一致"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 7,
+      "preview": "红黑树 首先是一棵 二叉排序树，所以查找逻辑与 BST、AVL 完全相同，颜色不参与比较。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"从根节点出发\"]) --> C{\"当前节点为空?\"}\n    C -- \"是\" --> F[\"查找失败<br/>落在黑"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 8,
+      "preview": "左小右大：目标关键字小于当前节点就 向左走，大于就 向右走；"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "6. 口诀回顾与插入预告"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 1,
+      "preview": "(约 00:24:04–00:25:42)"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b093.json",
+      "annotation_count": 1,
+      "preview": "本讲只需牢牢记住四句口诀与一个黑高概念，下一讲将在此基础上展开红黑树的插入操作。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "6.1 四句口诀逐条复盘"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b095.json",
+      "annotation_count": 17,
+      "preview": "口诀 | 复盘要点 | 常见误判"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "6.2 易错点清单与下一讲预告"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 12,
+      "preview": "叶节点 ≠ 最下层节点：红黑树的叶节点是 查找失败的空节点，天然视为黑色；"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b098.json",
+      "annotation_count": 5,
+      "preview": "📌 408 速记口诀：左根右、根叶黑、不红红、黑路同——背熟这十二个字，定义性质题稳拿分。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b101.json",
+      "annotation_count": 28,
+      "preview": "由来：AVL 平衡条件易被增删破坏、每次都要算平衡因子并旋转；红黑树多数操作不破坏特性，需调整也在 常数级 完成。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:34+08:00"
+}

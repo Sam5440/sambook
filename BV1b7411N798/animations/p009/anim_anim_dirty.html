@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：静态顺序表初始化与脏数据访问</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--red:#b93636;--line:#dfe6df;--muted:#64736b;--panel:#f6f9f7;--green-bg:#e8f5ee;--blue-bg:#eaf2fc;--amber-bg:#fff5df;--red-bg:#fff0ed;--shadow:0 3px 12px #163e2610}
+:root.dark{color-scheme:dark;--bg:#18211e;--ink:#e5eee8;--accent:#72cfab;--blue:#91bff5;--amber:#f2ba5e;--red:#ff958e;--line:#384b43;--muted:#a6b9af;--panel:#202e28;--green-bg:#203d32;--blue-bg:#20364b;--amber-bg:#40331e;--red-bg:#482925;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+main{max-width:960px;margin:auto;padding:18px 22px 16px}
+header,.row,.controls,.legend,.progress,.meta,.result{display:flex;align-items:center}
+header,.row,.meta{justify-content:space-between;gap:10px}
+h1{font-size:clamp(16px,2.6vw,21px);line-height:1.4;margin:0;font-weight:750;letter-spacing:.01em}
+.badge{flex:none;color:var(--accent);background:var(--green-bg);padding:5px 11px;border-radius:20px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{gap:6px;margin:12px 0 15px}
+.progress button{flex:1;height:16px;padding:5px 0;border:0;background:transparent;min-width:0;display:block}
+.progress button:before{display:block;content:'';height:5px;border-radius:9px;background:var(--line);transition:background .25s,transform .25s}
+.progress .done:before{background:var(--accent);opacity:.45}
+.progress .current:before{background:var(--accent);transform:scaleY(1.4)}
+.stage{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:15px 17px 13px;overflow:hidden}
+.stepname{font-weight:750;font-size:16px;color:var(--accent)}
+.branch{font-size:12px;color:var(--muted);text-align:right}
+code,.value,.idx,.length-value,.output{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace;font-variant-numeric:tabular-nums}
+.code{padding:11px 13px;border:1px solid var(--line);background:var(--bg);border-radius:8px;margin:10px 0 16px;color:var(--blue);font-size:clamp(12px,2vw,15px);line-height:1.55;overflow-wrap:anywhere;transition:color .25s,border-color .25s}
+.code code{white-space:pre-wrap}
+.meta{margin-bottom:8px;min-height:26px}
+.field{font-size:14px;font-weight:700}
+.field code{color:var(--blue)}
+.field small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.boundary{color:var(--accent);font-size:12px;font-weight:700}
+.memory{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:19px;align-items:start}
+.array{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;position:relative}
+.cell{text-align:center;min-width:0;position:relative}
+.value,.length-value{height:53px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);font-size:21px;font-weight:700;color:var(--muted);transition:background .3s,color .3s,border-color .3s,box-shadow .3s,transform .3s}
+.idx{padding-top:5px;font-size:12px;color:var(--muted)}
+.length{text-align:center;position:relative}
+.length:before{content:'';position:absolute;left:-10px;top:0;height:53px;border-left:1px dashed var(--line)}
+.length .idx{font-weight:700}
+.unknown .value{color:var(--amber);background:var(--amber-bg);border-color:color-mix(in srgb,var(--amber) 28%,var(--line))}
+.zero .value{color:var(--blue);background:var(--blue-bg);border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
+.write .value{animation:write .42s ease both}
+@keyframes write{0%{transform:translateY(0)}45%{transform:translateY(-5px);box-shadow:0 3px 0 var(--blue)}100%{transform:translateY(0)}}
+.empty .value{background:repeating-linear-gradient(-45deg,var(--bg),var(--bg) 5px,var(--panel) 5px,var(--panel) 10px);color:var(--muted)}
+.dirty .value{font-size:clamp(10px,1.8vw,15px);color:var(--red);border-color:var(--red);background:var(--red-bg);animation:flash .6s ease-in-out 2}
+@keyframes flash{50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 24%,transparent);transform:translateY(-4px)}}
+.length-value.known{color:var(--accent);border-color:var(--accent);background:var(--green-bg)}
+.length-value.focus{animation:focus .65s ease-out;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 19%,transparent)}
+@keyframes focus{50%{transform:scale(1.08)}}
+.array.edge:before{content:'';position:absolute;z-index:2;left:-5px;top:-5px;height:63px;border-left:3px solid var(--accent);border-radius:4px}
+.array.edge:after{content:'';position:absolute;left:-9px;top:-6px;border:5px solid transparent;border-top:7px solid var(--accent);z-index:3}
+.legend{gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:11px;min-height:20px}
+.legend span{display:flex;gap:6px;align-items:center}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--amber-bg);border:1px solid var(--amber)}
+.swatch.blue{background:var(--blue-bg);border-color:var(--blue)}
+.swatch.green{background:var(--green-bg);border-color:var(--accent)}
+.swatch.red{background:var(--red-bg);border-color:var(--red)}
+.swatch.gray{background:var(--bg);border-color:var(--muted)}
+.result{gap:10px;margin-top:11px;min-height:51px;border-radius:8px;border:1px solid var(--line);padding:9px 12px;background:var(--bg);font-size:13px;flex-wrap:wrap}
+.result strong{color:var(--blue);white-space:nowrap}
+.output{overflow-wrap:anywhere;font-size:13px}
+.result.warn{background:var(--red-bg);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.result.warn strong,.result.warn .output{color:var(--red)}
+.result.good strong{color:var(--accent)}
+.result .detail{color:var(--muted);font-size:12px}
+.explain{display:flex;align-items:flex-start;gap:10px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--green-bg);padding:12px 14px;margin:13px 0;min-height:52px;font-size:15px;line-height:1.7}
+.explain b{color:var(--accent)}
+.explain.alert{background:var(--red-bg);border-color:var(--red)}
+.explain.alert b{color:var(--red)}
+.number{display:inline-grid;place-items:center;flex:none;width:23px;height:23px;background:var(--accent);color:var(--bg);font-size:12px;font-weight:750;border-radius:50%;margin-top:1px}
+.alert .number{background:var(--red)}
+.controls{gap:9px;justify-content:center}
+button{appearance:none;font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px 16px;min-height:42px;background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600;transition:background .2s,transform .2s,border-color .2s;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--accent);background:var(--green-bg)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+.controls button{display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;flex:1;max-width:155px}
+.controls svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#play,#play:hover{background:var(--accent);color:var(--bg);border-color:var(--accent);box-shadow:var(--shadow)}
+#play:hover{filter:brightness(1.08)}
+#reset{color:var(--muted);max-width:110px}
+.note{margin:10px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+.progress button{min-height:16px}
+@media(max-width:600px){main{padding:13px 12px}.stage{padding:12px}.memory{grid-template-columns:minmax(0,1fr) 58px;gap:14px}.array{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 5px}.value,.length-value{height:42px;font-size:18px}.length:before{height:42px;left:-7px}.array.edge:before{height:52px}.idx{padding-top:2px;font-size:11px}.dirty .value{font-size:13px}.field small{margin-left:3px}.branch{font-size:11px}.stepname{font-size:15px}.controls{gap:6px}.controls button{font-size:13px;padding:9px 6px;gap:4px}.controls svg{width:14px;height:14px}.explain{font-size:14px;padding:10px}.code{margin:8px 0 12px}.legend{gap:8px}.result{gap:5px 9px}.badge{padding:4px 8px;font-size:12px}.note{text-align:left}.boundary{font-size:11px}}
+@media(max-width:360px){.controls svg{display:none}.stage{padding:10px}.memory{gap:12px;grid-template-columns:minmax(0,1fr) 50px}.dirty .value{font-size:11px}.field small{display:none}.row{align-items:flex-start}.stepname{font-size:14px}.branch{max-width:45%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main aria-label="静态顺序表交互演示">
+<header><h1>静态顺序表初始化与脏数据访问</h1><span class="badge" id="badge">步骤 1 / 6</span></header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<section class="stage" aria-label="顺序表内存变化">
+<div class="row"><div class="stepname" id="stepname"></div><div class="branch" id="branch"></div></div>
+<div class="code"><code id="code"></code></div>
+<div class="meta"><div class="field"><code>L.data</code><small>容量 MaxSize = 10</small></div><div class="boundary" id="boundary"></div></div>
+<div class="memory">
+<div class="array" id="array" role="list" aria-label="数组 data 的十个存储单元"></div>
+<div class="length"><div id="length" class="length-value">?</div><div class="idx">length</div></div>
+</div>
+<div class="legend" id="legend"></div>
+<div class="result" id="result" role="status"><strong id="resultTitle"></strong><span class="output" id="output"></span><span class="detail" id="detail"></span></div>
+</section>
+<div class="explain" id="explain" aria-live="polite" aria-atomic="true"><span class="number" id="number">1</span><span id="caption"></span></div>
+<div class="controls" aria-label="播放控制">
+<button id="prev" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4L7 10l6 6"/></svg>上一步</button>
+<button id="play" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M6 4l10 6-10 6Z" fill="currentColor"/></svg><span id="playLabel">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 2 6M3 3v6h6"/></svg>重置</button>
+</div>
+<p class="note">这里的“静态”指容量固定。示例中的 L 是 main 内未显式初始化的自动局部变量。</p>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const steps=[
+ {name:'声明顺序表',branch:'main · 分配空间',code:'SqList L;',boundary:'有效长度未知',legend:[['','未初始化，值不确定']],title:'内存状态',out:'data[0…9] = ?  ·  length = ?',detail:'问号表示尚未赋值',caption:'声明 L 后，系统给了它 <b>10 个存储格子</b>，格子里的值和 length 都还不确定。'},
+ {name:'初始化数组',branch:'InitList · 可选的清零操作',code:'for (int i = 0; i < MaxSize; ++i)\n    L.data[i] = 0;',boundary:'正在清零',legend:[['blue','已写入 0'],['','等待清零']],title:'循环进度',out:'已清零 0 / 10',detail:'length 尚未赋值',caption:'执行 for 循环，依次把每个格子写成 <b>0</b>，这一步没有向表里插入元素。'},
+ {name:'设置有效长度',branch:'InitList · 建立空表',code:'L.length = 0;',boundary:'有效元素 0 个',legend:[['green','有效边界'],['gray','空闲空间，已清零']],title:'初始化完成',out:'length = 0',detail:'空表 · 10 个空闲位置',caption:'把 <b>length 设为 0</b>，顺序表就是空表，数组里的 10 个零都不算表中元素。'},
+ {name:'违规打印全部 data',branch:'对照分支 · 重新声明 L，跳过清零',code:'L.length = 0;  // 这次没有初始化 data\nfor (int i = 0; i < MaxSize; ++i)\n    printf("%d ", L.data[i]);',boundary:'有效元素 0 个',legend:[['gray','未初始化，示意为 0'],['red','未初始化，示意为异常值']],title:'这是未初始化脏数据',out:'0 0 0 0 0 0 0 0 9731 -846',detail:'仅为现象示意，实际读取可能产生未定义行为',caption:'这次跳过了清零，按容量打印会读到<b>未初始化的内存</b>，看起来像 0 的值也不可靠。'},
+ {name:'按 length 访问',branch:'沿用未清零的空表',code:'for (int i = 0; i < L.length; ++i)\n    printf("%d ", L.data[i]);',boundary:'有效元素 0 个',legend:[['green','有效边界'],['gray','空闲空间，不读取']],title:'循环判断',out:'i = 0 → 0 < 0 为假',detail:'循环执行 0 次，屏幕无输出',caption:'第一次判断时 <b>0 &lt; 0 不成立</b>，循环直接结束，一个格子都不会读取。'},
+ {name:'用 GetElem 按位序取值',branch:'先检查位序，再访问数组',code:'// GetElem(L, i, e) 内先检查位序\nif (i < 1 || i > L.length) return false;\ne = L.data[i - 1];',boundary:'合法位序 1 ≤ i ≤ length',legend:[['green','有效边界'],['gray','位序非法，禁止读取']],title:'GetElem(L, 1, e)',out:'1 > 0 → false',detail:'空表没有第 1 个元素，取值失败',caption:'调用 <b>GetElem</b> 时先检查位序，只有 1 ≤ i ≤ length，才能读取下标为 i − 1 的格子。'}
+];
+let current=0,playing=false,timer=null,writing=null,written=0;
+const cells=[],dots=[];
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+for(let i=0;i<10;i++){
+ const cell=document.createElement('div');cell.className='cell unknown';cell.setAttribute('role','listitem');
+ const value=document.createElement('div');value.className='value';value.textContent='?';
+ const index=document.createElement('div');index.className='idx';index.textContent='['+i+']';
+ cell.append(value,index);$('array').append(cell);cells.push(cell);
+}
+steps.forEach((s,i)=>{
+ const dot=document.createElement('button');dot.type='button';dot.title='第 '+(i+1)+' 步 · '+s.name;dot.setAttribute('aria-label',dot.title);
+ dot.addEventListener('click',()=>go(i));$('progress').append(dot);dots.push(dot);
+});
+function setCell(i,text,state,description){
+ const cell=cells[i];cell.className='cell '+state;cell.firstChild.textContent=text;
+ cell.setAttribute('aria-label','data['+i+']，'+description);
+}
+function clearWriting(){clearInterval(writing);writing=null;}
+function updateWrite(){
+ if(current!==1){clearWriting();return;}
+ if(written<10){setCell(written,'0','zero write','已清零');written++;}
+ $('output').textContent='已清零 '+written+' / 10';
+ $('boundary').textContent=written===10?'10 个格子已清零':'写入 data['+Math.max(0,written-1)+']';
+ if(written===10){clearWriting();$('legend').lastChild.hidden=true;postHeight();}
+}
+function startWriting(){
+ clearWriting();
+ if(reduced.matches){while(written<10)updateWrite();return;}
+ if(written<10)writing=setInterval(updateWrite,125);
+}
+function render(){
+ clearWriting();written=0;
+ const s=steps[current];
+ $('badge').textContent='步骤 '+(current+1)+' / '+steps.length;
+ $('number').textContent=current+1;
+ $('stepname').textContent=s.name;$('branch').textContent=s.branch;$('code').textContent=s.code;
+ $('boundary').textContent=s.boundary;
+ $('caption').innerHTML=s.caption;$('explain').className='explain'+(current===3?' alert':'');
+ $('array').className='array'+(current>=2?' edge':'');
+ $('length').textContent=current>=2?'0':'?';
+ $('length').className='length-value'+(current>=2?' known':'')+([2,4,5].includes(current)?' focus':'');
+ $('length').setAttribute('aria-label',current>=2?'length 等于 0':'length 未初始化');
+ $('legend').replaceChildren();
+ s.legend.forEach(([kind,text])=>{const item=document.createElement('span');const swatch=document.createElement('i');swatch.className='swatch '+kind;swatch.setAttribute('aria-hidden','true');item.append(swatch,document.createTextNode(text));$('legend').append(item);});
+ $('result').className='result'+(current===3?' warn':current>=2?' good':'');
+ $('resultTitle').textContent=s.title;$('output').textContent=s.out;$('detail').textContent=s.detail;
+ cells.forEach((cell,i)=>{
+  if(current<2)setCell(i,'?','unknown','未初始化');
+  else if(current===2)setCell(i,'0','empty','已清零，空闲');
+  else if(current===3){const text=i===8?'9731':i===9?'-846':'0';setCell(i,text,i>=8?'dirty':'empty','未初始化，示意值 '+text);}
+  else setCell(i,'?','empty','空闲，不读取');
+ });
+ if(current===1)startWriting();
+ dots.forEach((dot,i)=>{dot.className=i<current?'done':i===current?'current':'';if(i===current)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');});
+ $('prev').disabled=current===0;$('next').disabled=current===steps.length-1;
+ updatePlay();postHeight();
+}
+function updatePlay(){
+ $('playLabel').textContent=playing?'暂停':'播放';
+ $('playIcon').setAttribute('d',playing?'M5 4h3v12H5zM12 4h3v12h-3z':'M6 4l10 6-10 6Z');
+ $('play').setAttribute('aria-label',playing?'暂停自动播放':current===5?'从头播放':'自动播放');
+}
+function stop(){playing=false;clearTimeout(timer);timer=null;updatePlay();}
+function go(i){stop();current=Math.max(0,Math.min(steps.length-1,i));render();}
+function schedule(){
+ clearTimeout(timer);
+ if(!playing)return;
+ timer=setTimeout(()=>{
+  if(!playing)return;
+  if(current<steps.length-1){current++;render();}
+  if(current===steps.length-1)stop();else schedule();
+ },current===3?2600:1800);
+}
+$('play').addEventListener('click',()=>{
+ if(playing){stop();clearWriting();return;}
+ if(current===steps.length-1){current=0;render();}
+ playing=true;if(current===1&&written<10)startWriting();updatePlay();schedule();
+});
+$('prev').addEventListener('click',()=>go(current-1));
+$('next').addEventListener('click',()=>go(current+1));
+$('reset').addEventListener('click',()=>go(0));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'&&current>0){e.preventDefault();go(current-1);}
+ else if(e.key==='ArrowRight'&&current<5){e.preventDefault();go(current+1);}
+ else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
+});
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="DFS 递归调用栈与退栈输出时机示意图。沿 0、1、3、4 递归入栈，回溯时依次输出 4、3、1、0。随后访问顶点 2，其邻接点 4 已访问，输出 2。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L9 5 L0 10 Z" fill="#1f6f54"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622; }
+      .heading { font-size:18px; font-weight:700; }
+      .note { font-size:14px; fill:#53615b; }
+      .frame { fill:#e3eefb; stroke:#aac4e1; }
+      .call { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:19px; font-weight:700; fill:#225fa3; }
+      .state { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:14px; fill:#364e66; }
+      .action { font-size:17px; font-weight:600; fill:#1f6f54; }
+      .down { fill:none; stroke:#1f6f54; stroke-width:2.5; stroke-linecap:round; marker-end:url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="41" font-size="22" font-weight="700">DFS 递归调用栈与退栈输出时机示意图</text>
+  <text x="32" y="66" font-size="13" fill="#53615b">6.4.4 拓扑排序　｜　一个顶点的所有邻接点处理完毕后，输出该顶点，结束本次调用。</text>
+
+  <rect x="32" y="88" width="552" height="355" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="54" y="122" class="heading">先沿 0 → 1 → 3 → 4 递归入栈</text>
+  <path d="M54 138 H562" stroke="#d2ddd5"/>
+  <text x="100" y="163" class="note">调用栈</text>
+  <text x="348" y="163" class="note">从栈顶向下回溯</text>
+
+  <g class="frame">
+    <rect x="98" y="178" width="226" height="52" rx="8"/>
+    <rect x="98" y="240" width="226" height="52" rx="8"/>
+    <rect x="98" y="302" width="226" height="52" rx="8"/>
+    <rect x="98" y="364" width="226" height="52" rx="8"/>
+  </g>
+  <g class="call">
+    <text x="114" y="211">dfs(4)</text>
+    <text x="114" y="273">dfs(3)</text>
+    <text x="114" y="335">dfs(1)</text>
+    <text x="114" y="397">dfs(0)</text>
+  </g>
+  <g class="state">
+    <text x="207" y="209">visited=true</text>
+    <text x="207" y="271">visited=true</text>
+    <text x="207" y="333">visited=true</text>
+    <text x="207" y="395">visited=true</text>
+  </g>
+  <text x="56" y="209" class="note">栈顶</text>
+  <text x="56" y="395" class="note">栈底</text>
+  <g class="down">
+    <path d="M324 194 H344 Q351 194 351 201 V215"/>
+    <path d="M324 256 H344 Q351 256 351 263 V277"/>
+    <path d="M324 318 H344 Q351 318 351 325 V339"/>
+    <path d="M324 380 H344 Q351 380 351 387 V401"/>
+  </g>
+  <text x="371" y="198" class="note">无邻接点</text>
+  <g class="action">
+    <text x="371" y="221">→ 输出 4 并退栈</text>
+    <text x="371" y="273">输出 3 并退栈</text>
+    <text x="371" y="335">输出 1 并退栈</text>
+    <text x="371" y="397">输出 0 并退栈</text>
+  </g>
+
+  <rect x="600" y="88" width="328" height="355" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="622" y="122" class="heading">再由主循环访问 2</text>
+  <path d="M622 138 H906" stroke="#d2ddd5"/>
+  <text x="622" y="169" class="note">前一调用栈已清空，顶点 2 仍未访问。</text>
+  <rect x="651" y="207" width="226" height="52" rx="8" class="frame"/>
+  <text x="667" y="240" class="call">dfs(2)</text>
+  <text x="760" y="238" class="state">visited=true</text>
+  <path d="M764 259 V300" class="down"/>
+  <rect x="631" y="307" width="266" height="66" rx="12" fill="#e4f1ea"/>
+  <text x="764" y="346" text-anchor="middle" class="action">邻接点 4 已访问 → 输出 2</text>
+
+  <rect x="32" y="461" width="896" height="59" rx="12" fill="#fef3c7" stroke="#dfc875"/>
+  <text x="480" y="498" text-anchor="middle" font-size="20" font-weight="700">输出序列：<tspan font-family="'JetBrains Mono',ui-monospace,monospace" fill="#854409">4, 3, 1, 0, 2</tspan>（逆拓扑序列）</text>
+</svg>

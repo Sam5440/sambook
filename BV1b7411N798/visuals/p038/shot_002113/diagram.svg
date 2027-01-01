@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="KMP 模式匹配代码与查表示例。模式串 abaabc 的第六位失配时，j 取 next[6] 的值 3，继续用同一个主串字符比较。">
+  <title>KMP 模式匹配代码片段</title>
+  <desc>左侧展示模式串 abaabc 的 next 表和第六位失配时的指针变化。右侧展示从下标 1 开始的 Index_KMP 函数。匹配成功返回起始下标，失败返回 0。</desc>
+  <defs>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .note{font-size:14px;fill:#53615b}.heading{font-size:17px;font-weight:700}.green{fill:#1f6f54}.blue{fill:#225fa3}.code{font-size:15px}
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#225fa3"/></marker>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="30" y="42" font-size="22" font-weight="700">KMP 模式匹配代码片段</text>
+  <text x="30" y="68" font-size="13" fill="#53615b">主串 S 和模式串 T 的下标从 1 开始。i 指向主串字符，j 指向模式串字符。</text>
+  <rect x="28" y="91" width="330" height="210" rx="12" fill="white" stroke="#d2ddd5"/>
+  <text x="48" y="122" class="heading">由模式串 T 确定 next 数组</text>
+  <rect x="45" y="146" width="296" height="32" rx="5" fill="#f1f5f2"/>
+  <rect x="45" y="214" width="296" height="32" rx="5" fill="#e3eefb"/>
+  <g class="mono" font-size="14"><text x="54" y="167">j</text><text x="54" y="201">T[j]</text><text x="54" y="235" class="blue">next[j]</text></g>
+  <g text-anchor="middle" font-size="15">
+    <text class="mono" y="167"><tspan x="134">0</tspan><tspan x="165">1</tspan><tspan x="196">2</tspan><tspan x="227">3</tspan><tspan x="258">4</tspan><tspan x="289">5</tspan><tspan x="320">6</tspan></text>
+    <text class="mono" y="201"><tspan x="165">a</tspan><tspan x="196">b</tspan><tspan x="227">a</tspan><tspan x="258">a</tspan><tspan x="289">b</tspan><tspan x="320">c</tspan></text>
+    <text class="mono blue" y="235" font-weight="700"><tspan x="165">0</tspan><tspan x="196">1</tspan><tspan x="227">1</tspan><tspan x="258">2</tspan><tspan x="289">2</tspan><tspan x="320">3</tspan></text>
+  </g>
+  <text x="48" y="276" class="note">第 0 列留空，next[1] = 0 是特殊标记。</text>
+  <rect x="28" y="315" width="330" height="201" rx="12" fill="white" stroke="#d2ddd5"/>
+  <text x="48" y="347" class="heading">第 6 位失配时，主串指针 i 不回溯</text>
+  <rect x="48" y="369" width="85" height="40" rx="8" fill="#f1f5f2"/><rect x="244" y="369" width="94" height="40" rx="8" fill="#e3eefb"/>
+  <g font-size="17" text-anchor="middle"><text x="90" y="395" class="mono">j = 6</text><text x="291" y="395" class="mono blue">j = 3</text></g>
+  <text x="188" y="381" text-anchor="middle" class="mono blue" font-size="13">next[6]</text><path d="M133 392H243" fill="none" stroke="#225fa3" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="48" y="440" font-size="15">下一轮仍用 S.ch[i]，与 T.ch[3] 比较。</text>
+  <path d="M48 456H338" stroke="#d2ddd5"/>
+  <text x="48" y="479" class="note">若第 1 位失配，先令 j = next[1] = 0。</text>
+  <text x="48" y="500" class="note">下一轮 i 前进一位，j 从 0 增至 1。</text>
+  <rect x="374" y="91" width="558" height="425" rx="12" fill="white" stroke="#d2ddd5"/>
+  <text x="396" y="122" class="heading green">利用 next 数组进行匹配</text>
+  <path d="M396 137H910" stroke="#d2ddd5"/>
+  <rect x="391" y="324" width="520" height="25" rx="5" fill="#e3eefb"/>
+  <g class="code">
+    <text class="mono" x="396" y="164">int Index_KMP(SString S, SString T, int next[]) {</text>
+    <text class="mono" x="414" y="188">int i = 1, j = 1;</text>
+    <text class="mono" x="414" y="218">while (i &lt;= S.length &amp;&amp; j &lt;= T.length) {</text>
+    <text class="mono" x="432" y="242">if (j == 0 || S.ch[i] == T.ch[j]) {</text>
+    <text class="mono green" x="450" y="268">++i;</text>
+    <text class="mono green" x="450" y="292">++j;</text><text x="615" y="292" class="note">// 继续比较后继字符</text>
+    <text class="mono" x="432" y="317">} else</text>
+    <text class="mono blue" x="450" y="342" font-weight="700">j = next[j];</text><text x="615" y="342" font-size="14" class="blue">// 模式串向右移动</text>
+    <text class="mono" x="414" y="367">}</text>
+    <text class="mono" x="414" y="396">if (j &gt; T.length)</text>
+    <text class="mono green" x="432" y="421">return i - T.length;</text><text x="648" y="421" class="note">// 匹配成功，返回起始下标</text>
+    <text class="mono" x="414" y="446">else</text>
+    <text class="mono" x="432" y="471">return 0;</text><text x="648" y="471" class="note">// 匹配失败</text>
+    <text class="mono" x="396" y="496">}</text>
+  </g>
+</svg>

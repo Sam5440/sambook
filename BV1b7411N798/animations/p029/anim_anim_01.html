@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：无括号中缀表达式扫描全过程</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#65746c;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--soft:#f5f8f6;--greenbg:#e7f4ed;--bluebg:#eaf2fc;--warmbg:#fff3dc;--on:#fff;--shadow:0 2px 5px #172d2110}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e8f0eb;--muted:#a5b7ad;--accent:#73d3ab;--blue:#8abcf7;--warn:#ffc46c;--line:#354940;--soft:#1d2b25;--greenbg:#203e32;--bluebg:#20374e;--warmbg:#42321c;--on:#10291f;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+.card{max-width:960px;margin:auto;padding:20px 24px 18px}
+header,.line,.controls,.caption,.headrow{display:flex;align-items:center}
+header,.line,.headrow{justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(17px,2.8vw,22px);line-height:1.4;letter-spacing:-.4px}
+.badge{flex:none;background:var(--greenbg);color:var(--accent);font-size:13px;font-weight:750;border-radius:20px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.progress{display:flex;gap:5px;margin:10px 0 12px}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;transition:background .2s,border-color .2s,transform .2s}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+button:not(:disabled):active{transform:scale(.97)}
+.dot{flex:1;position:relative;height:18px;padding:0;background:transparent;border:0}
+.dot:before{content:'';display:block;border-radius:6px;height:5px;background:var(--line);transition:background .25s,transform .25s}
+.dot.done:before,.dot.now:before{background:var(--accent)}
+.dot.now:before{transform:scaleY(1.6)}
+.dot:hover:before{background:var(--blue)}
+.stage{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--soft)}
+.input,.output{padding:12px 18px 15px;background:var(--bg)}
+.label{font-weight:700;font-size:13px;letter-spacing:.3px}
+.hint{font-size:12px;color:var(--muted)}
+.mono,.token,.cell,.formula{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+.track{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:clamp(3px,1vw,9px);margin-top:9px}
+.token{display:grid;place-items:center;position:relative;min-width:0;height:39px;border-radius:7px;background:var(--soft);border:1px solid var(--line);font-size:clamp(17px,3.4vw,23px);font-weight:600;transition:color .3s,background .3s,border-color .3s,transform .3s}
+.token.read{color:var(--muted);background:transparent;border-color:transparent}
+.token.active{background:var(--accent);color:var(--on);border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.token.active:after{content:'';position:absolute;top:calc(100% + 4px);border:5px solid transparent;border-bottom:6px solid var(--accent)}
+.token.compare{background:var(--warmbg);color:var(--warn);border-color:var(--warn)}
+.mid{display:grid;grid-template-columns:minmax(118px,31%) 1fr;min-height:166px;border-block:1px solid var(--line)}
+.stackpanel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 0;border-right:1px dashed var(--line)}
+.stack{height:98px;width:76px;display:flex;position:relative;flex-direction:column-reverse;gap:5px;padding:5px;border:2px solid var(--muted);border-top:0;border-radius:0 0 10px 10px}
+.stack:empty:before{content:'空栈';margin:auto;color:var(--muted);font-size:13px}
+.cell{position:relative;display:grid;place-items:center;background:var(--bluebg);color:var(--blue);border:1px solid var(--blue);border-radius:6px;min-height:38px;font-size:23px;font-weight:700;transition:background .2s,color .2s}
+.cell:last-child:after{position:absolute;content:'栈顶';left:calc(100% + 12px);font:600 11px system-ui,sans-serif;white-space:nowrap;color:var(--blue)}
+.cell.hot{background:var(--warmbg);color:var(--warn);border-color:var(--warn)}
+.cell.hot:last-child:after{color:var(--warn)}
+.action{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:14px clamp(14px,4vw,36px);gap:8px;min-width:0}
+.actiontag{font-size:12px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:6px}
+.actiontag:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.actiontag.warn{color:var(--warn)}
+.actiontag.blue{color:var(--blue)}
+#operation{font-size:clamp(17px,3.2vw,24px);font-weight:750;line-height:1.35;letter-spacing:.1px;overflow-wrap:anywhere}
+#detail{font-size:13px;color:var(--muted);line-height:1.55}
+#detail.bubble{color:var(--warn);background:var(--warmbg);padding:6px 10px;border:1px solid var(--warn);border-radius:3px 10px 10px 10px;font-weight:600}
+.formula{color:var(--accent);font-size:clamp(14px,2.6vw,19px);font-weight:700;display:inline-block;padding:3px 8px;background:var(--greenbg);border-radius:6px}
+.output{transition:background .3s}
+.output .track{min-height:39px}
+.output .token{background:var(--greenbg);color:var(--accent);border-color:transparent}
+.output .token.op{background:var(--bluebg);color:var(--blue)}
+.output .token.fresh{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.output .token.blank{background:transparent;border:1px dashed var(--line);box-shadow:none}
+.output.complete{background:var(--greenbg)}
+.output.complete .token{color:var(--accent);background:var(--bg);border-color:var(--accent)}
+.output.complete .hint{color:var(--accent);font-weight:700}
+.caption{margin-top:12px;background:var(--greenbg);border-left:4px solid var(--accent);border-radius:4px 10px 10px 4px;padding:11px 15px;gap:12px;min-height:63px;font-size:15px;line-height:1.65}
+.caption strong{color:var(--accent)}
+.caption svg{flex:none;color:var(--accent)}
+.controls{margin-top:15px;gap:9px;justify-content:center}
+.controls button{height:42px;padding:0 19px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;white-space:nowrap}
+.controls button:not(:disabled):hover{border-color:var(--accent);background:var(--greenbg)}
+.controls #play{min-width:110px;color:var(--on);background:var(--accent);border-color:var(--accent)}
+.controls #play:hover{filter:brightness(1.08)}
+.controls #reset{color:var(--muted)}
+.controls svg{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fly{position:fixed;z-index:20;display:grid;place-items:center;pointer-events:none;border-radius:7px;font:700 22px ui-monospace,monospace;color:var(--on);background:var(--accent);box-shadow:0 5px 15px #122c252a}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:540px){.card{padding:14px 12px}.input,.output{padding:11px 10px 14px}.controls{gap:6px}.controls button{padding:0 10px;flex:1;gap:4px;font-size:13px}.controls #play{min-width:0}.controls svg{width:15px;height:15px}.caption{padding:10px 11px;font-size:14px;gap:8px}.caption svg{display:none}.mid{grid-template-columns:112px 1fr}.stack{width:60px;margin-right:17px}.cell:last-child:after{left:calc(100% + 8px)}.badge{font-size:12px;padding:4px 8px}.action{padding:13px 12px;gap:6px}.token{height:35px}.output .track{min-height:35px}.progress{margin:7px 0 9px}.hint{font-size:11px}}
+@media(max-width:370px){.controls button{padding:0 6px}.controls svg{display:none}.card{padding:12px 9px}.mid{grid-template-columns:99px 1fr}.action{padding:12px 9px}.stack{width:53px}.track{gap:3px}.input,.output{padding-inline:8px}.caption{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+<header><h1>动态演示：无括号中缀表达式扫描全过程</h1><span id="badge" class="badge">步骤 0 / 12</span></header>
+<nav class="progress" id="progress" aria-label="跳转到指定步骤"></nav>
+<section class="stage" aria-label="中缀表达式转换为后缀表达式">
+<div class="input">
+<div class="line"><span class="label">中缀表达式</span><span id="scan" class="hint">从左向右扫描 →</span></div>
+<div class="track" id="input" aria-label="a + b - c * d / e + f"></div>
+</div>
+<div class="mid">
+<div class="stackpanel"><div class="label">运算符栈</div><div class="stack" id="stack" role="img" aria-label="空栈"></div></div>
+<div class="action">
+<div class="actiontag" id="tag">准备扫描</div>
+<div id="operation">栈和输出区都为空</div>
+<div id="detail">操作数直接输出，运算符先看栈顶。</div>
+</div>
+</div>
+<div class="output" id="outputPanel">
+<div class="line"><span class="label">后缀表达式 · 输出区</span><span class="hint" id="count">已输出 0 / 11</span></div>
+<div class="track" id="output" role="img" aria-label="输出区为空"></div>
+</div>
+</section>
+<div class="caption" aria-live="polite" aria-atomic="true">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg>
+<span id="explain"></span>
+</div>
+<div class="controls" aria-label="动画控制栏">
+<button id="prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4l12 8-12 8z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const expression = 'a+b-c*d/e+f';
+const priority = {'+':1,'-':1,'*':2,'/':2};
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const descriptions = [
+  '先看最左边的 <strong>a</strong>，每次只读一个字符，观察栈和输出区的变化。',
+  '读到操作数 <strong>a</strong>，直接写入输出区。',
+  '读到 <strong>+</strong>，栈里没有需要先处理的运算符，直接入栈。',
+  '读到操作数 <strong>b</strong>，直接输出，栈里的加号继续等待。',
+  '<strong>+ 和 - 同级，左边先算</strong>，所以先弹出 +，再压入 -。',
+  '读到操作数 <strong>c</strong>，直接输出，减号仍留在栈里。',
+  '<strong>乘法优先于减法</strong>，保留栈里的 -，把 * 压在它上面。',
+  '读到操作数 <strong>d</strong>，直接输出，等待下一个运算符。',
+  '<strong>* 和 / 同级，左边先算</strong>，先弹出 *，再压入 /。',
+  '读到操作数 <strong>e</strong>，直接输出，此时栈顶是 /。',
+  '读到 <strong>+</strong>，先弹出优先级更高的 /，再弹出同级的 -，最后把 + 入栈。',
+  '读到最后一个操作数 <strong>f</strong>，直接输出，栈里还剩一个加号。',
+  '扫描结束，弹出最后的 <strong>+</strong>，得到完整后缀表达式 <strong class="mono">a b + c d * e / - f +</strong>。'
+];
+const titles = ['准备扫描','输出 a','压入 +','输出 b','弹出 +，压入 -','输出 c','保留 -，压入 *','输出 d','弹出 *，压入 /','输出 e','弹出 / 和 -，压入 +','输出 f','清空运算符栈'];
+const states = [{stack:[],out:[],pops:[]}];
+for(let i=0;i<=expression.length;i++){
+  const prev=states[i], stack=prev.stack.slice(),out=prev.out.slice(),pops=[];
+  const ch=expression[i];
+  if(ch && !priority[ch]) out.push(ch);
+  else{
+    while(stack.length && (!ch || priority[stack[stack.length-1]]>=priority[ch])){
+      const op=stack.pop();pops.push(op);out.push(op);
+    }
+    if(ch) stack.push(ch);
+  }
+  states.push({stack,out,pops});
+}
+let step=0,playing=false,autoTimer=0,phaseTimers=[],animations=[];
+const inputs=[],outputs=[],dots=[];
+for(let i=0;i<expression.length;i++){
+  const token=document.createElement('span');token.className='token';token.textContent=expression[i];$('input').append(token);inputs.push(token);
+  const slot=document.createElement('span');slot.className='token blank';$('output').append(slot);outputs.push(slot);
+}
+for(let i=1;i<=12;i++){
+  const dot=document.createElement('button');dot.type='button';dot.className='dot';dot.title='步骤 '+i+' · '+titles[i];dot.setAttribute('aria-label',dot.title);
+  dot.onclick=()=>{pause();show(i,true)};$('progress').append(dot);dots.push(dot);
+}
+function later(fn,delay){phaseTimers.push(setTimeout(fn,delay))}
+function clearPhases(){
+  phaseTimers.forEach(clearTimeout);phaseTimers=[];
+  animations.forEach(a=>a.cancel());animations=[];
+  document.querySelectorAll('.fly').forEach(el=>el.remove());
+}
+function motion(el,frames,options){
+  if(reduced.matches || !el.animate)return;
+  const a=el.animate(frames,options);animations.push(a);return a;
+}
+function fly(from,to,text,color){
+  if(reduced.matches || !from || !to || !to.animate)return;
+  const a=from.getBoundingClientRect?from.getBoundingClientRect():from,b=to.getBoundingClientRect();
+  const el=document.createElement('span');el.className='fly';el.setAttribute('aria-hidden','true');el.textContent=text;
+  Object.assign(el.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',background:color||'var(--accent)'});
+  document.body.append(el);
+  const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2;
+  const anim=motion(el,[{transform:`translate(${x}px,${y}px) scale(.9)`,opacity:.95},{transform:`translate(${x*.5}px,${y*.5-12}px)`,offset:.48},{transform:'translate(0,0)',opacity:1}],{duration:330,easing:'cubic-bezier(.25,.7,.25,1)'});
+  if(anim)anim.onfinish=()=>el.remove();else el.remove();
+  motion(to,[{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration:330});
+}
+function drawStack(stack,hot=false){
+  $('stack').replaceChildren();
+  stack.forEach((op,i)=>{
+    const el=document.createElement('div');el.className='cell'+(hot&&i===stack.length-1?' hot':'');el.textContent=op;$('stack').append(el);
+  });
+  $('stack').setAttribute('aria-label',stack.length?'从栈底到栈顶为 '+stack.join(' '):'空栈');
+}
+function drawOutput(out,highlight=-1,complete=false){
+  outputs.forEach((el,i)=>{
+    const ch=out[i];el.textContent=ch||'';
+    el.className='token'+(!ch?' blank':priority[ch]?' op':'')+(ch&&i===highlight?' fresh':'');
+  });
+  $('outputPanel').classList.toggle('complete',complete);
+  $('count').textContent=complete?'✓ 转换完成':'已输出 '+out.length+' / 11';
+  $('output').setAttribute('aria-label',out.length?out.join(' '):'输出区为空');
+}
+function action(tag,operation,detail,tone='',bubble=false){
+  $('tag').className='actiontag '+tone;$('tag').textContent=tag;
+  $('operation').textContent=operation;$('detail').innerHTML=detail;
+  $('detail').className=bubble?'bubble':'';
+  motion($('operation'),[{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:200});
+  const formula=$('detail').querySelector('.formula');
+  if(formula)motion(formula,[{transform:'scale(.92)',opacity:.2},{transform:'scale(1)',opacity:1}],{duration:300});
+  postHeight();
+}
+function finalAction(n){
+  const ch=expression[n-1];
+  if(n===0)action('准备扫描','栈和输出区都为空','操作数直接输出，运算符先看栈顶。');
+  else if(n===12)action('转换完成','运算符栈已清空','<span class="formula">(a+b) - (c*d/e) + f</span>');
+  else if(!priority[ch])action('操作数 · 直接输出',ch+' → 输出区',n===11?'所有字符都已读完，下一步清空栈。':'运算符栈保持不变。');
+  else if(n===2)action('运算符 · 入栈','+ 入栈','栈为空，无需比较优先级。','blue');
+  else if(n===4)action('同级 · 左优先','弹出 +，压入 -','<span class="formula">a+b</span> 已合并成一个整体。','blue');
+  else if(n===6)action('乘法优先级更高','保留 -，压入 *','后面可能有括号，乘法还不能生效','warn',true);
+  else if(n===8)action('同级 · 左优先','弹出 *，压入 /','<span class="formula">c*d</span> 已合并成一个整体。','blue');
+  else if(n===10)action('连续出栈 · 再入栈','弹出 / 和 -，压入 +','<span class="formula">(a+b) - (c*d/e)</span>');
+}
+function show(n,animate=true){
+  clearPhases();step=Math.max(0,Math.min(12,n));n=step;
+  const curr=states[n],prev=states[Math.max(0,n-1)],ch=expression[n-1];
+  $('badge').textContent='步骤 '+n+' / 12';
+  $('scan').textContent=n===0?'从左向右扫描 →':n===12?'扫描结束':'正在读取 '+ch+' · '+n+' / 11';
+  $('explain').innerHTML=descriptions[n];
+  $('prev').disabled=n===0;$('next').disabled=n===12;
+  dots.forEach((dot,i)=>{dot.className='dot'+(i+1===n?' now':i+1<n?' done':'');if(i+1===n)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current')});
+  inputs.forEach((el,i)=>{el.className='token'+(i===n-1?' active':i<n-1?' read':'')});
+  const active=inputs[n-1];
+  if(!animate || reduced.matches || n===0){
+    drawStack(curr.stack);drawOutput(curr.out,curr.out.length>prev.out.length?curr.out.length-1:-1,n===12);finalAction(n);postHeight();return;
+  }
+  if(ch && !priority[ch]){
+    drawStack(curr.stack);drawOutput(curr.out,curr.out.length-1);finalAction(n);
+    fly(active,outputs[curr.out.length-1],ch);postHeight();return;
+  }
+  const stack=prev.stack.slice(),out=prev.out.slice();
+  drawStack(stack,stack.length>0);drawOutput(out);
+  if(active && stack.length)active.classList.add('compare');
+  function push(){
+    if(active)active.classList.remove('compare');
+    stack.push(ch);drawStack(stack);finalAction(n);
+    fly(active,$('stack').lastElementChild,ch,'var(--blue)');
+  }
+  function pop(){
+    const source=$('stack').lastElementChild.getBoundingClientRect();
+    const op=stack.pop();out.push(op);drawStack(stack,n===10&&stack.length>0);drawOutput(out,out.length-1);
+    fly(source,outputs[out.length-1],op,'var(--blue)');
+    return op;
+  }
+  if(n===2){push()}
+  else if(n===6){
+    action('比较优先级','栈顶 - 低于 *','减号先留在栈里，乘法要先算。','warn');later(push,580);
+  }else if(n===4 || n===8){
+    const top=stack[stack.length-1];
+    action('比较优先级','栈顶 '+top+' 与 '+ch+' 同级','左边的 '+top+' 先算，先把它弹出。','warn');
+    later(()=>{pop();action('先出栈',top+' → 输出区','<span class="formula">'+(n===4?'a+b':'c*d')+'</span> 合并成一个整体。','blue')},480);
+    later(push,1000);
+  }else if(n===10){
+    action('第 1 次比较','栈顶 / 高于 +','先完成除法，再看新的栈顶。','warn');
+    later(()=>{pop();action('第 1 次出栈','弹出 /，得到 c*d/e','<span class="formula">(a+b) - (c*d/e)</span>')},430);
+    later(()=>{action('第 2 次比较','栈顶 - 与 + 同级','按左优先原则，减法先算。','warn')},900);
+    later(()=>{pop();action('第 2 次出栈','弹出 -，合并两部分','<span class="formula">(a+b) - (c*d/e)</span>')},1320);
+    later(push,1870);
+  }else if(n===12){
+    action('扫描结束','弹出最后一个 +','把栈里剩下的运算符写入输出区。','warn');
+    later(()=>{pop();later(()=>{drawOutput(out,-1,true);finalAction(12);motion($('outputPanel'),[{opacity:.6},{opacity:1}],{duration:350})},350)},350);
+  }
+  postHeight();
+}
+function syncPlay(){
+  $('playText').textContent=playing?'暂停':step===12?'重播':'播放';
+  $('playIcon').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4l12 8-12 8z');
+  $('play').setAttribute('aria-pressed',String(playing));
+}
+function pause(){playing=false;clearTimeout(autoTimer);syncPlay()}
+function schedule(){
+  clearTimeout(autoTimer);
+  if(!playing)return;
+  if(step===12){pause();return}
+  autoTimer=setTimeout(()=>{if(!playing)return;show(step+1,true);schedule()},step===10?2700:1800);
+}
+function moveTo(n,animate){pause();show(n,animate);syncPlay()}
+$('prev').onclick=()=>moveTo(step-1,false);
+$('next').onclick=()=>moveTo(step+1,true);
+$('reset').onclick=()=>moveTo(0,false);
+$('play').onclick=()=>{
+  if(playing){pause();return}
+  if(step===12)show(0,false);
+  playing=true;syncPlay();
+  if(step===0)show(1,true);
+  schedule();
+};
+dots.forEach((dot,i)=>{dot.onclick=()=>moveTo(i+1,true)});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'){e.preventDefault();if(step<12)moveTo(step+1,true)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();if(step>0)moveTo(step-1,false)}
+  else if(e.key==='Home'){e.preventDefault();moveTo(0,false)}
+  else if(e.code==='Space' && e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.querySelector('.card'));
+show(0,false);syncPlay();
+</script>
+</body>
+</html>

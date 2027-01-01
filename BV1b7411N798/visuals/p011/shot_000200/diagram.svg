@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="顺序表的按位查找与字节寻址。第 i 个元素对应下标 i−1。以 2000 为首地址，ElemType 占 6 字节时，data[1] 从 2006 开始；int 占 4 字节时，p[1] 从 2004 开始。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#53615b"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .code { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .heading { font-size:16px; font-weight:700 }
+      .note { font-size:13px; fill:#53615b }
+      .green { fill:#1f6f54 }
+      .blue { fill:#225fa3 }
+      .card { fill:#fff; stroke:#d2ddd5 }
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">顺序表的按位查找：从元素位序到字节地址</text>
+  <text x="32" y="63" class="note">位序从 1 开始，下标从 0 开始。下标每增加 1，地址就前进一个所指类型的大小。</text>
+
+  <rect x="32" y="81" width="424" height="168" rx="12" class="card"/>
+  <text x="50" y="108" class="heading">动态分配的顺序表</text>
+  <g class="code" font-size="14">
+    <text x="50" y="133" class="code">#define InitSize 10</text>
+    <text x="50" y="153" class="code">typedef struct {</text>
+    <text x="68" y="173" class="code green" font-weight="700">ElemType *data;</text>
+    <text x="68" y="193" class="code">int MaxSize;</text>
+    <text x="68" y="213" class="code">int length;</text>
+    <text x="50" y="233" class="code">} SeqList;</text>
+  </g>
+  <g class="note">
+    <text x="252" y="133">初始容量</text>
+    <text x="252" y="173">指向动态数组的首元素</text>
+    <text x="252" y="193">已分配的容量</text>
+    <text x="252" y="213">当前元素个数</text>
+  </g>
+
+  <rect x="470" y="81" width="458" height="168" rx="12" class="card"/>
+  <text x="488" y="108" class="heading">按位序 i 取出元素</text>
+  <text x="488" y="134" class="note">有效位序为 1 ≤ i ≤ L.length</text>
+  <text x="488" y="163" class="code" font-size="15">ElemType GetElem(SeqList L, int i) {</text>
+  <rect x="500" y="174" width="211" height="28" rx="5" fill="#e4f1ea"/>
+  <text x="507" y="193" class="code green" font-size="15" font-weight="700">return L.data[i-1];</text>
+  <text x="488" y="221" class="code" font-size="15">}</text>
+
+  <rect x="32" y="262" width="896" height="213" rx="12" class="card"/>
+  <text x="50" y="289" class="heading">同一首地址，两种字节步长</text>
+  <text x="910" y="289" text-anchor="end" class="note">示例设定：ElemType 占 6 B，int 占 4 B</text>
+
+  <g text-anchor="middle" font-size="15">
+    <rect x="50" y="319" width="166" height="34" rx="17" fill="#e4f1ea"/>
+    <text x="133" y="341" class="code green">ElemType *data</text>
+    <rect x="50" y="410" width="166" height="34" rx="17" fill="#e3eefb"/>
+    <text x="133" y="432" class="code blue">int *p</text>
+  </g>
+  <text x="54" y="462" class="code note">p = (int*)data;</text>
+  <g fill="none" stroke="#53615b" stroke-width="1.6" marker-end="url(#arrow)">
+    <path d="M216 336 C241 336 239 364 259 368"/>
+    <path d="M216 427 C245 427 237 391 259 387"/>
+  </g>
+
+  <g fill="none" stroke="#1f6f54" stroke-width="2">
+    <path d="M260 342 V350 H583 V342 M585 342 V350 H908 V342"/>
+  </g>
+  <g text-anchor="middle" font-size="15" font-weight="700">
+    <text x="422" y="332" class="code green">data[0]</text>
+    <text x="746" y="332" class="code green">data[1]</text>
+  </g>
+
+  <rect x="260" y="358" width="648" height="38" rx="4" fill="#f4f7f5" stroke="#9aaea2"/>
+  <path d="M314 358v38 m54 -38v38 m54 -38v38 m54 -38v38 m54 -38v38 m54 -38v38 m54 -38v38 m54 -38v38 m54 -38v38 m54 -38v38 m54 -38v38" fill="none" stroke="#b5c4ba"/>
+  <g font-size="13" text-anchor="middle">
+    <text x="287" y="382" class="code">2000</text>
+    <text x="341" y="382" class="code">2001</text>
+    <text x="395" y="382" class="code">2002</text>
+    <text x="449" y="382" class="code">2003</text>
+    <text x="503" y="382" class="code blue" font-weight="700">2004</text>
+    <text x="557" y="382" class="code">2005</text>
+    <text x="611" y="382" class="code green" font-weight="700">2006</text>
+    <text x="665" y="382" class="code">2007</text>
+    <text x="719" y="382" class="code">2008</text>
+    <text x="773" y="382" class="code">2009</text>
+    <text x="827" y="382" class="code">2010</text>
+    <text x="881" y="382" class="code">2011</text>
+  </g>
+  <g fill="none" stroke="#225fa3" stroke-width="2">
+    <path d="M260 403 V411 H475 V403 M477 403 V411 H691 V403 M693 403 V411 H908 V403"/>
+  </g>
+  <g text-anchor="middle" font-size="15" font-weight="700">
+    <text x="368" y="432" class="code blue">p[0]</text>
+    <text x="584" y="432" class="code blue">p[1]</text>
+    <text x="800" y="432" class="code blue">p[2]</text>
+  </g>
+  <text x="908" y="460" text-anchor="end" class="note">每格代表 1 字节，格内数字为该字节的地址。</text>
+
+  <rect x="32" y="488" width="896" height="37" rx="10" fill="#e4f1ea"/>
+  <text x="50" y="512" font-size="15" font-weight="700" class="green">按下标 k 寻址</text>
+  <text x="188" y="512" class="code" font-size="15">addr(data[k]) = base + k × sizeof(ElemType)</text>
+  <text x="909" y="512" text-anchor="end" font-size="14">第 i 个元素取 k = i − 1</text>
+</svg>

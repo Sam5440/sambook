@@ -1,0 +1,512 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p050",
+  "title": "3-10 分组交换——原理：延迟保证（修订版）",
+  "source_sha256": "281b103dfd1a515dfdb071a5",
+  "block_count": 49,
+  "annotation_count": 21,
+  "level_counts": {
+    "2": 18,
+    "3": 0,
+    "4": 0,
+    "5": 3
+  },
+  "style_counts": {
+    "bold": 18,
+    "wavy": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3-10 分组交换——原理：延迟保证（修订版）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 14 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=50)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从端到端时延到每个队列的保证"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "分组交换网络中的排队状态随流量动态变化，通常难以直接控制。本讲接续速率保证的讨论，借助加权公平排队（WFQ）和流量约束，研究如何为端到端时延设定上界。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 3,
+      "preview": "端到端时延可以分解为路径上各链路的发送时延、传播时延和各路由器的排队时延之和。发送时延由分组长度除以链路发送速率得到，传播时延由链路长度除以信号传播速度得到。前"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "假设路径经过三个路由器，若已知各队列时延上界分别为 $q_1$、$q_2$ 和 $q_3$，就可以将它们与各链路的发送时延、传播时延相加，得到端到端时延上界。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "WFQ 为流所使用的队列提供服务速率保证。若输出链路速率为 $R$，队列 $i$ 的权重为 $w_i$，则其分配的速率可表示为"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "$$ r_i=\\frac{w_i}{\\sum_j w_j}R。 $$"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "在理想化的恒定速率服务模型中，队列容量为 $B$、服务速率为 $r_i$ 时，通过队列的时延上界可按 $B/r_i$ 估计。因此，选择队列容量和 WFQ 服务速"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:38",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "路由器先根据分组所属的流进行分组分类，将分组放入相应队列，再通过 WFQ 调度各队列，共享输出链路。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "01:38",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[到达的分组] --> C[分组分类]\n    C --> Q1[流 1 的队列<br/>容量 B₁]\n    C --> QN[流"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:38",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "控制队列时延还有一个前提。分组必须能够成功通过队列。如果分组到达过快，填满缓冲区并被丢弃，仅对已通过分组给出时延上界就不足以保证该流的端到端交付。因此还需要约束"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:38",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "累积到达、队列占用与流量约束"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:55",
+      "file": "blocks/b014.json",
+      "annotation_count": 2,
+      "preview": "考虑一个先进先出队列，用随时间变化的累积比特数描述其动态。$A(t)$ 表示截至时刻 $t$ 的累积到达量，$D(t)$ 表示截至该时刻的累积离开量。累积到达量"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:55",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "在累积到达和离开曲线上，可以读出两个量。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "02:55",
+      "file": "blocks/b016.json",
+      "annotation_count": 2,
+      "preview": "队列占用量 $Q(t)=A(t)-D(t)$，对应同一时刻两条曲线之间的垂直距离。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:55",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "要避免溢出，所需缓冲区容量必须容纳最大的队列占用量。若到达量与离开量的差超过容量 $B$，新到达的数据就可能被丢弃。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:30",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "设队列以速率 $r_1$ 服务。一个足以控制队列占用的条件是，对任意时刻 $t$ 和任意区间长度 $T\\geq 0$，到达量都满足"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:30",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "$$ A(t+T)-A(t)\\leq B+r_1T。 $$"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:30",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "直观地说，任意长度为 $T$ 的区间内，允许到达的流量由两部分组成。$r_1T$ 对应队列按服务速率排出的数据，$B$ 为额外的突发流量留出缓冲空间。这个限制必"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:30",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "通常使用 $\\sigma$ 和 $\\rho$ 表示这一约束，称为 **$\\sigma$–$\\rho$ 流量约束**。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:30",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "$$ A(t+T)-A(t)\\leq \\sigma+\\rho T，\\qquad t,T\\geq 0。 $$"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:30",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "其中，$\\sigma$ 限制突发量，$\\rho$ 限制长期平均到达速率。讲师用曲线解释这一关系。从累积到达曲线上的任意一点出发，都可以画出一条先留出 $\\sig"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "06:54",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "对于受 $\\sigma$–$\\rho$ 约束的流，如果队列具有至少为 $r_1$ 的服务速率，且 $r_1\\geq\\rho$，在理想模型下，最大队列占用量不超过"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "06:54",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "$$ d_{\\max}\\leq\\frac{\\sigma}{r_1}\\leq\\frac{B}{r_1} $$"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "06:54",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "给出。这样，流量约束、缓冲区容量和服务速率共同决定了可保证的时延。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "06:54",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "编者说明：这里采用讲解中的理想化速率服务模型。实际分组化的 WFQ 及链路发送还可能引入额外时延，进行严格工程保证时需要将其计入。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "06:54",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "用令牌桶约束流量，用 WFQ 预留服务"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "08:00",
+      "file": "blocks/b029.json",
+      "annotation_count": 2,
+      "preview": "前面的推导说明了流量满足 $\\sigma$–$\\rho$ 约束时可以得到什么保证。为了让发送流量实际满足这一约束，讲师引入了漏桶调节器。字幕中描述的具体机制是令"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "08:00",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "分组先到达调节器的缓冲区。令牌以速率 $\\rho$ 产生，桶最多存放 $\\sigma$ 个令牌。发送一个分组需要消耗与其长度相应的令牌，例如按比特计量时，每发送"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "08:00",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    P[待发送分组] --> Q[调节器缓冲区]\n    G[以速率 ρ 产生令牌] --> T[令牌桶<br/>容量 σ]\n    T "
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "08:00",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "由于令牌桶最多积累 $\\sigma$ 个令牌，流量能够突发发送的数量受到限制。令牌持续以 $\\rho$ 的速率补充，长期发送速率也因此受到限制。调节后的流量满足"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "09:29",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "端到端方案将源端调节与沿途服务保证结合起来。源端先约束流量，路径上的路由器根据流对分组分类，再将其放入具有相应 WFQ 服务速率和缓冲区容量的队列。各节点分别得"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "09:29",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "沿途参数需要预先设置。讲师提到资源预留协议（RSVP），它可用于建立所需的资源预留，其规范见 RFC 2205。源端和路径上的路由器需要获得有关流量约束及预留资"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "09:29",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "计算实例：5 毫秒端到端时延"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:41",
+      "file": "blocks/b036.json",
+      "annotation_count": 3,
+      "preview": "假设应用以 10 Mbps 发送 1,000 字节的分组，目标是端到端时延小于 5 毫秒。例子中的路径经过两个路由器。先计算链路发送和传播造成的固定时延，再把剩"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:41",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "分组长度为 $1,000\\times8=8,000$ 比特。按照讲师给出的链路速率，发送时延包括两条 1 Gbps 链路以及一条 100 Mbps 链路。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:41",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "$$ \\frac{8{,}000}{10^9}\\times2+\\frac{8{,}000}{10^8} =0.096\\text{ 毫秒}。 $$"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:41",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "路径总长度为 120 公里，假设信号传播速度为 $2\\times10^8$ 米/秒，则传播时延为"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:41",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "$$ \\frac{120{,}000}{2\\times10^8}=0.600\\text{ 毫秒}。 $$"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "10:41",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "时延组成 | 数值"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "12:28",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "讲师将剩余预算平均分给两个路由器，每个队列的时延预算为 2.152 毫秒。也可以采用其他分配方式，平均分配便于计算。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "12:28",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "若每个队列以 $r=10$ Mbps 的速率服务，按 $B/r$ 计算，与这一时延预算对应的缓冲区容量为"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "12:28",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "$$ B=10\\times10^6\\times2.152\\times10^{-3} =21{,}520\\text{ 比特}=2{,}690\\text{ 字节}。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "12:28",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "这个容量相当于约 2.69 个 1,000 字节分组的数据量。按照示例设置，两个路由器各为该流提供 10 Mbps 的 WFQ 服务，并分配相应缓冲区。将两个队"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "12:28",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "编者说明：要同时保证不溢出，需要流量的突发参数 $\\sigma$ 不超过所分配的缓冲区容量。上述数值恰好得到 5 毫秒上界。若要求严格小于 5 毫秒，还需为时延"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "12:28",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "实际部署中的协调成本"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "13:53",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "讲师指出，端到端时延保证在技术上可行，但实际网络很少完整部署这种机制。要使保证贯穿整条路径，端系统、沿途路由器以及涉及的网络运营商都需要协调，建立和维护相应的流"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "13:53",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "在许多网络中，采用过度配置，并为特殊流量设置优先级，通常已经能够满足需求。讲师仍强调研究 WFQ 和端到端时延保证的价值。这套推导展示了分组交换网络中到达流量、"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:52+08:00"
+}

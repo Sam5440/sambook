@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：森林转二叉树的根链与层序</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#64736b;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --amber:#b36b00;
+  --border:#dfe6df;
+  --stage:#f7faf8;
+  --soft:#e8f4ed;
+  --blue-soft:#eaf2fc;
+  --warm:#fff3d9;
+  --ghost:#96a69d;
+  --line:#b6c8be;
+  --node:#ffffff;
+  --button-text:#ffffff;
+  --shadow:0 3px 12px #193a2710;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17211d;
+  --ink:#e8f0eb;
+  --muted:#a6b8ae;
+  --accent:#75d4aa;
+  --blue:#89bfff;
+  --amber:#ffc365;
+  --border:#35483e;
+  --stage:#111c17;
+  --soft:#203e30;
+  --blue-soft:#1b334b;
+  --warm:#44351d;
+  --ghost:#73887c;
+  --line:#557064;
+  --node:#1e2d25;
+  --button-text:#10241b;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.36;cursor:default}
+.card{max-width:960px;margin:0 auto;padding:18px 20px 16px;border:1px solid var(--border);border-radius:17px;background:var(--bg)}
+.title-row,.progress-row,.legend,.controls,.status,.key,.btn{display:flex;align-items:center}
+.title-row{justify-content:space-between;gap:12px}
+h1{font-size:19px;line-height:1.45;letter-spacing:.1px;margin:0;font-weight:750}
+.badge{flex:none;border-radius:20px;background:var(--soft);color:var(--accent);padding:6px 12px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress-row{margin:12px 0 14px;gap:16px}
+.progress{display:flex;align-items:center;gap:5px;flex:1}
+.dot{position:relative;flex:1;height:20px;padding:0;border:0;background:transparent;border-radius:5px}
+.dot:before{content:"";display:block;height:5px;border-radius:6px;background:var(--border);transition:background .25s,transform .25s}
+.dot.done:before{background:var(--accent);opacity:.46}
+.dot.current:before{background:var(--accent);transform:scaleY(1.6)}
+.dot:hover:before{background:var(--blue)}
+.phase{font-size:12px;color:var(--accent);font-weight:650;white-space:nowrap}
+.stage{background:var(--stage);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.legend{padding:11px 15px;gap:17px;flex-wrap:wrap;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.key{gap:6px;white-space:nowrap}
+.key b{font-size:18px;line-height:1;font-weight:700}
+.left-key{color:var(--accent)}
+.right-key{color:var(--blue)}
+.focus-icon{width:13px;height:13px;border:2px solid var(--amber);background:var(--warm);border-radius:50%}
+.ghost-icon{width:13px;height:13px;border:1.5px dashed var(--ghost);border-radius:50%}
+.stage-heading{margin-left:auto;color:var(--muted);font-size:11px}
+.diagram{position:relative;width:100%;padding:0 8px}
+svg{width:100%;display:block;overflow:visible}
+#forest{height:clamp(218px,35vw,298px)}
+.row-band{fill:var(--bg);opacity:.5}
+.row-line{stroke:var(--border);stroke-width:1;stroke-dasharray:3 5}
+.level{font-size:13px;fill:var(--muted);font-weight:550;text-anchor:middle;dominant-baseline:central}
+.level.active{fill:var(--accent);font-weight:750}
+.edge{fill:none;stroke-width:2.4;stroke-linecap:round;transition:opacity .28s}
+.edge.left{stroke:var(--accent)}
+.edge.right{stroke:var(--blue)}
+.edge.old{opacity:.67}
+.edge.new{stroke-width:3.5;animation:draw .5s ease-out both}
+@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1;opacity:.1}to{stroke-dasharray:1;stroke-dashoffset:0;opacity:1}}
+.node circle{transition:fill .28s,stroke .28s,opacity .28s}
+.node .disc{fill:var(--node);stroke:var(--line);stroke-width:1.7}
+.node text{fill:var(--ink);font-size:18px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.node.pending .disc{fill:transparent;stroke:var(--ghost);stroke-dasharray:3 4;stroke-width:1.2;opacity:.57}
+.node.pending text{fill:var(--ghost);font-weight:500}
+.node.fresh .disc{fill:var(--soft);stroke:var(--accent);stroke-width:2.5}
+.node.fresh text{fill:var(--accent)}
+.node.source .disc{fill:var(--warm);stroke:var(--amber);stroke-width:2.6}
+.node.source text{fill:var(--amber)}
+.node.root-chain .disc{stroke:var(--blue);fill:var(--blue-soft);stroke-width:2.5}
+.node.root-chain text{fill:var(--blue)}
+.halo{stroke:var(--amber);stroke-width:1.5;fill:none;opacity:.33}
+.node.enter .disc{transform-box:fill-box;transform-origin:center;animation:pop .38s ease-out both}
+@keyframes pop{0%{transform:scale(.65);opacity:.3}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.pointer-label{font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round}
+.pointer-label.left{fill:var(--accent)}
+.pointer-label.right{fill:var(--blue)}
+.status{border-top:1px solid var(--border);padding:9px 14px;gap:10px;min-height:43px;font-size:12px;flex-wrap:wrap}
+.status-label{color:var(--muted);white-space:nowrap}
+.queue{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.queue-group{display:flex;align-items:center;gap:2px}
+.queue-node{display:inline-grid;place-items:center;min-width:19px;height:22px;border-radius:5px;color:var(--muted);font:600 13px ui-monospace,Consolas,monospace}
+.queue-node.visited{color:var(--accent);background:var(--soft)}
+.queue-node.current{color:var(--amber);background:var(--warm);box-shadow:inset 0 0 0 1px var(--amber)}
+.sep{color:var(--ghost);margin:0 2px}
+.explain{margin-top:12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--accent);padding:11px 14px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.explain-title{font-weight:750;font-size:13px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.explain p{margin:0;line-height:1.65;font-size:15px}
+.explain strong{color:var(--accent);font-weight:750}
+.explain .right-text{color:var(--blue)}
+.explain .focus-text{color:var(--amber)}
+.controls{gap:10px;margin-top:14px}
+.btn{justify-content:center;gap:7px;min-height:42px;padding:9px 17px;border-radius:9px;border:1px solid var(--border);background:var(--bg);font-weight:650;font-size:14px;transition:background .2s,transform .15s,border-color .2s;white-space:nowrap}
+.btn:not(:disabled):hover{background:var(--soft);border-color:var(--accent)}
+.btn:not(:disabled):active{transform:translateY(1px)}
+.btn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--button-text);min-width:113px;box-shadow:var(--shadow)}
+.btn.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.btn.reset{margin-left:auto;color:var(--muted)}
+.btn .solid{fill:currentColor;stroke:none}
+[hidden]{display:none!important}
+@media(max-width:640px){
+  .card{padding:14px 12px;border-radius:12px}
+  h1{font-size:16px}
+  .badge{font-size:12px;padding:5px 9px}
+  .progress-row{margin:8px 0 10px;gap:10px}
+  .legend{padding:9px 10px;gap:8px 13px;font-size:11px}
+  .stage-heading{display:none}
+  .diagram{padding:0 2px}
+  #forest{height:235px}
+  .status{padding:8px 10px;gap:5px}
+  .queue{gap:3px}
+  .queue-node{min-width:16px;height:20px;font-size:12px}
+  .sep{margin:0 1px}
+  .explain{padding:10px 12px;min-height:88px}
+  .explain p{font-size:14px}
+  .controls{gap:7px;margin-top:12px}
+  .btn{padding:9px 10px;gap:4px;flex:1;font-size:13px}
+  .btn.primary{min-width:0;flex:1.15}
+  .btn.reset{flex:.8}
+  .btn svg{width:14px;height:14px}
+}
+@media(max-width:400px){
+  .card{padding:12px 9px}
+  h1{font-size:15px}
+  .title-row{gap:5px}
+  .legend{gap:8px 10px}
+  .controls{gap:5px}
+  .btn{padding:8px 5px}
+  .btn:not(.primary) svg{display:none}
+  .queue-group{gap:1px}
+  .queue-node{min-width:15px}
+  .status-label{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="森林转二叉树交互演示">
+  <header>
+    <div class="title-row">
+      <h1>动态演示：森林转二叉树的根链与层序</h1>
+      <span class="badge" id="badge">步骤 1 / 9</span>
+    </div>
+    <div class="progress-row">
+      <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+      <span class="phase" id="phase">建立根链</span>
+    </div>
+  </header>
+  <section class="stage" aria-label="左孩子右兄弟表示法">
+    <div class="legend">
+      <span class="key left-key"><b>↓</b> 左指针 · 第一个孩子</span>
+      <span class="key right-key"><b>→</b> 右指针 · 下一个兄弟</span>
+      <span class="key"><i class="focus-icon"></i>当前处理</span>
+      <span class="key"><i class="ghost-icon"></i>待接入</span>
+      <span class="stage-heading">按原森林层次排列</span>
+    </div>
+    <div class="diagram">
+      <svg id="forest" viewBox="0 0 800 290" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">森林转换为左孩子右兄弟二叉树</title>
+        <desc id="svgDesc"></desc>
+        <defs>
+          <marker id="arrow-left" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--accent)"/></marker>
+          <marker id="arrow-right" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--blue)"/></marker>
+        </defs>
+        <g id="background"></g>
+        <g id="edges"></g>
+        <g id="nodes"></g>
+        <g id="labels"></g>
+      </svg>
+    </div>
+    <div class="status">
+      <span class="status-label">原森林层序</span>
+      <div class="queue" id="queue" aria-label="原森林的层序处理顺序"></div>
+    </div>
+  </section>
+  <section class="explain" aria-live="polite" aria-atomic="true">
+    <div class="explain-title" id="explainTitle"></div>
+    <p id="explainText"></p>
+  </section>
+  <footer class="controls" aria-label="动画控制">
+    <button type="button" class="btn" id="prev" aria-label="上一步">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>上一步
+    </button>
+    <button type="button" class="btn primary" id="play" aria-label="播放" aria-pressed="false">
+      <svg id="playIcon" viewBox="0 0 20 20" aria-hidden="true"><path class="solid" d="M5 3.5Q5 2 6.5 3L17 9.1Q18.5 10 17 10.9L6.5 17Q5 18 5 16.5Z"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 20 20" aria-hidden="true" hidden><path class="solid" d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button type="button" class="btn" id="next" aria-label="下一步">下一步<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg></button>
+    <button type="button" class="btn reset" id="reset" aria-label="重置">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.8 5.7M3 3v6h6"/></svg>重置
+    </button>
+  </footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ns = 'http://www.w3.org/2000/svg';
+  const steps = [
+    {
+      phase:'建立根链',title:'① 找到森林的三个根',focus:'',fresh:'ADG',level:0,
+      text:'先画出根 <strong>A、D、G</strong>，把它们看成同一个虚拟根的孩子，虚拟根不用画出来。'
+    },
+    {
+      phase:'建立根链',title:'② 根与根也是平级兄弟',focus:'',fresh:'ADG',level:0,
+      text:'用<strong class="right-text">右指针</strong>串起 <strong class="right-text">A → D → G</strong>，三个根是<strong class="focus-text">平级兄弟</strong>，A 成为二叉树的根。'
+    },
+    {
+      phase:'处理第 1 层',title:'③ 处理 A · 左孩子，右兄弟',focus:'A',fresh:'BC',level:0,
+      text:'把 B、C 串成<strong class="right-text">右链 B → C</strong>，再让 <strong>A 的左指针指向 B</strong>。'
+    },
+    {
+      phase:'处理第 1 层',title:'④ 处理 D · 只有一个孩子',focus:'D',fresh:'E',level:0,
+      text:'D 只有一个孩子 E，直接让 <strong>D 的左指针指向 E</strong>，不需要再串兄弟。'
+    },
+    {
+      phase:'处理第 1 层',title:'⑤ 处理 G · 接入三个孩子',focus:'G',fresh:'HIJ',level:0,
+      text:'先串好<strong class="right-text">右链 H → I → J</strong>，再让 <strong>G 的左指针指向 H</strong>。'
+    },
+    {
+      phase:'处理第 2 层',title:'⑥ 按层序处理 E',focus:'E',fresh:'F',level:1,
+      text:'B、C 没有孩子，依次跳过，轮到 E 时，让 <strong>E 的左指针指向 F</strong>。'
+    },
+    {
+      phase:'处理第 2 层',title:'⑦ 处理 H · 接入 K、L',focus:'H',fresh:'KL',level:1,
+      text:'把 K、L 串成<strong class="right-text">右链 K → L</strong>，再让 <strong>H 的左指针指向 K</strong>。'
+    },
+    {
+      phase:'处理第 2 层',title:'⑧ 处理 J · 接入 M、N、O',focus:'J',fresh:'MNO',level:1,
+      text:'跳过没有孩子的 I，串好<strong class="right-text">右链 M → N → O</strong>，再让 <strong>J 的左指针指向 M</strong>。'
+    },
+    {
+      phase:'转换完成',title:'⑨ 处理 M · 最后一个孩子',focus:'M',fresh:'P',level:2,
+      text:'跳过 F、K、L，让 <strong>M 的左指针指向 P</strong>。<strong>根链先串好，后面与树转二叉树完全相同。</strong>'
+    }
+  ];
+  const levels = ['ADG','BCEHIJ','FKLMNO','P'];
+  const order = levels.join('');
+  const positions = {
+    A:[0,0,0],D:[2,0,0],G:[3,0,0],
+    B:[0,1,2],C:[1,1,2],E:[2,1,3],H:[3,1,4],I:[4,1,4],J:[5,1,4],
+    F:[2,2,5],K:[3,2,6],L:[4,2,6],M:[5,2,7],N:[6,2,7],O:[7,2,7],
+    P:[5,3,8]
+  };
+  const connections = [
+    ['A','D','right',1],['D','G','right',1],
+    ['B','C','right',2],['A','B','left',2],
+    ['D','E','left',3],
+    ['H','I','right',4],['I','J','right',4],['G','H','left',4],
+    ['E','F','left',5],
+    ['K','L','right',6],['H','K','left',6],
+    ['M','N','right',7],['N','O','right',7],['J','M','left',7],
+    ['M','P','left',8]
+  ];
+  let index=0;
+  let timer=null;
+  let lastWidth=0;
+  const dots=[];
+  const queueNodes={};
+  const svg=$('forest');
+  function element(tag,attrs,parent,text){
+    const el=document.createElementNS(ns,tag);
+    Object.entries(attrs).forEach(([name,value])=>el.setAttribute(name,value));
+    if(text!==undefined)el.textContent=text;
+    if(parent)parent.appendChild(el);
+    return el;
+  }
+  steps.forEach((step,i)=>{
+    const dot=document.createElement('button');
+    dot.type='button';
+    dot.className='dot';
+    dot.title=step.title;
+    dot.setAttribute('aria-label','第 '+(i+1)+' 步，'+step.title.slice(2));
+    dot.addEventListener('click',()=>goTo(i));
+    $('progress').appendChild(dot);
+    dots.push(dot);
+  });
+  levels.forEach((group,i)=>{
+    if(i){
+      const sep=document.createElement('span');
+      sep.className='sep';
+      sep.textContent='→';
+      $('queue').appendChild(sep);
+    }
+    const row=document.createElement('span');
+    row.className='queue-group';
+    row.setAttribute('aria-label','第 '+(i+1)+' 层');
+    for(const name of group){
+      const span=document.createElement('span');
+      span.className='queue-node';
+      span.textContent=name;
+      queueNodes[name]=span;
+      row.appendChild(span);
+    }
+    $('queue').appendChild(row);
+  });
+  function draw(animate){
+    const state=steps[index];
+    const width=Math.max(270,Math.round(svg.getBoundingClientRect().width));
+    const height=Math.round(svg.getBoundingClientRect().height)||290;
+    lastWidth=width;
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    const compact=width<540;
+    const gutter=compact?34:62;
+    const gap=(width-gutter-8)/8;
+    const radius=Math.min(20,gap*.345,height/15);
+    const rowHeight=height/4;
+    const point=name=>{
+      const [column,row]=positions[name];
+      return {x:gutter+gap*(column+.5),y:rowHeight*(row+.5)};
+    };
+    ['background','edges','nodes','labels'].forEach(id=>$(id).replaceChildren());
+    for(let row=0;row<4;row++){
+      if(row%2===0){
+        element('rect',{x:0,y:row*rowHeight,width:width,height:rowHeight,rx:5,class:'row-band'},$('background'));
+      }
+      if(row>0)element('line',{x1:5,y1:row*rowHeight,x2:width-5,y2:row*rowHeight,class:'row-line'},$('background'));
+      const label=element('text',{x:gutter/2,y:(row+.5)*rowHeight,class:'level'+(row===state.level?' active':'')},$('background'),compact?(row+1)+'层':'第 '+(row+1)+' 层');
+      label.style.fontSize=compact?'11px':'13px';
+    }
+    const newEdges=connections.filter(e=>e[3]===index);
+    const hasRight=newEdges.some(e=>e[2]==='right');
+    connections.forEach(([from,to,type,step])=>{
+      if(step>index)return;
+      const a=point(from),b=point(to);
+      const dx=b.x-a.x,dy=b.y-a.y;
+      const distance=Math.hypot(dx,dy);
+      const ux=dx/distance,uy=dy/distance;
+      const x1=a.x+ux*(radius+1.5),y1=a.y+uy*(radius+1.5);
+      const x2=b.x-ux*(radius+2.5),y2=b.y-uy*(radius+2.5);
+      const active=step===index;
+      const path=element('path',{
+        d:`M ${x1} ${y1} L ${x2} ${y2}`,
+        class:'edge '+type+(active?(animate?' new':''):' old'),
+        pathLength:1,
+        'marker-end':'url(#arrow-'+type+')'
+      },$('edges'));
+      if(active&&animate){
+        const delay=type==='left'&&hasRight?.34:0;
+        path.style.animationDelay=delay+'s';
+      }
+      if(active){
+        const showLabel=type==='left'||(x2-x1>25);
+        if(showLabel){
+          const label=element('text',{
+            x:type==='left'?a.x+(compact?12:16):(a.x+b.x)/2,
+            y:type==='left'?(a.y+b.y)/2:a.y-12,
+            class:'pointer-label '+type
+          },$('labels'),type==='left'?'左':'右');
+          if(compact)label.style.fontSize='10px';
+        }
+      }
+    });
+    for(const name of order){
+      const p=point(name);
+      const born=positions[name][2];
+      let kind='';
+      if(born>index)kind='pending';
+      else if(state.focus===name)kind='source';
+      else if(index===1&&state.fresh.includes(name))kind='root-chain';
+      else if(state.fresh.includes(name))kind='fresh';
+      const group=element('g',{
+        transform:`translate(${p.x} ${p.y})`,
+        class:'node '+kind+(animate&&born===index?' enter':'')
+      },$('nodes'));
+      if(kind==='source')element('circle',{r:radius+4,class:'halo'},group);
+      element('circle',{r:radius,class:'disc'},group);
+      const text=element('text',{x:0,y:.5},group,name);
+      text.style.fontSize=Math.max(11,Math.min(18,radius*1.02))+'px';
+    }
+    if(index===1){
+      const start=point('A'),end=point('G');
+      const x=(start.x+end.x)/2;
+      const y=rowHeight*1.5;
+      const boxWidth=compact?90:128;
+      const boxHeight=compact?26:30;
+      const center=Math.min(width-boxWidth/2-5,Math.max(boxWidth/2+5,x));
+      const group=element('g',{'aria-hidden':'true'},$('labels'));
+      element('rect',{x:center-boxWidth/2,y:y-boxHeight/2,width:boxWidth,height:boxHeight,rx:boxHeight/2,fill:'var(--blue-soft)',stroke:'var(--blue)','stroke-opacity':.35},group);
+      const note=element('text',{x:center,y:y+.5,'text-anchor':'middle','dominant-baseline':'central',fill:'var(--blue)','font-weight':700,'font-size':compact?12:14},group,'平级兄弟');
+      note.style.letterSpacing='1px';
+    }
+    const visible=connections.filter(e=>e[3]<=index).map(([a,b,type])=>a+' 的'+(type==='left'?'左':'右')+'指针指向 '+b);
+    $('svgDesc').textContent='第 '+(index+1)+' 步。'+(visible.length?visible.join('，'):'三个根 A、D、G 尚未连接')+'。虚线圆表示待接入节点。';
+  }
+  function updateQueue(){
+    const state=steps[index];
+    const pointer=order.indexOf(state.focus);
+    for(const name of order){
+      const el=queueNodes[name];
+      const current=state.focus===name||(index<2&&'ADG'.includes(name));
+      const visited=index===8||index>=2&&order.indexOf(name)<pointer;
+      el.className='queue-node'+(current?' current':visited?' visited':'');
+    }
+  }
+  function render(animate=true){
+    const state=steps[index];
+    $('badge').textContent='步骤 '+(index+1)+' / '+steps.length;
+    $('phase').textContent=state.phase;
+    $('explainTitle').textContent=state.title;
+    $('explainText').innerHTML=state.text;
+    dots.forEach((dot,i)=>{
+      dot.className='dot'+(i===index?' current':i<index?' done':'');
+      if(i===index)dot.setAttribute('aria-current','step');
+      else dot.removeAttribute('aria-current');
+    });
+    $('prev').disabled=index===0;
+    $('next').disabled=index===steps.length-1;
+    updateQueue();
+    draw(animate);
+    syncPlay();
+    postHeight();
+  }
+  function syncPlay(){
+    const playing=timer!==null;
+    $('playText').textContent=playing?'暂停':index===steps.length-1?'重播':'播放';
+    $('play').setAttribute('aria-label',$('playText').textContent);
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('playIcon').toggleAttribute('hidden',playing);
+    $('pauseIcon').toggleAttribute('hidden',!playing);
+  }
+  function pause(){
+    if(timer!==null)window.clearInterval(timer);
+    timer=null;
+    syncPlay();
+  }
+  function goTo(target){
+    pause();
+    index=Math.max(0,Math.min(steps.length-1,target));
+    render();
+  }
+  function play(){
+    if(timer!==null){pause();return;}
+    if(index===steps.length-1){index=0;render();}
+    timer=window.setInterval(()=>{
+      if(index<steps.length-1)index++;
+      if(index===steps.length-1)pause();
+      render();
+    },1800);
+    syncPlay();
+  }
+  $('prev').addEventListener('click',()=>goTo(index-1));
+  $('next').addEventListener('click',()=>goTo(index+1));
+  $('play').addEventListener('click',play);
+  $('reset').addEventListener('click',()=>goTo(0));
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'){e.preventDefault();goTo(index-1);}
+    if(e.key==='ArrowRight'){e.preventDefault();goTo(index+1);}
+    if(e.key==='Home'){e.preventDefault();goTo(0);}
+    if(e.key==='End'){e.preventDefault();goTo(steps.length-1);}
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){
+      e.preventDefault();
+      if(!e.repeat)play();
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)pause();
+  });
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  window.addEventListener('resize',()=>{
+    window.requestAnimationFrame(()=>{
+      draw(false);
+      postHeight();
+    });
+  });
+  if('ResizeObserver' in window){
+    const observer=new ResizeObserver(()=>{
+      if(Math.abs(svg.getBoundingClientRect().width-lastWidth)>1)draw(false);
+      postHeight();
+    });
+    observer.observe(document.querySelector('.card'));
+  }
+  render();
+})();
+</script>
+</body>
+</html>

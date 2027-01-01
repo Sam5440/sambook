@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="兄弟不够借：三节点合并与逐层下溢。以五阶 B 树为例，删除 49 后，当前节点只剩 41。右兄弟的 60、68 已达数量下限。下拉父节点的分隔关键字 55，合并为含 41、55、60、68 的合法节点。若父节点也下溢且借不到关键字，则向上继续合并。若根变空，删除旧根，其唯一孩子成为新根。">
+  <title>兄弟不够借：三节点合并与逐层下溢</title>
+  <desc>从下半部的步骤 1 开始读。蓝色分隔关键字下移到两兄弟之间，步骤 2 将三部分按升序合并。沿右侧向上箭头检查父节点，最上方展示合并到根时的处理。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#53615b"/>
+    </marker>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#225fa3"/>
+    </marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#1f6f54"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .note { font-size:14px; fill:#53615b }
+      .label { font-size:16px; font-weight:650 }
+      .num { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:23px; font-weight:650; text-anchor:middle }
+      .blue { fill:#225fa3 }
+      .green { fill:#1f6f54 }
+      .red { fill:#a2183c }
+      .amber { fill:#884009 }
+      .line { fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:2 }
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">兄弟不够借：三节点合并与逐层下溢</text>
+  <text x="32" y="64" font-size="13" fill="#53615b">从步骤 1 开始读。以五阶 B 树为例，每个非根节点应有 2～4 个关键字。</text>
+
+  <rect x="32" y="83" width="896" height="84" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+  <text x="51" y="116" class="label">根层</text>
+  <text x="51" y="141" class="note">若合并后根变空</text>
+  <rect x="216" y="99" width="216" height="51" rx="8" fill="#fff4f5" stroke="#be123c" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="324" y="131" text-anchor="middle" class="label red">0 个关键字 · 删除根</text>
+  <path d="M433 125H517" class="line" stroke="#53615b" marker-end="url(#arrow)"/>
+  <rect x="526" y="99" width="253" height="51" rx="8" fill="#e4f1ea" stroke="#1f6f54"/>
+  <text x="652" y="131" text-anchor="middle" class="label green">唯一孩子（合并节点）成为新根</text>
+  <text x="799" y="131" class="note">树高减一</text>
+
+  <rect x="32" y="184" width="896" height="332" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="52" y="216" class="label">父节点</text>
+  <text x="52" y="239" class="note">合并前</text>
+  <rect x="174" y="199" width="188" height="48" rx="8" fill="#f3f6f4" stroke="#9aaea2"/>
+  <path d="M269 200H354Q361 200 361 207V239Q361 246 354 246H269Z" fill="#e3eefb"/>
+  <path d="M268 200V246" stroke="#9aaea2"/>
+  <text x="221" y="232" class="num">30</text>
+  <text x="315" y="232" class="num blue">55</text>
+
+  <path d="M268 247L144 326M361 247L516 326" class="line" stroke="#9aaea2"/>
+  <path d="M315 247V321" class="line" stroke="#225fa3" marker-end="url(#blueArrow)"/>
+  <rect x="328" y="279" width="140" height="29" rx="14" fill="#e3eefb"/>
+  <text x="398" y="299" text-anchor="middle" font-size="14" font-weight="650" class="blue">1　下拉分隔关键字</text>
+
+  <path d="M363 223H390" class="line" stroke="#53615b" marker-end="url(#arrow)"/>
+  <rect x="398" y="199" width="250" height="49" rx="8" fill="#fef3c7" stroke="#cca040"/>
+  <text x="523" y="220" text-anchor="middle" font-size="15" font-weight="650" class="amber">关键字数减一，可能下溢</text>
+  <text x="523" y="239" text-anchor="middle" font-size="13" class="amber">本例只剩 30，低于下限</text>
+  <path d="M648 223H687Q698 223 698 212V169" class="line" stroke="#53615b" marker-end="url(#arrow)"/>
+  <text x="722" y="212" class="label">向上检查</text>
+  <text x="722" y="237" class="note">若父节点下溢且兄弟也不够借，</text>
+  <text x="722" y="259" class="note">父节点与它的兄弟及</text>
+  <text x="722" y="281" class="note">上层分隔关键字继续合并。</text>
+
+  <rect x="66" y="326" width="156" height="48" rx="8" fill="#ffe4e6" stroke="#be123c" stroke-width="1.6"/>
+  <text x="144" y="358" class="num red">41</text>
+  <text x="144" y="397" text-anchor="middle" font-size="15" font-weight="650" class="red">当前节点 · 下溢</text>
+  <text x="144" y="418" text-anchor="middle" class="note">删除 49 后只剩 1 个</text>
+
+  <text x="250" y="357" text-anchor="middle" font-size="22" fill="#53615b">+</text>
+  <rect x="277" y="326" width="76" height="48" rx="8" fill="#e3eefb" stroke="#225fa3" stroke-width="1.6"/>
+  <text x="315" y="358" class="num blue">55</text>
+  <text x="386" y="357" text-anchor="middle" font-size="22" fill="#53615b">+</text>
+
+  <rect x="416" y="326" width="200" height="48" rx="8" fill="#fff0df" stroke="#b45309" stroke-width="1.6"/>
+  <path d="M516 327V373" stroke="#d5a16f"/>
+  <text x="466" y="358" class="num amber">60</text>
+  <text x="566" y="358" class="num amber">68</text>
+  <text x="516" y="397" text-anchor="middle" font-size="15" font-weight="650" class="amber">右兄弟 · 不够借</text>
+  <text x="516" y="418" text-anchor="middle" class="note">已有 2 个，恰好达到下限</text>
+
+  <path d="M315 375V437" class="line" stroke="#1f6f54" marker-end="url(#greenArrow)"/>
+  <text x="333" y="409" font-size="15" font-weight="650" class="green">2　合并</text>
+  <rect x="66" y="444" width="550" height="51" rx="9" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+  <path d="M204 445V494M341 445V494M479 445V494" stroke="#95b6a3"/>
+  <text x="135" y="478" class="num green">41</text>
+  <text x="272" y="478" class="num blue">55</text>
+  <text x="410" y="478" class="num green">60</text>
+  <text x="548" y="478" class="num green">68</text>
+  <text x="646" y="465" class="label green">关键字数恢复合法</text>
+  <text x="646" y="488" class="note">4 个关键字，按从小到大排列。</text>
+</svg>

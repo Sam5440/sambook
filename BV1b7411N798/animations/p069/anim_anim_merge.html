@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：重复子树的合并过程</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper:#fff; --stage:#f7f9f6; --ink:#1c2622; --muted:#52645a;
+  --accent:#1f6f54; --blue:#225fa3; --amber:#b36b00; --line:#dfe6df;
+  --edge:#829389; --green-bg:#e4f3ea; --blue-bg:#e8f1fc; --amber-bg:#fff1d7;
+}
+:root.dark {
+  color-scheme:dark;
+  --paper:#19231e; --stage:#141c18; --ink:#edf4ef; --muted:#b1c3b8;
+  --accent:#89d8b2; --blue:#94c5ff; --amber:#ffca74; --line:#394b40;
+  --edge:#91a398; --green-bg:#233e30; --blue-bg:#243749; --amber-bg:#45371f;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif }
+main { max-width:960px; margin:auto; border:1px solid var(--line); border-radius:15px; overflow:hidden }
+header,footer,.caption { padding:14px clamp(14px,3vw,28px) }
+header,footer,.status,.legend { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header { justify-content:space-between }
+small,.status,.legend { font-size:12px; color:var(--muted) }
+h1 { font-size:clamp(18px,3vw,24px); margin:2px 0 0; letter-spacing:.01em }
+#badge { padding:3px 9px; border:1px solid var(--line); border-radius:6px; font-weight:650 }
+#dots { display:flex; gap:4px }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--line) }
+.dot.done,.dot.current { background:var(--accent) }
+.dot.current { width:20px; border-radius:5px }
+.stage { border-block:1px solid var(--line); background:var(--stage) }
+.stagebar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 20px 0; font-size:13px; color:var(--muted) }
+.stagebar strong { color:var(--ink) }
+.viewport { overflow-x:auto }
+svg { display:block; width:100%; min-width:540px; height:auto; max-height:335px; margin:auto }
+.legend { min-height:29px; justify-content:center; padding:0 12px 6px }
+.key { display:inline-flex; align-items:center; gap:5px }
+.swatch { width:10px; height:10px; border:2px solid; border-radius:50% }
+.caption { min-height:64px; display:flex; align-items:center; border-bottom:1px solid var(--line) }
+.caption p { margin:0 }
+.caption b { color:var(--accent) }
+footer { gap:8px }
+button { font:inherit; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:7px 15px; cursor:pointer }
+button:hover:enabled { border-color:var(--accent) }
+button:focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+button:disabled { opacity:.42; cursor:default }
+#play { background:var(--green-bg); border-color:var(--accent); color:var(--accent); min-width:90px }
+#reset { margin-left:auto }
+.node circle { stroke-width:2; transition:fill .3s,stroke .3s }
+.node text { fill:var(--ink); text-anchor:middle; dominant-baseline:central; font:600 21px Georgia,serif }
+.node .degree { font:700 10px system-ui,sans-serif; fill:var(--paper) }
+.edge { fill:none; stroke-linecap:round }
+@media(max-width:480px) { button { padding:7px 10px } #play { min-width:72px } header { gap:6px } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>数据结构　/　6.4.3　有向无环图描述表达式</small><h1>动态演示：重复子树的合并过程</h1></div>
+  <div class="status"><span id="badge"></span><span id="dots" aria-hidden="true"></span></div>
+</header>
+<section class="stage" aria-label="表达式结构">
+  <div class="stagebar"><strong id="phase"></strong><span id="count"></span></div>
+  <div class="viewport" tabindex="0" aria-label="表达式图，窄屏可横向滚动">
+    <svg id="graph" viewBox="0 0 800 318" role="img" aria-labelledby="diagramTitle diagramDesc">
+      <title id="diagramTitle">表达式树与共享子树</title><desc id="diagramDesc"></desc>
+      <defs id="markers"></defs><g id="edges"></g><g id="nodes"></g>
+    </svg>
+  </div>
+  <div id="legend" class="legend"></div>
+</section>
+<div class="caption" aria-live="polite"><p id="explain"></p></div>
+<footer>
+  <button id="prev" type="button">上一步</button>
+  <button id="play" type="button">▶ 播放</button>
+  <button id="next" type="button">下一步</button>
+  <button id="reset" type="button">重置</button>
+</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ns = 'http://www.w3.org/2000/svg';
+function element(tag,attrs,parent) {
+  const el=document.createElementNS(ns,tag);
+  for(const [name,value] of Object.entries(attrs)) el.setAttribute(name,value);
+  parent.appendChild(el);
+  return el;
+}
+const colors={normal:'var(--edge)',gold:'var(--amber)',blue:'var(--blue)',green:'var(--accent)'};
+const fills={normal:'var(--paper)',gold:'var(--amber-bg)',blue:'var(--blue-bg)',green:'var(--green-bg)'};
+for(const [key,color] of Object.entries(colors)) {
+  const marker=element('marker',{id:'tip-'+key,viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:7,markerHeight:7,orient:'auto',markerUnits:'userSpaceOnUse'},$('markers'));
+  element('path',{d:'M0 0 L8 4 L0 8 Z',fill:color},marker);
+}
+// 每个条目表示原树中的一次出现，左右孩子按表达式顺序排列。
+const tree={
+  root:['×',458,23,'sum','prodR'],
+  sum:['+',325,76,'left','prodL'],
+  left:['×',170,129,'ab','inner'],
+  ab:['+',88,182,'a','b1'], a:['a',48,235], b1:['b',126,235],
+  inner:['×',253,182,'b2','cd1'], b2:['b',211,235],
+  cd1:['+',291,235,'c1','d1'], c1:['c',254,292], d1:['d',328,292],
+  prodL:['×',445,129,'cd2','e2'], cd2:['+',409,182,'c2','d2'],
+  c2:['c',375,235], d2:['d',445,235], e2:['e',501,182],
+  prodR:['×',641,76,'cd3','e3'], cd3:['+',617,129,'c3','d3'],
+  c3:['c',581,182], d3:['d',653,182], e3:['e',721,129]
+};
+const leftCopy=['prodL','cd2','c2','d2','e2'];
+const rightCopy=['prodR','cd3','c3','d3','e3'];
+const names=['找到相同的乘法子树','共享乘法结果','共享加法结果','共享叶子 b','读取最终 DAG 的入度'];
+const captions=[
+  '两棵高亮子树都先算 <b>c + d</b>，再乘以 <b>e</b>，计算结果相同。',
+  '根乘号与左子树的加号共享 <b>(c + d) × e</b>，仅叶子就节省 3 个结点，连同两个运算符共省 <b>5 个</b>。',
+  '原树的三处 <b>c + d</b> 已随上一步合并为两份，现在让两个乘号共享同一个加法结点。',
+  '<b>a + b</b> 和 <b>b × (c + d)</b> 都要读 b，让它们的箭头指向同一个叶子。',
+  '沿箭头从运算符走向操作数，始终回不到出发点：<b>结点可多前驱，但无环路</b>。'
+];
+const compact={
+  root:[447,24],sum:[305,77],left:[226,130],prodL:[550,130],
+  ab:[139,183],inner:[322,183],a:[86,245],b1:[224,245],
+  cd2:[441,245],e2:[606,202],c2:[398,296],d2:[484,296]
+};
+let step=0, playing=false, playTimer, mergeTimer;
+function draw(merged=true) {
+  const links={};
+  if(step>=1) links.prodR='prodL';
+  if(step>2 || (step===2 && merged)) links.cd1='cd2';
+  if(step>3 || (step===3 && merged)) links.b2='b1';
+  const visible=new Set(), edges=[], indegree={root:0};
+  function visit(id) {
+    if(visible.has(id)) return;
+    visible.add(id);
+    for(const child of tree[id].slice(3)) {
+      const target=links[child] || child;
+      edges.push([id,target]);
+      indegree[target]=(indegree[target] || 0)+1;
+      visit(target);
+    }
+  }
+  visit('root');
+  function pos(id) {
+    if(step===4) return compact[id];
+    return tree[id].slice(1,3);
+  }
+  function tone(id) {
+    if(step===0 && [...leftCopy,...rightCopy].includes(id)) return 'gold';
+    if(step===1 && id==='prodL') return 'blue';
+    if(step===2 && ['cd1','cd2'].includes(id)) return 'green';
+    if(step===3 && ['b1','b2'].includes(id)) return 'blue';
+    if(step===4) return ['gold','green','blue'][indegree[id]];
+    return 'normal';
+  }
+  $('edges').replaceChildren();
+  $('nodes').replaceChildren();
+  for(const [source,target] of edges) {
+    const [x,y]=pos(source), [tx,ty]=pos(target);
+    const length=Math.hypot(tx-x,ty-y), dx=(tx-x)/length, dy=(ty-y)/length;
+    let color='normal';
+    if(step===0 && tone(source)==='gold') color='gold';
+    if(step>0 && step<4 && tone(target)!=='normal') color=tone(target);
+    const path=element('path',{
+      class:'edge',d:`M${x+dx*17},${y+dy*17} L${tx-dx*19},${ty-dy*19}`,
+      stroke:colors[color],'stroke-width':color==='normal'?1.5:3,
+      'marker-end':`url(#tip-${color})`
+    },$('edges'));
+    if(color!=='normal' && step && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      path.animate([{opacity:.35},{opacity:1}],{duration:330});
+    }
+  }
+  for(const id of visible) {
+    const [x,y]=pos(id), color=tone(id);
+    const group=element('g',{class:'node',transform:`translate(${x} ${y})`},$('nodes'));
+    element('title',{},group).textContent=`${tree[id][0]}，入度 ${indegree[id]}`;
+    element('circle',{r:16,fill:fills[color],stroke:colors[color]},group);
+    element('text',{y:-1},group).textContent=tree[id][0];
+    if(step===4) {
+      element('circle',{cx:13,cy:-12,r:8,fill:colors[color],stroke:'var(--paper)'},group);
+      element('text',{x:13,y:-12,class:'degree'},group).textContent=indegree[id];
+    }
+  }
+  $('count').textContent=`${visible.size} 个结点`;
+  const keys=[
+    [['gold','两份 (c + d) × e']],
+    [['blue','两条箭头共用一份乘积']],
+    [['green',merged?'一份 c + d，两个前驱':'原树三处 c + d，现存两份']],
+    [['blue',merged?'一份 b，两个前驱':'两个相同的 b 叶子']],
+    [['gold','入度 0'],['green','入度 1'],['blue','入度 2']]
+  ];
+  $('legend').innerHTML=keys[step].map(([color,text])=>`<span class="key"><i class="swatch" style="border-color:${colors[color]};background:${fills[color]}"></i>${text}</span>`).join('');
+}
+function show(index) {
+  clearTimeout(mergeTimer);
+  step=index;
+  $('badge').textContent=`步骤 ${step+1} / 5`;
+  $('dots').innerHTML=names.map((_,i)=>`<i class="dot ${i===step?'current':i<step?'done':''}"></i>`).join('');
+  $('phase').textContent=names[step];
+  $('explain').innerHTML=captions[step];
+  $('diagramDesc').textContent=$('explain').textContent;
+  $('prev').disabled=step===0;
+  $('next').disabled=step===4;
+  const preview=step===2 || step===3;
+  draw(!preview);
+  if(preview) mergeTimer=setTimeout(()=>{draw();postHeight()},800);
+  postHeight();
+}
+function pause() {
+  playing=false;
+  clearInterval(playTimer);
+  $('play').textContent='▶ 播放';
+}
+$('prev').onclick=()=>{pause();show(Math.max(0,step-1))};
+$('next').onclick=()=>{pause();show(Math.min(4,step+1))};
+$('reset').onclick=()=>{pause();show(0)};
+$('play').onclick=()=>{
+  if(playing) {pause();return}
+  if(step===4) show(0);
+  playing=true;
+  $('play').textContent='Ⅱ 暂停';
+  playTimer=setInterval(()=>{
+    show(step+1);
+    if(step===4) pause();
+  },1800);
+};
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+show(0);
+</script>
+</body>
+</html>

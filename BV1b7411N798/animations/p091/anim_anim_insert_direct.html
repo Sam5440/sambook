@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动画演示插入排序逐元素插入过程</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #617269;
+      --accent: #1f6f54;
+      --accent-soft: #edf5f0;
+      --blue: #225fa3;
+      --blue-soft: #edf3fa;
+      --warning: #b36b00;
+      --warning-soft: #fff4df;
+      --border: #dfe6df;
+      --surface: #f7f9f7;
+      --node: #ffffff;
+      --shadow: 0 8px 28px rgba(28, 38, 34, .045);
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #151d19;
+      --text: #e6eee8;
+      --muted: #a4b5a9;
+      --accent: #77cba4;
+      --accent-soft: #213b2d;
+      --blue: #8bbbf0;
+      --blue-soft: #22364c;
+      --warning: #efb65f;
+      --warning-soft: #42331e;
+      --border: #36463b;
+      --surface: #1b251f;
+      --node: #202c24;
+      --shadow: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Atkinson Hyperlegible Next", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      max-width: 900px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .header { padding: 20px 24px 14px; }
+
+    .course {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.8vw, 23px);
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: -.4px;
+    }
+
+    .step-badge {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .dots { display: flex; gap: 3px; }
+
+    .dot {
+      display: grid;
+      width: 25px;
+      height: 27px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background .2s, transform .2s;
+    }
+
+    .dot.done::after { background: var(--accent); opacity: .45; }
+    .dot[aria-current="step"]::after {
+      background: var(--accent);
+      transform: scale(1.4);
+      opacity: 1;
+    }
+
+    .condition {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .condition code {
+      color: var(--text);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+
+    .visual {
+      margin: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px 18px;
+      padding: 12px 16px 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--accent);
+      border-radius: 3px;
+      background: var(--accent-soft);
+    }
+
+    .swatch.current { background: var(--accent); }
+    .swatch.move { border-color: var(--warning); background: var(--warning-soft); }
+    .swatch.hole { border-style: dashed; background: transparent; }
+
+    .stage-scroll { overflow-x: auto; }
+
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 560px;
+      height: auto;
+      font-family: inherit;
+    }
+
+    .stage-label { fill: var(--text); font-size: 15px; font-weight: 650; }
+    .stage-status { fill: var(--muted); font-size: 13px; }
+    .index { fill: var(--muted); font-size: 12px; }
+    .slot {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .sorted-band { fill: var(--accent-soft); }
+    .sorted-line { stroke: var(--accent); stroke-width: 2; fill: none; }
+    .sorted-label { fill: var(--accent); font-size: 13px; font-weight: 650; }
+
+    .tile rect {
+      fill: var(--node);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      transition: fill .18s, stroke .18s;
+    }
+
+    .tile .value {
+      fill: var(--text);
+      font-size: 26px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .tile .origin {
+      fill: var(--muted);
+      font-size: 10px;
+      text-anchor: middle;
+    }
+
+    .tile.sorted rect { fill: var(--accent-soft); stroke: var(--accent); }
+    .tile.moved rect { fill: var(--warning-soft); stroke: var(--warning); stroke-width: 2; }
+    .tile.moved .value { fill: var(--warning); }
+    .tile.equal rect { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 2.5; }
+    .tile.equal .value, .tile.equal .origin { fill: var(--blue); }
+    .tile.current rect { fill: var(--accent); stroke: var(--accent); stroke-width: 2; }
+    .tile.current .value, .tile.current .origin { fill: var(--bg); }
+
+    .gap rect {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+    }
+
+    .gap text {
+      fill: var(--accent);
+      text-anchor: middle;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .shift-arrow {
+      fill: none;
+      stroke: var(--warning);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .pass-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 37px;
+      padding: 0 16px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .expansion {
+      color: var(--accent);
+      font-weight: 700;
+      transition: opacity .2s;
+    }
+
+    .expansion.waiting { opacity: .45; }
+
+    .explanation {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 81px;
+      margin: 14px 20px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: var(--accent-soft);
+    }
+
+    .explanation p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .explanation strong { color: var(--accent); }
+    .explanation .shift-text { color: var(--warning); font-weight: 700; }
+    .explanation .equal-text { color: var(--blue); font-weight: 700; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 20px 18px;
+    }
+
+    .control {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 15px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background .18s, border-color .18s;
+    }
+
+    .control:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); }
+    .control:disabled { opacity: .35; cursor: default; }
+
+    .control.primary {
+      min-width: 108px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+
+    .control.primary:hover { background: var(--accent); filter: brightness(.94); }
+    .control.reset { margin-left: auto; color: var(--muted); }
+    .icon { width: 15px; text-align: center; font-size: 13px; line-height: 1; }
+
+    button:focus-visible, .stage-scroll:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 580px) {
+      body { padding: 8px; }
+      .header { padding: 16px 15px 11px; }
+      .title-row { align-items: flex-start; gap: 8px; }
+      .step-badge { font-size: 11px; padding: 5px 7px; margin-top: 3px; }
+      .progress-row { flex-wrap: wrap; gap: 2px 10px; }
+      .condition { font-size: 11px; }
+      .visual { margin: 0 9px; }
+      .legend { padding-left: 12px; gap: 8px 12px; }
+      .explanation { margin: 12px 14px; padding: 10px 12px; min-height: 95px; }
+      .explanation p { font-size: 13px; }
+      .controls { gap: 6px; padding: 0 14px 15px; }
+      .control { flex: 1; padding: 9px 7px; font-size: 12px; gap: 4px; }
+      .control.primary { min-width: 0; flex: 1.15; }
+      .control.reset { margin-left: 0; }
+      .pass-footer { padding-left: 12px; padding-right: 12px; font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="title">
+    <header class="header">
+      <p class="course">王道计算机考研 · 数据结构 / 8.2.1 + 8.2.2 插入排序</p>
+      <div class="title-row">
+        <h1 id="title">插入排序逐元素插入过程</h1>
+        <span class="step-badge" id="stepBadge">步骤 1 / 7</span>
+      </div>
+      <div class="progress-row">
+        <nav class="dots" id="dots" aria-label="选择插入轮次"></nav>
+        <span class="condition">右移条件 <code>A[j] &gt; 当前值</code></span>
+      </div>
+    </header>
+
+    <section class="visual" aria-label="直接插入排序演示">
+      <div class="legend" aria-label="颜色含义">
+        <span><i class="swatch current" aria-hidden="true"></i>当前元素</span>
+        <span><i class="swatch move" aria-hidden="true"></i>右移元素</span>
+        <span><i class="swatch hole" aria-hidden="true"></i>插入空位</span>
+        <span><i class="swatch" aria-hidden="true"></i>有序区</span>
+      </div>
+      <div class="stage-scroll" tabindex="0" role="region" aria-label="数组动画，小屏可左右滑动">
+        <svg id="stage" viewBox="0 0 800 280" role="img" aria-labelledby="stageTitle stageDescription">
+          <title id="stageTitle">直接插入排序，第 1 轮</title>
+          <desc id="stageDescription">初始数组为 49、38、65、97、76、13、27、49。点击播放查看逐元素插入。</desc>
+          <text id="keyLabel" class="stage-label" x="32" y="30">i = 1 · 当前 38</text>
+          <text id="phaseLabel" class="stage-status" x="768" y="30" text-anchor="end">点击播放，取出当前元素</text>
+          <rect id="sortedBand" class="sorted-band" x="24" y="144" width="92" height="86" rx="10"></rect>
+          <g id="slots"></g>
+          <g id="arrows" aria-hidden="true"></g>
+          <g id="gap" class="gap" visibility="hidden" aria-hidden="true">
+            <rect x="-4" y="-4" width="84" height="72" rx="11"></rect>
+            <text x="38" y="37">空位</text>
+          </g>
+          <g id="tiles"></g>
+          <g id="indices"></g>
+          <path id="sortedLine" class="sorted-line" d="M32 249 v5 h76 v-5"></path>
+          <text id="sortedLabel" class="sorted-label" x="32" y="275">有序区 · 1 个</text>
+        </svg>
+      </div>
+      <div class="pass-footer">
+        <span id="passSummary">本轮有序区 1 → 2 个</span>
+        <span class="expansion waiting" id="expansion">有序区扩张一格</span>
+      </div>
+    </section>
+
+    <section class="explanation" aria-label="本轮解说">
+      <p id="explanation" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <footer class="controls" aria-label="动画控制">
+      <button class="control" id="previous" type="button" disabled>
+        <span class="icon" aria-hidden="true">←</span>上一步
+      </button>
+      <button class="control primary" id="play" type="button" aria-label="播放动画">
+        <span class="icon" id="playIcon" aria-hidden="true">▶</span>
+        <span id="playText">播放</span>
+      </button>
+      <button class="control" id="next" type="button">
+        下一步<span class="icon" aria-hidden="true">→</span>
+      </button>
+      <button class="control reset" id="reset" type="button">
+        <span class="icon" aria-hidden="true">↺</span>重置
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const initialValues = [49, 38, 65, 97, 76, 13, 27, 49];
+    const explanations = [
+      '取出 <strong>38</strong>，<span class="shift-text">49 &gt; 38，右移一格</span>，把 38 插入首位，有序区扩张一格。',
+      '取出 <strong>65</strong>，它不小于前面的 49，直接放回原位，有序区扩张一格。',
+      '取出 <strong>97</strong>，它不小于前面的 65，直接放回原位，有序区扩张一格。',
+      '取出 <strong>76</strong>，<span class="shift-text">97 右移一格</span>，把 76 插入 65 后，有序区扩张一格。',
+      '取出 <strong>13</strong>，<span class="shift-text">97、76、65、49、38 依次右移</span>，把 13 插入首位，有序区扩张一格。',
+      '取出 <strong>27</strong>，<span class="shift-text">97、76、65、49、38 依次右移</span>，把 27 插入 13 后，有序区扩张一格。',
+      '取出后出现的 <strong>49</strong>，<span class="shift-text">97、76、65 依次右移</span>，<span class="equal-text">遇到相等的 49 停止，插在它后面</span>，有序区扩张一格。'
+    ];
+
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const left = 32;
+    const spacing = 94;
+    const baseY = 154;
+    const liftedY = 62;
+    const passDuration = 1800;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const ui = {
+      badge: document.getElementById("stepBadge"),
+      dots: document.getElementById("dots"),
+      key: document.getElementById("keyLabel"),
+      phase: document.getElementById("phaseLabel"),
+      gap: document.getElementById("gap"),
+      band: document.getElementById("sortedBand"),
+      line: document.getElementById("sortedLine"),
+      sortedLabel: document.getElementById("sortedLabel"),
+      summary: document.getElementById("passSummary"),
+      expansion: document.getElementById("expansion"),
+      explanation: document.getElementById("explanation"),
+      previous: document.getElementById("previous"),
+      next: document.getElementById("next"),
+      play: document.getElementById("play"),
+      playText: document.getElementById("playText"),
+      playIcon: document.getElementById("playIcon"),
+      title: document.getElementById("stageTitle"),
+      description: document.getElementById("stageDescription")
+    };
+
+    function svgElement(name, attributes, text) {
+      const element = document.createElementNS(svgNamespace, name);
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+      });
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    // 保存元素的原始身份，让两个 49 的先后关系始终可见。
+    const passes = [];
+    let orderedIds = initialValues.map((value, index) => index);
+
+    for (let i = 1; i < initialValues.length; i++) {
+      const before = orderedIds.slice();
+      const keyId = before[i];
+      const moves = [];
+      let target = i;
+
+      while (target > 0 && initialValues[before[target - 1]] > initialValues[keyId]) {
+        moves.push({ id: before[target - 1], from: target - 1 });
+        target--;
+      }
+
+      orderedIds = before.slice();
+      orderedIds.splice(i, 1);
+      orderedIds.splice(target, 0, keyId);
+
+      passes.push({
+        i,
+        before,
+        after: orderedIds.slice(),
+        keyId,
+        value: initialValues[keyId],
+        target,
+        moves
+      });
+    }
+
+    const slots = document.getElementById("slots");
+    const indices = document.getElementById("indices");
+    const tilesGroup = document.getElementById("tiles");
+    const arrowsGroup = document.getElementById("arrows");
+    const tiles = [];
+    const arrows = [];
+    const dotButtons = [];
+
+    initialValues.forEach((value, id) => {
+      slots.appendChild(svgElement("rect", {
+        x: left + id * spacing,
+        y: baseY,
+        width: 76,
+        height: 64,
+        rx: 8,
+        class: "slot"
+      }));
+
+      indices.appendChild(svgElement("text", {
+        x: left + id * spacing + 38,
+        y: 240,
+        "text-anchor": "middle",
+        class: "index"
+      }, "[" + id + "]"));
+
+      const tile = svgElement("g", { class: "tile" });
+      tile.appendChild(svgElement("rect", {
+        width: 76,
+        height: 64,
+        rx: 8
+      }));
+
+      tile.appendChild(svgElement("text", {
+        x: 38,
+        y: value === 49 ? 32 : 41,
+        class: "value"
+      }, String(value)));
+
+      if (value === 49) {
+        tile.appendChild(svgElement("text", {
+          x: 38,
+          y: 51,
+          class: "origin"
+        }, id === 0 ? "先出现" : "后出现"));
+      }
+
+      tilesGroup.appendChild(tile);
+      tiles.push(tile);
+    });
+
+    for (let index = 0; index < 7; index++) {
+      const arrow = svgElement("path", { class: "shift-arrow", visibility: "hidden" });
+      arrowsGroup.appendChild(arrow);
+      arrows.push(arrow);
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "dot";
+      button.setAttribute("aria-label", "第 " + (index + 1) + " 轮，插入 " + passes[index].value);
+      button.title = "第 " + (index + 1) + " 轮 · 插入 " + passes[index].value;
+      button.addEventListener("click", () => selectPass(index, true));
+      ui.dots.appendChild(button);
+      dotButtons.push(button);
+    }
+
+    let passIndex = 0;
+    let elapsed = 0;
+    let running = false;
+    let autoAdvance = false;
+    let animationFrame = 0;
+    let lastTimestamp = null;
+
+    function ease(time, start, duration) {
+      const progress = Math.max(0, Math.min(1, (time - start) / duration));
+      return progress * progress * (3 - 2 * progress);
+    }
+
+    function setText(element, text) {
+      if (element.textContent !== text) element.textContent = text;
+    }
+
+    function updateControls() {
+      ui.previous.disabled = passIndex === 0;
+      ui.next.disabled = passIndex === passes.length - 1;
+      ui.playText.textContent = running ? "暂停" : "播放";
+      ui.playIcon.textContent = running ? "Ⅱ" : "▶";
+      ui.play.setAttribute("aria-label", running ? "暂停动画" : "播放动画");
+    }
+
+    function draw(time) {
+      const pass = passes[passIndex];
+      const complete = time >= 1620;
+      const extracted = time >= 180;
+      const inserted = time >= 1440;
+      let holeIndex = pass.i;
+
+      pass.moves.forEach((move, index) => {
+        if (time >= 380 + index * 130 + 140) holeIndex = move.from;
+      });
+      if (time >= 1080) holeIndex = pass.target;
+
+      ui.gap.setAttribute("transform", "translate(" + (left + holeIndex * spacing) + " " + baseY + ")");
+      ui.gap.setAttribute("visibility", extracted && !inserted ? "visible" : "hidden");
+
+      pass.before.forEach((id, originalPosition) => {
+        let x = left + originalPosition * spacing;
+        let y = baseY;
+        const moveIndex = pass.moves.findIndex(move => move.id === id);
+        const isCurrent = id === pass.keyId;
+        const hasMoved = moveIndex !== -1 && time >= 380 + moveIndex * 130;
+
+        if (moveIndex !== -1) {
+          x += spacing * ease(time, 380 + moveIndex * 130, 140);
+        }
+
+        if (isCurrent) {
+          y -= (baseY - liftedY) * ease(time, 180, 170);
+          x += (pass.target - pass.i) * spacing * ease(time, 1080, 180);
+          y += (baseY - liftedY) * ease(time, 1260, 180);
+        }
+
+        const isEqualStop = passIndex === 6 && id === 0 && time >= 900;
+        const tile = tiles[id];
+        tile.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")");
+        tile.classList.toggle("sorted", originalPosition < pass.i || complete);
+        tile.classList.toggle("moved", hasMoved);
+        tile.classList.toggle("equal", isEqualStop);
+        tile.classList.toggle("current", isCurrent);
+      });
+
+      // 当前元素最后绘制，横穿上方暂存区时始终清晰可见。
+      const currentTile = tiles[pass.keyId];
+      if (tilesGroup.lastElementChild !== currentTile) tilesGroup.appendChild(currentTile);
+
+      arrows.forEach((arrow, index) => {
+        const move = pass.moves[index];
+        const visible = move && time >= 380 + index * 130;
+        arrow.setAttribute("visibility", visible ? "visible" : "hidden");
+
+        if (move) {
+          const x = left + move.from * spacing + 38;
+          const end = x + spacing;
+          arrow.setAttribute("d",
+            "M" + x + " 143 Q" + (x + spacing / 2) + " 117 " + end + " 143 " +
+            "M" + (end - 9) + " 134 L" + end + " 143 L" + (end - 12) + " 144"
+          );
+        }
+      });
+
+      const sortedCount = pass.i + ease(time, 1440, 180);
+      const sortedWidth = (sortedCount - 1) * spacing + 76;
+      ui.band.setAttribute("width", sortedWidth + 16);
+      ui.line.setAttribute("d", "M32 249 v5 h" + sortedWidth.toFixed(2) + " v-5");
+      setText(ui.sortedLabel, "有序区 · " + (complete ? pass.i + 1 : pass.i) + " 个");
+      ui.expansion.classList.toggle("waiting", !complete);
+
+      let phase = "点击播放，取出当前元素";
+
+      if (time > 0 && time < 180) {
+        phase = "定位当前元素";
+      } else if (time >= 180 && time < 380) {
+        phase = "暂存 " + pass.value + "，留出空位";
+      } else if (time >= 380 && time < 1080) {
+        const moveIndex = Math.floor((time - 380) / 130);
+        if (moveIndex < pass.moves.length) {
+          const value = initialValues[pass.moves[moveIndex].id];
+          phase = value + " > " + pass.value + "，右移一格";
+        } else if (passIndex === 6) {
+          phase = "遇到相等的 49，停止右移";
+        } else if (pass.moves.length === 0) {
+          phase = initialValues[pass.before[pass.i - 1]] + " ≤ " + pass.value + "，无需右移";
+        } else if (pass.target === 0) {
+          phase = "已经到达首位";
+        } else {
+          phase = initialValues[pass.before[pass.target - 1]] + " ≤ " + pass.value + "，停止右移";
+        }
+      } else if (time >= 1080 && time < 1440) {
+        phase = pass.target === pass.i ? "放回原位" : "将 " + pass.value + " 放入空位";
+      } else if (time >= 1440) {
+        phase = complete
+          ? (passIndex === 6 ? "排序完成 · 两个 49 保持原先顺序" : "本轮完成")
+          : "有序区扩张一格";
+      }
+
+      setText(ui.phase, phase);
+    }
+
+    function stopClock() {
+      running = false;
+      cancelAnimationFrame(animationFrame);
+      lastTimestamp = null;
+      updateControls();
+    }
+
+    function startClock() {
+      running = true;
+      lastTimestamp = null;
+      updateControls();
+      animationFrame = requestAnimationFrame(tick);
+    }
+
+    function selectPass(index, animate) {
+      stopClock();
+      autoAdvance = false;
+      passIndex = index;
+      elapsed = 0;
+
+      const pass = passes[index];
+      ui.badge.textContent = "步骤 " + (index + 1) + " / 7";
+      ui.key.textContent = "i = " + pass.i + " · 当前 " + pass.value;
+      ui.summary.textContent = "本轮有序区 " + pass.i + " → " + (pass.i + 1) + " 个";
+      ui.explanation.innerHTML = explanations[index];
+      ui.title.textContent = "直接插入排序，第 " + (index + 1) + " 轮";
+      ui.description.textContent =
+        "本轮开始数组为 " + pass.before.map(id => initialValues[id]).join("、") +
+        "。插入 " + pass.value + " 后为 " + pass.after.map(id => initialValues[id]).join("、") + "。";
+
+      dotButtons.forEach((button, dotIndex) => {
+        button.classList.toggle("done", dotIndex < index);
+        if (dotIndex === index) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      });
+
+      draw(0);
+      updateControls();
+
+      if (animate) startClock();
+      postHeight();
+    }
+
+    function tick(timestamp) {
+      if (!running) return;
+      if (lastTimestamp !== null) elapsed += timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      // 减少动态效果时直接呈现本轮结果，仍保留每轮阅读间隔。
+      draw(motionPreference.matches ? 1620 : Math.min(elapsed, passDuration));
+
+      if (elapsed >= passDuration) {
+        if (autoAdvance && passIndex < passes.length - 1) {
+          selectPass(passIndex + 1, false);
+          autoAdvance = true;
+          startClock();
+          return;
+        }
+
+        stopClock();
+        autoAdvance = false;
+        postHeight();
+        return;
+      }
+
+      animationFrame = requestAnimationFrame(tick);
+    }
+
+    ui.play.addEventListener("click", () => {
+      if (running) {
+        stopClock();
+        autoAdvance = false;
+        return;
+      }
+
+      if (elapsed >= passDuration) {
+        elapsed = 0;
+        draw(0);
+      }
+
+      autoAdvance = true;
+      startClock();
+    });
+
+    ui.previous.addEventListener("click", () => {
+      if (passIndex > 0) selectPass(passIndex - 1, true);
+    });
+
+    ui.next.addEventListener("click", () => {
+      if (passIndex < passes.length - 1) selectPass(passIndex + 1, true);
+    });
+
+    document.getElementById("reset").addEventListener("click", () => selectPass(0, false));
+
+    // 切换标签页时暂停，避免返回页面后跳过轮次。
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && running) {
+        stopClock();
+        autoAdvance = false;
+      }
+    });
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+
+    selectPass(0, false);
+  </script>
+</body>
+</html>

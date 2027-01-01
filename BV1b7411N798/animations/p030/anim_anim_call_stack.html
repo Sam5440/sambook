@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：main→func1→func2 的压栈与弹栈</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #64736b;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --line: #dfe6df;
+  --soft: #f5f8f6;
+  --green-soft: #eaf5ef;
+  --blue-soft: #edf4fc;
+  --amber-soft: #fff4df;
+  --gray-soft: #f0f3f1;
+  --gray-line: #aab8af;
+  --dot: #d3ded7;
+  --shadow: 0 4px 14px rgba(26, 67, 47, .07);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211e;
+  --ink: #e4eee8;
+  --muted: #a5b9ae;
+  --accent: #75d2ac;
+  --blue: #93c3ff;
+  --amber: #f4bd63;
+  --line: #35473e;
+  --soft: #1d2a25;
+  --green-soft: #203c31;
+  --blue-soft: #203449;
+  --amber-soft: #40331e;
+  --gray-soft: #27342e;
+  --gray-line: #687e72;
+  --dot: #40554a;
+  --shadow: 0 4px 14px rgba(0, 0, 0, .16);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+code, .mono {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-weight: 600;
+}
+.card {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px 24px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(16px, 2.45vw, 21px);
+  line-height: 1.45;
+  font-weight: 750;
+  letter-spacing: -.3px;
+}
+.title-prefix { color: var(--accent); }
+.badge {
+  flex: none;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--green-soft);
+  border-radius: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin: 7px 0 10px;
+}
+.progress button {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+}
+.progress button::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--dot);
+  border-radius: 8px;
+  transition: width .25s ease, background .25s ease;
+}
+.progress button.done::after { background: var(--accent); opacity: .48; }
+.progress button.current::after { background: var(--accent); width: 23px; }
+.progress button:hover::after { background: var(--accent); }
+.stage {
+  display: grid;
+  grid-template-columns: minmax(178px, 31%) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--soft);
+}
+.timeline {
+  padding: 16px 12px 12px;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+.section-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .8px;
+}
+.timeline .section-label { padding-left: 8px; margin-bottom: 10px; }
+.sequence {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sequence::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  bottom: 17px;
+  left: 18px;
+  width: 1px;
+  background: var(--line);
+}
+.sequence button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 35px;
+  padding: 0 8px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  transition: background .25s, color .25s;
+}
+.sequence button:hover { background: var(--soft); }
+.seq-num {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.sequence button.done .seq-num {
+  background: var(--green-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+.sequence button.current {
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--green-soft);
+}
+.sequence button.current .seq-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.sequence button.current.return {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.sequence button.current.return .seq-num {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--bg);
+}
+.stack-area {
+  position: relative;
+  min-width: 0;
+  padding: 13px 16px 12px;
+  background-image: radial-gradient(var(--line) .75px, transparent .75px);
+  background-size: 15px 15px;
+}
+.stack-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 25px;
+}
+.stack-header .section-label { color: var(--ink); }
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  color: var(--accent);
+  background: var(--green-soft);
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.action.pop { color: var(--amber); background: var(--amber-soft); }
+.action.run { color: var(--blue); background: var(--blue-soft); }
+.stack-layout {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 42px;
+  gap: 8px;
+  margin: 9px auto 0;
+  max-width: 560px;
+  height: 257px;
+  position: relative;
+}
+.pointer-track { position: relative; }
+.top-pointer {
+  position: absolute;
+  bottom: 5px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-weight: 750;
+  font-size: 12px;
+  white-space: nowrap;
+  height: 25px;
+  transition: bottom .42s cubic-bezier(.22,.85,.32,1), color .2s;
+}
+.top-pointer svg { width: 14px; height: 14px; }
+.top-pointer.reading { color: var(--amber); }
+.stack {
+  position: relative;
+  min-width: 0;
+  height: 257px;
+  border-bottom: 3px solid var(--gray-line);
+  border-radius: 0 0 5px 5px;
+}
+.stack::before, .stack::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--line);
+}
+.stack::after { left: auto; right: 0; }
+.frame {
+  position: absolute;
+  z-index: 1;
+  left: 5px;
+  right: 5px;
+  display: grid;
+  grid-template-columns: minmax(58px, 23%) minmax(0, 1fr);
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-16px);
+  transition: opacity .3s ease, transform .38s cubic-bezier(.2,.8,.3,1),
+    border-color .25s, box-shadow .25s, visibility 0s linear .38s;
+}
+.frame.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+.frame.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), var(--shadow);
+  z-index: 2;
+}
+.frame-name {
+  display: grid;
+  place-items: center;
+  background: var(--gray-soft);
+  color: var(--muted);
+  font-size: 14px;
+  border-right: 1px solid var(--line);
+  transition: color .25s, background .25s;
+}
+.frame.active .frame-name { background: var(--green-soft); color: var(--accent); }
+.fields {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  width: 100%;
+}
+.field-label {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+.vars { display: inline-flex; gap: 4px; }
+.vars code {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--green-soft);
+  color: var(--accent);
+  min-width: 19px;
+  padding: 2px 5px;
+  font-size: 12px;
+}
+.args { color: var(--blue); }
+.args .field-label { color: var(--blue); }
+.args code { background: var(--blue-soft); color: var(--blue); }
+.address {
+  flex-wrap: nowrap;
+  font-size: 11px;
+  color: var(--amber);
+  white-space: nowrap;
+  border-radius: 4px;
+  transition: background .2s, box-shadow .2s;
+}
+.address .field-label { color: var(--amber); }
+.address code { font-size: 11px; }
+.address .addr-target { font-weight: 600; }
+.frame.reading {
+  border-color: var(--amber);
+  box-shadow: inset 0 0 0 1px var(--amber), var(--shadow);
+}
+.frame.reading .frame-name { background: var(--amber-soft); color: var(--amber); }
+.frame.reading .address {
+  background: var(--amber-soft);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}
+.frame.leaving {
+  opacity: 0;
+  visibility: visible;
+  transform: translateY(-12px) scale(.965);
+  transition: opacity .32s ease, transform .32s ease;
+}
+#boot {
+  bottom: 5px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--gray-line);
+  background: var(--gray-soft);
+  color: var(--muted);
+  font-size: 12px;
+  gap: 6px;
+}
+#boot.active { border-color: var(--accent); color: var(--accent); }
+#mainFrame { bottom: 42px; height: 47px; }
+#func1Frame { bottom: 94px; height: 77px; }
+#func2Frame { bottom: 176px; height: 77px; }
+#mainFrame.active .vars code { background: var(--accent); color: var(--bg); }
+.direction {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+.direction-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  color: var(--muted);
+  opacity: .55;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color .25s, opacity .25s;
+}
+.direction-item svg { width: 18px; height: 49px; }
+.direction-item.up.active { color: var(--accent); opacity: 1; }
+.direction-item.down.active { color: var(--amber); opacity: 1; }
+.stack-footer {
+  margin: 5px auto 0;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 17px;
+}
+.stack-footer::before, .stack-footer::after {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--gray-line);
+  margin: 0 6px;
+}
+.free-slot {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  height: 77px;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  color: var(--amber);
+  border: 1px dashed var(--gray-line);
+  border-radius: 7px;
+  background: repeating-linear-gradient(-45deg, transparent 0 7px,
+    var(--gray-soft) 7px 9px);
+  font-size: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s;
+}
+.free-slot.visible { opacity: 1; visibility: visible; }
+.free-slot span {
+  background: var(--soft);
+  border-radius: 5px;
+  padding: 5px 9px;
+}
+#freeFunc1 { bottom: 94px; }
+#freeFunc2 { bottom: 176px; }
+.empty-note {
+  position: absolute;
+  inset: 7px 6px auto;
+  height: 116px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--muted);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s;
+  text-align: center;
+  font-size: 12px;
+}
+.empty-note.visible { opacity: 1; visibility: visible; }
+.empty-note svg { width: 30px; height: 30px; opacity: .7; }
+.empty-note strong { font-size: 14px; color: var(--accent); }
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 65px;
+  margin-top: 12px;
+  padding: 12px 15px;
+  background: var(--green-soft);
+  border-radius: 9px;
+  border-left: 3px solid var(--accent);
+  transition: background .25s, border-color .25s;
+}
+.caption.pop {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+}
+.caption-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 750;
+}
+.caption.pop .caption-number { background: var(--amber); }
+.caption p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.caption strong { color: var(--accent); }
+.caption.pop strong { color: var(--amber); }
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 19px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s, border-color .2s, transform .15s;
+}
+.control svg { width: 16px; height: 16px; flex: none; }
+.control:hover:not(:disabled) { background: var(--soft); border-color: var(--accent); }
+.control:active:not(:disabled) { transform: translateY(1px); }
+.control:disabled { opacity: .36; cursor: default; }
+.control.primary {
+  min-width: 108px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.control.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+.control.reset { color: var(--muted); }
+[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  .card { padding: 16px; }
+  .stage { grid-template-columns: 160px minmax(0, 1fr); }
+  .timeline { padding: 16px 6px 12px; }
+  .sequence button { gap: 6px; font-size: 12px; }
+  .stack-area { padding: 13px 10px 12px; }
+  .stack-layout { grid-template-columns: 42px minmax(0, 1fr) 30px; gap: 4px; }
+  .fields { padding: 5px 6px; }
+  .frame { grid-template-columns: 54px minmax(0, 1fr); }
+  .frame-name { font-size: 13px; }
+  .control { padding: 0 15px; }
+}
+@media (max-width: 600px) {
+  .card { padding: 14px 12px; border-radius: 12px; }
+  .stage { display: block; }
+  .timeline { display: none; }
+  .heading { align-items: flex-start; gap: 8px; }
+  h1 { font-size: 16px; }
+  .title-prefix { display: block; font-size: 12px; margin-bottom: 2px; }
+  .badge { padding: 5px 9px; font-size: 12px; }
+  .progress { margin: 6px 0 8px; }
+  .stack-area { padding: 12px 10px 10px; }
+  .stack-layout { grid-template-columns: 40px minmax(0, 1fr) 30px; }
+  .caption { padding: 10px 11px; gap: 9px; margin-top: 10px; }
+  .caption p { font-size: 13px; }
+  .caption-number { width: 24px; height: 24px; }
+  .controls { gap: 6px; margin-top: 12px; }
+  .control { flex: 1; min-width: 0; padding: 0 7px; font-size: 13px; gap: 4px; }
+  .control.primary { min-width: 0; flex: 1.12; }
+  .control svg { width: 14px; height: 14px; }
+}
+@media (max-width: 390px) {
+  .card { padding: 12px 8px; }
+  .stack-area { padding: 10px 5px 8px; }
+  .stack-layout { grid-template-columns: 35px minmax(0, 1fr) 26px; gap: 2px; }
+  .top-pointer { font-size: 11px; gap: 1px; }
+  .top-pointer svg { width: 12px; }
+  .frame { grid-template-columns: 46px minmax(0, 1fr); left: 3px; right: 3px; }
+  .frame-name { font-size: 12px; }
+  .fields { padding: 5px; }
+  .field { gap: 3px; }
+  .address, .address code, .address .field-label { font-size: 10px; }
+  .control { padding: 0 4px; }
+  .control.reset svg { display: none; }
+}
+@media (max-width: 330px) {
+  .direction { display: none; }
+  .stack-layout { grid-template-columns: 35px minmax(0, 1fr); }
+  .control svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div class="heading">
+      <h1 id="title"><span class="title-prefix">动态演示：</span>main → func1 → func2 的压栈与弹栈</h1>
+      <span class="badge" id="badge">步骤 1 / 7</span>
+    </div>
+    <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  </header>
+
+  <section class="stage" aria-label="函数调用栈动态演示">
+    <aside class="timeline">
+      <h2 class="section-label">程序执行顺序</h2>
+      <div class="sequence" id="sequence"></div>
+    </aside>
+
+    <div class="stack-area">
+      <div class="stack-header">
+        <h2 class="section-label">函数调用栈</h2>
+        <span class="action" id="action">↑ 压入启动信息</span>
+      </div>
+
+      <div class="stack-layout">
+        <div class="pointer-track" aria-hidden="true">
+          <div class="top-pointer" id="pointer">
+            <span>栈顶</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 8h13M9 3l5 5-5 5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="stack" id="stack" role="group" aria-label="栈底为启动代码信息">
+          <div class="empty-note visible" id="emptyNote">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 8v19h22V8M16 22V4m-6 6 6-6 6 6"/>
+              <path d="M9 23h14" stroke-dasharray="2 3"/>
+            </svg>
+            <span id="emptyText">后续栈帧将依次压在上方</span>
+          </div>
+
+          <div class="free-slot" id="freeFunc2" aria-hidden="true">
+            <span><code>func2</code> 的空间已释放</span>
+          </div>
+          <div class="free-slot" id="freeFunc1" aria-hidden="true">
+            <span><code>func1</code> 的空间已释放</span>
+          </div>
+
+          <div class="frame" id="func2Frame" aria-hidden="true">
+            <div class="frame-name mono">func2</div>
+            <div class="fields">
+              <div class="field">
+                <span class="field-label">局部变量</span>
+                <span class="vars"><code>m</code><code>n</code></span>
+              </div>
+              <div class="field args">
+                <span class="field-label">实参</span>
+                <span class="vars"><code>…</code></span>
+              </div>
+              <div class="field address">
+                <span class="field-label">返回地址</span>
+                <span class="addr-target">↳ <code>func1</code> 调用后的下一句</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="frame" id="func1Frame" aria-hidden="true">
+            <div class="frame-name mono">func1</div>
+            <div class="fields">
+              <div class="field">
+                <span class="field-label">局部变量</span>
+                <span class="vars"><code>x</code></span>
+              </div>
+              <div class="field args">
+                <span class="field-label">实参</span>
+                <span class="vars"><code>a</code><code>b</code></span>
+              </div>
+              <div class="field address">
+                <span class="field-label">返回地址</span>
+                <span class="addr-target">↳ <code>main</code> 调用后的下一句</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="frame" id="mainFrame" aria-hidden="true">
+            <div class="frame-name mono">main</div>
+            <div class="fields">
+              <div class="field">
+                <span class="field-label">局部变量</span>
+                <span class="vars"><code>a</code><code>b</code><code>c</code></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="frame visible active" id="boot">
+            <span>……</span><span>启动代码信息</span>
+          </div>
+        </div>
+
+        <div class="direction" aria-hidden="true">
+          <div class="direction-item up active" id="pushArrow">
+            <svg viewBox="0 0 18 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 49V3M2 10l7-7 7 7"/>
+            </svg>
+            <span>压栈</span>
+          </div>
+          <div class="direction-item down" id="popArrow">
+            <span>弹栈</span>
+            <svg viewBox="0 0 18 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3v46M2 42l7 7 7-7"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="stack-footer">栈底</div>
+    </div>
+  </section>
+
+  <section class="caption" id="caption" aria-live="polite" aria-atomic="true">
+    <span class="caption-number" id="captionNumber" aria-hidden="true">1</span>
+    <p id="explanation">程序启动时，栈底先压入一段<strong>启动代码信息</strong>，这里用省略号表示。</p>
+  </section>
+
+  <footer class="controls" aria-label="动画播放控制">
+    <button class="control" id="previous" type="button" aria-label="上一步" disabled>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12.5 4 6.5 10l6 6"/>
+      </svg>
+      <span>上一步</span>
+    </button>
+    <button class="control primary" id="play" type="button" aria-label="播放动画">
+      <svg id="playIcon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M5 3.7c0-.9 1-1.4 1.8-.9l10 6.3c.7.4.7 1.4 0 1.8l-10 6.3c-.8.5-1.8 0-1.8-.9z"/>
+      </svg>
+      <svg id="pauseIcon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" hidden>
+        <rect x="4" y="3" width="4.5" height="14" rx="1"/>
+        <rect x="11.5" y="3" width="4.5" height="14" rx="1"/>
+      </svg>
+      <span id="playText">播放</span>
+    </button>
+    <button class="control" id="next" type="button" aria-label="下一步">
+      <span>下一步</span>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m7.5 4 6 6-6 6"/>
+      </svg>
+    </button>
+    <button class="control reset" id="reset" type="button" aria-label="重置到第 1 步">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8a7 7 0 1 1 .8 6M3 3v5h5"/>
+      </svg>
+      <span>重置</span>
+    </button>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const steps = [
+    {
+      label: '程序启动',
+      action: '↑ 压入启动信息',
+      depth: 0,
+      type: 'push',
+      text: '程序启动时，栈底先压入一段<strong>启动代码信息</strong>，这里用省略号表示。'
+    },
+    {
+      label: '进入 main',
+      action: '↑ 压入 main',
+      depth: 1,
+      type: 'push',
+      text: '进入 <code>main</code>，为它压入一个栈帧，存放局部变量 <strong><code>a、b、c</code></strong>。'
+    },
+    {
+      label: 'main 调用 func1',
+      action: '↑ 压入 func1',
+      depth: 2,
+      type: 'push',
+      text: '<code>main</code> 调用 <code>func1</code>，把<strong>返回地址、实参 <code>a、b</code> 和局部变量 <code>x</code></strong> 放进新的栈顶帧。'
+    },
+    {
+      label: 'func1 调用 func2',
+      action: '↑ 压入 func2',
+      depth: 3,
+      type: 'push',
+      text: '<code>func1</code> 调用 <code>func2</code>，压入返回地址、实参和局部变量 <code>m、n</code>，此时<strong>栈顶是 <code>func2</code></strong>。'
+    },
+    {
+      label: 'func2 返回',
+      action: '↓ 弹出 func2',
+      depth: 2,
+      type: 'pop',
+      text: '<code>func2</code> 结束，先读取返回地址，再<strong>弹出整个栈帧并释放空间</strong>，回到 <code>func1</code> 的下一句。'
+    },
+    {
+      label: 'func1 返回',
+      action: '↓ 弹出 func1',
+      depth: 1,
+      type: 'pop',
+      text: '<code>func1</code> 结束，同样按返回地址弹出整帧，回到 <strong><code>main</code> 中调用 <code>func1</code> 的下一句</strong>。'
+    },
+    {
+      label: 'main 继续执行',
+      action: '▶ main 继续执行',
+      depth: 1,
+      type: 'run',
+      text: '<code>main</code> 继续执行后续代码，<strong>后调用先结束，正是 LIFO（后进先出）</strong>。'
+    }
+  ];
+
+  const frames = [$('boot'), $('mainFrame'), $('func1Frame'), $('func2Frame')];
+  const frameNames = ['启动代码信息', 'main', 'func1', 'func2'];
+  const pointerOffsets = [12, 56, 123, 205];
+  const dots = [];
+  const rows = [];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+  let playing = false;
+  let playTimer = null;
+  let phaseTimers = [];
+  let revision = 0;
+
+  steps.forEach((step, index) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.title = `步骤 ${index + 1}：${step.label}`;
+    dot.setAttribute('aria-label', dot.title);
+    dot.addEventListener('click', () => navigate(index));
+    $('progress').appendChild(dot);
+    dots.push(dot);
+
+    const row = document.createElement('button');
+    row.type = 'button';
+    if (step.type === 'pop') row.classList.add('return');
+    const number = document.createElement('span');
+    number.className = 'seq-num';
+    number.textContent = index + 1;
+    const label = document.createElement('span');
+    label.textContent = step.label;
+    row.append(number, label);
+    row.addEventListener('click', () => navigate(index));
+    $('sequence').appendChild(row);
+    rows.push(row);
+  });
+
+  function clearPhases() {
+    revision++;
+    phaseTimers.forEach(clearTimeout);
+    phaseTimers = [];
+  }
+
+  function after(delay, callback) {
+    const version = revision;
+    phaseTimers.push(setTimeout(() => {
+      if (version === revision) callback();
+    }, delay));
+  }
+
+  function updateProgress() {
+    $('badge').textContent = `步骤 ${current + 1} / ${steps.length}`;
+    dots.forEach((dot, index) => {
+      [dot, rows[index]].forEach(item => {
+        item.classList.toggle('current', index === current);
+        item.classList.toggle('done', index < current);
+        if (index === current) item.setAttribute('aria-current', 'step');
+        else item.removeAttribute('aria-current');
+      });
+    });
+    $('previous').disabled = current === 0;
+    $('next').disabled = current === steps.length - 1;
+  }
+
+  function setStack(depth, options = {}) {
+    frames.forEach((frame, i) => {
+      const visible = i <= depth;
+      frame.classList.toggle('visible', visible);
+      frame.classList.toggle('active', i === depth);
+      frame.classList.toggle('reading', !!options.reading && i === depth);
+      frame.classList.remove('leaving');
+      frame.setAttribute('aria-hidden', String(!visible));
+    });
+
+    $('pointer').style.bottom = pointerOffsets[depth] + 'px';
+    $('pointer').classList.toggle('reading', !!options.reading);
+    $('stack').setAttribute('aria-label',
+      `从栈底到栈顶依次为${frameNames.slice(0, depth + 1).join('、')}，当前栈顶为${frameNames[depth]}`);
+
+    const showFree2 = current === 4 && depth === 2 || current === 5 && depth <= 2;
+    const showFree1 = current === 5 && depth === 1;
+    $('freeFunc2').classList.toggle('visible', showFree2);
+    $('freeFunc1').classList.toggle('visible', showFree1);
+
+    const showHint = current <= 1 || current === 6;
+    $('emptyNote').classList.toggle('visible', showHint);
+    $('emptyNote').setAttribute('aria-hidden', String(!showHint));
+    if (current === 6) {
+      $('emptyText').innerHTML = '<strong>后进先出 · LIFO</strong><br>返回顺序：<code>func2 → func1</code>';
+    } else if (current === 1) {
+      $('emptyText').textContent = '新调用的函数将压在 main 上方';
+    } else {
+      $('emptyText').textContent = '后续栈帧将依次压在上方';
+    }
+  }
+
+  function showPop(step) {
+    const oldDepth = step.depth + 1;
+    const outgoing = frames[oldDepth];
+
+    setStack(oldDepth, { reading: true });
+    $('action').textContent = '读取返回地址';
+
+    after(620, () => {
+      $('action').textContent = step.action;
+      outgoing.classList.add('leaving');
+      $('pointer').classList.remove('reading');
+      $('pointer').style.bottom = pointerOffsets[step.depth] + 'px';
+    });
+
+    after(960, () => {
+      setStack(step.depth);
+      $('action').textContent = `↳ 返回 ${frameNames[step.depth]}`;
+      postHeight();
+    });
+  }
+
+  function render(index, animate = true) {
+    clearPhases();
+    current = Math.max(0, Math.min(steps.length - 1, index));
+    const step = steps[current];
+
+    updateProgress();
+    $('captionNumber').textContent = current + 1;
+    $('caption').classList.toggle('pop', step.type === 'pop');
+    $('explanation').innerHTML = step.text;
+    $('action').textContent = step.action;
+    $('action').className = 'action ' + step.type;
+    $('pushArrow').classList.toggle('active', step.type === 'push');
+    $('popArrow').classList.toggle('active', step.type === 'pop');
+
+    if (step.type === 'pop' && animate && !reduceMotion.matches) {
+      showPop(step);
+    } else {
+      setStack(step.depth);
+      if (step.type === 'pop') {
+        $('action').textContent = `↳ 返回 ${frameNames[step.depth]}`;
+      }
+    }
+
+    if (current === steps.length - 1) stopPlayback();
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function updatePlayButton() {
+    $('playIcon').hidden = playing;
+    $('pauseIcon').hidden = !playing;
+    $('playIcon').toggleAttribute('hidden', playing);
+    $('pauseIcon').toggleAttribute('hidden', !playing);
+    $('playText').textContent = playing ? '暂停' : '播放';
+    $('play').setAttribute('aria-label', playing ? '暂停动画' :
+      current === steps.length - 1 ? '从头播放动画' : '播放动画');
+    $('play').setAttribute('aria-pressed', String(playing));
+  }
+
+  function stopPlayback() {
+    playing = false;
+    clearTimeout(playTimer);
+    playTimer = null;
+    updatePlayButton();
+  }
+
+  function scheduleNext() {
+    clearTimeout(playTimer);
+    if (!playing) return;
+    playTimer = setTimeout(() => {
+      if (!playing) return;
+      if (current < steps.length - 1) render(current + 1);
+      if (playing) scheduleNext();
+    }, 1800);
+  }
+
+  function togglePlay() {
+    if (playing) {
+      stopPlayback();
+      return;
+    }
+    if (current === steps.length - 1) render(0, false);
+    playing = true;
+    updatePlayButton();
+    scheduleNext();
+  }
+
+  function navigate(index) {
+    stopPlayback();
+    const target = Math.max(0, Math.min(steps.length - 1, index));
+    render(target, target > current || target === current);
+    updatePlayButton();
+  }
+
+  $('previous').addEventListener('click', () => navigate(current - 1));
+  $('next').addEventListener('click', () => navigate(current + 1));
+  $('play').addEventListener('click', togglePlay);
+  $('reset').addEventListener('click', () => {
+    stopPlayback();
+    render(0, false);
+    updatePlayButton();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      if (current > 0) navigate(current - 1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      if (current < steps.length - 1) navigate(current + 1);
+    } else if (event.code === 'Space' && event.target.tagName !== 'BUTTON') {
+      event.preventDefault();
+      togglePlay();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) stopPlayback();
+  });
+
+  render(0, false);
+  updatePlayButton();
+})();
+</script>
+</body>
+</html>

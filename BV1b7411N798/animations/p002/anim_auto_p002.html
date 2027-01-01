@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：用C语言表示信息与数据结构的必要性</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#62736b;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --warn:#b36b00;
+  --line:#dfe6df;
+  --surface:#f6f9f7;
+  --soft:#e8f4ed;
+  --blue-soft:#eaf2fc;
+  --warn-soft:#fff4df;
+  --code:#edf3f0;
+  --on-accent:#fff;
+  --shadow:0 5px 20px rgba(26,63,46,.045);
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17211d;
+  --ink:#e6eee9;
+  --muted:#a0b4a9;
+  --accent:#71d5ac;
+  --blue:#8bbdfb;
+  --warn:#f2bc62;
+  --line:#364a40;
+  --surface:#1d2b25;
+  --soft:#203f32;
+  --blue-soft:#21364e;
+  --warn-soft:#3b3020;
+  --code:#20332a;
+  --on-accent:#102b20;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:clamp(8px,2.3vw,24px);
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--blue);
+  outline-offset:4px;
+}
+button:disabled{cursor:default;opacity:.38}
+.card{
+  max-width:1000px;
+  margin:auto;
+  border:1px solid var(--line);
+  border-radius:20px;
+  overflow:hidden;
+  background:var(--bg);
+  box-shadow:var(--shadow);
+}
+header{padding:22px 24px 17px}
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:.04em;
+  margin-bottom:11px;
+}
+.eyebrow svg{color:var(--accent)}
+.headline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+h1{
+  margin:0;
+  font-size:clamp(17px,2.6vw,23px);
+  letter-spacing:-.025em;
+  line-height:1.5;
+  font-weight:750;
+}
+.badge{
+  flex:none;
+  font-size:13px;
+  font-weight:700;
+  color:var(--accent);
+  background:var(--soft);
+  padding:7px 12px;
+  border-radius:9px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.progress{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:15px;
+}
+.dot{
+  height:19px;
+  width:19px;
+  border:0;
+  padding:0;
+  display:grid;
+  place-items:center;
+  background:transparent;
+  border-radius:8px;
+  transition:width .25s ease;
+}
+.dot::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:10px;
+  background:var(--line);
+  transition:width .3s,background .3s,opacity .3s;
+}
+.dot.past::before{background:var(--accent);opacity:.42}
+.dot.current{width:31px}
+.dot.current::before{background:var(--accent);width:29px}
+.dot:hover::before{background:var(--accent)}
+.progress-label{
+  font-size:12px;
+  color:var(--muted);
+  margin-left:8px;
+}
+.stage{
+  border-block:1px solid var(--line);
+  display:grid;
+  grid-template-columns:174px minmax(0,1fr);
+  min-height:365px;
+}
+.flow{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:0;
+  padding:24px 16px;
+  background:var(--surface);
+  border-right:1px solid var(--line);
+}
+.phase{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:12px 10px;
+  min-height:48px;
+  border:1px solid transparent;
+  border-radius:10px;
+  background:transparent;
+  color:var(--muted);
+  text-align:left;
+  font-size:13px;
+  font-weight:600;
+  transition:background .3s,border-color .3s,color .3s;
+}
+.phase:hover{background:var(--bg)}
+.phase.active{
+  background:var(--bg);
+  color:var(--accent);
+  border-color:var(--accent);
+  box-shadow:var(--shadow);
+}
+.phase.done{color:var(--accent)}
+.phase-number{
+  display:grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  font-size:11px;
+  border-radius:50%;
+  background:var(--bg);
+  border:1px solid var(--line);
+  font-variant-numeric:tabular-nums;
+  flex-shrink:0;
+}
+.phase.active .phase-number{
+  color:var(--on-accent);
+  border-color:var(--accent);
+  background:var(--accent);
+}
+.phase.done .phase-number{
+  background:var(--soft);
+  border-color:transparent;
+}
+.flow-arrow{
+  height:30px;
+  margin-left:20px;
+  color:var(--line);
+  display:flex;
+  align-items:center;
+}
+.flow-arrow.done{color:var(--accent)}
+.flow-arrow svg{width:15px;height:24px}
+.canvas{
+  min-width:0;
+  padding:20px 22px 16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background-image:radial-gradient(var(--line) .7px,transparent .7px);
+  background-size:18px 18px;
+  background-position:center;
+}
+.scene-heading{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+  margin-bottom:4px;
+}
+h2{
+  margin:0;
+  font-size:clamp(16px,2.2vw,20px);
+  line-height:1.5;
+  font-weight:700;
+}
+.tag{
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:650;
+  background:var(--blue-soft);
+  color:var(--blue);
+  border-radius:6px;
+  padding:5px 9px;
+}
+.tag.warn{color:var(--warn);background:var(--warn-soft)}
+.tag.green{color:var(--accent);background:var(--soft)}
+.visual{
+  width:100%;
+  min-height:238px;
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.visual>svg{
+  display:block;
+  width:100%;
+  max-height:285px;
+  overflow:visible;
+}
+.visual text{
+  font-family:inherit;
+  fill:var(--ink);
+  text-anchor:middle;
+  dominant-baseline:middle;
+}
+.visual .mono{
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+.visual .ink{fill:var(--ink)}
+.visual .muted{fill:var(--muted)}
+.visual .accent{fill:var(--accent)}
+.visual .blue{fill:var(--blue)}
+.visual .warn{fill:var(--warn)}
+.visual .white{fill:var(--on-accent)}
+.visual .box{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.visual .green-box{fill:var(--soft);stroke:var(--accent);stroke-width:1.6}
+.visual .blue-box{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.6}
+.visual .warn-box{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.6}
+.visual .guide{stroke:var(--line);stroke-width:2;fill:none}
+.visual .icon{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.visual .edge{
+  fill:none;
+  stroke:var(--blue);
+  stroke-width:2.6;
+  stroke-linecap:round;
+  transition:stroke .3s,opacity .3s;
+}
+.visual .edge.chosen{
+  stroke:var(--accent);
+  stroke-width:3.8;
+}
+.visual .edge.dim{stroke:var(--muted);opacity:.28}
+.visual .node circle{
+  transition:fill .3s,stroke .3s;
+}
+.visual .clickable{cursor:pointer;outline:none}
+.visual .clickable:hover .node-ring,
+.visual .clickable:focus-visible .node-ring{
+  stroke:var(--blue);
+  stroke-width:2;
+  stroke-dasharray:4 4;
+}
+.visual .node-ring{stroke:transparent;fill:transparent}
+.scene-foot{
+  min-height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 12px;
+  background:var(--bg);
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.65;
+  text-align:center;
+  flex-wrap:wrap;
+}
+.scene-foot strong{color:var(--accent)}
+.scene-foot code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  color:var(--ink);
+  font-size:clamp(12px,1.9vw,15px);
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+.type{color:var(--blue)}
+.value{color:var(--accent)}
+.scene-foot.warning{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.scene-foot.query{background:var(--soft);border-color:transparent;color:var(--accent)}
+.caption{
+  min-height:78px;
+  padding:18px 24px;
+  display:flex;
+  gap:13px;
+  align-items:center;
+  background:var(--surface);
+}
+.caption-icon{
+  width:30px;
+  height:30px;
+  flex:none;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--accent);
+  background:var(--soft);
+}
+.caption p{
+  margin:0;
+  font-size:clamp(14px,2vw,16px);
+  line-height:1.8;
+}
+.caption strong{color:var(--accent);font-weight:750}
+.caption .warning-text{color:var(--warn)}
+.controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px 22px;
+  gap:10px;
+  border-top:1px solid var(--line);
+}
+.control{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  border-radius:10px;
+  padding:11px 18px;
+  min-height:44px;
+  font-size:14px;
+  font-weight:600;
+  transition:background .2s,transform .2s,border-color .2s;
+  white-space:nowrap;
+}
+.control:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}
+.control:active:not(:disabled){transform:translateY(1px)}
+.control svg{width:17px;height:17px;flex:none}
+.control.primary{
+  background:var(--accent);
+  color:var(--on-accent);
+  border-color:var(--accent);
+  min-width:112px;
+  position:relative;
+  overflow:hidden;
+}
+.control.primary:hover:not(:disabled){background:var(--accent);filter:brightness(1.07)}
+.control.reset{color:var(--muted);border-color:transparent}
+.play-progress{
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:3px;
+  background:currentColor;
+  opacity:.48;
+  transform:scaleX(0);
+  transform-origin:left center;
+}
+.play-progress.running{animation:timer 1.8s linear forwards}
+@keyframes timer{to{transform:scaleX(1)}}
+@keyframes appear{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes reveal{
+  from{stroke-dashoffset:1}
+  to{stroke-dashoffset:0}
+}
+@keyframes pop{
+  from{opacity:0;transform:scale(.82)}
+  to{opacity:1;transform:scale(1)}
+}
+.enter{animation:appear .32s ease-out both}
+.pop{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:pop .38s cubic-bezier(.2,.8,.3,1.15) both;
+}
+.draw{
+  stroke-dasharray:1;
+  animation:reveal .55s ease-out both;
+}
+@media(max-width:720px){
+  header{padding:17px 16px 13px}
+  .stage{grid-template-columns:1fr;min-height:0}
+  .flow{
+    padding:10px 12px;
+    flex-direction:row;
+    align-items:center;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+  }
+  .phase{
+    flex:1;
+    padding:8px 3px;
+    min-height:39px;
+    text-align:center;
+    justify-content:center;
+    gap:5px;
+    font-size:12px;
+  }
+  .phase-number{display:none}
+  .flow-arrow{margin:0;height:18px;width:18px;justify-content:center}
+  .flow-arrow svg{transform:rotate(-90deg);height:18px;width:12px}
+  .canvas{padding:16px}
+  .visual{min-height:0}
+  .visual>svg{max-height:300px}
+  .caption{padding:15px 16px;min-height:76px}
+  .controls{padding:15px 12px;gap:8px}
+  .control{padding:10px 15px}
+}
+@media(max-width:450px){
+  body{padding:6px}
+  .card{border-radius:15px}
+  .eyebrow{font-size:11px;margin-bottom:8px}
+  .headline{align-items:flex-start;gap:8px}
+  .badge{font-size:11px;padding:6px 8px;margin-top:2px}
+  .progress{margin-top:10px}
+  .flow{padding:9px 6px}
+  .phase{font-size:11px;line-height:1.45}
+  .flow-arrow{width:13px}
+  .canvas{padding:15px 10px 12px}
+  .scene-heading{padding-inline:3px}
+  .tag{font-size:11px;padding:4px 7px}
+  .visual{min-height:190px}
+  .visual>svg{width:100%}
+  .scene-foot{font-size:12px;padding:9px 6px}
+  .caption{gap:9px;padding:13px 12px}
+  .caption-icon{width:25px;height:25px}
+  .controls{display:grid;grid-template-columns:1fr 1.08fr 1fr .8fr;gap:5px;padding:12px 8px}
+  .control{font-size:13px;padding:10px 4px;gap:3px;border-radius:8px}
+  .control.primary{min-width:0}
+  .control svg{width:14px;height:14px}
+  .control.reset svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .play-progress{display:none}
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="信息表示与数据结构交互演示">
+  <header>
+    <div class="eyebrow">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <rect x="7" y="1.5" width="6" height="5" rx="1.3"/>
+        <rect x="1" y="13" width="6" height="5" rx="1.3"/>
+        <rect x="13" y="13" width="6" height="5" rx="1.3"/>
+        <path d="M10 6.5V10M4 13v-3h12v3"/>
+      </svg>
+      王道计算机考研 · 数据结构　/　1.0 开篇
+    </div>
+    <div class="headline">
+      <h1>动态演示：用C语言表示信息与数据结构的必要性</h1>
+      <span class="badge" id="badge">步骤 1 / 6</span>
+    </div>
+    <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  </header>
+
+  <section class="stage" aria-label="动态演示舞台">
+    <nav class="flow" id="flow" aria-label="从现实问题到高效处理">
+      <button class="phase active" data-step="0">
+        <span class="phase-number">1</span><span>现实问题</span>
+      </button>
+      <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v21m-5-5 5 5 5-5"/></svg></div>
+      <button class="phase" data-step="1">
+        <span class="phase-number">2</span><span>C语言基础表示</span>
+      </button>
+      <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v21m-5-5 5 5 5-5"/></svg></div>
+      <button class="phase" data-step="4">
+        <span class="phase-number">3</span><span>数据结构表示</span>
+      </button>
+      <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 16 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v21m-5-5 5 5 5-5"/></svg></div>
+      <button class="phase" data-step="5">
+        <span class="phase-number">4</span><span>高效处理</span>
+      </button>
+    </nav>
+    <div class="canvas">
+      <div class="scene-heading">
+        <h2 id="sceneTitle"></h2>
+        <span id="tag" class="tag"></span>
+      </div>
+      <div class="visual" id="visual"></div>
+      <div class="scene-foot" id="foot"></div>
+    </div>
+  </section>
+
+  <section class="caption" aria-live="polite" aria-atomic="true">
+    <span class="caption-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 17v-1.7C9 13.7 5.5 12 5.5 8.5a6.5 6.5 0 1 1 13 0c0 3.5-3.5 5.2-3.5 6.8V17zM9 20h6m-4 2h2"/>
+      </svg>
+    </span>
+    <p id="caption"></p>
+  </section>
+
+  <footer class="controls" aria-label="播放控制">
+    <button class="control" id="prev" aria-label="上一步">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4-6 6 6 6M4 4v12"/></svg>
+      上一步
+    </button>
+    <button class="control primary" id="play" aria-label="播放" aria-pressed="false">
+      <svg id="playIcon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3.5a1 1 0 0 1 1.5-.85l10 6.5a1 1 0 0 1 0 1.7l-10 6.5A1 1 0 0 1 5 16.5z"/></svg>
+      <span id="playLabel">播放</span>
+      <span class="play-progress" id="timerBar" aria-hidden="true"></span>
+    </button>
+    <button class="control" id="next" aria-label="下一步">
+      下一步
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 4 6 6-6 6M16 4v12"/></svg>
+    </button>
+    <button class="control reset" id="reset" aria-label="重置演示">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.8 5.7M3 3v6h6"/></svg>
+      重置
+    </button>
+  </footer>
+</main>
+
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'vb-anim-resize', height: Math.ceil(document.documentElement.scrollHeight) }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const steps = [
+  {
+    title:'现实中的信息，怎样交给计算机？',
+    short:'观察现实问题',
+    phase:0,tag:'三个场景',tone:'green',
+    caption:'先看要记录什么：财富是<strong>数值</strong>，排队有<strong>顺序</strong>，微博关注还有<strong>人与人之间的关系</strong>。',
+    foot:'同样是记录信息，需要保存的内容各不相同。'
+  },
+  {
+    title:'记录财富，一个变量就够了',
+    short:'浮点型变量',
+    phase:1,tag:'浮点型 · double',tone:'',
+    caption:'用一个<strong>浮点型变量</strong>保存财富数值，程序就能读取它、计算它。',
+    foot:'<code><span class="type">double</span> wealth = <span class="value">1280.50</span>;</code>'
+  },
+  {
+    title:'记录排队，位置也有意义',
+    short:'数组与顺序',
+    phase:1,tag:'数组 · int[4]',tone:'',
+    caption:'把排队者的编号按顺序放进<strong>数组</strong>，下标越小，位置就越靠前。',
+    foot:'<code><span class="type">int</span> line[4] = {<span class="value">12, 7, 23, 5</span>};</code>'
+  },
+  {
+    title:'只存用户名，能看出谁关注谁吗？',
+    short:'发现关系缺失',
+    phase:1,tag:'关系缺失',tone:'warn',
+    caption:'只知道数组里有 A、B、C、D 四个人，仍然无法判断<strong class="warning-text">A 关注了谁</strong>。',
+    foot:'用户名数组保存了用户，却没有保存关注关系。',
+    footClass:'warning'
+  },
+  {
+    title:'用有向图把关注关系画出来',
+    short:'有向图建模',
+    phase:2,tag:'数据结构 · 图',tone:'green',
+    caption:'用<strong>顶点</strong>表示用户，用<strong>有向边</strong>表示关注，A → B 就表示 A 关注了 B。',
+    foot:'<strong>A → B，B → A</strong><span>两条方向相反的边表示互相关注。</span>'
+  },
+  {
+    title:'想查一个人关注了谁？',
+    short:'按邻接表查询',
+    phase:3,tag:'邻接表查询',tone:'green',
+    caption:'',
+    footClass:'query'
+  }
+];
+
+const users=['A','B','C','D'];
+const following={A:['B','C'],B:['A'],C:['D'],D:['B']};
+let current=0;
+let selected='A';
+let playing=false;
+let timer=null;
+const duration=1800;
+
+function text(x,y,content,size=18,cls='',weight=500,extra=''){
+  return `<text x="${x}" y="${y}" class="${cls}" font-size="${size}" font-weight="${weight}" ${extra}>${content}</text>`;
+}
+function rect(x,y,w,h,cls='box',r=12){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${cls}"/>`;
+}
+function animate(content,delay=0,kind='enter'){
+  return `<g class="${kind}" style="animation-delay:${delay}ms">${content}</g>`;
+}
+function markerDefs(){
+  return `<defs>
+    ${[['green','var(--accent)'],['blue','var(--blue)'],['gray','var(--muted)'],['orange','var(--warn)']].map(([id,color])=>`
+    <marker id="arrow-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10 2.5 5Z" fill="${color}"/>
+    </marker>`).join('')}
+  </defs>`;
+}
+function svg(content,label,viewBox='0 0 600 270',interactive=false){
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="${interactive?'group':'img'}" aria-label="${label}">
+    ${markerDefs()}${content}
+  </svg>`;
+}
+function wallet(x,y,scale=1){
+  return `<g transform="translate(${x} ${y}) scale(${scale})" style="color:var(--accent)">
+    <path d="M-30-15v-4q0-7 8-7h43v12" class="icon"/>
+    <rect x="-30" y="-15" width="60" height="40" rx="7" fill="var(--soft)" stroke="currentColor" stroke-width="2.5"/>
+    <rect x="8" y="-5" width="25" height="20" rx="5" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/>
+    <circle cx="16" cy="5" r="2.7" fill="currentColor"/>
+    <path d="M-19-5l6 7 6-7m-6 7v12m-6-9h12m-12 5h12" class="icon"/>
+  </g>`;
+}
+function person(x,y,scale=1,color='var(--blue)',fill='var(--blue-soft)'){
+  return `<g transform="translate(${x} ${y}) scale(${scale})" stroke="${color}" stroke-width="2.4" stroke-linecap="round" fill="${fill}">
+    <circle cx="0" cy="-13" r="10"/>
+    <path d="M-17 18v-5c0-10 7-15 17-15s17 5 17 15v5Z"/>
+  </g>`;
+}
+function overview(){
+  const blocks=[
+    {x:8,title:'个人财富',sub:'一个数值',art:wallet(100,98,1.14),example:'¥ 1,280.50',color:'accent'},
+    {x:208,title:'排队等候',sub:'先后顺序',art:person(265,99,.82)+person(300,99,.82)+person(335,99,.82),example:'12 → 7 → 23',color:'blue'},
+    {x:408,title:'微博关注',sub:'用户关系',art:`<g stroke="var(--accent)" stroke-width="2.5" fill="none" marker-end="url(#arrow-green)">
+       <path d="M473 110 493 79"/><path d="M508 78 530 110"/><path d="M522 121H478"/>
+       </g>${[[500,65],[464,121],[536,121]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/>`).join('')}`,example:'A 关注 B',color:'accent'}
+  ];
+  let content='';
+  blocks.forEach((b,i)=>{
+    const cx=b.x+92;
+    content+=animate(
+      rect(b.x,16,184,233,'box',16)+
+      text(cx,42,b.title,19,'ink',700)+
+      b.art+
+      text(cx,161,b.example,18,b.color,650)+
+      `<path d="M${b.x+22} 187h140" class="guide"/>`+
+      text(cx,217,b.sub,19,'muted',600),i*120
+    );
+  });
+  return svg(content,'财富是数值，排队有先后顺序，微博关注包含用户之间的关系。');
+}
+function wealth(){
+  let content=animate(
+    rect(28,32,207,198,'box',18)+
+    wallet(131,94,1.3)+
+    text(131,157,'¥ 1,280.50',27,'accent',750)+
+    text(131,201,'个人财富',17,'muted',550)
+  );
+  content+=animate(`<path d="M253 131H341" stroke="var(--accent)" stroke-width="2.6" fill="none" marker-end="url(#arrow-green)"/>`+
+    text(297,106,'赋值',16,'accent',650),170);
+  content+=animate(
+    rect(362,32,210,198,'green-box',18)+
+    text(467,62,'double',19,'blue mono',650)+
+    rect(381,88,172,65,'box',10)+
+    text(467,121,'1280.50',29,'accent mono',750)+
+    text(467,182,'wealth',21,'ink mono',650)+
+    text(467,209,'变量名',15,'muted',500),330,'pop');
+  return svg(content,'将财富数值1280.50赋给double类型的变量wealth。');
+}
+function queue(){
+  const ids=[12,7,23,5];
+  let content=text(68,23,'队首',17,'accent',700)+
+    text(531,23,'队尾',17,'muted',600)+
+    `<path d="M107 23H490" stroke="var(--muted)" stroke-width="1.6" fill="none" marker-end="url(#arrow-gray)"/>`;
+  ids.forEach((id,i)=>{
+    let x=105+i*130;
+    content+=animate(
+      person(x,67,.82,i===0?'var(--accent)':'var(--blue)',i===0?'var(--soft)':'var(--blue-soft)')+
+      text(x,101,`${id} 号`,17,i===0?'accent':'ink',650),i*85
+    );
+    content+=animate(
+      `<path d="M${x} 117v24" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arrow-gray)"/>`+
+      rect(x-61,151,122,58,i===0?'green-box':'blue-box',7)+
+      text(x,181,id,27,i===0?'accent mono':'blue mono',750)+
+      text(x,231,`line[${i}]`,17,i===0?'accent mono':'muted mono',600),
+      230+i*110
+    );
+  });
+  return svg(content,'排队编号依次为12、7、23、5，按顺序存入数组line，下标从0到3。');
+}
+function missing(){
+  let content=text(300,21,'用户数组 users',18,'muted',600);
+  users.forEach((id,i)=>{
+    const x=105+130*i;
+    content+=animate(
+      rect(x-60,43,120,60,i===0?'green-box':'box',9)+
+      text(x,74,id,27,i===0?'accent mono':'ink mono',750)+
+      text(x,126,`[${i}]`,16,'muted mono',550),i*75);
+  });
+  content+=animate(
+    rect(64,153,472,99,'warn-box',14)+
+    `<circle cx="131" cy="202" r="25" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/>`+
+    text(131,203,'A',23,'accent',750)+
+    `<path d="M167 202H240" fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow-orange)"/>`+
+    text(204,182,'关注',15,'warn',650)+
+    `<circle cx="277" cy="202" r="25" fill="var(--bg)" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"/>`+
+    text(277,204,'?',26,'warn',750)+
+    text(418,191,'B、C，还是 D？',19,'warn',700)+
+    text(418,220,'数组中没有答案',16,'muted',550),350);
+  return svg(content,'数组只记录A、B、C、D四个用户，无法从中得知A关注了谁。');
+}
+
+const positions={A:[64,137],B:[205,44],C:[205,230],D:[345,137]};
+const edges=[
+  {from:'A',to:'B',path:'M76 109Q109 41 173 42'},
+  {from:'B',to:'A',path:'M185 68Q148 117 95 133'},
+  {from:'A',to:'C',path:'M90 154L179 213'},
+  {from:'C',to:'D',path:'M231 213L319 154'},
+  {from:'D',to:'B',path:'M319 120L231 61'}
+];
+function graph(query){
+  let content='';
+  edges.forEach((e,i)=>{
+    const active=query&&e.from===selected;
+    const cls=query?(active?'chosen':'dim'):'';
+    const color=query?(active?'green':'gray'):'blue';
+    content+=`<path d="${e.path}" pathLength="1" class="edge ${cls} ${!query||active?'draw':''}" style="animation-delay:${query?0:170+i*95}ms" marker-end="url(#arrow-${color})"/>`;
+  });
+  users.forEach((user,i)=>{
+    const [x,y]=positions[user];
+    const origin=query&&user===selected;
+    const target=query&&following[selected].includes(user);
+    const node=`<circle class="node-ring" cx="${x}" cy="${y}" r="35"/>
+      <circle cx="${x}" cy="${y}" r="27" fill="${origin?'var(--accent)':target?'var(--soft)':'var(--bg)'}" stroke="${origin||target?'var(--accent)':'var(--blue)'}" stroke-width="${origin||target?3:2.1}"/>
+      ${text(x,y+1,user,24,origin?'white':target?'accent':'blue',750)}
+      ${origin?`<circle cx="${x+20}" cy="${y-20}" r="6" fill="var(--warn)" stroke="var(--bg)" stroke-width="2"/>`:''}`;
+    content+=`<g class="node ${query?'clickable':''}" ${query?`data-user="${user}" tabindex="0" role="button" aria-label="查询用户${user}的关注列表" aria-pressed="${origin}"`:''}>${query?node:animate(node,i*50,'pop')}</g>`;
+  });
+  content+=`<path d="M393 22V251" stroke="var(--line)" stroke-width="1.5"/>`;
+  if(!query){
+    content+=animate(
+      text(496,42,'图的两种要素',18,'ink',700)+
+      `<circle cx="430" cy="88" r="15" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+
+      text(430,89,'A',15,'blue',700)+
+      text(506,84,'顶点',19,'blue',700)+
+      text(506,108,'一个用户',16,'muted',500)+
+      `<path d="M411 161h39" stroke="var(--blue)" stroke-width="2.6" marker-end="url(#arrow-blue)"/>`+
+      text(506,153,'有向边',19,'blue',700)+
+      text(506,178,'一次关注',16,'muted',500)+
+      rect(410,206,173,43,'green-box',9)+
+      text(496,228,'4 个顶点 · 5 条边',16,'accent',650),400
+    );
+  }else{
+    content+=text(495,22,'邻接表',19,'ink',700);
+    users.forEach((user,i)=>{
+      const y=65+i*49;
+      const active=user===selected;
+      content+=`<g class="clickable" data-user="${user}" role="button" tabindex="0" aria-label="查看${user}的关注列表" aria-pressed="${active}">
+        ${rect(407,y-20,181,40,active?'green-box':'box',8)}
+        ${text(429,y+1,user,18,active?'accent mono':'ink mono',700)}
+        <path d="M447 ${y}h21" stroke="${active?'var(--accent)':'var(--muted)'}" stroke-width="1.8" marker-end="url(#arrow-${active?'green':'gray'})"/>
+        ${text(520,y+1,following[user].join('，'),18,active?'accent mono':'muted mono',active?750:550)}
+      </g>`;
+    });
+  }
+  return svg(content,query?
+    `点击用户查询关注列表。当前用户${selected}关注了${following[selected].join('、')}。`:
+    '微博关注有向图。A关注B和C，B关注A，C关注D，D关注B。','0 0 600 275',query);
+}
+
+function renderQuery(focusUser=false){
+  $('visual').innerHTML=graph(true);
+  const targets=following[selected];
+  $('foot').innerHTML=`<strong>${selected} 关注了 ${targets.join('、')}</strong><span>·</span><span>共 ${targets.length} 人，点击其他顶点试试</span>`;
+  $('caption').innerHTML=`用<strong>邻接表</strong>存图，查 ${selected} 关注了谁，只需读取 <strong>${selected} 对应的 ${targets.length} 条记录</strong>，无需扫描全部 5 条边。`;
+  $('visual').querySelectorAll('[data-user]').forEach(node=>{
+    function choose(keyboard){
+      selected=node.dataset.user;
+      renderQuery(keyboard);
+      postHeight();
+    }
+    node.addEventListener('click',()=>choose(false));
+    node.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){
+        event.preventDefault();
+        event.stopPropagation();
+        choose(true);
+      }
+    });
+  });
+  if(focusUser){
+    const node=$('visual').querySelector(`[data-user="${selected}"]`);
+    if(node)node.focus();
+  }
+}
+
+const dots=steps.map((step,index)=>{
+  const button=document.createElement('button');
+  button.className='dot';
+  button.title=`步骤 ${index+1} · ${step.short}`;
+  button.setAttribute('aria-label',button.title);
+  button.addEventListener('click',()=>go(index));
+  $('progress').appendChild(button);
+  return button;
+});
+const progressLabel=document.createElement('span');
+progressLabel.className='progress-label';
+$('progress').appendChild(progressLabel);
+
+const phases=[...document.querySelectorAll('.phase')];
+const arrows=[...document.querySelectorAll('.flow-arrow')];
+phases.forEach(button=>button.addEventListener('click',()=>go(Number(button.dataset.step))));
+
+function render(){
+  const step=steps[current];
+  $('badge').textContent=`步骤 ${current+1} / ${steps.length}`;
+  $('sceneTitle').textContent=step.title;
+  $('tag').className='tag '+step.tone;
+  $('tag').textContent=step.tag;
+  progressLabel.textContent=step.short;
+  dots.forEach((dot,i)=>{
+    dot.className='dot'+(i===current?' current':i<current?' past':'');
+    if(i===current)dot.setAttribute('aria-current','step');
+    else dot.removeAttribute('aria-current');
+  });
+  phases.forEach((phase,i)=>{
+    phase.classList.toggle('active',i===step.phase);
+    phase.classList.toggle('done',i<step.phase);
+    phase.querySelector('.phase-number').textContent=i<step.phase?'✓':i+1;
+    if(i===step.phase)phase.setAttribute('aria-current','step');
+    else phase.removeAttribute('aria-current');
+  });
+  arrows.forEach((arrow,i)=>arrow.classList.toggle('done',i<step.phase));
+  $('foot').className='scene-foot '+(step.footClass||'');
+  if(current===5){
+    renderQuery();
+  }else{
+    $('visual').innerHTML=[overview,wealth,queue,missing,()=>graph(false)][current]();
+    $('foot').innerHTML=step.foot;
+    $('caption').innerHTML=step.caption;
+  }
+  $('prev').disabled=current===0;
+  $('next').disabled=current===steps.length-1;
+  if(current===steps.length-1&&playing)pause();
+  updatePlayButton();
+  postHeight();
+  requestAnimationFrame(postHeight);
+}
+
+function updatePlayButton(){
+  $('playLabel').textContent=playing?'暂停':'播放';
+  $('play').setAttribute('aria-label',playing?'暂停':current===steps.length-1?'从头播放':'播放');
+  $('play').setAttribute('aria-pressed',String(playing));
+  $('playIcon').innerHTML=playing?
+    '<rect x="4" y="3" width="4.5" height="14" rx="1"/><rect x="11.5" y="3" width="4.5" height="14" rx="1"/>':
+    '<path d="M5 3.5a1 1 0 0 1 1.5-.85l10 6.5a1 1 0 0 1 0 1.7l-10 6.5A1 1 0 0 1 5 16.5z"/>';
+}
+function pause(){
+  playing=false;
+  clearTimeout(timer);
+  timer=null;
+  $('timerBar').classList.remove('running');
+  updatePlayButton();
+}
+function schedule(){
+  if(!playing)return;
+  clearTimeout(timer);
+  $('timerBar').classList.remove('running');
+  void $('timerBar').offsetWidth;
+  $('timerBar').classList.add('running');
+  timer=setTimeout(()=>{
+    if(!playing)return;
+    if(current<steps.length-1){
+      current++;
+      render();
+      if(playing)schedule();
+    }else pause();
+  },duration);
+}
+function togglePlay(){
+  if(playing){
+    pause();
+    return;
+  }
+  if(current===steps.length-1){
+    current=0;
+    selected='A';
+    render();
+  }
+  playing=true;
+  updatePlayButton();
+  schedule();
+}
+function go(index){
+  pause();
+  current=Math.max(0,Math.min(steps.length-1,index));
+  if(current===5)selected='A';
+  render();
+}
+$('prev').addEventListener('click',()=>go(current-1));
+$('next').addEventListener('click',()=>go(current+1));
+$('play').addEventListener('click',togglePlay);
+$('reset').addEventListener('click',()=>{
+  selected='A';
+  go(0);
+});
+document.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.defaultPrevented)return;
+  if(event.key==='ArrowLeft'){
+    event.preventDefault();
+    go(current-1);
+  }else if(event.key==='ArrowRight'){
+    event.preventDefault();
+    go(current+1);
+  }else if(event.key===' '&&!event.target.closest('button,[role="button"]')){
+    event.preventDefault();
+    togglePlay();
+  }
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&playing)pause();
+});
+render();
+</script>
+</body>
+</html>

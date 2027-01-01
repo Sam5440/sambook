@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：按位查找与按值查找的复杂度对比</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#64736c;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--panel:#f6f9f6;--greenwash:#e7f3ec;--bluewash:#eaf2fc;--goldwash:#fff3d9;--solid:#fff;--arrow:#899b91}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e7f0eb;--muted:#a2b6ac;--accent:#73d5af;--blue:#8bbdfa;--warn:#ffc56b;--line:#354940;--panel:#1e2c27;--greenwash:#203e32;--bluewash:#233a51;--goldwash:#47361f;--solid:#14211c;--arrow:#789287}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:960px;margin:0 auto;border:1px solid var(--line);border-radius:18px;padding:20px 24px 18px;background:var(--bg);overflow:hidden}
+header,.row,.stagehead,.status,.controls,.progress,.badge,.control,.legend{display:flex;align-items:center}
+header,.row,.stagehead,.status{justify-content:space-between;gap:10px}
+h1{font-size:clamp(16px,2.6vw,21px);line-height:1.4;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{white-space:nowrap;color:var(--accent);background:var(--greenwash);border-radius:20px;padding:5px 12px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.row{margin:13px 0 15px}
+.progress{gap:6px}
+.dot{width:28px;height:24px;border:0;background:transparent;display:grid;place-items:center;padding:0;border-radius:8px}
+.dot:before{content:'';height:7px;width:100%;border-radius:8px;background:var(--line);transition:background .2s,transform .2s}
+.dot.done:before{background:var(--accent);opacity:.43}
+.dot.active:before{background:var(--accent);transform:scaleY(1.35)}
+.dot:hover:before{background:var(--blue)}
+.legend{gap:14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend i.past{background:var(--bluewash);border:1px solid var(--blue)}
+.legend i.now{background:var(--goldwash);border:1px solid var(--warn)}
+.legend i.hit{background:var(--accent)}
+.stage{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 18px 12px}
+.stagehead{min-height:35px;flex-wrap:wrap}
+.task{font-size:16px;font-weight:720;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#kind{font-size:12px;color:var(--blue);background:var(--bluewash);border-radius:6px;padding:4px 8px;white-space:nowrap}
+#cost{font-size:15px;color:var(--accent);font-weight:750;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--greenwash);border-radius:8px;padding:5px 10px}
+.diagram{margin:9px 0 6px}
+.track{transition:opacity .25s;position:relative;padding:6px 0 10px}
+.track.subdued{opacity:.53}
+.track+.track{border-top:1px dashed var(--line);padding-top:10px}
+.tracktitle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.tracktitle small{font-weight:450;color:var(--muted);font-size:12px}
+.tracktitle:before{content:'';width:3px;height:13px;border-radius:2px;background:var(--arrow)}
+.track.focus .tracktitle:before{background:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:relative;margin-top:5px;align-items:end}
+.slot{min-width:0;text-align:center;position:relative}
+.label{height:23px;line-height:22px;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.node{height:43px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--arrow);font:600 clamp(14px,2.3vw,19px)/1.1 ui-monospace,Consolas,monospace;position:relative;transition:background .18s,border-color .18s,color .18s,opacity .2s,transform .18s}
+.array .slot:nth-child(n+3) .node{border-left-width:0}
+.array .slot:nth-child(2) .node{border-radius:7px 0 0 7px}
+.array .slot:nth-child(9) .node{border-radius:0 7px 7px 0}
+.array .slot.changed .node{border-left-width:1px}
+.array .side{height:43px;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.linked .node{width:73%;border-radius:7px;height:40px;margin:auto}
+.linked .slot:after{content:'';position:absolute;bottom:19px;left:86.5%;width:27%;height:2px;background:var(--arrow);transition:background .18s;z-index:2}
+.linked .slot:before{content:'';position:absolute;bottom:15.5px;left:calc(113.5% - 6px);border-left:6px solid var(--arrow);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;z-index:3;transition:border-color .18s}
+.linked .slot:last-child:before,.linked .slot:last-child:after{display:none}
+.linked .slot.walked:after{background:var(--blue)}
+.linked .slot.walked:before{border-left-color:var(--blue)}
+.linked .head .node{font-family:inherit;font-size:12px;border-style:dashed;background:var(--panel)}
+.slot.visited .node{background:var(--bluewash);border-color:var(--blue);color:var(--blue)}
+.slot.current .node{background:var(--goldwash);border-color:var(--warn);color:var(--warn);box-shadow:0 0 0 2px var(--warn);transform:translateY(-2px);z-index:4}
+.slot.current .label{color:var(--warn);font-weight:750}
+.slot.found .node{background:var(--accent);border-color:var(--accent);color:var(--solid);box-shadow:0 0 0 2px var(--accent);transform:translateY(-2px);z-index:4}
+.slot.found .label{color:var(--accent);font-weight:750}
+.slot.excluded .node{opacity:.24;background:var(--line)}
+.slot.excluded .label{opacity:.42}
+.slot.range .node{border-bottom:3px solid var(--blue)}
+#jump{position:absolute;left:0;top:-4px;width:100%;height:25px;overflow:visible;pointer-events:none;z-index:5;opacity:0;color:var(--accent)}
+#jump.show{opacity:1}
+#jump.show .arc{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .46s ease-out forwards}
+#jump.show .tip{animation:appear .12s .35s both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+#array.jumpmode .label{visibility:hidden}
+.status{border-top:1px solid var(--line);padding-top:11px;min-height:40px;font-size:13px;flex-wrap:wrap}
+#trace{color:var(--blue);font-weight:650;font-variant-numeric:tabular-nums}
+#count{color:var(--muted);font-size:12px;white-space:nowrap}
+.explain{margin:12px 0 15px;border-left:4px solid var(--accent);background:var(--greenwash);padding:12px 15px;border-radius:4px 10px 10px 4px;min-height:67px;display:flex;align-items:center;font-size:15px;line-height:1.7}
+.explain strong{color:var(--accent);font-weight:750}
+.controls{gap:10px;justify-content:center}
+.control{border:1px solid var(--line);background:var(--bg);border-radius:10px;justify-content:center;gap:7px;height:43px;min-width:0;flex:1;font-weight:600;transition:background .18s,transform .15s;white-space:nowrap}
+.control:hover:not(:disabled){background:var(--panel);border-color:var(--accent)}
+.control:active:not(:disabled){transform:scale(.97)}
+.control:disabled{opacity:.35;cursor:default}
+.control.primary{flex:1.3;background:var(--accent);border-color:var(--accent);color:var(--solid)}
+.control.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.control svg{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.note{margin-top:12px;font-size:12px;color:var(--muted);text-align:center}
+.note b{font-weight:650;color:var(--warn)}
+@media(max-width:540px){.card{padding:14px 12px;border-radius:12px}.badge{font-size:12px;padding:4px 8px}.row{margin:9px 0 12px}.progress{gap:4px}.dot{width:19px}.legend{gap:8px;font-size:11px}.legend span{gap:3px}.stage{padding:11px 9px}.task{font-size:14px;gap:5px}#cost{font-size:13px;padding:4px 7px}.stagehead{gap:6px}.tracktitle{font-size:12px}.tracktitle small{font-size:11px}.node{height:38px;font-size:14px}.array .side{font-size:10px;height:38px}.linked .node{height:34px;width:76%;font-size:13px;border-radius:5px}.linked .head .node{font-size:10px}.linked .slot:after{bottom:16px;left:88%;width:24%;height:1.5px}.linked .slot:before{bottom:13.5px;left:calc(112% - 4px);border-left-width:4px;border-top-width:3.5px;border-bottom-width:3.5px}.label{font-size:10px}.status{font-size:12px;gap:4px}#count{font-size:11px}.explain{font-size:14px;padding:10px 12px}.controls{gap:6px}.control{font-size:13px;gap:3px;padding:0 4px}.control svg{width:14px;height:14px}.note{font-size:11px}}
+@media(max-width:365px){.legend{gap:5px}.legend i{width:8px;height:8px}.dot{width:15px}.control svg{display:none}.card{padding:12px 8px}.stage{padding:10px 6px}.linked .node{font-size:12px}.linked .head .node{font-size:9px}.task{font-size:13px}.label{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<main class="card">
+<header><h1>按位查找与按值查找的复杂度对比</h1><span class="badge" id="badge">步骤 1 / 5</span></header>
+<div class="row">
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<div class="legend" aria-label="颜色图例"><span><i class="past"></i>已访问</span><span><i class="now"></i>当前</span><span><i class="hit"></i>找到</span></div>
+</div>
+<section class="stage" aria-label="查找过程演示">
+<div class="stagehead"><div class="task"><span id="kind">按位查找</span><span id="task">顺序表 · 第 5 个元素</span></div><span id="cost">O(1)</span></div>
+<div class="diagram">
+<div class="track focus" id="arrayTrack">
+<div class="tracktitle">顺序表 <small id="arrayDesc">连续存储</small></div>
+<div class="grid array" id="array"></div>
+</div>
+<div class="track" id="listTrack">
+<div class="tracktitle">单链表 <small id="listDesc">沿 next 指针访问</small></div>
+<div class="grid linked" id="list"></div>
+</div>
+</div>
+<div class="status"><span id="trace"></span><span id="count"></span></div>
+</section>
+<div class="explain" aria-live="polite" aria-atomic="true"><div id="explain"></div></div>
+<div class="controls" role="group" aria-label="动画控制">
+<button class="control" id="prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button class="control primary" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+<button class="control" id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="control" id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+</div>
+<div class="note"><b>考点提醒</b>　复杂度按一般规模 n 的最坏情况计算，假设单链表没有额外索引。</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $=id=>document.getElementById(id);
+const symbols=['a₁','a₂','a₃','a₄','a₅','a₆','a₇','a₈'];
+const unsorted=[25,8,56,17,31,12,42,36];
+const sorted=[8,12,17,25,31,36,42,56];
+const target=42;
+const steps=[
+ {title:'顺序表 · 第 5 个元素',cost:'O(1)',desc:'连续存储 · 随机存取',text:'已知首地址和元素大小，就能<strong>直接算出 a₅ 的地址</strong>，只需一次访问。'},
+ {title:'单链表 · 第 5 个元素',cost:'O(n)',desc:'从首元节点逐个后移',text:'从头节点找到 a₁，再沿指针<strong>后移 4 次</strong>到 a₅；一般查找第 i 个节点需要逐个走。'},
+ {title:'无序顺序表 · x = 42',cost:'O(n)',desc:'无序 · 顺序查找',text:'元素没有排序，只能<strong>从头逐个比较</strong>，最坏要检查全部 n 个元素。'},
+ {title:'有序顺序表 · x = 42',cost:'O(log n)',desc:'升序 · 折半查找',text:'直接访问中间位置 mid，每次比较后<strong>排除约一半</strong>的候选元素。'},
+ {title:'有序单链表 · x = 42',cost:'O(n)',desc:'升序 · 顺序查找',text:'单链表即使有序，也无法<strong>在 O(1) 时间定位中点</strong>，按值查找最坏仍需逐个遍历。'}
+];
+let step=0,frame=0,frames=[],running=false,paused=false,timer=null,deadline=0,remaining=0;
+const dots=steps.map((s,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='dot';b.title=`步骤 ${i+1} · ${s.title}`;b.setAttribute('aria-label',b.title);b.addEventListener('click',()=>select(i));$('progress').append(b);return b;
+});
+function makeGrid(id,values){
+ const grid=$(id);grid.replaceChildren();
+ for(let i=0;i<=8;i++){
+  const cell=document.createElement('div');cell.className='slot'+(i===0?' head':'');
+  const label=document.createElement('div');label.className='label';label.textContent=i?String(i):'';
+  const node=document.createElement('div');node.className=i===0&&id==='array'?'side':'node';node.textContent=i?values[i-1]:id==='array'?'位序':'头';
+  if(!i&&id==='list'){node.title='头节点';node.setAttribute('aria-label','头节点')}
+  cell.append(label,node);grid.append(cell);
+ }
+ if(id==='array')grid.insertAdjacentHTML('beforeend',`<svg id="jump" viewBox="0 0 900 25" preserveAspectRatio="none" aria-hidden="true"><path class="arc" d="M150 23 Q150 4 180 4 H520 Q550 4 550 20" fill="none" stroke="currentColor" stroke-width="2.3" vector-effect="non-scaling-stroke" pathLength="1"/><path class="tip" d="M540 15 L550 24 L560 15" fill="none" stroke="currentColor" stroke-width="2.3" vector-effect="non-scaling-stroke"/></svg>`);
+}
+function buildFrames(i){
+ const a=[];
+ if(i===0){
+  a.push({pos:1,trace:'起点 · a₁ 的首地址',count:'每个元素占 L 字节',ms:420});
+  a.push({pos:5,jump:true,trace:'地址 = 首地址 + (5 − 1) × L',count:'直接定位',ms:490});
+  a.push({pos:5,jump:true,hit:true,trace:'首地址 + 4L → a₅',count:'随机存取 · 1 次访问',ms:1050});
+ }else if(i===1){
+  a.push({pos:0,trace:'从头节点出发',count:'准备访问首元节点',ms:240});
+  for(let p=1;p<=5;p++)a.push({pos:p,hit:p===5,trace:p===1?'头节点 → a₁':`${symbols[p-2]} → ${symbols[p-1]}${p===5?'　找到第 5 个元素':''}`,count:`从 a₁ 后移 ${p-1} / 4 次`,ms:p===5?900:245});
+ }else if(i===3){
+  let lo=1,hi=8,c=0;
+  while(lo<=hi){
+   const m=Math.floor((lo+hi)/2),v=sorted[m-1],hit=v===target;c++;
+   a.push({lo,hi,pos:m,hit,trace:`[${lo}, ${hi}]　mid = ${m}　${v} ${hit?'=':v<target?'<':'>'} ${target}`,count:hit?`找到 · 共 ${c} 次比较`:`第 ${c} 次比较`,ms:hit?900:560});
+   if(hit)break;
+   if(v<target)lo=m+1;else hi=m-1;
+  }
+ }else{
+  const values=i===2?unsorted:sorted;
+  if(i===4)a.push({pos:0,trace:'从头节点开始沿 next 查找',count:'已比较 0 次',ms:180});
+  for(let p=1;p<=8;p++){
+   const v=values[p-1],hit=v===target;
+   a.push({pos:p,hit,trace:`第 ${p} 个元素　${v} ${hit?'=':'≠'} ${target}${hit?'　找到':''}`,count:`${hit?'共':'已'}比较 ${p} 次`,ms:hit?830:195});
+   if(hit)break;
+  }
+ }
+ return a;
+}
+function draw(){
+ const f=frames[frame],linked=step===1||step===4,active=$(linked?'list':'array');
+ const cells=active.querySelectorAll('.slot');
+ cells.forEach((cell,p)=>{
+  cell.className='slot'+(p===0?' head':'');
+  const label=cell.querySelector('.label');label.textContent=p?String(p):'';
+  if(!linked&&p===0)return;
+  if(step===3){
+   if(p<f.lo||p>f.hi)cell.classList.add('excluded');else cell.classList.add('range');
+   if(p===f.pos)label.textContent='mid';
+  }else if(step!==0&&p<f.pos){
+   cell.classList.add('visited','changed');
+   if(linked)cell.classList.add('walked');
+  }
+  if(p===f.pos){cell.classList.add(f.hit?'found':'current','changed')}
+ });
+ $('array').classList.toggle('jumpmode',!!f.jump);
+ $('jump').classList.toggle('show',!!f.jump);
+ $('trace').textContent=f.trace;$('count').textContent=f.count;
+ postHeight();
+}
+function loadStep(i){
+ step=i;frame=0;frames=buildFrames(step);
+ const s=steps[i],linked=i===1||i===4;
+ $('badge').textContent=`步骤 ${i+1} / 5`;
+ $('kind').textContent=i<2?'按位查找':'按值查找';
+ $('task').textContent=s.title;$('cost').textContent=s.cost;
+ $('explain').innerHTML=s.text;
+ $('arrayDesc').textContent=linked?(i===4?'升序 · 可直接访问中点':'连续存储'):s.desc;
+ $('listDesc').textContent=linked?s.desc:(i>=2?'相同数据 · 链式存储':'头节点指向 a₁');
+ $('arrayTrack').className='track '+(linked?'subdued':'focus');
+ $('listTrack').className='track '+(linked?'focus':'subdued');
+ const values=i<2?symbols:i===2?unsorted:sorted;
+ makeGrid('array',values);makeGrid('list',values);
+ dots.forEach((b,j)=>{b.className='dot'+(j===i?' active':j<i?' done':'');if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('prev').disabled=i===0;$('next').disabled=i===4;
+ draw();postHeight();
+}
+function updatePlay(){
+ $('playText').textContent=running?'暂停':paused?'继续':'播放';
+ $('playIcon').setAttribute('d',running?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z');
+ $('play').setAttribute('aria-label',running?'暂停播放':paused?'继续播放':'播放动画');
+}
+function cancel(){clearTimeout(timer);timer=null;running=false;paused=false;updatePlay()}
+function schedule(ms){clearTimeout(timer);remaining=ms;deadline=performance.now()+ms;timer=setTimeout(advance,ms)}
+function advance(){
+ timer=null;
+ if(frame<frames.length-1){frame++;draw();if(running||frame<frames.length-1)schedule(frames[frame].ms);return}
+ if(running&&step<4){loadStep(step+1);schedule(frames[0].ms)}else cancel();
+}
+function select(i){
+ if(i<0||i>4)return;
+ cancel();loadStep(i);schedule(frames[0].ms);
+}
+$('prev').addEventListener('click',()=>select(step-1));
+$('next').addEventListener('click',()=>select(step+1));
+$('reset').addEventListener('click',()=>{cancel();loadStep(0)});
+$('play').addEventListener('click',()=>{
+ if(running){remaining=Math.max(0,deadline-performance.now());clearTimeout(timer);timer=null;running=false;paused=true;updatePlay();return}
+ if(paused){paused=false;running=true;updatePlay();schedule(remaining);return}
+ if(timer!==null){remaining=Math.max(0,deadline-performance.now());clearTimeout(timer);timer=null;running=true;updatePlay();schedule(remaining);return}
+ if(frame===frames.length-1)loadStep(step===4?0:step);
+ running=true;updatePlay();schedule(frames[frame].ms);
+});
+loadStep(0);updatePlay();
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.querySelector('.card'));
+</script>
+</body>
+</html>

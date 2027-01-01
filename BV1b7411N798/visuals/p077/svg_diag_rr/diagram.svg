@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="RR 型左旋调整前后对比。调整前 a 的平衡因子为 −2，右孩子 b 的平衡因子为 −1。围绕 a 左旋后，b 成为新根，a 成为 b 的左孩子，bl 改挂到 a 的右侧。a 与 b 的平衡因子均为 0。">
+  <defs>
+    <marker id="rotateArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#225fa3"/>
+    </marker>
+    <marker id="moveArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#be123c"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .branch { fill:none; stroke:#53615b; stroke-width:2.5; stroke-linecap:round }
+      .inner { fill:none; stroke:#be123c; stroke-width:2.5; stroke-dasharray:6 5; stroke-linecap:round }
+      .node { font-size:23px; font-weight:700; text-anchor:middle }
+      .factor { font-size:15px; font-weight:600 }
+      .sub { font-size:18px; font-weight:700; text-anchor:middle }
+      .height { font-size:14px; text-anchor:middle; fill:#53615b }
+    </style>
+    <g id="al">
+      <rect x="-43" width="86" height="54" rx="10" fill="#f0f6f2" stroke="#a3b7a9"/>
+      <text class="mono sub" y="23">al</text>
+      <text class="height" y="43">高度 h</text>
+    </g>
+    <g id="bl">
+      <rect x="-43" width="86" height="54" rx="10" fill="#fff1f3" stroke="#be123c"/>
+      <text class="mono sub" y="23" style="fill:#a51236">bl</text>
+      <text class="height" y="43">高度 h</text>
+    </g>
+    <g id="br">
+      <rect x="-48" width="96" height="54" rx="10" fill="#f0f6f2" stroke="#a3b7a9"/>
+      <text class="mono sub" y="23">br</text>
+      <text class="height" y="43">高度 h + 1</text>
+    </g>
+    <g id="a">
+      <circle r="22" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+      <text class="mono node" y="7" style="fill:#1f6f54">a</text>
+    </g>
+    <g id="b">
+      <circle r="22" fill="#e3eefb" stroke="#225fa3" stroke-width="2"/>
+      <text class="mono node" y="7" style="fill:#225fa3">b</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">RR 型左旋调整前后对比</text>
+  <text x="32" y="65" font-size="13" style="fill:#53615b">平衡因子 BF = 左子树高度 − 右子树高度</text>
+
+  <rect x="24" y="85" width="444" height="356" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <rect x="492" y="85" width="444" height="356" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="46" y="119" font-size="18" font-weight="700">调整前</text>
+  <text x="122" y="118" font-size="14" style="fill:#53615b">右孩子的右子树较高</text>
+  <text x="514" y="119" font-size="18" font-weight="700">调整后</text>
+  <text x="590" y="118" font-size="14" style="fill:#53615b">a 成为 b 的左孩子</text>
+  <path d="M46 134 H446 M514 134 H914" stroke="#d2ddd5"/>
+
+  <g aria-label="调整前，a 的左子树为 al，右孩子为 b。b 的左子树为 bl，右子树为 br。">
+    <path class="branch" d="M168 192 L91 246 M202 192 L280 246 M314 274 L387 331"/>
+    <path class="inner" d="M280 274 L217 331"/>
+    <use href="#al" transform="translate(91 246)"/>
+    <use href="#bl" transform="translate(217 331)"/>
+    <use href="#br" transform="translate(387 331)"/>
+    <use href="#a" transform="translate(185 179)"/>
+    <use href="#b" transform="translate(297 260)"/>
+    <text class="mono factor" x="218" y="185" style="fill:#a51236">BF = −2</text>
+    <text class="mono factor" x="330" y="266" style="fill:#53615b">BF = −1</text>
+  </g>
+
+  <g aria-label="调整后，b 的左孩子为 a，右子树为 br。a 的左子树为 al，右子树为 bl。">
+    <path class="branch" d="M718 192 L640 247 M752 193 L845 246 M606 274 L557 331"/>
+    <path class="inner" d="M640 274 L706 331"/>
+    <use href="#al" transform="translate(557 331)"/>
+    <use href="#bl" transform="translate(706 331)"/>
+    <use href="#br" transform="translate(845 246)"/>
+    <use href="#b" transform="translate(735 179)"/>
+    <use href="#a" transform="translate(623 260)"/>
+    <text class="mono factor" x="767" y="185" style="fill:#1f6f54">BF = 0</text>
+    <text class="mono factor" x="655" y="266" style="fill:#1f6f54">BF = 0</text>
+  </g>
+
+  <path d="M315 246 C405 172 559 179 710 179" fill="none" stroke="#225fa3" stroke-width="2.5" marker-end="url(#rotateArrow)"/>
+  <rect x="406" y="152" width="152" height="28" rx="14" fill="#e3eefb"/>
+  <text x="482" y="171" text-anchor="middle" font-size="14" font-weight="600" style="fill:#225fa3">左旋，b 升为新根</text>
+
+  <path class="inner" d="M217 385 Q217 405 246 405 H677 Q706 405 706 387" marker-end="url(#moveArrow)"/>
+  <rect x="358" y="391" width="204" height="28" rx="14" fill="#fff1f3"/>
+  <text x="460" y="410" text-anchor="middle" font-size="14" font-weight="600" style="fill:#a51236">bl 从 b 左侧改挂到 a 右侧</text>
+
+  <rect x="24" y="457" width="912" height="59" rx="12" fill="#e4f1ea"/>
+  <text x="47" y="493" font-size="16" font-weight="700" style="fill:#1f6f54">中序顺序</text>
+  <text x="151" y="493" class="mono" font-size="18">al &lt; a &lt; bl &lt; b &lt; br</text>
+  <text x="911" y="492" text-anchor="end" font-size="14" style="fill:#1f6f54">旋转前后均满足二叉排序树性质</text>
+</svg>

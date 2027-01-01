@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：递归执行流路径法三次经过节点</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #63736b;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --border: #dfe6df;
+  --surface: #f6f9f7;
+  --soft: #eaf4ef;
+  --line: #bdcdc3;
+  --red: #c53e42;
+  --green: #16804c;
+  --purple: #8150b6;
+  --red-bg: #fceced;
+  --green-bg: #e6f5eb;
+  --purple-bg: #f2ebfa;
+  --blue-bg: #eaf2fc;
+  --warn-bg: #fff4dc;
+  --shadow: rgba(27, 63, 46, .06);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #18221e;
+  --ink: #e8f0eb;
+  --muted: #a4b8ac;
+  --accent: #71d3a8;
+  --blue: #8bbcf7;
+  --warn: #f0ba5d;
+  --border: #35483e;
+  --surface: #1e2c25;
+  --soft: #253e32;
+  --line: #526a5c;
+  --red: #ff8589;
+  --green: #65d89a;
+  --purple: #c6a1ff;
+  --red-bg: #452d30;
+  --green-bg: #203f30;
+  --purple-bg: #392e4d;
+  --blue-bg: #243950;
+  --warn-bg: #443a24;
+  --shadow: rgba(0, 0, 0, .14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.card {
+  max-width: 1000px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow: 0 4px 18px var(--shadow);
+}
+header { padding: 17px 21px 13px; }
+.heading, .progress-row, .panel-heading, .controls, .row-title, .status {
+  display: flex;
+  align-items: center;
+}
+.heading, .progress-row, .panel-heading, .row-title { justify-content: space-between; }
+.heading { gap: 12px; }
+h1 { margin: 0; font-size: clamp(16px, 2.5vw, 21px); line-height: 1.45; letter-spacing: -.3px; }
+.step-badge {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--soft);
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+.progress-row { gap: 14px; margin-top: 11px; }
+#stepTitle { color: var(--accent); font-size: 14px; font-weight: 650; }
+.dots { display: flex; align-items: center; gap: 3px; }
+.dot {
+  position: relative;
+  border: 0;
+  width: 21px;
+  height: 22px;
+  background: transparent;
+  padding: 0;
+}
+.dot::after {
+  content: "";
+  display: block;
+  height: 8px;
+  width: 8px;
+  border-radius: 8px;
+  margin: auto;
+  background: var(--border);
+  transition: width .22s, background .22s;
+}
+.dot.done::after { background: var(--accent); opacity: .45; }
+.dot.current::after { width: 21px; background: var(--accent); }
+.dot:hover::after { background: var(--blue); }
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 235px;
+  margin: 0 19px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.tree-wrap {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.tree {
+  width: 100%;
+  height: 311px;
+  display: block;
+  overflow: visible;
+}
+.tree text { font-family: inherit; user-select: none; }
+.edge {
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+  transition: stroke .2s;
+}
+.edge.empty { stroke-dasharray: 5 5; }
+.edge.walked { stroke: var(--accent); opacity: .48; }
+.edge.active { stroke: var(--blue); stroke-width: 3; opacity: 1; }
+.node-body {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 1.8;
+  transition: fill .2s, stroke .2s;
+}
+.node-label { fill: var(--ink); font-size: 18px; font-weight: 700; }
+.node.visited .node-body { stroke: var(--accent); }
+.node.focus .node-body { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 2.7; }
+.node.focus .node-label { fill: var(--blue); }
+.node .halo { fill: var(--blue); opacity: 0; transition: opacity .18s; }
+.node.focus .halo { opacity: .11; }
+.null-body { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.null-label { fill: var(--muted); font-size: 15px; font-weight: 600; }
+.null-node.focus .null-body { stroke: var(--warn); stroke-width: 2.3; fill: var(--warn-bg); }
+.null-node.focus .null-label { fill: var(--warn); }
+.null-node.visited:not(.focus) .null-body { stroke: var(--accent); }
+.mark { opacity: 0; transition: opacity .2s; }
+.mark.shown { opacity: 1; }
+.mark circle { fill: var(--mark); stroke: var(--bg); stroke-width: 1.5; }
+.mark text { fill: white; font-size: 11px; font-weight: 750; }
+.dark .mark text { fill: #14201a; }
+.mark.latest circle { stroke: var(--ink); stroke-width: 1.8; }
+.mark.latest { animation: pop .32s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes pop {
+  0% { opacity: .35; scale: .6; }
+  65% { scale: 1.25; }
+  100% { scale: 1; }
+}
+.route {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3.3;
+  stroke-linecap: round;
+}
+#cursor { fill: var(--blue); stroke: var(--bg); stroke-width: 2.5; }
+.tree-key {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 0 8px 11px;
+}
+.tree-key span { display: inline-flex; gap: 5px; align-items: center; }
+.empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px dashed var(--muted);
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 12px;
+}
+.path-icon {
+  width: 23px;
+  height: 0;
+  border-top: 2px solid var(--blue);
+  position: relative;
+}
+.path-icon::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.panel {
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  padding: 15px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+}
+.panel-heading { font-size: 13px; font-weight: 700; gap: 6px; }
+.panel-heading small { color: var(--muted); font-size: 11px; font-weight: 400; }
+.status {
+  min-height: 40px;
+  border-radius: 8px;
+  background: var(--blue-bg);
+  color: var(--blue);
+  padding: 8px 10px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.status.empty { background: var(--warn-bg); color: var(--warn); }
+.status.finish { background: var(--soft); color: var(--accent); }
+.status-dot { width: 7px; height: 7px; background: currentColor; border-radius: 50%; flex: none; }
+.order {
+  --tone: var(--red);
+  --tint: var(--red-bg);
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--tint);
+  transition: border-color .2s, transform .2s;
+}
+.order[data-order="2"] { --tone: var(--green); --tint: var(--green-bg); }
+.order[data-order="3"] { --tone: var(--purple); --tint: var(--purple-bg); }
+.order.current { border-color: var(--tone); }
+.row-title { color: var(--tone); font-size: 13px; font-weight: 700; }
+.row-title span:first-child { display: flex; align-items: center; gap: 6px; }
+.number {
+  width: 17px;
+  height: 17px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--tone);
+  color: white;
+  border-radius: 50%;
+  font-size: 11px;
+  font-style: normal;
+}
+.dark .number { color: #14201a; }
+.row-title small { font-size: 11px; font-weight: 500; }
+.sequence {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin-top: 7px;
+}
+.letter {
+  text-align: center;
+  font: 700 15px/23px ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color: var(--tone);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.letter.blank { background: transparent; color: var(--muted); opacity: .42; }
+.letter.fresh { background: var(--tone); color: white; }
+.dark .letter.fresh { color: #14201a; }
+.explanation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  margin: 12px 19px 0;
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.explain-icon {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.explanation strong { color: var(--accent); }
+.red { color: var(--red) !important; }
+.green { color: var(--green) !important; }
+.purple { color: var(--purple) !important; }
+.warn { color: var(--warn) !important; }
+.controls {
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 19px 17px;
+}
+.control {
+  min-height: 41px;
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .18s, border-color .18s, transform .18s;
+}
+.control svg { width: 17px; height: 17px; flex: none; }
+.control:hover:not(:disabled) { border-color: var(--accent); background: var(--soft); }
+.control:active:not(:disabled) { transform: translateY(1px); }
+.control:disabled { opacity: .36; cursor: default; }
+.control.primary { background: var(--accent); border-color: var(--accent); color: white; min-width: 116px; }
+.dark .control.primary { color: #12251b; }
+.control.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+.control.reset { color: var(--muted); }
+@media (max-width: 690px) {
+  body { padding: 6px; }
+  header { padding: 14px 13px 10px; }
+  .stage, .explanation { margin-left: 12px; margin-right: 12px; }
+  .stage { grid-template-columns: minmax(0, 1fr) 190px; }
+  .panel { padding: 11px 9px; gap: 8px; }
+  .panel-heading small { display: none; }
+  .tree { height: 285px; }
+  .control { padding: 0 14px; }
+  .controls { padding: 13px 12px; gap: 8px; }
+  .explanation { font-size: 14px; }
+}
+@media (max-width: 540px) {
+  .heading { align-items: flex-start; gap: 7px; }
+  h1 { font-size: 16px; }
+  .step-badge { padding: 5px 8px; font-size: 12px; }
+  .progress-row { margin-top: 7px; gap: 5px; }
+  #stepTitle { font-size: 13px; }
+  .dot { width: 17px; }
+  .dot.current::after { width: 17px; }
+  .stage { grid-template-columns: 1fr; }
+  .tree { height: auto; max-height: 283px; }
+  .tree-key { font-size: 11px; padding-bottom: 7px; }
+  .panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding: 8px;
+  }
+  .panel-heading { display: none; }
+  .status { grid-column: 1 / -1; min-height: 29px; padding: 5px 9px; font-size: 12px; }
+  .order { padding: 6px 4px; }
+  .row-title { font-size: 12px; justify-content: center; }
+  .row-title small { display: none; }
+  .number { width: 15px; height: 15px; font-size: 10px; }
+  .sequence { gap: 1px; margin-top: 4px; }
+  .letter { font-size: 12px; line-height: 20px; }
+  .explanation { margin-top: 9px; min-height: 66px; padding: 9px 10px; gap: 7px; }
+  .explain-icon { width: 19px; }
+  .controls { gap: 6px; padding: 12px; }
+  .control { padding: 0 7px; gap: 3px; font-size: 13px; flex: 1; white-space: nowrap; }
+  .control.primary { min-width: 0; flex: 1.12; }
+  .control svg { width: 14px; height: 14px; }
+}
+@media (max-width: 355px) {
+  .control svg { display: none; }
+  .controls { gap: 4px; }
+  .stage, .explanation { margin-left: 8px; margin-right: 8px; }
+  .dot { width: 14px; }
+  .dot.current::after { width: 14px; }
+  .letter { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="二叉树递归执行流交互演示">
+  <header>
+    <div class="heading">
+      <h1>动态演示：递归执行流路径法三次经过节点</h1>
+      <span id="stepBadge" class="step-badge">步骤 1 / 7</span>
+    </div>
+    <div class="progress-row">
+      <span id="stepTitle">补出空节点，从 A 出发</span>
+      <nav class="dots" id="dots" aria-label="选择演示步骤"></nav>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="二叉树与遍历记录">
+    <div class="tree-wrap">
+      <svg class="tree" id="tree" viewBox="0 0 480 346" role="img" aria-labelledby="treeTitle treeDescription">
+        <title id="treeTitle">二叉树递归遍历路径</title>
+        <desc id="treeDescription">根节点为 A，左孩子为 B，右孩子为 C。B 的左右孩子分别为 D、E，D 的右孩子为 G。本例右子树取 C 的右孩子为 F。所有缺失的孩子都用空集符号表示。节点左侧、下方、右侧的数字分别表示第一次、第二次、第三次经过。</desc>
+        <g id="edges"></g>
+        <g id="routeLayer">
+          <path id="route" class="route"></path>
+        </g>
+        <g id="nodes"></g>
+        <g id="marks"></g>
+        <circle id="cursor" r="6" visibility="hidden"></circle>
+      </svg>
+      <div class="tree-key">
+        <span><i class="empty-icon">∅</i>空节点</span>
+        <span><i class="path-icon"></i>递归执行路径</span>
+      </div>
+    </div>
+    <aside class="panel" aria-label="三种遍历的访问顺序">
+      <div class="panel-heading">
+        <span>访问记录</span>
+        <small>按经过次数取值</small>
+      </div>
+      <div class="status" id="status">
+        <span class="status-dot"></span>
+        <span id="statusText">A · 第一次经过</span>
+      </div>
+      <div class="order" data-order="1">
+        <div class="row-title">
+          <span><i class="number">1</i>先序</span>
+          <small>刚到节点</small>
+        </div>
+        <div class="sequence" id="seq1" aria-label="先序遍历"></div>
+      </div>
+      <div class="order" data-order="2">
+        <div class="row-title">
+          <span><i class="number">2</i>中序</span>
+          <small>左子树返回</small>
+        </div>
+        <div class="sequence" id="seq2" aria-label="中序遍历"></div>
+      </div>
+      <div class="order" data-order="3">
+        <div class="row-title">
+          <span><i class="number">3</i>后序</span>
+          <small>右子树返回</small>
+        </div>
+        <div class="sequence" id="seq3" aria-label="后序遍历"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="explanation" aria-live="polite" aria-atomic="true">
+    <span class="explain-icon" aria-hidden="true">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9.5"></circle>
+        <path d="M12 11v5M12 7.4v.3"></path>
+      </svg>
+    </span>
+    <div id="caption">先补出所有<strong>空节点 ∅</strong>，从根节点 <strong class="red">A 第一次经过</strong>开始。</div>
+  </section>
+
+  <footer class="controls">
+    <button class="control" id="prev" type="button" disabled aria-label="上一步">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 5v14M18 5l-9 7 9 7z"></path>
+      </svg>
+      上一步
+    </button>
+    <button class="control primary" id="play" type="button" aria-label="播放" aria-pressed="false">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M6 4.8a1 1 0 0 1 1.5-.86l12 7.2a1 1 0 0 1 0 1.72l-12 7.2a1 1 0 0 1-1.5-.86z"></path>
+      </svg>
+      <span id="playText">播放</span>
+    </button>
+    <button class="control" id="next" type="button" aria-label="下一步">
+      下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 5v14M6 5l9 7-9 7z"></path>
+      </svg>
+    </button>
+    <button class="control reset" id="reset" type="button" aria-label="重置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7"></path>
+      </svg>
+      重置
+    </button>
+  </footer>
+</main>
+
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const colors = ["", "var(--red)", "var(--green)", "var(--purple)"];
+  const visitNames = ["", "第一次", "第二次", "第三次"];
+  const orderNames = ["", "先序", "中序", "后序"];
+
+  const tree = {
+    A: {x: 240, y: 38, left: "B", right: "C"},
+    B: {x: 126, y: 110, left: "D", right: "E"},
+    C: {x: 354, y: 110, left: "CL", right: "F"},
+    D: {x: 63, y: 182, left: "DL", right: "G"},
+    E: {x: 194, y: 182, left: "EL", right: "ER"},
+    F: {x: 410, y: 182, left: "FL", right: "FR"},
+    G: {x: 103, y: 254, left: "GL", right: "GR"},
+    CL: {x: 297, y: 182, empty: true},
+    DL: {x: 25, y: 254, empty: true},
+    EL: {x: 161, y: 254, empty: true},
+    ER: {x: 227, y: 254, empty: true},
+    FL: {x: 376, y: 254, empty: true},
+    FR: {x: 444, y: 254, empty: true},
+    GL: {x: 67, y: 322, empty: true},
+    GR: {x: 139, y: 322, empty: true}
+  };
+
+  const events = [];
+  function walk(id) {
+    const item = tree[id];
+    if (item.empty) {
+      events.push({id, visit: 0});
+      return;
+    }
+    events.push({id, visit: 1});
+    walk(item.left);
+    events.push({id, visit: 2});
+    walk(item.right);
+    events.push({id, visit: 3});
+  }
+  walk("A");
+
+  function eventIndex(id, visit) {
+    return events.findIndex(e => e.id === id && e.visit === visit);
+  }
+
+  const steps = [
+    {
+      title: "补出空节点，从 A 出发",
+      end: eventIndex("A", 1),
+      caption: '先补出所有<strong>空节点 ∅</strong>，从根节点 <strong class="red">A 第一次经过</strong>开始。'
+    },
+    {
+      title: "优先向左，一直走到底",
+      end: eventIndex("DL", 0),
+      caption: '沿着<strong>A → B → D</strong> 一直向左走，直到碰到 D 的<strong class="warn">左空节点 ∅</strong>。'
+    },
+    {
+      title: "遇空返回，第二次经过 D",
+      end: eventIndex("D", 2),
+      caption: '左边是空的，立即返回 D，这就是<strong class="green">第二次经过 D</strong>。'
+    },
+    {
+      title: "走完 G 的左右子树",
+      end: eventIndex("G", 3),
+      caption: '向右走到 G，左右空节点依次返回后，就<strong class="purple">第三次经过 G</strong>了。'
+    },
+    {
+      title: "回到 B，再向右走到 E",
+      end: eventIndex("E", 1),
+      caption: '从 G 经 D 返回 B，<strong class="green">第二次经过 B</strong>，再向右走到 E。'
+    },
+    {
+      title: "回到 A，进入右子树",
+      end: eventIndex("C", 1),
+      caption: '走完 E，再经 B 返回根节点，<strong class="green">第二次经过 A</strong>，接着向右走到 C。'
+    },
+    {
+      title: "三次经过，得到三种遍历",
+      end: eventIndex("A", 3),
+      caption: '<strong class="red">先序取第一次</strong>，<strong class="green">中序取第二次</strong>，<strong class="purple">后序取第三次</strong>。'
+    }
+  ];
+
+  const nodeElements = {};
+  const edgeElements = {};
+  const markElements = {};
+  const dots = [];
+  const rows = Array.from(document.querySelectorAll(".order"));
+
+  function svg(tag, attrs, parent, text) {
+    const element = document.createElementNS(NS, tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    if (text !== undefined) element.textContent = text;
+    parent.appendChild(element);
+    return element;
+  }
+
+  function edgeKey(a, b) {
+    return [a, b].sort().join("-");
+  }
+
+  for (const [id, item] of Object.entries(tree)) {
+    if (item.empty) continue;
+    for (const child of [item.left, item.right]) {
+      const target = tree[child];
+      target.parent = id;
+      target.side = child === item.left ? "左" : "右";
+      const line = svg("line", {
+        x1: item.x, y1: item.y,
+        x2: target.x, y2: target.y,
+        class: "edge" + (target.empty ? " empty" : "")
+      }, $("edges"));
+      edgeElements[edgeKey(id, child)] = line;
+    }
+  }
+
+  for (const [id, item] of Object.entries(tree)) {
+    const group = svg("g", {
+      transform: `translate(${item.x} ${item.y})`,
+      class: item.empty ? "null-node" : "node"
+    }, $("nodes"));
+    nodeElements[id] = group;
+    svg("title", {}, group, item.empty ? `${item.parent} 的${item.side}空节点` : `节点 ${id}`);
+    if (item.empty) {
+      svg("circle", {r: 12, class: "null-body"}, group);
+      svg("text", {x: 0, y: 5, "text-anchor": "middle", class: "null-label"}, group, "∅");
+    } else {
+      svg("circle", {r: 29, class: "halo"}, group);
+      svg("circle", {r: 19, class: "node-body"}, group);
+      svg("text", {x: 0, y: 6, "text-anchor": "middle", class: "node-label"}, group, id);
+      const offsets = [[-22, -11], [0, 23], [22, -11]];
+      for (let n = 1; n <= 3; n++) {
+        const [dx, dy] = offsets[n - 1];
+        const holder = svg("g", {
+          transform: `translate(${item.x + dx} ${item.y + dy})`
+        }, $("marks"));
+        const mark = svg("g", {
+          class: "mark",
+          style: `--mark:${colors[n]}`
+        }, holder);
+        svg("circle", {r: 9.2}, mark);
+        svg("text", {x: 0, y: 3.8, "text-anchor": "middle"}, mark, n);
+        markElements[id + n] = mark;
+      }
+    }
+  }
+
+  steps.forEach((step, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dot";
+    button.title = `步骤 ${index + 1}：${step.title}`;
+    button.setAttribute("aria-label", button.title);
+    button.addEventListener("click", () => {
+      stopPlayback();
+      goTo(index, index > currentStep);
+    });
+    $("dots").appendChild(button);
+    dots.push(button);
+  });
+
+  const slots = [null, [], [], []];
+  for (let n = 1; n <= 3; n++) {
+    for (let i = 0; i < 7; i++) {
+      const cell = document.createElement("span");
+      cell.className = "letter blank";
+      cell.textContent = "·";
+      $("seq" + n).appendChild(cell);
+      slots[n].push(cell);
+    }
+  }
+
+  let currentStep = 0;
+  let currentEvent = 0;
+  let playing = false;
+  let motion = null;
+  let frame = 0;
+  let timer = 0;
+  let waitStarted = 0;
+  let waitDuration = 0;
+  let pausedWait = 0;
+
+  function setHeader() {
+    const step = steps[currentStep];
+    $("stepBadge").textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    $("stepTitle").textContent = step.title;
+    $("caption").innerHTML = step.caption;
+    dots.forEach((button, index) => {
+      button.classList.toggle("done", index < currentStep);
+      button.classList.toggle("current", index === currentStep);
+      if (index === currentStep) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    $("prev").disabled = currentStep === 0;
+    $("next").disabled = currentStep === steps.length - 1;
+    postHeight();
+  }
+
+  function updatePlaybackButton() {
+    const label = playing ? "暂停" : "播放";
+    $("playText").textContent = label;
+    $("play").setAttribute("aria-label", label);
+    $("play").setAttribute("aria-pressed", String(playing));
+    $("playIcon").innerHTML = playing
+      ? '<rect x="5" y="4" width="5" height="16" rx="1"></rect><rect x="14" y="4" width="5" height="16" rx="1"></rect>'
+      : '<path d="M6 4.8a1 1 0 0 1 1.5-.86l12 7.2a1 1 0 0 1 0 1.72l-12 7.2a1 1 0 0 1-1.5-.86z"></path>';
+  }
+
+  function paint(index) {
+    currentEvent = index;
+    const current = events[index];
+    const final = index === events.length - 1;
+    const visited = new Set();
+    const passed = new Set();
+    const marks = new Set();
+    const sequences = [[], [], [], []];
+
+    for (let i = 0; i <= index; i++) {
+      const event = events[i];
+      visited.add(event.id);
+      if (event.visit) {
+        marks.add(event.id + event.visit);
+        sequences[event.visit].push(event.id);
+      }
+      if (i > 0) passed.add(edgeKey(events[i - 1].id, event.id));
+    }
+
+    for (const [id, node] of Object.entries(nodeElements)) {
+      node.classList.toggle("visited", visited.has(id));
+      node.classList.toggle("focus", !final && id === current.id);
+    }
+    const activeEdge = index > 0 ? edgeKey(events[index - 1].id, current.id) : "";
+    for (const [key, line] of Object.entries(edgeElements)) {
+      line.classList.toggle("walked", passed.has(key));
+      line.classList.toggle("active", !final && key === activeEdge);
+    }
+    for (const [key, mark] of Object.entries(markElements)) {
+      mark.classList.toggle("shown", marks.has(key));
+      mark.classList.toggle("latest", !final && key === current.id + current.visit);
+    }
+
+    for (let n = 1; n <= 3; n++) {
+      const seq = sequences[n];
+      rows[n - 1].classList.toggle("current", !final && current.visit === n);
+      $("seq" + n).setAttribute("aria-label", `${orderNames[n]}遍历：${seq.join("、") || "暂无"}`);
+      slots[n].forEach((cell, i) => {
+        cell.textContent = seq[i] || "·";
+        cell.classList.toggle("blank", !seq[i]);
+        cell.classList.toggle("fresh", !final && current.visit === n && i === seq.length - 1);
+      });
+    }
+
+    $("status").className = "status" + (final ? " finish" : !current.visit ? " empty" : "");
+    if (final) {
+      $("statusText").textContent = "遍历完成 · 每个节点经过 3 次";
+    } else if (current.visit) {
+      $("statusText").textContent = `${current.id} · ${visitNames[current.visit]}经过`;
+    } else {
+      const item = tree[current.id];
+      $("statusText").textContent = `${item.parent} 的${item.side}孩子为空，返回`;
+    }
+    $("route").setAttribute("d", "");
+    $("cursor").setAttribute("visibility", "hidden");
+  }
+
+  function showTravel(fromIndex, toIndex, progress) {
+    const a = tree[events[fromIndex].id];
+    const b = tree[events[toIndex].id];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.hypot(dx, dy);
+    const ux = dx / length;
+    const uy = dy / length;
+    const start = a.empty ? 13 : 20;
+    const end = b.empty ? 13 : 20;
+    const sx = a.x + ux * start;
+    const sy = a.y + uy * start;
+    const t = progress * progress * (3 - 2 * progress);
+    const d = (length - start - end) * t;
+    const x = sx + ux * d;
+    const y = sy + uy * d;
+    $("route").setAttribute("d", `M${sx} ${sy} L${x} ${y}`);
+    $("cursor").setAttribute("cx", x);
+    $("cursor").setAttribute("cy", y);
+    $("cursor").setAttribute("visibility", "visible");
+  }
+
+  function cancelMotion() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    motion = null;
+    $("route").setAttribute("d", "");
+    $("cursor").setAttribute("visibility", "hidden");
+  }
+
+  function clearWait() {
+    clearTimeout(timer);
+    timer = 0;
+    waitDuration = 0;
+  }
+
+  function scheduleAdvance(delay) {
+    clearWait();
+    if (!playing) return;
+    if (currentStep === steps.length - 1) {
+      playing = false;
+      updatePlaybackButton();
+      return;
+    }
+    waitDuration = delay;
+    waitStarted = performance.now();
+    timer = setTimeout(() => {
+      timer = 0;
+      waitDuration = 0;
+      if (playing) goTo(currentStep + 1, true);
+    }, delay);
+  }
+
+  function finishStep(duration) {
+    motion = null;
+    frame = 0;
+    paint(steps[currentStep].end);
+    postHeight();
+    if (playing) scheduleAdvance(Math.max(560, 1850 - duration));
+  }
+
+  function tick(now) {
+    if (!motion || motion.paused) return;
+    const m = motion;
+    if (m.started === null) m.started = now - m.elapsed;
+    m.elapsed = Math.max(0, now - m.started);
+    if (m.elapsed >= m.total) {
+      finishStep(m.total);
+      return;
+    }
+
+    let elapsed = m.elapsed;
+    let segment = 0;
+    while (segment < m.parts.length - 1 && elapsed >= m.parts[segment].duration) {
+      elapsed -= m.parts[segment].duration;
+      segment++;
+    }
+
+    const part = m.parts[segment];
+    const travelTime = part.duration * .63;
+    const from = part.index - 1;
+    if (elapsed < travelTime) {
+      if (currentEvent !== from) paint(from);
+      showTravel(from, part.index, elapsed / travelTime);
+    } else {
+      if (currentEvent !== part.index) paint(part.index);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function goTo(index, animate) {
+    if (index < 0 || index >= steps.length) return;
+    clearWait();
+    cancelMotion();
+    pausedWait = 0;
+    currentStep = index;
+    setHeader();
+
+    const start = index === 0 ? 0 : steps[index - 1].end;
+    const end = steps[index].end;
+
+    if (!animate || start === end || reducedMotion.matches) {
+      finishStep(0);
+      return;
+    }
+
+    paint(start);
+    const parts = [];
+    const count = end - start;
+    const base = Math.min(420, 1380 / count);
+    for (let i = start + 1; i <= end; i++) {
+      const e = events[i];
+      const emphasis = (e.id === "B" && e.visit === 2) ||
+                       (e.id === "A" && e.visit === 2) ||
+                       (e.id === "G" && e.visit === 3);
+      parts.push({index: i, duration: base * (emphasis ? 1.48 : 1)});
+    }
+    motion = {
+      started: null,
+      elapsed: 0,
+      parts,
+      total: parts.reduce((sum, part) => sum + part.duration, 0),
+      paused: false
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  function stopPlayback() {
+    playing = false;
+    clearWait();
+    pausedWait = 0;
+    updatePlaybackButton();
+  }
+
+  function pausePlayback() {
+    playing = false;
+    if (timer) {
+      pausedWait = Math.max(50, waitDuration - (performance.now() - waitStarted));
+      clearWait();
+    }
+    if (motion) {
+      motion.paused = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    updatePlaybackButton();
+  }
+
+  function togglePlayback() {
+    if (playing) {
+      pausePlayback();
+      return;
+    }
+    playing = true;
+    updatePlaybackButton();
+    if (motion) {
+      if (motion.paused) {
+        motion.paused = false;
+        motion.started = null;
+        frame = requestAnimationFrame(tick);
+      }
+      return;
+    }
+    if (currentStep === steps.length - 1) {
+      goTo(0, false);
+      return;
+    }
+    if (pausedWait > 0) {
+      const delay = pausedWait;
+      pausedWait = 0;
+      scheduleAdvance(delay);
+      return;
+    }
+    scheduleAdvance(currentStep === 0 ? 1050 : 450);
+  }
+
+  $("prev").addEventListener("click", () => {
+    stopPlayback();
+    goTo(currentStep - 1, false);
+  });
+  $("next").addEventListener("click", () => {
+    stopPlayback();
+    goTo(currentStep + 1, true);
+  });
+  $("play").addEventListener("click", togglePlayback);
+  $("reset").addEventListener("click", () => {
+    stopPlayback();
+    goTo(0, false);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (event.key === "ArrowRight" && currentStep < steps.length - 1) {
+      event.preventDefault();
+      $("next").click();
+    } else if (event.key === "ArrowLeft" && currentStep > 0) {
+      event.preventDefault();
+      $("prev").click();
+    } else if (event.key === " " && event.target.tagName !== "BUTTON") {
+      event.preventDefault();
+      togglePlayback();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      $("reset").click();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && playing) pausePlayback();
+  });
+
+  goTo(0, false);
+  updatePlaybackButton();
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(() => postHeight());
+    observer.observe(document.body);
+  }
+})();
+</script>
+</body>
+</html>

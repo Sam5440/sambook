@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="静态数组串的内存布局。字符数组 ch 占用连续的 MAXLEN 个字节，ch[0] 舍弃不用，ch[1] 到 ch[4] 依次存放 a、b、c、d，独立的整型变量 length 保存当前串长 4。数组容量固定，随机存取时间复杂度为 O(1)。">
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#edf0ef"/>
+      <path d="M-2 2L2-2M0 8L8 0M6 10L10 6" fill="none" stroke="#bac5bf" stroke-width="1.5"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#225fa3"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .muted{fill:#53615b}
+      .green{fill:#1f6f54}
+      .blue{fill:#225fa3}
+      .amber{fill:#92400e}
+      .center{text-anchor:middle}
+      .bold{font-weight:700}
+      .index{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:15px;fill:#53615b;text-anchor:middle}
+      .byte{font-size:12px;fill:#53615b;text-anchor:middle}
+      .char{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:30px;font-weight:700;fill:#1f6f54;text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <rect x="32" y="27" width="5" height="49" rx="2.5" fill="#1f6f54"/>
+  <text x="50" y="47" font-size="22" font-weight="700">静态数组串的内存布局</text>
+  <text x="50" y="72" font-size="13" class="muted">以串 “abcd” 为例，字符从下标 1 开始存放，当前串长由 length 单独记录。</text>
+  <rect x="774" y="30" width="154" height="34" rx="17" fill="#e4f1ea"/>
+  <text x="851" y="52" class="mono green bold center" font-size="15">SString</text>
+  <rect x="32" y="95" width="896" height="306" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+  <rect x="52" y="114" width="183" height="34" rx="7" fill="#e4f1ea"/>
+  <text x="143.5" y="136" font-size="15" class="mono green bold center">char ch[MAXLEN]</text>
+  <text x="250" y="136" font-size="13" class="muted">每个 char 占 1 字节</text>
+  <path d="M747 116V380" stroke="#d2ddd5" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <rect x="768" y="114" width="140" height="34" rx="7" fill="#e3eefb"/>
+  <text x="838" y="136" font-size="15" class="mono blue bold center">int length</text>
+  <g fill="none" stroke="#1f6f54" stroke-width="1.6" stroke-linecap="round">
+    <path d="M299 173H56" marker-end="url(#arrow)"/>
+    <path d="M477 173H720" marker-end="url(#arrow)"/>
+    <path d="M56 166V181M720 166V181"/>
+  </g>
+  <text x="388" y="178" class="green bold center" font-size="14">连续的 MAXLEN 个字节</text>
+  <text x="838" y="177" class="blue bold center" font-size="14">独立的串长变量</text>
+  <path d="M838 187V221" stroke="#225fa3" stroke-width="1.8" fill="none" marker-end="url(#blueArrow)"/>
+  <g class="index">
+    <text x="97.5" y="211">0</text>
+    <text x="180.5" y="211">1</text>
+    <text x="263.5" y="211">2</text>
+    <text x="346.5" y="211">3</text>
+    <text x="429.5" y="211">4</text>
+    <text x="512.5" y="211">5</text>
+    <text x="595.5" y="211">…</text>
+    <text x="678.5" y="211" font-size="13">MAXLEN−1</text>
+  </g>
+  <g>
+    <rect x="56" y="226" width="664" height="84" rx="7" fill="#f5f8f6"/>
+    <path d="M63 226H139V310H63Q56 310 56 303V233Q56 226 63 226Z" fill="url(#hatch)"/>
+    <rect x="139" y="226" width="332" height="84" fill="#e4f1ea"/>
+    <rect x="56" y="226" width="664" height="84" rx="7" fill="none" stroke="#9aaea2" stroke-width="1.5"/>
+    <path d="M139 226V310M222 226V310M305 226V310M388 226V310M471 226V310M554 226V310M637 226V310" fill="none" stroke="#9aaea2" stroke-width="1.2"/>
+    <rect x="139" y="226" width="332" height="84" fill="none" stroke="#1f6f54" stroke-width="1.8"/>
+    <rect x="65" y="252" width="65" height="30" rx="5" fill="#f7f9f8"/>
+    <text x="97.5" y="272" class="center muted bold" font-size="13">舍弃不用</text>
+    <text x="180.5" y="278" class="char">a</text>
+    <text x="263.5" y="278" class="char">b</text>
+    <text x="346.5" y="278" class="char">c</text>
+    <text x="429.5" y="278" class="char">d</text>
+    <text x="512.5" y="273" class="center muted" font-size="14">空闲</text>
+    <text x="595.5" y="274" class="center muted mono" font-size="24">…</text>
+    <text x="678.5" y="273" class="center muted" font-size="14">空闲</text>
+  </g>
+  <g class="byte">
+    <text x="97.5" y="332">1 字节</text>
+    <text x="180.5" y="332">1 字节</text>
+    <text x="263.5" y="332">1 字节</text>
+    <text x="346.5" y="332">1 字节</text>
+    <text x="429.5" y="332">1 字节</text>
+    <text x="512.5" y="332">1 字节</text>
+    <text x="595.5" y="332">…</text>
+    <text x="678.5" y="332">1 字节</text>
+  </g>
+  <path d="M140 344V351H470V344M305 351V359" fill="none" stroke="#1f6f54" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="305" y="380" class="green bold center" font-size="14">有效字符区 · 共 4 个字符</text>
+  <path d="M480 344V351H719V344M599.5 351V359" fill="none" stroke="#9aaea2" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="599.5" y="380" class="muted center" font-size="14">剩余可用空间</text>
+  <rect x="796" y="226" width="84" height="84" rx="8" fill="#e3eefb" stroke="#225fa3" stroke-width="1.8"/>
+  <text x="838" y="280" class="mono blue bold center" font-size="34">4</text>
+  <text x="838" y="333" class="center muted" font-size="13">当前串长</text>
+  <rect x="775" y="351" width="126" height="32" rx="7" fill="#e3eefb"/>
+  <text x="838" y="372" class="mono center blue bold" font-size="14">length = 4</text>
+  <rect x="32" y="417" width="896" height="95" rx="12" fill="#e4f1ea" stroke="#c9e1d3"/>
+  <text x="54" y="449" class="green bold" font-size="17">定长顺序存储</text>
+  <path d="M181 433V454" stroke="#9abfac" stroke-width="1.5"/>
+  <text x="200" y="449" class="bold" font-size="16">数组长度不可变，随机存取 <tspan class="mono green" font-weight="700">O(1)</tspan></text>
+  <rect x="700" y="431" width="207" height="31" rx="7" fill="#ffffff" stroke="#c9e1d3"/>
+  <text x="803.5" y="452" class="center green bold" font-size="13">最大串长 <tspan class="mono">MAXLEN − 1</tspan></text>
+  <path d="M54 468H906" stroke="#c7ded1"/>
+  <circle cx="61" cy="489" r="4" fill="#b45309"/>
+  <text x="74" y="494" font-size="13" class="muted"><tspan class="amber bold">注意区分</tspan><tspan dx="12">数组容量固定，当前串长 length 可以变化。由于 ch[0] 舍弃不用，最多存放 MAXLEN − 1 个字符。</tspan></text>
+</svg>

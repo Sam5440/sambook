@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="链表上的冒泡排序。一趟扫描依次比较 49 和 38、49 和 65、65 和 13、65 和 27，最终得到 38、49、13、27、65。指针 p 到达链尾时停止。">
+  <title>链表上的冒泡：让较大元素逐步后移</title>
+  <desc>从上到下阅读同一条链表的五个时刻。绿色指针标出当前结点，琥珀色双向弧线标出要互换的数据。每行执行右侧操作后，进入下一行。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#53615b"/>
+    </marker>
+    <marker id="scanArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="swapArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0L8 4L0 8Z" fill="#b45309"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono,.values text { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .values text { text-anchor:middle; font-size:20px; font-weight:700; fill:#225fa3 }
+      .links { fill:none; stroke:#53615b; stroke-width:1.8; marker-end:url(#arrow) }
+      .note { font-size:14px; fill:#53615b }
+      .comparison { font-size:17px; font-weight:700 }
+    </style>
+    <g id="node">
+      <rect width="72" height="30" rx="6" fill="#e3eefb" stroke="#8ba8c7"/>
+      <path d="M50 1V29" stroke="#8ba8c7"/>
+      <circle cx="61" cy="15" r="3" fill="#53615b"/>
+    </g>
+    <g id="chain">
+      <rect x="42" y="4" width="34" height="22" rx="11" fill="#eef2ef" stroke="#c3d1c8"/>
+      <text class="mono" x="59" y="20" text-anchor="middle" font-size="15" font-weight="700">L</text>
+      <path class="links" d="M76 15H106"/>
+      <use href="#node" x="108"/>
+      <use href="#node" x="216"/>
+      <use href="#node" x="324"/>
+      <use href="#node" x="432"/>
+      <use href="#node" x="540"/>
+      <path class="links" d="M169 15H214"/>
+      <path class="links" d="M277 15H322"/>
+      <path class="links" d="M385 15H430"/>
+      <path class="links" d="M493 15H538"/>
+      <path class="links" d="M601 15H636"/>
+      <text class="mono" x="644" y="20" font-size="14" fill="#53615b">NULL</text>
+    </g>
+    <g id="pointer">
+      <rect x="-30" y="40" width="26" height="19" rx="9.5" fill="#1f6f54"/>
+      <text class="mono" x="-17" y="53" text-anchor="middle" font-size="14" style="fill:white">p</text>
+      <path d="M-4 49Q8 47 9 32" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#scanArrow)"/>
+    </g>
+    <path id="swap" d="M0 -2C23 -20 85 -20 108 -2" fill="none" stroke="#b45309" stroke-width="2" marker-start="url(#swapArrow)" marker-end="url(#swapArrow)"/>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="36" font-size="22" font-weight="700">链表上的冒泡：让较大元素逐步后移</text>
+  <text x="32" y="60" font-size="13" fill="#53615b">从上往下看一趟扫描。每次比较 p 与后继的数据，处理完这一对，p 就向后移一个结点。</text>
+  <text x="926" y="36" text-anchor="end" font-size="14" fill="#53615b">8.3.1　冒泡排序</text>
+
+  <rect x="24" y="76" width="912" height="397" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <path d="M702 77V472" stroke="#d2ddd5"/>
+  <path d="M40 159H687M40 235H687M40 311H687M40 387H687" stroke="#e5ece7"/>
+  <path d="M718 159H920M718 235H920M718 311H920M718 387H920" stroke="#e5ece7"/>
+
+  <g transform="translate(0 99)">
+    <use href="#chain"/>
+    <g class="values">
+      <text x="133" y="22">49</text><text x="241" y="22">38</text><text x="349" y="22">65</text><text x="457" y="22">13</text><text x="565" y="22">27</text>
+    </g>
+    <use href="#swap" x="133"/>
+    <use href="#pointer" x="133"/>
+    <text class="comparison" x="723" y="17">49 &gt; 38</text>
+    <text class="note" x="723" y="41" style="fill:#995008">交换 data，49 后移</text>
+  </g>
+
+  <g transform="translate(0 175)">
+    <use href="#chain"/>
+    <g class="values">
+      <text x="133" y="22">38</text><text x="241" y="22">49</text><text x="349" y="22">65</text><text x="457" y="22">13</text><text x="565" y="22">27</text>
+    </g>
+    <use href="#pointer" x="241"/>
+    <text class="comparison" x="723" y="17">49 &lt; 65</text>
+    <text class="note" x="723" y="41">顺序正确，p 移向 65</text>
+  </g>
+
+  <g transform="translate(0 251)">
+    <use href="#chain"/>
+    <g class="values">
+      <text x="133" y="22">38</text><text x="241" y="22">49</text><text x="349" y="22">65</text><text x="457" y="22">13</text><text x="565" y="22">27</text>
+    </g>
+    <use href="#swap" x="349"/>
+    <use href="#pointer" x="349"/>
+    <text class="comparison" x="723" y="17">65 &gt; 13</text>
+    <text class="note" x="723" y="41" style="fill:#995008">交换 data，65 后移</text>
+  </g>
+
+  <g transform="translate(0 327)">
+    <use href="#chain"/>
+    <g class="values">
+      <text x="133" y="22">38</text><text x="241" y="22">49</text><text x="349" y="22">13</text><text x="457" y="22">65</text><text x="565" y="22">27</text>
+    </g>
+    <use href="#swap" x="457"/>
+    <use href="#pointer" x="457"/>
+    <text class="comparison" x="723" y="17">65 &gt; 27</text>
+    <text class="note" x="723" y="41" style="fill:#995008">交换 data，65 移入链尾</text>
+  </g>
+
+  <g transform="translate(0 403)">
+    <use href="#chain"/>
+    <rect x="535" y="-5" width="82" height="40" rx="8" fill="none" stroke="#1f6f54" stroke-width="2" stroke-dasharray="5 4"/>
+    <g class="values">
+      <text x="133" y="22">38</text><text x="241" y="22">49</text><text x="349" y="22">13</text><text x="457" y="22">27</text><text x="565" y="22" style="fill:#1f6f54">65</text>
+    </g>
+    <use href="#pointer" x="565"/>
+    <text class="comparison" x="723" y="13" style="fill:#1f6f54">链尾无后继，停止</text>
+    <text class="note" x="723" y="37">一趟结束后，最大值 65</text>
+    <text class="note" x="723" y="57">冒到链尾，位置已确定。</text>
+  </g>
+
+  <rect x="24" y="486" width="912" height="38" rx="10" fill="#e4f1ea"/>
+  <text x="42" y="510" font-size="15" font-weight="700" fill="#1f6f54">链表只能顺序访问</text>
+  <path d="M199 496V514" stroke="#a9c6b6"/>
+  <text x="217" y="510" font-size="15">交换两个结点的 data，结点本身留在原位。下一趟只处理前四个结点。</text>
+</svg>

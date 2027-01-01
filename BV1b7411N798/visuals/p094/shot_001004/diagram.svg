@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="快速排序的调用与返回：初始数组、递归工作栈、Partition 划分代码与 QuickSort 调用顺序">
+<title>快速排序的递归工作栈与函数调用</title>
+<desc>画面停在首次划分之前，工作栈尚未画入栈帧。第 96 行调用 Partition，返回的枢轴下标赋给 pivotpos。第 97 行处理左子表，返回后第 98 行处理右子表。</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1f6f54"/></marker>
+  <rect id="cell" width="52" height="38" rx="6"/>
+  <style>.card{fill:white;stroke:#d2ddd5}.head{font-size:17px;font-weight:700}.mono{font-family:'JetBrains Mono',ui-monospace,monospace}.note{font-size:13px;fill:#53615b}.code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;white-space:pre}</style>
+</defs>
+<rect width="960" height="540" rx="16" fill="#fafcfa"/>
+<g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+  <text x="28" y="37" font-size="22" font-weight="700">快速排序的递归工作栈与函数调用</text>
+  <text x="28" y="61" class="note">从 QuickSort(A, 0, 7) 开始，沿第 96～98 行跟踪一次划分和两次递归调用。</text>
+  <rect class="card" x="24" y="78" width="552" height="151" rx="12"/>
+  <text x="44" y="105" class="head">初始数组 A</text>
+  <g class="mono" font-size="12" text-anchor="middle" fill="#53615b"><text y="129"><tspan x="71">0</tspan><tspan x="135">1</tspan><tspan x="199">2</tspan><tspan x="263">3</tspan><tspan x="327">4</tspan><tspan x="391">5</tspan><tspan x="455">6</tspan><tspan x="519">7</tspan></text></g>
+  <g fill="#e3eefb"><use href="#cell" x="45" y="137" fill="#fef3c7"/><use href="#cell" x="109" y="137"/><use href="#cell" x="173" y="137"/><use href="#cell" x="237" y="137"/><use href="#cell" x="301" y="137"/><use href="#cell" x="365" y="137"/><use href="#cell" x="429" y="137"/><use href="#cell" x="493" y="137"/></g>
+  <text class="mono" y="162" text-anchor="middle" font-size="19" font-weight="700" fill="#225fa3"><tspan x="71" fill="#934507">49</tspan><tspan x="135">38</tspan><tspan x="199">65</tspan><tspan x="263">97</tspan><tspan x="327">76</tspan><tspan x="391">13</tspan><tspan x="455">27</tspan><tspan x="519" text-decoration="underline">49</tspan></text>
+  <text x="45" y="204" class="note">首次划分取首元素 A[0] 为枢轴；末尾带下划线的 49 是另一个元素。</text>
+  <rect class="card" x="590" y="78" width="346" height="151" rx="12"/>
+  <text x="610" y="105" class="head">递归工作栈</text>
+  <path d="M613 125V199H686V125" fill="none" stroke="#53615b" stroke-width="3" stroke-linejoin="round"/>
+  <text x="704" y="139" font-size="14" font-weight="600">板书此时尚未画入栈帧</text>
+  <text x="704" y="164" class="note"><tspan x="704">调用时入栈，保存本层的参数、</tspan><tspan x="704" dy="20">局部变量和返回地址；函数</tspan><tspan x="704" dy="20">返回时出栈，调用者继续执行。</tspan></text>
+  <rect class="card" x="24" y="243" width="448" height="273" rx="12"/>
+  <text x="44" y="273" class="head">Partition</text><text x="137" y="273" class="note">划分区间并返回枢轴下标</text>
+  <text x="44" y="304" class="code"><tspan x="44">int Partition(int A[], int low, int high) {</tspan><tspan x="44" dy="18">  int pivot = A[low];</tspan><tspan x="44" dy="18">  while (low &lt; high) {</tspan><tspan x="44" dy="18">    while (low &lt; high &amp;&amp; A[high] &gt;= pivot) --high;</tspan><tspan x="44" dy="18">    A[low] = A[high];</tspan><tspan x="44" dy="18">    while (low &lt; high &amp;&amp; A[low] &lt;= pivot) ++low;</tspan><tspan x="44" dy="18">    A[high] = A[low];</tspan><tspan x="44" dy="18">  }</tspan><tspan x="44" dy="18">  A[low] = pivot;</tspan><tspan x="44" dy="18" fill="#1f6f54" font-weight="700">  return low;</tspan><tspan x="44" dy="18">}</tspan></text>
+  <rect class="card" x="486" y="243" width="450" height="273" rx="12"/>
+  <text x="506" y="273" class="head">QuickSort</text><text x="608" y="273" class="note">先划分，再依次处理左右子表</text>
+  <rect x="500" y="341" width="421" height="20" rx="4" fill="#e4f1ea"/>
+  <g class="code"><text x="506" y="315" fill="#53615b"><tspan x="506">94</tspan><tspan x="506" dy="21">95</tspan><tspan x="506" dy="21">96</tspan><tspan x="506" dy="21">97</tspan><tspan x="506" dy="21">98</tspan><tspan x="506" dy="21">99</tspan><tspan x="502" dy="21">100</tspan></text>
+  <text x="536" y="315"><tspan x="536">void QuickSort(int A[], int low, int high) {</tspan><tspan x="536" dy="21">  if (low &lt; high) {</tspan><tspan x="536" dy="21" fill="#1f6f54">    int pivotpos = Partition(A, low, high);</tspan><tspan x="536" dy="21">    QuickSort(A, low, pivotpos-1);</tspan><tspan x="536" dy="21">    QuickSort(A, pivotpos+1, high);</tspan><tspan x="536" dy="21">  }</tspan><tspan x="536" dy="21">}</tspan></text></g>
+  <path d="M506 458H916" stroke="#d2ddd5"/>
+  <path d="M507 477H527" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="537" y="482" font-size="13"><tspan x="537">Partition 返回后，第 96 行把下标存入 pivotpos。</tspan><tspan x="537" dy="20">第 97 行的左子表调用返回后，才执行第 98 行。</tspan></text>
+</g>
+</svg>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：三叉链表下先序前驱四分支</title>
+<style>
+:root{--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--muted:#65756d;--soft:#f5f8f6;--green-bg:#e7f4ed;--blue-bg:#eaf2fc;--warn-bg:#fff3dc;--edge:#a4b4aa;--on:#fff;color-scheme:light}
+:root.dark{--bg:#18221e;--ink:#e6eee9;--accent:#75d6ae;--blue:#8cbcf5;--warn:#efb85e;--line:#354a40;--muted:#a8bbb0;--soft:#1e2c26;--green-bg:#203f33;--blue-bg:#223950;--warn-bg:#413420;--edge:#60796b;--on:#10251c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:1000px;margin:auto;padding:18px 22px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+header,.top,.legend,.controls,.sequence,.dots,.badge,.explain,.field,.summary-row{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.6vw,22px);letter-spacing:.01em;line-height:1.45;margin:0;font-weight:750}
+.badge{border-radius:8px;background:var(--green-bg);color:var(--accent);padding:5px 11px;white-space:nowrap;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.top{justify-content:space-between;gap:10px;margin:10px 0 12px}
+.dots{gap:5px}
+.dot{width:22px;height:22px;border:0;padding:0;background:transparent;display:grid;place-items:center}
+.dot:before{content:"";width:9px;height:9px;background:var(--line);border-radius:10px;transition:width .3s,background .3s}
+.dot.done:before{background:var(--accent);opacity:.4}
+.dot.active:before{width:22px;background:var(--accent)}
+.legend{gap:15px;font-size:12px;color:var(--muted);white-space:nowrap}
+.legend span{display:flex;align-items:center;gap:5px}
+.swatch{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--blue)}
+.swatch.answer{background:var(--accent)}
+.swatch.route{height:3px;width:15px;border-radius:3px;background:var(--warn)}
+.stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft)}
+.scene{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,1fr);min-height:268px;align-items:center}
+.tree{width:100%;height:268px;display:block;overflow:visible}
+.tree text{font-family:inherit;user-select:none}
+.edge{stroke:var(--edge);stroke-width:2.5;fill:none;stroke-linecap:round}
+.node circle{fill:var(--bg);stroke:var(--edge);stroke-width:2.1;transition:fill .35s,stroke .35s}
+.node text{fill:var(--ink);font-size:17px;font-weight:700;dominant-baseline:central;text-anchor:middle}
+.node.current circle{fill:var(--blue);stroke:var(--blue)}
+.node.current text{fill:var(--on)}
+.node.found circle{fill:var(--accent);stroke:var(--accent)}
+.node.found text{fill:var(--on)}
+.node.visited circle{fill:var(--warn-bg);stroke:var(--warn);stroke-width:2.7}
+.node.visited text{fill:var(--warn)}
+.node.ghost circle{stroke-dasharray:4 4;fill:var(--soft)}
+.node.ghost text{fill:var(--muted);font-size:14px}
+.pointer{fill:none;stroke:var(--blue);stroke-width:2.4;stroke-dasharray:5 5;stroke-linecap:round;animation:flow 1.2s linear infinite}
+.walk{fill:none;stroke:var(--warn);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .35s ease-out forwards}
+.label{fill:var(--blue);font-weight:700;font-size:14px}
+.result-label{fill:var(--accent);font-weight:700;font-size:14px}
+.route-label{fill:var(--warn);font-weight:700;font-size:13px}
+.halo{fill:none;stroke:var(--accent);stroke-width:2;opacity:.45;animation:pop .45s ease-out}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;stroke-width:8}to{opacity:.45;stroke-width:2}}
+@keyframes appear{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+.detail{margin:15px 16px 15px 0;padding:16px;border:1px solid var(--line);border-radius:11px;background:var(--bg);min-height:221px;display:flex;flex-direction:column;justify-content:center;gap:10px;animation:appear .28s ease-out}
+.eyebrow{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.05em}
+h2{font-size:17px;line-height:1.4;margin:0;font-weight:750}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.field{flex-direction:column;padding:6px 2px;gap:2px;border-right:1px solid var(--line)}
+.field:last-child{border:0}
+.field small{font-size:11px;color:var(--muted)}
+.field b{font-size:16px}
+.field.focus{background:var(--blue-bg);color:var(--blue)}
+.field.focus small{color:var(--blue)}
+.code{background:var(--soft);padding:8px 10px;border-radius:7px;font:600 13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;color:var(--blue)}
+.return{padding:8px 10px;border-radius:7px;color:var(--accent);background:var(--green-bg);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.return strong{font-size:17px}
+.return.wait{color:var(--warn);background:var(--warn-bg)}
+.note{font-size:13px;color:var(--muted)}
+.sequence{border-top:1px solid var(--line);padding:10px 16px;gap:12px;background:var(--bg);min-height:55px}
+.seq-title{font-size:13px;color:var(--muted);white-space:nowrap}
+.seq-list{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.token{width:29px;height:29px;display:grid;place-items:center;border-radius:6px;font-weight:650;background:var(--soft);color:var(--muted);transition:background .35s,color .35s}
+.token.current{background:var(--blue);color:var(--on)}
+.token.found{background:var(--accent);color:var(--on)}
+.sep{font-size:12px;color:var(--edge)}
+.sep.hit{color:var(--accent);font-weight:800}
+.explain{gap:11px;margin:13px 0;padding:12px 14px;border-radius:9px;background:var(--green-bg);font-size:15px;line-height:1.65;min-height:55px}
+.explain b{color:var(--accent)}
+.info{flex:none;width:23px;height:23px;display:grid;place-items:center;border:1.5px solid var(--accent);border-radius:50%;color:var(--accent);font-weight:750;font-size:13px}
+.controls{justify-content:center;gap:10px}
+.control{height:41px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;padding:0 18px;display:inline-flex;justify-content:center;align-items:center;gap:7px;transition:background .2s,transform .2s,border-color .2s}
+.control svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.control:hover:not(:disabled){background:var(--soft);border-color:var(--accent)}
+.control:active:not(:disabled){transform:translateY(1px)}
+.control:disabled{opacity:.38;cursor:default}
+.control.primary{color:var(--on);background:var(--accent);border-color:var(--accent);min-width:112px}
+.control.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.summary{padding:17px 22px;display:grid;gap:8px;animation:appear .3s ease-out}
+.summary-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:3px}
+.summary-head small{color:var(--muted)}
+.summary-row{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;gap:12px;text-align:left;padding:10px 14px;min-height:52px;transition:border-color .2s,background .2s}
+.summary-row:hover{border-color:var(--accent);background:var(--green-bg)}
+.num{width:25px;height:25px;display:grid;place-items:center;color:var(--blue);background:var(--blue-bg);border-radius:7px;font-weight:700;flex:none}
+.condition{flex:1;font-weight:600}
+.outcome{color:var(--accent);font-weight:700;text-align:right}
+.summary-row:nth-child(4) .outcome{color:var(--warn)}
+.arrow{color:var(--muted);font-size:18px}
+[hidden]{display:none!important}
+@media(max-width:640px){.card{padding:13px 12px;border-radius:12px}.scene{grid-template-columns:1fr}.tree{height:226px}.detail{margin:0 10px 10px;min-height:0;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;align-items:center}.detail .eyebrow{display:none}.detail h2{font-size:15px}.detail .note{font-size:12px}.detail .fields{grid-column:1/-1;grid-row:2}.detail .field{flex-direction:row;justify-content:center;gap:7px;padding:4px}.detail .code{font-size:12px;padding:6px}.detail .return{font-size:12px;padding:6px 8px}.detail .return strong{font-size:15px}.detail .note:last-child{grid-column:1/-1}.detail h2+.code{grid-row:2;grid-column:1/-1}.detail h2+.code+.return{grid-column:1/-1}.legend{gap:8px;font-size:11px}.dots{gap:1px}.dot{width:19px}.dot.active:before{width:18px}.top{margin:8px 0}.sequence{gap:7px;padding:9px 10px;min-height:46px}.seq-list{gap:3px}.token{width:24px;height:25px;font-size:13px}.sep{font-size:10px}.seq-title{font-size:12px}.explain{font-size:14px;padding:10px;gap:9px;margin:10px 0}.controls{gap:6px}.control{padding:0 9px;font-size:13px;flex:1;gap:4px;white-space:nowrap}.control.primary{min-width:0;flex:1.12}.control svg{width:14px;height:14px}.summary{padding:13px 10px}.summary-row{gap:8px;padding:10px;font-size:13px}.summary-head h2{font-size:16px}.summary-head small{font-size:11px}.summary-row .outcome{max-width:43%}}
+@media(max-width:380px){.card{padding:11px 8px}.badge{font-size:11px;padding:4px 7px}.legend{gap:6px}.swatch{width:8px;height:8px}.swatch.route{width:11px}.seq-list{gap:2px}.token{width:22px}.control{padding:0 6px}.control svg{display:none}.tree{height:215px}.summary-row{padding:9px 7px}.arrow{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="三叉链表下先序前驱交互演示">
+<header><h1>动态演示：三叉链表下先序前驱四分支</h1><span id="badge" class="badge">步骤 1 / 6</span></header>
+<div class="top">
+<nav class="dots" id="dots" aria-label="选择演示步骤"></nav>
+<div class="legend" id="legend"><span><i class="swatch"></i>当前 p</span><span><i class="swatch route"></i>查找路径</span><span><i class="swatch answer"></i>前驱</span></div>
+</div>
+<section class="stage" aria-label="先序前驱查找过程">
+<div class="scene" id="scene">
+<svg id="tree" class="tree" viewBox="0 0 440 282" role="img" aria-label="三叉链表二叉树"></svg>
+<aside id="detail" class="detail"></aside>
+</div>
+<div id="summary" class="summary" hidden></div>
+<div class="sequence" id="sequence"><span class="seq-title">先序序列</span><div class="seq-list" id="seq"></div></div>
+</section>
+<div class="explain" aria-live="polite" aria-atomic="true"><span class="info" id="info">1</span><div id="explanation"></div></div>
+<div class="controls" aria-label="动画控制">
+<button type="button" id="prev" class="control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button type="button" id="play" class="control primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg><span>播放</span></button>
+<button type="button" id="next" class="control">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button type="button" id="reset" class="control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const nodes={
+ A:{x:220,y:43,l:'B',r:'C',parent:null},
+ B:{x:125,y:111,l:'D',r:'E',parent:'A'},
+ C:{x:315,y:111,l:null,r:'G',parent:'A'},
+ D:{x:58,y:179,l:null,r:null,parent:'B'},
+ E:{x:190,y:179,l:'F',r:null,parent:'B'},
+ F:{x:131,y:247,l:null,r:null,parent:'E'},
+ G:{x:380,y:179,l:null,r:null,parent:'C'}
+};
+const order=[];
+function preorder(k){if(!k)return;order.push(k);preorder(nodes[k].l);preorder(nodes[k].r)}
+preorder('A');
+const steps=[
+ {title:'认识三叉链表',p:'B',text:'节点 <b>p = B</b> 除了左右孩子指针，还有一个指向父节点 A 的 <b>parent</b> 指针。'},
+ {title:'p 是左孩子',p:'B',answer:'A',text:'先序遍历先访问父节点，再访问左孩子，所以 <b>B 的前驱就是 A</b>。'},
+ {title:'p 是右孩子，左兄弟为空',p:'G',answer:'C',text:'C 没有左孩子，访问完 C 就轮到 G，所以 <b>G 的前驱是 C</b>。'},
+ {title:'p 是右孩子，有左兄弟',p:'C',answer:'F',text:'从左兄弟 B 出发，<b>有右走右，无右走左</b>，直到叶节点 F，它就是 C 的前驱。'},
+ {title:'p 是根节点',p:'A',text:'根节点 A 排在先序序列的第一位，<b>parent 为空，没有先序前驱</b>。'},
+ {title:'四种分支速查',text:'先看父节点，再看 p 的位置；只有<b>右孩子且有左兄弟</b>时，才需要向下找。'}
+];
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+let index=0,playing=false,timer=null,walkTimers=[],phase=0;
+const dots=$('dots');
+steps.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='dot';b.title='步骤 '+(i+1)+' · '+s.title;b.setAttribute('aria-label',b.title);b.addEventListener('click',()=>go(i));dots.appendChild(b)});
+function text(x,y,content,cls,anchor='start'){return `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${content}</text>`}
+function segment(a,b,r=21){const u=nodes[a],v=nodes[b],dx=v.x-u.x,dy=v.y-u.y,len=Math.hypot(dx,dy);return `M${u.x+dx*r/len} ${u.y+dy*r/len} L${v.x-dx*r/len} ${v.y-dy*r/len}`}
+function curve(a,b){const u=nodes[a],v=nodes[b],sign=u.x<v.x?-1:1;return `M${u.x+sign*4} ${u.y-21} Q${u.x+sign*5} ${v.y-7} ${v.x+sign*24} ${v.y-3}`}
+function drawTree(){
+ const s=steps[index],p=s.p;
+ let svg=`<defs><marker id="blueArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--blue)"/></marker></defs>`;
+ for(const [k,n] of Object.entries(nodes))for(const c of [n.l,n.r])if(c)svg+=`<path class="edge" d="${segment(k,c)}"/>`;
+ if(index===2){svg+=`<path class="edge" stroke-dasharray="4 5" d="M300 126L267 164"/><g class="node ghost"><circle cx="254" cy="179" r="19"/><text x="254" y="179">∅</text></g>`+text(254,213,'左孩子为空','route-label','middle')}
+ if(index===3){svg+=`<path class="edge" stroke-dasharray="4 5" d="M205 194L234 229"/><g class="node ghost"><circle cx="246" cy="243" r="14"/><text x="246" y="243">∅</text></g>`+text(268,248,'无右孩子','route-label');}
+ if(nodes[p].parent){
+  svg+=`<path class="pointer" marker-end="url(#blueArrow)" d="${curve(p,nodes[p].parent)}"/>`;
+  if(p==='B')svg+=text(106,40,'parent','label','middle');
+  if(p==='C')svg+=text(330,40,'parent','label','middle');
+  if(p==='G')svg+=text(390,103,'parent','label','middle');
+ }else{
+  svg+=`<path class="pointer" marker-end="url(#blueArrow)" d="M243 43H303"/>`+text(273,32,'parent','label','middle')+text(315,48,'NULL','route-label');
+ }
+ if(index===3){
+  const path=[['A','B'],['B','E'],['E','F']];
+  for(let i=0;i<phase;i++)svg+=`<path pathLength="1" class="walk" style="${i<phase-1?'animation:none;stroke-dashoffset:0':''}" d="${segment(...path[i])}"/>`;
+  if(phase>=1)svg+=text(110,70,'① 左兄弟','route-label','middle');
+  if(phase>=2)svg+=text(191,136,'② 右','route-label');
+  if(phase>=3)svg+=text(109,208,'③ 左','route-label','middle');
+ }
+ const answer=index===3&&phase<3?null:s.answer;
+ for(const [k,n] of Object.entries(nodes)){
+  let cls=k===p?'current':k===answer?'found':index===3&&((k==='B'&&phase>=1)||(k==='E'&&phase>=2))?'visited':'';
+  if(k===answer)svg+=`<circle class="halo" cx="${n.x}" cy="${n.y}" r="25"/>`;
+  svg+=`<g class="node ${cls}"><circle cx="${n.x}" cy="${n.y}" r="19"/><text x="${n.x}" y="${n.y}">${k}</text></g>`;
+ }
+ const pos={B:[91,117,'end'],G:[411,185,'start'],C:[345,117,'start'],A:[187,49,'end']};
+ svg+=text(pos[p][0],pos[p][1],'p','label',pos[p][2]);
+ if(answer){const ansPos={A:[254,49,'start'],C:[283,111,'end'],F:[96,253,'end']};const a=ansPos[answer];svg+=text(a[0],a[1],'前驱','result-label',a[2]);}
+ $('tree').innerHTML=svg;
+ $('tree').setAttribute('aria-label',`二叉树，当前节点 ${p}，父节点 ${nodes[p].parent||'为空'}${answer?'，先序前驱 '+answer:''}${index===3?'，查找路径 A 到 B 到 E 到 F':''}`);
+}
+function renderSequence(){
+ const s=steps[index],a=index===3&&phase<3?null:s.answer;
+ $('seq').innerHTML=order.map((k,i)=>`${i?`<span class="sep ${k===s.p&&a?'hit':''}">→</span>`:''}<span class="token ${k===s.p?'current':k===a?'found':''}" aria-label="${k}${k===s.p?' 当前节点':k===a?' 前驱':''}">${k}</span>`).join('');
+}
+function result(label,value,wait=false){return `<div class="return ${wait?'wait':''}"><span>${label}</span><strong>${value}</strong></div>`}
+function renderDetail(){
+ const s=steps[index];let html=`<div class="eyebrow">${index===0?'节点结构':'分支 '+index+' / 4'}</div><h2>${s.title}</h2>`;
+ if(index===0)html+=`<div class="note">p = B 的三个指针</div><div class="fields"><div class="field"><small>左孩子</small><b>D</b></div><div class="field focus"><small>parent</small><b>A</b></div><div class="field"><small>右孩子</small><b>E</b></div></div><div class="note">蓝色虚线表示从 B 回到 A 的指针。</div>`;
+ if(index===1)html+=`<div class="code">p = B<br>p.parent.left == p</div>${result('返回 parent','A')}<div class="note">先序相邻节点　A → B</div>`;
+ if(index===2)html+=`<div class="code">p = G<br>p.parent.left == NULL</div>${result('返回 parent','C')}<div class="note">先序相邻节点　C → G</div>`;
+ if(index===3){
+  const notes=['先找到 C 的父节点 A。','进入 A 的左子树，来到 B。','B 有右孩子，优先走到 E。','E 没有右孩子，向左到 F 后停止。'];
+  const values=['A','B','E','F'];
+  html+=`<div class="code">${['A','A → B','A → B → E','A → B → E → F'][phase]}</div>${result(phase===3?'返回叶节点':'正在查找',values[phase],phase!==3)}<div class="note">${notes[phase]}</div>`;
+ }
+ if(index===4)html+=`<div class="code">p = A<br>p.parent == NULL</div>${result('无先序前驱','NULL')}<div class="note">先序遍历从根节点开始。</div>`;
+ $('detail').innerHTML=html;
+}
+function renderSummary(){
+ const rows=[['p 是左孩子','返回父节点'],['p 是右孩子，左兄弟为空','返回父节点'],['p 是右孩子，有左兄弟','返回左兄弟子树的先序最后节点'],['p 是根节点','无前驱，返回 NULL']];
+ $('summary').innerHTML=`<div class="summary-head"><h2>四种分支速查</h2><small>点击任一行回看</small></div>`+rows.map((r,i)=>`<button class="summary-row" type="button" data-step="${i+1}"><span class="num">${i+1}</span><span class="condition">${r[0]}</span><span class="arrow">→</span><span class="outcome">${r[1]}</span></button>`).join('');
+ $('summary').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.step))));
+}
+function clearWalk(){walkTimers.forEach(clearTimeout);walkTimers=[]}
+function updateScene(){drawTree();renderDetail();renderSequence();postHeight()}
+function render(){
+ clearWalk();phase=index===3&&reduced.matches?3:0;
+ $('badge').textContent=`步骤 ${index+1} / 6`;
+ $('info').textContent=index+1;
+ $('explanation').innerHTML=steps[index].text;
+ Array.from(dots.children).forEach((b,i)=>{b.className='dot'+(i===index?' active':i<index?' done':'');if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('prev').disabled=index===0;$('next').disabled=index===5;
+ const summary=index===5;
+ $('summary').hidden=!summary;$('scene').hidden=summary;$('sequence').hidden=summary;$('legend').hidden=summary;
+ if(summary)renderSummary();else{
+  updateScene();
+  if(index===3&&!reduced.matches){
+   [200,680,1160].forEach((ms,i)=>walkTimers.push(setTimeout(()=>{if(index!==3)return;phase=i+1;updateScene()},ms)));
+  }
+ }
+ postHeight();requestAnimationFrame(postHeight);
+}
+function playUI(){
+ $('play').innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg><span>暂停</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg><span>播放</span>';
+ $('play').setAttribute('aria-label',playing?'暂停自动播放':index===5?'从头播放':'自动播放');
+}
+function stop(){playing=false;clearTimeout(timer);timer=null;playUI()}
+function go(i){stop();index=Math.max(0,Math.min(5,i));render();playUI()}
+function schedule(){
+ clearTimeout(timer);
+ if(!playing)return;
+ timer=setTimeout(()=>{if(!playing)return;if(index<5){index++;render()}if(index===5)stop();else schedule()},index===3?2400:1800);
+}
+$('prev').addEventListener('click',()=>go(index-1));
+$('next').addEventListener('click',()=>go(index+1));
+$('reset').addEventListener('click',()=>go(0));
+$('play').addEventListener('click',()=>{if(playing){stop();return}if(index===5){index=0;render()}playing=true;playUI();schedule()});
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft'&&index>0){e.preventDefault();go(index-1)}else if(e.key==='ArrowRight'&&index<5){e.preventDefault();go(index+1)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.body);
+render();playUI();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>动态演示：Kruskal算法按边权递增选边</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #647168;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --surface: #f6f8f6;
+      --green-soft: #eaf4ee;
+      --amber-soft: #fff3dc;
+      --edge: #bac6bf;
+      --node: #ffffff;
+    }
+
+    :root.dark {
+      --bg: #17211c;
+      --text: #edf3ee;
+      --muted: #a9b9af;
+      --accent: #7acba5;
+      --blue: #93bdf1;
+      --warning: #ffc36a;
+      --border: #384b40;
+      --surface: #202d25;
+      --green-soft: #263e31;
+      --amber-soft: #46381f;
+      --edge: #64796c;
+      --node: #202d25;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Atkinson Hyperlegible Next", system-ui, -apple-system,
+        "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 20px 24px 16px;
+      background: var(--bg);
+    }
+
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .course {
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(17px, 2.8vw, 23px);
+      line-height: 1.4;
+      letter-spacing: -.4px;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: var(--accent);
+      background: var(--green-soft);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .dot {
+      width: 25px;
+      height: 18px;
+      padding: 5px 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .dot::after {
+      display: block;
+      height: 6px;
+      border-radius: 4px;
+      background: var(--border);
+      content: "";
+      transition: background .25s, transform .25s;
+    }
+
+    .dot.past::after { background: var(--accent); opacity: .45; }
+    .dot[aria-current="step"]::after {
+      background: var(--accent);
+      transform: scaleY(1.5);
+    }
+
+    .stage {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stats strong {
+      margin-left: 5px;
+      font-size: 16px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats .total { margin-left: auto; }
+    .stats .total strong { color: var(--accent); }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: clamp(205px, 31vw, 255px);
+      overflow: visible;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: stroke .3s, stroke-width .3s, opacity .3s;
+    }
+
+    .edge.selected { stroke: var(--accent); stroke-width: 5; }
+    .edge.rejected { opacity: .45; stroke-dasharray: 7 7; }
+    .edge.cycle-path { stroke: var(--warning); stroke-width: 6; opacity: 1; }
+    .edge.current.accepted { stroke-width: 8; }
+    .edge.current.skipped {
+      stroke: var(--warning);
+      stroke-width: 7;
+      stroke-dasharray: 9 7;
+      opacity: 1;
+    }
+
+    .weight rect {
+      fill: var(--node);
+      stroke: var(--border);
+      transition: fill .3s, stroke .3s;
+    }
+
+    .weight text {
+      fill: var(--muted);
+      font-size: 20px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      transition: fill .3s;
+    }
+
+    .weight.selected text { fill: var(--accent); }
+    .weight.current rect { stroke: var(--accent); stroke-width: 2; }
+    .weight.current text { fill: var(--accent); }
+    .weight.skipped rect { fill: var(--amber-soft); stroke: var(--warning); }
+    .weight.skipped text { fill: var(--warning); }
+
+    .node rect {
+      fill: var(--node);
+      stroke: var(--edge);
+      stroke-width: 2;
+      transition: fill .3s, stroke .3s, stroke-width .3s;
+    }
+
+    .node text {
+      fill: var(--text);
+      font-size: 22px;
+      font-weight: 650;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .node.connected rect { fill: var(--green-soft); stroke: var(--accent); }
+    .node.active rect { stroke: var(--accent); stroke-width: 4; }
+    .node.cycle rect { fill: var(--amber-soft); stroke: var(--warning); stroke-width: 4; }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 0 10px 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 19px; border-top: 3px solid var(--edge); }
+    .legend .chosen { border-color: var(--accent); }
+    .legend .cycle { border-color: var(--warning); border-top-style: dashed; }
+
+    .queue-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 12px 0 7px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .queue-heading strong { color: var(--text); font-weight: 600; }
+
+    .queue {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .edge-card {
+      padding: 6px 2px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      transition: background .25s, border-color .25s, box-shadow .25s;
+    }
+
+    .edge-card .number {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 18px;
+      line-height: 1;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .endpoints {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .edge-status {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.2;
+    }
+
+    .edge-card.accepted { background: var(--green-soft); }
+    .edge-card.accepted .edge-status { color: var(--accent); }
+    .edge-card.skipped .edge-status { color: var(--warning); }
+    .edge-card.current {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .edge-card.current.skipped {
+      border-color: var(--warning);
+      box-shadow: inset 0 0 0 1px var(--warning);
+      background: var(--amber-soft);
+    }
+
+    .components {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .component {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .component.active { background: var(--green-soft); color: var(--accent); }
+    .component.cycle { background: var(--amber-soft); color: var(--warning); }
+
+    .narration {
+      display: flex;
+      align-items: center;
+      min-height: 61px;
+      padding: 11px 14px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: var(--green-soft);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .narration.warning {
+      background: var(--amber-soft);
+      border-color: var(--warning);
+    }
+
+    .narration strong { color: var(--accent); }
+    .narration.warning strong { color: var(--warning); }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .control {
+      min-height: 40px;
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .2s, opacity .2s;
+      touch-action: manipulation;
+    }
+
+    .control:hover:not(:disabled) { background: var(--surface); }
+    .control:disabled { opacity: .35; cursor: default; }
+
+    .control.primary {
+      min-width: 112px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .control.primary:hover { filter: brightness(.94); background: var(--accent); }
+    #reset { margin-left: auto; color: var(--muted); }
+
+    button:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 15px 12px 13px; }
+      .heading { align-items: flex-start; gap: 7px; }
+      h1 { max-width: 260px; font-size: 17px; }
+      .badge { padding: 6px; font-size: 11px; }
+      .stats { gap: 12px; padding: 9px 10px; font-size: 11px; }
+      .stats strong { font-size: 15px; }
+      .queue { gap: 3px; }
+      .endpoints { display: block; font-size: 10px; }
+      .endpoints .separator { display: none; }
+      .endpoints span { display: block; }
+      .edge-card .number { font-size: 17px; }
+      .control { flex: 1; padding: 8px 5px; font-size: 12px; }
+      .control.primary { min-width: 90px; }
+      #reset { margin-left: 0; }
+      .narration { min-height: 72px; font-size: 13px; padding: 9px 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="title">
+    <header class="heading">
+      <div>
+        <p class="course">王道计算机考研 · 数据结构 / 6.4.1 最小生成树</p>
+        <h1 id="title">Kruskal算法按边权递增选边</h1>
+      </div>
+      <span class="badge" id="stepBadge">步骤 1 / 8</span>
+    </header>
+
+    <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+
+    <section class="stage" aria-label="Kruskal算法图示">
+      <div class="stats">
+        <span>连通分量<strong id="componentCount">6</strong></span>
+        <span>已选边<strong id="selectedCount">0 / 5</strong></span>
+        <span class="total">总权值<strong id="totalWeight">0</strong></span>
+      </div>
+
+      <svg viewBox="0 0 760 320" role="img" aria-labelledby="graphTitle graphDescription">
+        <title id="graphTitle">六个顶点、七条边的无向带权图</title>
+        <desc id="graphDescription">初始时六个顶点各自独立，所有边等待检查。</desc>
+
+        <g id="edgeLayer"></g>
+        <g id="weightLayer"></g>
+        <g id="nodeLayer"></g>
+      </svg>
+
+      <div class="legend" aria-label="图例">
+        <span><i></i>待检查</span>
+        <span><i class="chosen"></i>已选入</span>
+        <span><i class="cycle"></i>成环检查</span>
+      </div>
+    </section>
+
+    <div class="queue-heading">
+      <strong>按边权递增检查 →</strong>
+      <span>同权边按给定顺序</span>
+    </div>
+    <ol class="queue" id="edgeQueue" aria-label="排序后的边"></ol>
+
+    <div class="components" id="components" aria-label="当前连通分量"></div>
+
+    <div class="narration" id="narration" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <footer class="controls" aria-label="动画控制">
+      <button class="control" id="previous" type="button">← 上一步</button>
+      <button class="control primary" id="play" type="button" aria-pressed="false">▶ 播放</button>
+      <button class="control" id="next" type="button">下一步 →</button>
+      <button class="control" id="reset" type="button">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+
+    const vertices = [
+      { name: 'P城', x: 100, y: 105 },
+      { name: '学校', x: 100, y: 268 },
+      { name: '矿场', x: 340, y: 105 },
+      { name: '渔村', x: 340, y: 268 },
+      { name: '农场', x: 550, y: 105 },
+      { name: '电站', x: 665, y: 268 }
+    ];
+
+    const edges = [
+      { from: 0, to: 1, weight: 1, path: 'M100 105 L100 268', label: [100, 187] },
+      { from: 2, to: 3, weight: 2, path: 'M340 105 L340 268', label: [340, 187] },
+      { from: 4, to: 5, weight: 3, path: 'M550 105 L665 268', label: [609, 188] },
+      { from: 0, to: 2, weight: 4, path: 'M100 105 L340 105', label: [220, 105] },
+      { from: 0, to: 3, weight: 4, path: 'M100 105 L340 268', label: [169, 152] },
+      { from: 1, to: 2, weight: 5, path: 'M100 268 L340 105', label: [274, 150] },
+      { from: 0, to: 4, weight: 5, path: 'M100 105 C180 8 475 8 550 105', label: [325, 32] }
+    ];
+
+    const explanations = [
+      '先把边排成 <strong>1、2、3、4、4、5、5</strong>，此时六个顶点各自独立。',
+      '选入 <strong>P城—学校（1）</strong>，把两个独立集合合并。',
+      '选入 <strong>矿场—渔村（2）</strong>，再合并两个独立集合。',
+      '选入 <strong>农场—电站（3）</strong>，现在剩下三个连通分量。',
+      '选入 <strong>P城—矿场（4）</strong>，把两组顶点连接起来。',
+      '检查 <strong>P城—渔村（4）</strong>，两端已连通，再加入就会<strong>成环，跳过</strong>。',
+      '检查 <strong>学校—矿场（5）</strong>，两端也已连通，会<strong>成环，跳过</strong>。',
+      '选入 <strong>P城—农场（5）</strong>，六个顶点全部连通，最小生成树总权值为 <strong>15</strong>。'
+    ];
+
+    const elements = {
+      badge: document.getElementById('stepBadge'),
+      progress: document.getElementById('progress'),
+      componentCount: document.getElementById('componentCount'),
+      selectedCount: document.getElementById('selectedCount'),
+      totalWeight: document.getElementById('totalWeight'),
+      components: document.getElementById('components'),
+      narration: document.getElementById('narration'),
+      description: document.getElementById('graphDescription'),
+      previous: document.getElementById('previous'),
+      next: document.getElementById('next'),
+      play: document.getElementById('play'),
+      reset: document.getElementById('reset')
+    };
+
+    let step = 0;
+    let timer = null;
+
+    function makeSvgElement(tag, attributes, text) {
+      const element = document.createElementNS(svgNamespace, tag);
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+      });
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    const edgeElements = [];
+    const weightElements = [];
+    const cardElements = [];
+    const nodeElements = [];
+    const dots = [];
+
+    edges.forEach((edge, index) => {
+      const path = makeSvgElement('path', {
+        d: edge.path,
+        class: 'edge'
+      });
+      document.getElementById('edgeLayer').appendChild(path);
+      edgeElements.push(path);
+
+      const weight = makeSvgElement('g', {
+        class: 'weight',
+        transform: `translate(${edge.label[0]} ${edge.label[1]})`
+      });
+      weight.append(
+        makeSvgElement('rect', { x: -17, y: -17, width: 34, height: 34, rx: 10 }),
+        makeSvgElement('text', { x: 0, y: 0 }, edge.weight)
+      );
+      document.getElementById('weightLayer').appendChild(weight);
+      weightElements.push(weight);
+
+      const card = document.createElement('li');
+      card.className = 'edge-card';
+      card.innerHTML = `
+        <span class="number">${edge.weight}</span>
+        <span class="endpoints">
+          <span>${vertices[edge.from].name}</span>
+          <span class="separator">—</span>
+          <span>${vertices[edge.to].name}</span>
+        </span>
+        <span class="edge-status">待检查</span>`;
+      document.getElementById('edgeQueue').appendChild(card);
+      cardElements.push(card);
+    });
+
+    vertices.forEach(vertex => {
+      const node = makeSvgElement('g', {
+        class: 'node',
+        transform: `translate(${vertex.x} ${vertex.y})`
+      });
+      node.append(
+        makeSvgElement('rect', { x: -41, y: -25, width: 82, height: 50, rx: 14 }),
+        makeSvgElement('text', { x: 0, y: 0 }, vertex.name)
+      );
+      document.getElementById('nodeLayer').appendChild(node);
+      nodeElements.push(node);
+    });
+
+    explanations.forEach((text, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'dot';
+      dot.setAttribute('aria-label', `转到步骤 ${index + 1}`);
+      dot.addEventListener('click', () => {
+        pause();
+        step = index;
+        render();
+      });
+      elements.progress.appendChild(dot);
+      dots.push(dot);
+    });
+
+    function getState() {
+      const parent = vertices.map((vertex, index) => index);
+      const accepted = [];
+      const rejected = [];
+      let total = 0;
+
+      function find(vertex) {
+        while (parent[vertex] !== vertex) vertex = parent[vertex];
+        return vertex;
+      }
+
+      edges.slice(0, step).forEach((edge, index) => {
+        const firstRoot = find(edge.from);
+        const secondRoot = find(edge.to);
+
+        if (firstRoot === secondRoot) {
+          rejected.push(index);
+        } else {
+          parent[secondRoot] = firstRoot;
+          accepted.push(index);
+          total += edge.weight;
+        }
+      });
+
+      const groups = new Map();
+      vertices.forEach((vertex, index) => {
+        const root = find(index);
+        if (!groups.has(root)) groups.set(root, []);
+        groups.get(root).push(index);
+      });
+
+      return {
+        accepted,
+        rejected,
+        total,
+        groups: Array.from(groups.values())
+      };
+    }
+
+    function render() {
+      const state = getState();
+      const currentIndex = step - 1;
+      const currentEdge = edges[currentIndex];
+      const isSkipped = state.rejected.includes(currentIndex);
+      const cycleEdges = step === 5 ? [3, 1] : step === 6 ? [0, 3] : [];
+      const cycleVertices = step === 5 ? [0, 2, 3] : step === 6 ? [0, 1, 2] : [];
+
+      elements.badge.textContent = `步骤 ${step + 1} / 8`;
+      elements.componentCount.textContent = state.groups.length;
+      elements.selectedCount.textContent = `${state.accepted.length} / 5`;
+      elements.totalWeight.textContent = state.total;
+      elements.narration.innerHTML = explanations[step];
+      elements.narration.classList.toggle('warning', isSkipped);
+      elements.description.textContent =
+        `步骤 ${step + 1}。${elements.narration.textContent} ` +
+        `当前有${state.groups.length}个连通分量，已选${state.accepted.length}条边，总权值${state.total}。`;
+
+      edges.forEach((edge, index) => {
+        const accepted = state.accepted.includes(index);
+        const rejected = state.rejected.includes(index);
+        const current = index === currentIndex;
+
+        edgeElements[index].setAttribute('class', [
+          'edge',
+          accepted ? 'selected' : '',
+          rejected ? 'rejected' : '',
+          current ? 'current' : '',
+          current && accepted ? 'accepted' : '',
+          current && rejected ? 'skipped' : '',
+          cycleEdges.includes(index) ? 'cycle-path' : ''
+        ].filter(Boolean).join(' '));
+
+        weightElements[index].setAttribute('class', [
+          'weight',
+          accepted ? 'selected' : '',
+          current ? 'current' : '',
+          current && rejected ? 'skipped' : ''
+        ].filter(Boolean).join(' '));
+
+        const card = cardElements[index];
+        card.className = [
+          'edge-card',
+          accepted ? 'accepted' : '',
+          rejected ? 'skipped' : '',
+          current ? 'current' : ''
+        ].filter(Boolean).join(' ');
+
+        const status = accepted ? '✓ 选入' : rejected ? '成环·跳过' : '待检查';
+        card.querySelector('.edge-status').textContent = status;
+        card.setAttribute(
+          'aria-label',
+          `${vertices[edge.from].name}到${vertices[edge.to].name}，权值${edge.weight}，${status}`
+        );
+        if (current) card.setAttribute('aria-current', 'true');
+        else card.removeAttribute('aria-current');
+      });
+
+      vertices.forEach((vertex, index) => {
+        const connected = state.accepted.some(edgeIndex =>
+          edges[edgeIndex].from === index || edges[edgeIndex].to === index
+        );
+        const active = currentEdge &&
+          (currentEdge.from === index || currentEdge.to === index);
+
+        nodeElements[index].setAttribute('class', [
+          'node',
+          connected ? 'connected' : '',
+          active ? 'active' : '',
+          cycleVertices.includes(index) ? 'cycle' : ''
+        ].filter(Boolean).join(' '));
+      });
+
+      elements.components.replaceChildren();
+      const label = document.createElement('span');
+      label.textContent = '集合';
+      elements.components.appendChild(label);
+
+      state.groups.forEach(group => {
+        const chip = document.createElement('span');
+        const active = currentEdge && group.includes(currentEdge.from);
+        chip.className = 'component' + (active ? isSkipped ? ' cycle' : ' active' : '');
+        chip.textContent = `{${group.map(index => vertices[index].name).join('、')}}`;
+        elements.components.appendChild(chip);
+      });
+
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('past', index < step);
+        if (index === step) dot.setAttribute('aria-current', 'step');
+        else dot.removeAttribute('aria-current');
+      });
+
+      elements.previous.disabled = step === 0;
+      elements.next.disabled = step === explanations.length - 1;
+      postHeight();
+    }
+
+    function pause() {
+      window.clearInterval(timer);
+      timer = null;
+      elements.play.textContent = '▶ 播放';
+      elements.play.setAttribute('aria-pressed', 'false');
+    }
+
+    function move(direction) {
+      pause();
+      step = Math.max(0, Math.min(explanations.length - 1, step + direction));
+      render();
+    }
+
+    elements.previous.addEventListener('click', () => move(-1));
+    elements.next.addEventListener('click', () => move(1));
+
+    elements.reset.addEventListener('click', () => {
+      pause();
+      step = 0;
+      render();
+    });
+
+    elements.play.addEventListener('click', () => {
+      if (timer !== null) {
+        pause();
+        return;
+      }
+
+      if (step === explanations.length - 1) {
+        step = 0;
+        render();
+      }
+
+      elements.play.textContent = 'Ⅱ 暂停';
+      elements.play.setAttribute('aria-pressed', 'true');
+
+      timer = window.setInterval(() => {
+        step += 1;
+        if (step === explanations.length - 1) pause();
+        render();
+      }, 1800);
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.target.closest('button, input, textarea, select, [contenteditable]')) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        move(-1);
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        move(1);
+      }
+      if (event.code === 'Space') {
+        event.preventDefault();
+        elements.play.click();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause();
+    });
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+
+    render();
+  </script>
+</body>
+</html>

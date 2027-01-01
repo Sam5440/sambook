@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="并查集可视化界面，展示 Find、Union、路径压缩、按秩合并、16 个初始节点和单步播放控件">
+  <title>并查集可视化：Find 与 Union 的优化开关</title>
+  <desc>Path Compression 控制查找时的路径压缩。Union By Rank 控制合并时如何连接两个根。画面选中的秩度量是节点数，启用按秩合并后，小树的根挂到大树的根下。初始时，编号 0 到 15 的节点各自成树，数组值均为负一。</desc>
+  <defs>
+    <g id="column">
+      <circle cy="333" r="16" fill="#e4f1ea" stroke="#679580" stroke-width="1.4"/>
+      <rect x="-21" y="373" width="42" height="30" rx="5" fill="#f1f6fc" stroke="#b7cbe1"/>
+      <text y="393" text-anchor="middle" fill="#225fa3" font-size="14">−1</text>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="32" y="39" font-size="22" font-weight="700">并查集可视化：Find 与 Union 的优化开关</text>
+    <text x="32" y="64" font-size="13" fill="#53615b">在 Disjoint Sets 界面选择优化策略，再逐步观察查找和合并时父指针怎样变化。</text>
+
+    <rect x="32" y="84" width="896" height="430" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <path d="M44 84H916Q928 84 928 96V124H32V96Q32 84 44 84Z" fill="#1f5946"/>
+    <text x="52" y="111" fill="white" font-size="18" font-weight="700">Disjoint Sets</text>
+
+    <rect x="33" y="124" width="894" height="116" fill="#f4f7f4"/>
+    <path d="M268 140V224 M494 140V224" fill="none" stroke="#d2ddd5"/>
+    <g font-size="13" fill="#53615b">
+      <text x="52" y="150">输入节点编号</text>
+      <text x="288" y="150">查找优化</text>
+      <text x="514" y="150">合并优化</text>
+    </g>
+    <g stroke="#9aafa2">
+      <rect x="52" y="162" width="37" height="25" rx="4" fill="#fff"/>
+      <rect x="96" y="162" width="64" height="25" rx="5" fill="#e4f1ea"/>
+      <rect x="52" y="198" width="37" height="25" rx="4" fill="#fff"/>
+      <rect x="96" y="198" width="37" height="25" rx="4" fill="#fff"/>
+      <rect x="140" y="198" width="68" height="25" rx="5" fill="#e4f1ea"/>
+    </g>
+    <g font-size="14" font-weight="600" fill="#1f5946" text-anchor="middle">
+      <text x="128" y="180">Find</text>
+      <text x="174" y="216">Union</text>
+    </g>
+    <g fill="#fff" stroke="#53615b" stroke-width="1.5">
+      <rect x="288" y="168" width="15" height="15" rx="3"/>
+      <rect x="514" y="168" width="15" height="15" rx="3"/>
+    </g>
+    <g font-size="15" font-weight="650">
+      <text x="312" y="181">Path Compression</text>
+      <text x="538" y="181">Union By Rank</text>
+    </g>
+    <text x="288" y="207" font-size="13" fill="#53615b">勾选后，Find 让寻根路径上</text>
+    <text x="288" y="226" font-size="13" fill="#53615b">的节点直接指向根。</text>
+    <text x="514" y="207" font-size="13" fill="#53615b">勾选并按节点数合并时，</text>
+    <text x="514" y="226" font-size="13" fill="#53615b">小树的根挂到大树的根下。</text>
+    <text x="715" y="150" font-size="13" fill="#53615b">秩的度量</text>
+    <circle cx="722" cy="175" r="7" fill="#fff" stroke="#225fa3"/>
+    <circle cx="722" cy="175" r="3.6" fill="#225fa3"/>
+    <circle cx="722" cy="204" r="7" fill="#fff" stroke="#728079"/>
+    <g font-size="13">
+      <text x="738" y="180">Rank = # of nodes</text>
+      <text x="738" y="209">Rank = estimated height</text>
+    </g>
+
+    <text x="52" y="271" font-size="17" font-weight="700">初始状态</text>
+    <text x="141" y="271" font-size="14" fill="#53615b">16 个节点各自成树，每个节点都是根。</text>
+    <g font-size="13" fill="#53615b">
+      <text x="52" y="338">节点</text>
+      <text x="52" y="367">下标</text>
+      <text x="52" y="393">数组值</text>
+    </g>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" text-anchor="middle">
+      <use href="#column" x="141"/><use href="#column" x="190"/>
+      <use href="#column" x="239"/><use href="#column" x="288"/>
+      <use href="#column" x="337"/><use href="#column" x="386"/>
+      <use href="#column" x="435"/><use href="#column" x="484"/>
+      <use href="#column" x="533"/><use href="#column" x="582"/>
+      <use href="#column" x="631"/><use href="#column" x="680"/>
+      <use href="#column" x="729"/><use href="#column" x="778"/>
+      <use href="#column" x="827"/><use href="#column" x="876"/>
+      <text y="338" font-size="14" fill="#1f5946"><tspan x="141">0</tspan><tspan x="190">1</tspan><tspan x="239">2</tspan><tspan x="288">3</tspan><tspan x="337">4</tspan><tspan x="386">5</tspan><tspan x="435">6</tspan><tspan x="484">7</tspan><tspan x="533">8</tspan><tspan x="582">9</tspan><tspan x="631">10</tspan><tspan x="680">11</tspan><tspan x="729">12</tspan><tspan x="778">13</tspan><tspan x="827">14</tspan><tspan x="876">15</tspan></text>
+      <text y="367" font-size="12" fill="#53615b"><tspan x="141">0</tspan><tspan x="190">1</tspan><tspan x="239">2</tspan><tspan x="288">3</tspan><tspan x="337">4</tspan><tspan x="386">5</tspan><tspan x="435">6</tspan><tspan x="484">7</tspan><tspan x="533">8</tspan><tspan x="582">9</tspan><tspan x="631">10</tspan><tspan x="680">11</tspan><tspan x="729">12</tspan><tspan x="778">13</tspan><tspan x="827">14</tspan><tspan x="876">15</tspan></text>
+    </g>
+    <text x="120" y="427" font-size="13" fill="#53615b">按节点数记录时，根节点的数组值为集合大小的相反数。</text>
+
+    <path d="M33 446H927" stroke="#d2ddd5"/>
+    <g fill="#e3eefb" stroke="#b7cbe1">
+      <rect x="52" y="464" width="84" height="32" rx="7"/>
+      <rect x="144" y="464" width="132" height="32" rx="7"/>
+    </g>
+    <g fill="#225fa3" font-size="14" font-weight="600" text-anchor="middle">
+      <text x="94" y="485">Pause</text>
+      <text x="210" y="485">Step Forward</text>
+    </g>
+    <text x="296" y="485" font-size="14">先暂停，再单步前进，观察每一步操作。</text>
+    <text x="699" y="484" font-size="12" fill="#53615b">Animation Speed</text>
+    <path d="M811 480H899" stroke="#c4d1c8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="853" cy="480" r="6" fill="#1f6f54"/>
+  </g>
+</svg>

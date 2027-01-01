@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="广度优先遍历的代码实现。左侧用无向图和顶点 6 的邻接数据说明如何枚举邻点，右侧展示 BFS 代码，底部展示访问标记数组的初始状态。">
+  <defs>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .heading{font-size:16px;font-weight:700}
+      .note{font-size:13px;fill:#53615b}
+      .code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}
+      .vertex{fill:#225fa3}
+      .num{font-family:'JetBrains Mono',ui-monospace,monospace;fill:white;font-size:15px;font-weight:700;text-anchor:middle}
+      .card{fill:white;stroke:#d2ddd5}
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#53615b"/></marker>
+    <g id="flag"><rect x="-29" y="-17" width="58" height="27" rx="5" fill="#e4f1ea"/><text class="mono" text-anchor="middle" y="2" font-size="13" style="fill:#1f6f54">false</text></g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="26" y="36" font-size="22" font-weight="700">广度优先遍历的代码实现</text>
+  <text x="26" y="60" class="note">队列 Q 按发现顺序保存待展开的顶点。每发现一个新顶点，先访问并标记，再入队。</text>
+
+  <rect class="card" x="24" y="78" width="324" height="358" rx="12"/>
+  <text x="42" y="106" class="heading">怎样枚举顶点 6 的邻接点？</text>
+  <path d="M67 148H142V210H218V148H294V210H218L294 148 M218 148L142 210 M67 148V210" fill="none" stroke="#71847a" stroke-width="2.2"/>
+  <g class="vertex">
+    <circle cx="67" cy="148" r="16"/><circle cx="142" cy="148" r="16"/>
+    <circle cx="218" cy="148" r="16"/><circle cx="294" cy="148" r="16"/>
+    <circle cx="67" cy="210" r="16"/><circle cx="142" cy="210" r="16" fill="#1f6f54"/>
+    <circle cx="218" cy="210" r="16"/><circle cx="294" cy="210" r="16"/>
+  </g>
+  <g class="num">
+    <text x="67" y="153" class="num">1</text><text x="142" y="153" class="num">2</text><text x="218" y="153" class="num">3</text><text x="294" y="153" class="num">4</text>
+    <text x="67" y="215" class="num">5</text><text x="142" y="215" class="num">6</text><text x="218" y="215" class="num">7</text><text x="294" y="215" class="num">8</text>
+  </g>
+  <path d="M42 246H330" stroke="#d2ddd5"/>
+  <text x="42" y="271" font-size="14" font-weight="700">邻接矩阵 · 第 6 行</text>
+  <text x="44" y="298" class="note">列号</text>
+  <text x="44" y="322" class="note">取值</text>
+  <g text-anchor="middle" class="mono" font-size="14">
+    <rect x="121" y="279" width="54" height="51" rx="5" fill="#e3eefb"/>
+    <rect x="266" y="279" width="25" height="51" rx="5" fill="#e3eefb"/>
+    <text class="mono" x="105 134 163 192 221 250 279 308" y="298">12345678</text>
+    <text class="mono" x="105 134 163 192 221 250 279 308" y="322">01100010</text>
+  </g>
+  <text x="42" y="356" font-size="14" font-weight="700">邻接表 · 顶点 6 的表项</text>
+  <g fill="#e3eefb"><rect x="42" y="369" width="36" height="27" rx="5" fill="#e4f1ea"/><rect x="118" y="369" width="36" height="27" rx="5"/><rect x="194" y="369" width="36" height="27" rx="5"/><rect x="270" y="369" width="36" height="27" rx="5"/></g>
+  <g fill="none" stroke="#53615b" stroke-width="1.6" marker-end="url(#arrow)"><path d="M78 382H116"/><path d="M154 382H192"/><path d="M230 382H268"/></g>
+  <g text-anchor="middle" font-size="15"><text class="mono" x="60" y="388">6</text><text class="mono" x="136" y="388">2</text><text class="mono" x="212" y="388">3</text><text class="mono" x="288" y="388">7</text></g>
+  <text x="42" y="419" class="note">先取 2，再取 3、7，最后返回 −1。</text>
+
+  <rect class="card" x="360" y="78" width="576" height="358" rx="12"/>
+  <text x="378" y="106" class="heading">BFS(G, v)</text>
+  <text x="483" y="106" class="note">从起点 v 出发，辅助队列 Q 初始为空</text>
+  <rect x="376" y="153" width="544" height="55" rx="6" fill="#e4f1ea"/>
+  <rect x="376" y="215" width="544" height="40" rx="6" fill="#e3eefb"/>
+  <rect x="376" y="261" width="544" height="132" rx="6" fill="#f4f1f9"/>
+  <g class="code" xml:space="preserve">
+    <text x="382" y="130" class="code">bool visited[MAX_VERTEX_NUM];</text>
+    <text x="382" y="148" class="code">void BFS(Graph G, int v) {</text>
+    <text x="402" y="169" class="code">visit(v);</text>
+    <text x="402" y="186" class="code">visited[v] = TRUE;</text>
+    <text x="402" y="203" class="code">EnQueue(Q, v);</text>
+    <text x="402" y="232" class="code">while (!isEmpty(Q)) {</text>
+    <text x="422" y="250" class="code">DeQueue(Q, v);</text>
+    <text x="422" y="278" class="code">for (int w = FirstNeighbor(G, v); w &gt;= 0;</text>
+    <text x="461" y="296" class="code">w = NextNeighbor(G, v, w)) {</text>
+    <text x="442" y="315" class="code">if (!visited[w]) {</text>
+    <text x="462" y="333" class="code">visit(w);</text>
+    <text x="462" y="351" class="code">visited[w] = TRUE;</text>
+    <text x="462" y="369" class="code">EnQueue(Q, w);</text>
+    <text x="442" y="387" class="code">}</text>
+    <text x="422" y="405" class="code">}</text>
+    <text x="402" y="420" class="code">}</text>
+    <text x="382" y="432" class="code">}</text>
+  </g>
+  <g font-size="13" font-weight="600">
+    <text x="715" y="185" style="fill:#1f6f54">起点：访问 → 标记 → 入队</text>
+    <text x="715" y="242" style="fill:#225fa3">取队头顶点，准备展开</text>
+    <text x="715" y="316" style="fill:#674596">邻点 w 已访问则跳过</text>
+  </g>
+  <text x="715" y="350" class="note">首次发现 w 时立即标记，</text>
+  <text x="715" y="369" class="note">避免它再次入队。</text>
+
+  <rect class="card" x="24" y="448" width="912" height="72" rx="12"/>
+  <text x="42" y="477" class="heading">访问标记数组的初始状态</text>
+  <text x="42" y="501" class="note">调用 BFS 前，所有顶点均未访问。</text>
+  <text x="308" y="474" class="note">顶点</text>
+  <text x="280" y="502" class="mono" font-size="13">visited</text>
+  <g text-anchor="middle" font-size="13">
+    <text class="mono" x="382 453 524 595 666 737 808 879" y="474">12345678</text>
+  </g>
+  <g><use href="#flag" x="382" y="499"/><use href="#flag" x="453" y="499"/><use href="#flag" x="524" y="499"/><use href="#flag" x="595" y="499"/><use href="#flag" x="666" y="499"/><use href="#flag" x="737" y="499"/><use href="#flag" x="808" y="499"/><use href="#flag" x="879" y="499"/></g>
+</svg>

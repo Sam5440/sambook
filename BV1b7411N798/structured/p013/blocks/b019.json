@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b019",
+  "order": 19,
+  "type": "code",
+  "section_id": "sec_02",
+  "timestamp": "00:01:03",
+  "level": 0,
+  "callout_kind": "",
+  "text": "// 带头节点：在第 i 个位置插入元素 e\nbool ListInsert(LinkList &L, int i, ElemType e) {\n    if (i < 1) return false;          // 位序从 1 开始，i<1 不合法\n    LNode *p = L;                     // p 指向头节点\n    int j = 0;                        // j 记录 p 当前指向第几个节点\n    while (p != NULL && j < i - 1) {  // 循环找第 i-1 个节点\n        p = p->next;\n        j++;\n    }\n    if (p == NULL) return false;      // i 过大，第 i-1 个节点不存在\n    LNode *s = (LNode *)malloc(sizeof(LNode));\n    s->data = e;                      // 新节点存入 e\n    s->next = p->next;                // ① 新节点先接上原后继\n    p->next = s;                      // ② 前驱再指向新节点\n    return true;\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\n// 带头节点：在第 i 个位置插入元素 e\nbool ListInsert(LinkList &L, int i, ElemType e) {\n    if (i < 1) return false;          // 位序从 1 开始，i<1 不合法\n    LNode *p = L;                     // p 指向头节点\n    int j = 0;                        // j 记录 p 当前指向第几个节点\n    while (p != NULL && j < i - 1) {  // 循环找第 i-1 个节点\n        p = p->next;\n        j++;\n    }\n    if (p == NULL) return false;      // i 过大，第 i-1 个节点不存在\n    LNode *s = (LNode *)malloc(sizeof(LNode));\n    s->data = e;                      // 新节点存入 e\n    s->next = p->next;                // ① 新节点先接上原后继\n    p->next = s;                      // ② 前驱再指向新节点\n    return true;\n}\n```"
+}

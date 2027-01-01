@@ -1,0 +1,986 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p061",
+  "title": "6.2.3+6.2.4 十字链表、邻接多重表",
+  "source_sha256": "fa072891efbd10689d11f97f",
+  "block_count": 96,
+  "annotation_count": 377,
+  "level_counts": {
+    "2": 316,
+    "3": 31,
+    "4": 27,
+    "5": 3
+  },
+  "style_counts": {
+    "bold": 38,
+    "blue_bold": 191,
+    "wavy": 23,
+    "highlight": 32,
+    "underline": 30,
+    "code_chip": 63
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6.2.3+6.2.4 十字链表、邻接多重表"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 13 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=61)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 16,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 为什么还需要这两种链式存储"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "十字链表面向有向图，邻接多重表面向无向图，分别修补邻接矩阵与邻接表的短板。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 前情回顾：邻接矩阵与邻接表的两大痛点"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 6,
+      "preview": "上一小节已经指出：邻接矩阵的主要问题是O(|V|^2)空间开销太高；邻接表存有向图时，查某顶点的入边必须遍历整张表。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 12,
+      "preview": "邻接矩阵的痛点：空间复杂度为 O(|V|^2)，稀疏图会浪费大量空位。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 19,
+      "preview": "存储结构 | 适用图 | 主要问题 | 本讲改进方案"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n  A[\"邻接矩阵\"] --> A1[\"空间开销 O(V^2)\"]\n  B[\"邻接表\"] --> B1[\"有向图查入边要遍历\"]\n  "
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "1.2 本讲路线图"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 5,
+      "preview": "本讲先讲十字链表如何用两条链同时管理出边与入边，再讲邻接多重表如何让无向边只保留一份数据。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：十字链表把“从顶点出发的边”和“指向顶点的边”拆成两条链；邻接多重表把“无向边”作为主角，一条边只建一个节点。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "2. 十字链表：用两条链同时管理出边与入边"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b017.json",
+      "annotation_count": 5,
+      "preview": "顶点节点用 `firstout` 串出边、`firstin` 串入边，弧节点用 `hlink` 与 `tlink` 分别接续同弧尾、同弧头的下一条弧。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "2.1 基准有向图与顶点数组"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "以含 a、b、c、d 四个顶点的有向图为例，顶点信息按编号存入数组 0~3 号位置，弧包括 a→b、a→c、c→a、d→a。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b020.json",
+      "annotation_count": 5,
+      "preview": "顶点数组：0 号存 a，1 号存 b，2 号存 c，3 号存 d，每个顶点天然拥有一个数组下标编号。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "十字链表双链结构示意图"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:04",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "十字链表双链结构板书"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2.2 沿绿色出边链找所有出边"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b024.json",
+      "annotation_count": 3,
+      "preview": "从 a 的 firstout 出发，沿 hlink 一路向后，就能把从 a 出发的所有弧串起来。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b025.json",
+      "annotation_count": 10,
+      "preview": "定位第一条出边：a 的 firstout 指向弧节点 <0,1>，表示 a→b。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b026.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：hlink 连接的是“同弧尾”的下一条弧，不是“同弧头”；tlink 才是“同弧头”的下一条弧。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2.3 沿橙色入边链找所有入边"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b028.json",
+      "annotation_count": 2,
+      "preview": "从 a 的 firstin 出发，沿 tlink 向后，就能找到所有指向 a 的弧。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b029.json",
+      "annotation_count": 10,
+      "preview": "定位第一条入边：a 的 firstin 指向弧节点 <2,0>，表示 c→a。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "动态演示：十字链表出边链与入边链扫描"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n  subgraph 顶点数组\n    V0[\"0: a\"]\n    V1[\"1: b\"]\n    V2[\"2: c\"]\n    V3"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "2.4 结构体定义与字段含义"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b033.json",
+      "annotation_count": 4,
+      "preview": "十字链表需要定义两种结构体：一种表示顶点节点，一种表示弧节点。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "typedef struct ArcNode {\n    int tailvex;              // 弧尾顶点编号\n    int headvex"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b035.json",
+      "annotation_count": 14,
+      "preview": "节点类型 | 字段 | 含义"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "“用语言的方式越解释越容易乱，最好暂停对着文字和图理解。” —— 本讲讲师"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "2.5 复杂度、适用性与考研要求"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b038.json",
+      "annotation_count": 6,
+      "preview": "十字链表的空间复杂度为 O(|V|+|E|)，与邻接表同样优秀，不需要像邻接矩阵那样消耗 O(|V|^2)。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b039.json",
+      "annotation_count": 13,
+      "preview": "查入边方便：沿 firstin 与 tlink 扫描，即可找到所有指向当前顶点的弧，查入边方便。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:00:38",
+      "file": "blocks/b040.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：十字链表存有向，出边绿链入边橙；`hlink` 同尾 `tlink` 同头，空间 `O(V+E)` 查入边不遍历。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:00:38",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3. 邻接表存无向图的冗余与删除难题"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "邻接表存无向图时每条边在两端各存一份，删边要删两份，删顶点还要追删对方链表中的冗余节点。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.1 冗余从哪里来"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b045.json",
+      "annotation_count": 6,
+      "preview": "无向图的一条边 a-b，在 a 的邻接表中存一个边节点 b，在 b 的邻接表中又存一个边节点 a，形成两份冗余。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b046.json",
+      "annotation_count": 12,
+      "preview": "同一物理边：a-b 只有一条边，但邻接表里出现两个边节点。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "邻接表存储无向图的两份冗余边"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "3.2 删除边与删除顶点的麻烦"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b049.json",
+      "annotation_count": 4,
+      "preview": "删除 a-b 边时，需要同时处理两份边节点；删除顶点 a 时，还要把 a 的边在对方链表中的副本一并清理。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n  S([\"删除顶点 a\"]) --> A[\"删除 a 顶点数据\"]\n  A --> B[\"删除 a 的边节点\"]\n  B --> C"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:04:21",
+      "file": "blocks/b051.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：邻接表存无向图的空间复杂度仍是 O(|V|+|E|)，但每条边约存两份，常数因子更大，且删除维护更麻烦。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:04:21",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "4. 邻接多重表：一条无向边只存一个边节点"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b054.json",
+      "annotation_count": 1,
+      "preview": "邻接多重表让每条无向边只对应一个边节点，边节点用两个端点域和两条指针分别接入两端顶点的边链表。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "4.1 顶点数组与边节点结构"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b056.json",
+      "annotation_count": 5,
+      "preview": "以含 a、b、c、d、e 五个顶点的无向图为例，顶点信息用结构体数组顺序存储，每个顶点有数组下标编号。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b057.json",
+      "annotation_count": 13,
+      "preview": "顶点节点：除数据域外，还含 firstedge，指向与当前顶点相连的第一条边。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "typedef struct ENode {\n    int ivex, jvex;           // 边的两个端点编号\n    struct ENod"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b059.json",
+      "annotation_count": 10,
+      "preview": "节点类型 | 字段 | 含义"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "邻接多重表整体结构示意图"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "4.2 沿顶点指针遍历边链表"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b062.json",
+      "annotation_count": 3,
+      "preview": "遍历 a 顶点时，从 firstedge 找到边 (0,1)，再沿 ilink 找到边 (0,3)，末端为空。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b063.json",
+      "annotation_count": 9,
+      "preview": "从 a 出发：a 的 firstedge 指向边节点 (0,1)，即 a-b。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b064.json",
+      "annotation_count": 4,
+      "preview": "遍历 b 顶点时，b 的编号 1 位于边节点右侧，因此要沿 jlink 向后找。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b065.json",
+      "annotation_count": 7,
+      "preview": "从 b 出发：b 的 firstedge 也指向边节点 (0,1)。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b066.json",
+      "annotation_count": 6,
+      "preview": "💡 核心直觉：无向图中端点编号在左或在右逻辑等价；关键是看当前顶点编号落在 ivex 还是 jvex，再选 ilink 或 jlink。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "动态演示：邻接多重表遍历 a 与 b 的边链"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "4.3 空间优势与适用图类型"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b069.json",
+      "annotation_count": 6,
+      "preview": "邻接多重表中每条边只对应一个边节点，只有一份数据，一条边只存一份，因此无冗余边信息。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b070.json",
+      "annotation_count": 9,
+      "preview": "空间复杂度优秀：与邻接表同属 O(|V|+|E|) 级别，且没有无向边的双份冗余，空间复杂度优秀。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b071.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：无向图用邻接多重表，一条边一个节点；i 端 `ilink`，j 端 `jlink`；删边删点都轻松。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:37",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "5. 邻接多重表的删边与删顶点"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b074.json",
+      "annotation_count": 1,
+      "preview": "删边只需把两端顶点链表中指向该边的指针改指后继；删顶点则先删其关联边节点，再把受影响指针置空或改指。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "5.1 删除一条边：改两个指针"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b076.json",
+      "annotation_count": 4,
+      "preview": "删除 a-b 边，即删除边节点 (0,1)。删除前先记录 a 端下一条边 (0,3) 与 b 端下一条边 (2,1)。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b077.json",
+      "annotation_count": 9,
+      "preview": "定位边节点：找到边节点 (0,1)，它同时被 a、b 两个顶点指针指向。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n  S([\"删除边 a-b\"]) --> A[\"定位边节点 (0,1)\"]\n  A --> B[\"记录 a 端下一条边\"]\n  A -"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "5.2 删除一个顶点：连带删边并修指针"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b080.json",
+      "annotation_count": 5,
+      "preview": "删除顶点 e 时，除了删除 e 本身，还要删除与 e 相连的所有边节点，并修正另一端顶点链表中受影响的指针。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b081.json",
+      "annotation_count": 19,
+      "preview": "先删顶点数据：删除 e 顶点本身，删除顶点。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "动态演示：邻接多重表删边与删顶点"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:08:48",
+      "file": "blocks/b083.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：删除边节点前一定要先保存两端后继指针；直接删节点再找后继，会导致链断裂。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:08:48",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "6. 两种结构对比与考研要点"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:11:21",
+      "file": "blocks/b086.json",
+      "annotation_count": 1,
+      "preview": "十字链表专攻有向图，邻接多重表专攻无向图；二者都以 O(|V|+|E|) 级别空间换取更顺手的边查询与删除，但代码复杂，考研重特性不重手写。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:11:21",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "6.1 一张表看清两种结构"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:11:21",
+      "file": "blocks/b088.json",
+      "annotation_count": 20,
+      "preview": "结构 | 适用图 | 核心指针 | 解决痛点 | 空间复杂度 | 删除便利性 | 考研要求"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:11:21",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "6.2 表示不唯一与复习建议"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:11:21",
+      "file": "blocks/b090.json",
+      "annotation_count": 4,
+      "preview": "同一个图采用十字链表或邻接多重表存储时，边节点的先后次序可以不同，因此表示方式不唯一。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:11:21",
+      "file": "blocks/b091.json",
+      "annotation_count": 14,
+      "preview": "不要混用：十字链表只能用于有向图，邻接多重表只能用于无向图，两种结构不要混用。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:11:21",
+      "file": "blocks/b092.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：十字链表不是“有向图和无向图都能用”，邻接多重表也不是“通用图结构”；适用图类型是选择题常考区分点。"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:11:21",
+      "file": "blocks/b093.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：有向十字链表，无向邻接多重；一个查入边快，一个删边删点省；空间都是 `O(V+E)`，表示不唯一。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:11:21",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:11:21",
+      "file": "blocks/b096.json",
+      "annotation_count": 34,
+      "preview": "十字链表：仅用于有向图；顶点节点用 firstout 串出边、firstin 串入边；弧节点用 hlink 接同弧尾、tlink 接同弧头；空间 O(|V|+|"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:15+08:00"
+}

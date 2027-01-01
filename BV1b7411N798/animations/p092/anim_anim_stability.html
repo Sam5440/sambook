@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：两个49的稳定性反例</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #1c2622;
+      --muted: #53665c;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --amber: #b36b00;
+      --red: #be4540;
+      --line: #dfe6df;
+      --stage: #f6f8f5;
+      --blue-fill: #eaf3ff;
+      --green-fill: #e9f4ec;
+      --amber-fill: #fff3dc;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #19221e;
+      --ink: #edf4ef;
+      --muted: #b4c4ba;
+      --accent: #8cd6b5;
+      --blue: #9bcaff;
+      --amber: #f1be70;
+      --red: #ff9890;
+      --line: #425248;
+      --stage: #202c25;
+      --blue-fill: #20364b;
+      --green-fill: #263c30;
+      --amber-fill: #423625;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main { max-width: 860px; margin: auto; padding: clamp(16px, 3.6vw, 32px); }
+    header, .controls, .progress, .stage-head { display: flex; align-items: center; }
+    header { justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .lesson { margin: 0 0 4px; color: var(--accent); font-size: 14px; font-weight: 700; }
+    h1 { font-size: clamp(20px, 3.6vw, 29px); line-height: 1.3; margin: 0; }
+    .progress { flex-direction: column; align-items: flex-end; gap: 6px; }
+    #badge { background: var(--green-fill); border-radius: 6px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+    #dots { display: flex; gap: 4px; }
+    #dots i { width: 12px; height: 4px; border-radius: 3px; background: var(--line); }
+    #dots i.done { background: var(--accent); }
+    .stage {
+      margin-top: 18px;
+      background: var(--stage);
+      border: 1px solid var(--line);
+      border-radius: 14px 14px 0 0;
+      overflow: hidden;
+    }
+    .stage-head { justify-content: space-between; padding: 13px 18px 0; gap: 8px; }
+    #phase { font-weight: 700; }
+    #gap { font: 600 14px "IBM Plex Mono", monospace; color: var(--blue); }
+    svg { display: block; width: 100%; max-width: 610px; margin: auto; overflow: visible; }
+    svg text { text-anchor: middle; fill: var(--ink); }
+    .index { font-size: 15px; fill: var(--muted); }
+    .socket { fill: none; stroke: var(--line); stroke-width: 2; }
+    .tile rect { fill: var(--paper); stroke: var(--line); stroke-width: 2; transition: fill .22s, stroke .22s; }
+    .tile text { font: 650 34px "IBM Plex Mono", monospace; }
+    .tile.group rect { fill: var(--blue-fill); stroke: var(--blue); }
+    .tile.pair rect { fill: var(--amber-fill); stroke: var(--amber); }
+    .tile.sorted rect { fill: var(--green-fill); stroke: var(--accent); }
+    .underline { stroke: var(--red); stroke-width: 4; stroke-linecap: round; }
+    .bracket { fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 5 4; }
+    #relation { fill: var(--blue); font-size: 16px; font-weight: 650; }
+    .caption {
+      margin: 0;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      padding: 13px 18px;
+      background: var(--green-fill);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 0 9px 9px;
+      font-size: clamp(16px, 2.4vw, 19px);
+    }
+    .controls { margin-top: 17px; gap: 8px; }
+    button {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      padding: 9px 16px;
+      min-height: 42px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+    button:hover:enabled { border-color: var(--accent); }
+    button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    button:disabled { opacity: .42; cursor: default; }
+    #play { background: var(--accent); color: var(--paper); border-color: var(--accent); min-width: 88px; }
+    #reset { margin-left: auto; }
+    @media (max-width: 460px) {
+      button { padding: 8px; font-size: 14px; }
+      #play { min-width: 70px; }
+      .progress { flex-direction: row; align-items: center; }
+      .stage-head { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="lesson">8.2.3 · 希尔排序</p>
+      <h1>动态演示：两个49的稳定性反例</h1>
+    </div>
+    <div class="progress">
+      <span id="badge">初始序列</span>
+      <span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="希尔排序数组演示">
+    <div class="stage-head"><span id="phase"></span><span id="gap"></span></div>
+    <svg viewBox="0 0 520 212" role="img" aria-labelledby="diagram-title">
+      <title id="diagram-title">初始序列为 65、49、49′</title>
+      <g aria-hidden="true">
+        <text class="index" x="100" y="31">位置 1</text>
+        <text class="index" x="260" y="31">位置 2</text>
+        <text class="index" x="420" y="31">位置 3</text>
+        <rect class="socket" x="56" y="77" width="88" height="58" rx="10"/>
+        <rect class="socket" x="216" y="77" width="88" height="58" rx="10"/>
+        <rect class="socket" x="376" y="77" width="88" height="58" rx="10"/>
+        <path id="bracket" class="bracket"/>
+        <text id="relation" x="260" y="202"></text>
+        <g id="large" class="tile" transform="translate(100 106)">
+          <rect x="-44" y="-29" width="88" height="58" rx="10"/>
+          <text y="10">65</text>
+        </g>
+        <g id="plain" class="tile" transform="translate(260 106)">
+          <rect x="-44" y="-29" width="88" height="58" rx="10"/>
+          <text y="10">49</text>
+        </g>
+        <g id="marked" class="tile" transform="translate(420 106)">
+          <rect x="-44" y="-29" width="88" height="58" rx="10"/>
+          <text y="10">49′</text>
+          <path class="underline" d="M-27 17H27"/>
+        </g>
+      </g>
+    </svg>
+  </section>
+  <p class="caption" aria-live="polite" aria-atomic="true"><span id="caption"></span></p>
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+</main>
+<script>
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const get = id => document.getElementById(id);
+  const steps = [
+    ['观察起点', '', '原始次序', '两个元素的值都是 49，带红色下划线的 49′ 起初在右边。'],
+    ['按增量分组', 'd = 2', '位置 1、3 同属一个子表', '从位置 1 跨两格到位置 3，65 和 49′ 分进同一个子表。'],
+    ['子表内直接插入排序', 'd = 2', '49′ < 65', '49′ 小于 65，65 后移到位置 3，49′ 插入位置 1。'],
+    ['第一趟结果', 'd = 2', '49′ 已越过 49', '中间的 49 一直在位置 2，49′ 却从它的右边移到了左边。'],
+    ['全体直接插入排序', 'd = 1', '49′ = 49 < 65', '两者相等，插入 49 时无需移动 49′；最后的 65 也留在原位。'],
+    ['最终结果', '', '初始 49 在前 → 最终 49′ 在前', '相等元素相对次序改变，希尔排序不稳定。']
+  ];
+
+  let step = 0;
+  let timer = null;
+  let frame = 0;
+  let fraction = 0;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function positionTiles(value) {
+    fraction = value;
+    const lift = Math.sin(Math.PI * value) * 63;
+    get('marked').setAttribute('transform', `translate(${420 - 320 * value} ${106 - lift})`);
+    get('large').setAttribute('transform', `translate(${100 + 320 * value} ${106 + lift})`);
+  }
+
+  function moveTiles(target, instant) {
+    cancelAnimationFrame(frame);
+    if (instant || reducedMotion.matches || fraction === target) {
+      positionTiles(target);
+      return;
+    }
+    const start = fraction;
+    const began = performance.now();
+    function animate(now) {
+      const t = Math.min(1, (now - began) / 820);
+      const eased = t * t * (3 - 2 * t);
+      positionTiles(start + (target - start) * eased);
+      if (t < 1) frame = requestAnimationFrame(animate);
+    }
+    frame = requestAnimationFrame(animate);
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    get('play').textContent = '▶ 播放';
+  }
+
+  function show(index, instant = false) {
+    step = index;
+    const [phase, gap, relation, caption] = steps[step];
+    get('phase').textContent = phase;
+    get('gap').textContent = gap;
+    get('relation').textContent = relation;
+    get('caption').textContent = caption;
+    get('badge').textContent = step ? `步骤 ${step} / 5` : '初始序列';
+    Array.from(get('dots').children).forEach((dot, i) => dot.classList.toggle('done', i < step));
+    get('diagram-title').textContent = `${phase}，${step < 2 ? '65、49、49′' : '49′、49、65'}。${caption}`;
+    const group = step === 1 || step === 2;
+    for (const id of ['large', 'plain', 'marked']) {
+      const tile = get(id);
+      tile.classList.toggle('group', group && id !== 'plain');
+      tile.classList.toggle('pair', (step === 3 || step === 5) && id !== 'large');
+      tile.classList.toggle('sorted', step === 4);
+    }
+    const brackets = {
+      1: 'M100 143V164H420V143',
+      3: 'M100 143V164H260V143',
+      4: 'M100 143V164H420V143 M260 143V164',
+      5: 'M100 143V164H260V143'
+    };
+    get('bracket').setAttribute('d', brackets[step] || '');
+    moveTiles(step >= 2 ? 1 : 0, instant);
+    get('prev').disabled = step === 0;
+    get('next').disabled = step === 5;
+    if (step === 5) stop();
+    postHeight();
+  }
+
+  get('prev').onclick = () => { stop(); show(Math.max(0, step - 1)); };
+  get('next').onclick = () => { stop(); show(Math.min(5, step + 1)); };
+  get('reset').onclick = () => { stop(); show(0, true); };
+  get('play').onclick = () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (step === 5) show(0, true);
+    timer = setInterval(() => show(step + 1), 1800);
+    get('play').textContent = 'Ⅱ 暂停';
+  };
+  show(0, true);
+</script>
+</body>
+</html>

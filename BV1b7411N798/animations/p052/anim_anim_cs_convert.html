@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：普通树转孩子兄弟表示法</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--border:#dfe6df;--soft:#f4f7f4;--muted:#62716a;--highlight:#fff4d9}
+:root.dark{color-scheme:dark;--bg:#17211d;--text:#e6eee9;--accent:#76c9a5;--blue:#8bbcff;--warn:#efbd66;--border:#384b41;--soft:#202e27;--muted:#a8bbb0;--highlight:#3a3020}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.card{max-width:1040px;margin:auto;padding:22px 24px 18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:21px;line-height:1.4;margin:0;font-weight:750}
+.badge{white-space:nowrap;border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:13px;color:var(--accent);font-weight:700}
+.subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0 17px}
+.course{font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:7px;flex-shrink:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:background .25s,transform .25s}
+.dot.done{background:var(--accent);opacity:.45}
+.dot.current{background:var(--accent);transform:scale(1.3);opacity:1}
+.stage{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 15px 0;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}
+.swatch{width:21px;height:3px;background:var(--accent);display:inline-block}
+.swatch.right{background:var(--blue)}
+.swatch.focus{width:10px;height:10px;border:2px solid var(--warn);border-radius:50%;background:var(--highlight)}
+.viewport{overflow-x:auto;overscroll-behavior-x:contain}
+svg{display:block;width:100%;min-width:730px;height:auto;font-family:inherit}
+svg .heading{fill:var(--text);font-size:15px;font-weight:700}
+svg .caption{fill:var(--muted);font-size:12px}
+.divider{stroke:var(--border);stroke-dasharray:4 5}
+.original-edge{stroke:var(--border);stroke-width:2;fill:none}
+.original-node circle{fill:var(--bg);stroke:var(--border);stroke-width:1.5;transition:stroke .3s,fill .3s}
+.original-node text{fill:var(--muted);font-size:12px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.original-node.focus circle{stroke:var(--warn);fill:var(--highlight)}
+.original-node.focus text{fill:var(--text)}
+.pointer{fill:none;stroke-width:2.5;transition:opacity .35s,stroke-width .35s}
+.pointer.left{stroke:var(--accent)}
+.pointer.right{stroke:var(--blue)}
+.edge-label{font-size:11px;font-weight:750;paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round}
+.edge-label.left{fill:var(--accent)}
+.edge-label.right{fill:var(--blue)}
+.edge-group{opacity:0;transition:opacity .35s}
+.edge-group.visible{opacity:.55}
+.edge-group.focus{opacity:1}
+.edge-group.focus .pointer{stroke-width:3.5}
+.tree-node{opacity:0;transition:opacity .35s}
+.tree-node.visible{opacity:1}
+.tree-node circle{fill:var(--bg);stroke:var(--border);stroke-width:2;transition:stroke .3s,fill .3s}
+.tree-node text{fill:var(--text);font-size:16px;font-weight:750;text-anchor:middle;dominant-baseline:central}
+.tree-node.focus circle{stroke:var(--warn);fill:var(--highlight);stroke-width:3}
+.tree-node.complete circle{stroke:var(--accent);stroke-width:2.5}
+.null-label{fill:var(--blue);font-size:12px;font-weight:650}
+.explanation{margin:12px 0 0;padding:13px 15px;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--soft);font-size:15px;line-height:1.65;min-height:76px;display:flex;align-items:center}
+.explanation strong{color:var(--accent)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:650;padding:10px 16px;min-height:42px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;transition:background .2s,opacity .2s}
+button:hover:not(:disabled){background:var(--soft)}
+button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:104px}
+button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hint{font-size:12px;color:var(--muted);white-space:nowrap}
+@media(max-width:620px){.card{padding:16px 12px}h1{font-size:17px}header{gap:8px}.badge{font-size:12px;padding:5px 8px}.course{max-width:220px;line-height:1.6}.legend{gap:9px 14px}footer{align-items:flex-start;flex-direction:column;gap:9px}.controls{width:100%;display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr;gap:6px}button{padding:10px 5px;font-size:13px}button.primary{min-width:0}.explanation{min-height:98px}.hint{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="普通树转孩子兄弟表示法交互演示">
+  <header>
+    <h1>普通树转孩子兄弟表示法</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+  <div class="subhead">
+    <span class="course">王道计算机考研 · 数据结构 · 5.4.1 树的存储结构</span>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </div>
+  <section class="stage" aria-label="树的转换舞台">
+    <div class="legend">
+      <span><i class="swatch"></i>L · 第一个孩子</span>
+      <span><i class="swatch right"></i>R · 右兄弟</span>
+      <span><i class="swatch focus"></i>本步关注</span>
+    </div>
+    <div class="viewport" tabindex="0" aria-label="树形图，小屏幕可左右滑动查看">
+      <svg viewBox="0 0 920 330" role="img" aria-labelledby="svgTitle svgDescription">
+        <title id="svgTitle">普通树与孩子兄弟表示法对照</title>
+        <desc id="svgDescription">左侧为原树，右侧随步骤逐渐连接第一个孩子和右兄弟指针。</desc>
+        <defs>
+          <marker id="arrowLeft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker>
+          <marker id="arrowRight" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--blue)"/></marker>
+        </defs>
+        <text x="20" y="29" class="heading">原树</text>
+        <text x="320" y="29" class="heading">孩子兄弟表示</text>
+        <line x1="290" y1="18" x2="290" y2="310" class="divider"/>
+        <g id="originalEdges"></g>
+        <g id="originalNodes"></g>
+        <g id="pointerEdges"></g>
+        <g id="treeNodes"></g>
+        <g id="rootNull">
+          <path d="M 452 67 H 537" class="pointer right" marker-end="url(#arrowRight)"/>
+          <text x="490" y="57" class="edge-label right">R</text>
+          <text x="546" y="71" class="null-label">NULL</text>
+        </g>
+        <text x="320" y="313" class="caption" id="stageNote">A 是根节点，右兄弟指针为 NULL。</text>
+      </svg>
+    </div>
+  </section>
+  <div class="explanation" role="status" aria-live="polite" aria-atomic="true"><span id="explanation"></span></div>
+  <footer>
+    <div class="controls" aria-label="动画控制">
+      <button id="previous" type="button">上一步</button>
+      <button id="play" class="primary" type="button" aria-pressed="false">▶ 播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </div>
+    <span class="hint">每步 1.8 秒 · 可随时暂停</span>
+  </footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  const namespace = 'http://www.w3.org/2000/svg';
+  const originalPositions = {
+    A:[140,65], B:[65,125], C:[140,125], D:[220,125],
+    E:[35,192], F:[90,192], G:[140,192], H:[190,192], I:[225,192], J:[260,192], K:[35,262]
+  };
+  const positions = {
+    A:[432,67], B:[397,135], C:[570,135], D:[742,135],
+    E:[362,211], F:[467,211], G:[535,211], H:[682,211], I:[775,211], J:[867,211], K:[327,278]
+  };
+  const originalLinks = [
+    ['A','B'],['A','C'],['A','D'],['B','E'],['B','F'],
+    ['C','G'],['D','H'],['D','I'],['D','J'],['E','K']
+  ];
+  const links = [
+    {from:'A',to:'B',type:'left',step:0},
+    {from:'B',to:'C',type:'right',step:1},
+    {from:'C',to:'D',type:'right',step:1},
+    {from:'B',to:'E',type:'left',step:2},
+    {from:'E',to:'F',type:'right',step:2},
+    {from:'C',to:'G',type:'left',step:3},
+    {from:'D',to:'H',type:'left',step:3},
+    {from:'H',to:'I',type:'right',step:3},
+    {from:'I',to:'J',type:'right',step:3},
+    {from:'E',to:'K',type:'left',step:4}
+  ];
+  const steps = [
+    {focus:['A','B'], text:'放入根 A，让 A 的<strong>左指针连向第一个孩子 B</strong>，右指针为 NULL。', note:'A 是根节点，右兄弟指针为 NULL。'},
+    {focus:['B','C','D'], text:'把 B、C、D 串成兄弟链，<strong>B 的右指针连 C，C 的右指针连 D</strong>。', note:'B、C、D 都是 A 的孩子，用右指针依次连接。'},
+    {focus:['B','E','F'], text:'B 的<strong>左指针连第一个孩子 E</strong>，E 的<strong>右指针连兄弟 F</strong>。', note:'同一套规则继续用于 B 的孩子。'},
+    {focus:['C','G','D','H','I','J'], text:'C 的左指针连 G，D 的左指针连 H，再用<strong>右指针串起 H → I → J</strong>。', note:'G 是 C 的第一个孩子，H 是 D 的第一个孩子。'},
+    {focus:['E','K'], text:'E 还有一个孩子 K，让<strong>E 的左指针连 K</strong>，所有节点连接完成。', note:'完成后，所有未连接的指针均为 NULL。'},
+    {focus:Object.keys(positions), text:'<strong>形态像二叉树，但左指针是第一个孩子、右指针是右兄弟。</strong>', note:'左孩子、右兄弟 · 所有未连接的指针均为 NULL。'}
+  ];
+  const nodeElements = {};
+  const originalElements = {};
+  const edgeElements = [];
+  const firstSeen = {A:0,B:0,C:1,D:1,E:2,F:2,G:3,H:3,I:3,J:3,K:4};
+  let current = 0;
+  let timer = null;
+
+  function svgElement(tag, attributes, text) {
+    const element = document.createElementNS(namespace, tag);
+    Object.entries(attributes).forEach(([key,value]) => element.setAttribute(key,value));
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function makeNode(label, point, original) {
+    const group = svgElement('g', {
+      transform:'translate(' + point[0] + ' ' + point[1] + ')',
+      class:original ? 'original-node' : 'tree-node'
+    });
+    group.appendChild(svgElement('circle', {r:original ? 13 : 19}));
+    group.appendChild(svgElement('text', {x:0,y:0}, label));
+    return group;
+  }
+
+  originalLinks.forEach(([from,to]) => {
+    const start = originalPositions[from];
+    const end = originalPositions[to];
+    document.getElementById('originalEdges').appendChild(svgElement('path', {
+      d:'M ' + start.join(' ') + ' L ' + end.join(' '), class:'original-edge'
+    }));
+  });
+  Object.keys(positions).forEach(label => {
+    originalElements[label] = makeNode(label,originalPositions[label],true);
+    nodeElements[label] = makeNode(label,positions[label],false);
+    document.getElementById('originalNodes').appendChild(originalElements[label]);
+    document.getElementById('treeNodes').appendChild(nodeElements[label]);
+  });
+  links.forEach(link => {
+    const start = positions[link.from];
+    const end = positions[link.to];
+    const distance = Math.hypot(end[0]-start[0],end[1]-start[1]);
+    const dx = (end[0]-start[0])/distance;
+    const dy = (end[1]-start[1])/distance;
+    const x1 = start[0]+dx*21;
+    const y1 = start[1]+dy*21;
+    const x2 = end[0]-dx*23;
+    const y2 = end[1]-dy*23;
+    const group = svgElement('g',{class:'edge-group'});
+    group.appendChild(svgElement('path', {
+      d:'M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2,
+      class:'pointer ' + link.type,
+      'marker-end':link.type === 'left' ? 'url(#arrowLeft)' : 'url(#arrowRight)'
+    }));
+    group.appendChild(svgElement('text', {
+      x:(x1+x2)/2 + (link.type === 'left' ? -12 : 0),
+      y:(y1+y2)/2 - (link.type === 'left' ? 0 : 9),
+      'text-anchor':'middle', class:'edge-label ' + link.type
+    },link.type === 'left' ? 'L' : 'R'));
+    document.getElementById('pointerEdges').appendChild(group);
+    edgeElements.push(group);
+  });
+  steps.forEach(() => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    document.getElementById('dots').appendChild(dot);
+  });
+
+  const previous = document.getElementById('previous');
+  const next = document.getElementById('next');
+  const play = document.getElementById('play');
+
+  function stop() {
+    window.clearInterval(timer);
+    timer = null;
+    play.textContent = '▶ 播放';
+    play.setAttribute('aria-pressed','false');
+  }
+
+  function render() {
+    const step = steps[current];
+    const complete = current === steps.length-1;
+    document.getElementById('badge').textContent = '步骤 ' + (current+1) + ' / ' + steps.length;
+    document.getElementById('explanation').innerHTML = step.text;
+    document.getElementById('stageNote').textContent = step.note;
+    document.getElementById('svgDescription').textContent = '左侧为原树。右侧当前为步骤 ' + (current+1) + '。' + step.text.replace(/<[^>]*>/g,'');
+    document.querySelectorAll('.dot').forEach((dot,index) => {
+      dot.className = 'dot' + (index < current ? ' done' : '') + (index === current ? ' current' : '');
+    });
+    Object.keys(positions).forEach(label => {
+      const focused = step.focus.includes(label);
+      nodeElements[label].setAttribute('class', 'tree-node' + (firstSeen[label] <= current ? ' visible' : '') + (focused ? (complete ? ' complete' : ' focus') : ''));
+      originalElements[label].setAttribute('class','original-node' + (focused ? ' focus' : ''));
+    });
+    links.forEach((link,index) => {
+      edgeElements[index].setAttribute('class','edge-group' + (link.step <= current ? ' visible' : '') + (link.step === current || complete ? ' focus' : ''));
+    });
+    previous.disabled = current === 0;
+    next.disabled = complete;
+    if (complete) stop();
+    postHeight();
+  }
+
+  previous.addEventListener('click', () => {
+    stop();
+    current = Math.max(0,current-1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    current = Math.min(steps.length-1,current+1);
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    stop();
+    current = 0;
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (current === steps.length-1) {
+      current = 0;
+      render();
+    }
+    play.textContent = 'Ⅱ 暂停';
+    play.setAttribute('aria-pressed','true');
+    timer = window.setInterval(() => {
+      current = Math.min(steps.length-1,current+1);
+      render();
+    },1800);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  render();
+})();
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+if ('ResizeObserver' in window) {
+  new ResizeObserver(postHeight).observe(document.body);
+}
+</script>
+</body>
+</html>

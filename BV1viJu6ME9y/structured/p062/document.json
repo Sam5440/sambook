@@ -1,0 +1,354 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p062",
+  "title": "4-7 拥塞控制 TCP",
+  "source_sha256": "ecd13f13e93963949f1ce737",
+  "block_count": 33,
+  "annotation_count": 28,
+  "level_counts": {
+    "2": 14,
+    "3": 8,
+    "4": 2,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 14,
+    "blue_bold": 7,
+    "wavy": 6,
+    "underline": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4-7 拥塞控制 TCP"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 9 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=62)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从 Tahoe 回顾拥塞控制"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "TCP Tahoe 采用较为保守的拥塞控制策略。发送方在运行过程中，一旦发生超时，或者收到三个重复确认，就把它视为报文段丢失的信号，并执行以下操作。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "将慢启动阈值 `ssthresh` 设为当前拥塞窗口 `cwnd` 的一半。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "慢启动期间，拥塞窗口按指数方式增长。到达慢启动阈值后，发送方进入拥塞避免阶段，使窗口按加法方式增长。假设丢包前窗口大小为 \\(x\\)，阈值就被设为 \\(x/2\\"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"超时或收到三个重复确认\"] --> B[\"ssthresh 设为当前 cwnd 的一半\"]\n    B --> C[\"cwnd "
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "这种策略在出现丢包后会大幅降低发送速率。即使发送方随后能够迅速恢复，也需要经过慢启动，才能再次接近原来的窗口大小。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "Reno 的快速重传与快速恢复"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:41",
+      "file": "blocks/b010.json",
+      "annotation_count": 3,
+      "preview": "TCP Reno 对超时的处理与 Tahoe 类似。发送方将拥塞窗口设为一个报文段，然后重新进入慢启动。讲师将超时解释为网络可能出现了较严重的问题，因此发送方从"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:41",
+      "file": "blocks/b011.json",
+      "annotation_count": 2,
+      "preview": "Reno 对三个重复确认的处理则更积极。重复确认表明，某个报文段可能丢失，但后续报文段仍在陆续到达接收方。按照讲师的解释，这说明发送速率可能已经接近网络能够承受"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:41",
+      "file": "blocks/b012.json",
+      "annotation_count": 3,
+      "preview": "在这一情况下，Reno 将慢启动阈值设为当前窗口的一半，并通过快速恢复使窗口在恢复后回到减半后的水平，随后继续拥塞避免。同时，发送方执行快速重传，收到三个重复确"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "01:41",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"检测到丢包信号\"] --> B{\"信号类型\"}\n    B -->|\"超时\"| C[\"cwnd 重置为 1\"]\n    C --"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:41",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "例如，窗口大小为 \\(x\\) 时收到三个重复确认，Reno 在恢复后把窗口维持在约 \\(x/2\\)，并继续加法增长。如果之后发生超时，窗口则重置为 1，再次经过"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:41",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "快速重传省去了等待超时的时间，快速恢复也避免了每次收到三个重复确认都从一个报文段重新起步。因此，在适合使用快速恢复的丢包情况下，Reno 通常能够维持更高的吞吐"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "01:41",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "用重复确认定位丢失的报文段"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:39",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "讲师用一个发送过程说明快速重传如何工作。发送方依次发出报文段 1、2、3，并收到相应确认。接着，它发送报文段 4、5、6、7。假设报文段 4 丢失，而 5、6、"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:39",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "由于接收方仍在等待报文段 4，它对后续到达的三个报文段都重复确认截至报文段 3 的连续数据。发送方收到三个重复确认后，推断报文段 4 很可能丢失，立即重传它。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "03:39",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 发送方\n    participant R as 接收方\n    S->>R: 报文段"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:39",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "在讲师的简化示例中，如果丢包前拥塞窗口为 4，快速恢复后的窗口水平为 2。发送方不必等待超时，也不必把窗口重置为 1。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "03:39",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "NewReno 与恢复期间的窗口膨胀"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:20",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "TCP NewReno 在 Reno 的基础上改进了快速恢复。超时发生时，它仍然回到慢启动。讲师重点讨论的是快速恢复期间的拥塞窗口膨胀。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:20",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "考虑一个窗口内有多个报文段的情况。某个报文段 \\(x\\) 丢失后，后续报文段仍可能到达接收方，并陆续触发重复确认。这些确认表明，已有报文段离开网络并到达接收方。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:20",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "如果发送方必须一直等到重传报文段的确认返回，才推动窗口并发送新数据，那么在这段时间里，连接可能有将近一个 RTT（往返时间）无法充分利用网络。窗口膨胀的作用，就"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "04:20",
+      "file": "blocks/b025.json",
+      "annotation_count": 3,
+      "preview": "编者说明：讲师将窗口膨胀用于说明 NewReno。经典 Reno 的快速恢复也包含这一机制。NewReno 的重要改进是处理部分确认，它在一个窗口内有多个报文段"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "04:20",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "窗口从 16 减半后的发送空间"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "讲师以拥塞窗口为 16 个报文段的例子，解释窗口膨胀为什么能够在恢复期间维持数据流动。假设检测到丢包后，窗口的目标水平减半为 8，发送方立即快速重传丢失的报文段"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "窗口膨胀需要结合序列号空间理解。假设已连续确认至报文段 1，之前允许发送的一批数据覆盖其后的 16 个报文段。窗口减半后，按累计确认位置计算，大小为 8 的窗口"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "随着额外重复确认到来，发送方逐步增大用于快速恢复的窗口。当窗口右边界越过已发送数据的末尾，发送方就有空间发送新的报文段。讲师的示意计算中，窗口进一步膨胀到 23"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "阶段 | 窗口与发送行为"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "窗口膨胀让发送方利用重复确认提供的反馈，在重传报文段仍在路上时继续发送。重传获得所需确认后，发送方收起临时膨胀的窗口，按照恢复后的拥塞窗口继续运行。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:59",
+      "file": "blocks/b032.json",
+      "annotation_count": 2,
+      "preview": "讲师指出，NewReno 构成了现代 TCP 拥塞控制的重要基础，而实际操作系统还会使用针对现代网络改进的算法。拥塞控制的难点在于让网络管道尽量保持忙碌，同时避"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:59",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "AIMD，即加法增大、乘法减小，是其中广泛采用的思路。网络运行正常时，发送方谨慎地加法增大窗口。出现拥塞信号时，则通过乘法减小较快地降低发送速率。快速重传减少了"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:54+08:00"
+}

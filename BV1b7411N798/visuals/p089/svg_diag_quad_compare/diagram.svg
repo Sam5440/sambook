@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="线性探测与平方探测分布对比示意图。七个关键字的初始地址均为 6。线性探测占用连续的 6 到 12 号槽，13 号槽为空。平方探测将关键字分散到 2、5、6、7、10、15、24 号槽。">
+  <title>线性探测与平方探测分布对比示意图</title>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .note { font-size:13px; fill:#53615b }
+      .method { font-size:18px; font-weight:700 }
+      .mono,.index,.value { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .index { text-anchor:middle; font-size:12px; fill:#53615b }
+      .value { text-anchor:middle; font-size:13px; font-weight:700 }
+      .red { fill:#a41237 }
+      .green { fill:#1f6f54 }
+    </style>
+    <pattern id="empty-slots" width="26" height="42" patternUnits="userSpaceOnUse">
+      <rect x="0.5" y="0.5" width="25" height="41" rx="4" fill="#fafcfa" stroke="#c3cec7"/>
+    </pattern>
+    <rect id="occupied" x="0.5" y="0.5" width="25" height="41" rx="4"/>
+    <g id="addresses" class="index">
+      <text x="13" y="-10">0</text><text x="39" y="-10">1</text><text x="65" y="-10">2</text>
+      <text x="91" y="-10">3</text><text x="117" y="-10">4</text><text x="143" y="-10">5</text>
+      <text x="169" y="-10">6</text><text x="195" y="-10">7</text><text x="221" y="-10">8</text>
+      <text x="247" y="-10">9</text><text x="273" y="-10">10</text><text x="299" y="-10">11</text>
+      <text x="325" y="-10">12</text><text x="351" y="-10">13</text><text x="377" y="-10">14</text>
+      <text x="403" y="-10">15</text><text x="429" y="-10">16</text><text x="455" y="-10">17</text>
+      <text x="481" y="-10">18</text><text x="507" y="-10">19</text><text x="533" y="-10">20</text>
+      <text x="559" y="-10">21</text><text x="585" y="-10">22</text><text x="611" y="-10">23</text>
+      <text x="637" y="-10">24</text><text x="663" y="-10">25</text><text x="689" y="-10">26</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">线性探测与平方探测分布对比示意图</text>
+  <text x="32" y="64" class="note">表长为 27，散列函数为 <tspan class="mono">h(key) = key mod 23</tspan>，七个关键字的初始地址均为 6。</text>
+
+  <rect x="32" y="84" width="896" height="48" rx="10" fill="#e3eefb"/>
+  <text x="50" y="114" font-size="15" font-weight="700" fill="#225fa3">插入顺序</text>
+  <text x="151" y="114" class="mono" font-size="16">6 → 29 → 52 → 75 → 98 → 121 → 144</text>
+
+  <rect x="32" y="150" width="896" height="167" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="49" y="183" class="method">线性探测</text>
+  <text x="145" y="182" class="note">发生冲突后，逐格向后查找</text>
+  <g transform="translate(49 230)">
+    <use href="#addresses"/>
+    <rect width="702" height="42" fill="url(#empty-slots)"/>
+    <g fill="#ffe4e6" stroke="#bc5570">
+      <use href="#occupied" x="156"/><use href="#occupied" x="182"/>
+      <use href="#occupied" x="208"/><use href="#occupied" x="234"/>
+      <use href="#occupied" x="260"/><use href="#occupied" x="286"/>
+      <use href="#occupied" x="312"/>
+    </g>
+    <g class="value">
+      <text x="169" y="26">6</text><text x="195" y="26">29</text>
+      <text x="221" y="26">52</text><text x="247" y="26">75</text>
+      <text x="273" y="26">98</text><text x="299" y="26">121</text>
+      <text x="325" y="26">144</text>
+    </g>
+    <text x="351" y="26" text-anchor="middle" class="note">空</text>
+    <path d="M157 48v5h180v-5" fill="none" stroke="#be123c" stroke-width="2"/>
+    <text x="247" y="74" text-anchor="middle" class="red" font-size="14" font-weight="700">连续堆积</text>
+  </g>
+  <path d="M770 169v129" stroke="#d2ddd5"/>
+  <text x="790" y="227" class="red" font-size="16" font-weight="700">线性探测易聚集</text>
+  <text x="790" y="253" class="note">最长连续占用 7 格</text>
+
+  <rect x="32" y="331" width="896" height="167" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="49" y="364" class="method">平方探测</text>
+  <text x="145" y="363" class="note">从初始地址依次尝试偏移 <tspan class="mono">+1², −1², +2², −2², +3², −3²</tspan></text>
+  <g transform="translate(49 411)">
+    <use href="#addresses"/>
+    <rect width="702" height="42" fill="url(#empty-slots)"/>
+    <g fill="#e4f1ea" stroke="#54856e">
+      <use href="#occupied" x="52"/><use href="#occupied" x="130"/>
+      <use href="#occupied" x="156"/><use href="#occupied" x="182"/>
+      <use href="#occupied" x="260"/><use href="#occupied" x="390"/>
+      <use href="#occupied" x="624"/>
+    </g>
+    <g class="value">
+      <text x="65" y="26">98</text><text x="143" y="26">52</text>
+      <text x="169" y="26">6</text><text x="195" y="26">29</text>
+      <text x="273" y="26">75</text><text x="403" y="26">121</text>
+      <text x="637" y="26">144</text>
+    </g>
+    <path d="M53 48v5h24v-5 M131 48v5h76v-5 M261 48v5h24v-5 M391 48v5h24v-5 M625 48v5h24v-5" fill="none" stroke="#1f6f54" stroke-width="2"/>
+    <text x="169" y="74" text-anchor="middle" class="green" font-size="14" font-weight="700">元素打散</text>
+  </g>
+  <path d="M770 350v129" stroke="#d2ddd5"/>
+  <text x="790" y="408" class="green" font-size="15" font-weight="700">平方探测聚集减轻</text>
+  <text x="790" y="434" class="note">最长连续占用 3 格</text>
+
+  <text x="33" y="524" class="note">格上数字为槽地址，格内数字为关键字，浅灰格为空槽。</text>
+</svg>

@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冠军替换后沿原路径重新比赛 · 败者树</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #607068;
+    --accent: #1f6f54;
+    --secondary: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --accent-soft: #eaf5ef;
+    --warning-soft: #fff4df;
+    --inactive-fill: #f0f2f1;
+    --inactive-text: #737d77;
+    --inactive-line: #c8cfca;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #161e1a;
+    --text: #e7eee9;
+    --muted: #a5b6ab;
+    --accent: #78c9a6;
+    --secondary: #91bdf0;
+    --warning: #efbd68;
+    --border: #37473d;
+    --surface: #1d2922;
+    --accent-soft: #203c2e;
+    --warning-soft: #40321d;
+    --inactive-fill: #252d28;
+    --inactive-text: #a0aaa3;
+    --inactive-line: #536058;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+  }
+
+  button, input { font: inherit; }
+
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible, input:focus-visible, .stage:focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 4px;
+  }
+
+  .card {
+    max-width: 960px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  header { padding: 18px 22px 12px; }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .course {
+    margin: 0 0 5px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.6vw, 23px);
+    line-height: 1.4;
+    letter-spacing: -.4px;
+  }
+
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .progress {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 11px;
+  }
+
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .dot::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 10px;
+    background: var(--border);
+    transition: width .2s ease, background-color .2s ease;
+  }
+
+  .dot.past::before { background: var(--accent); }
+  .dot[aria-current="step"]::before {
+    width: 23px;
+    background: var(--accent);
+  }
+
+  .progress-label {
+    margin-left: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stage {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 680px;
+    height: auto;
+    font-family: inherit;
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--inactive-line);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke .3s ease, stroke-width .3s ease;
+  }
+
+  .edge.route {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+
+  .edge.current {
+    stroke: var(--warning);
+    stroke-width: 4;
+  }
+
+  .node rect {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    transition: fill .3s ease, stroke .3s ease, stroke-width .3s ease;
+  }
+
+  .node text {
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: middle;
+    font-size: 15px;
+    font-weight: 700;
+    transition: fill .3s ease;
+  }
+
+  .node .label {
+    fill: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .node.inactive rect {
+    fill: var(--inactive-fill);
+    stroke: var(--inactive-line);
+  }
+
+  .node.inactive text { fill: var(--inactive-text); }
+
+  .node.route rect {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+
+  .node.focus rect {
+    fill: var(--warning-soft);
+    stroke: var(--warning);
+    stroke-width: 3;
+  }
+
+  .node.champion rect {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .node.champion text { fill: var(--accent); }
+  .node.pending rect { stroke-dasharray: 5 4; }
+  .node.pending text { fill: var(--muted); }
+
+  .status-heading { fill: var(--muted); font-size: 12px; }
+  .status-main { fill: var(--text); font-size: 18px; font-weight: 750; }
+  .status-detail { fill: var(--muted); font-size: 12px; }
+  .counter { fill: var(--accent); font-size: 17px; font-weight: 750; }
+  .legend { fill: var(--muted); font-size: 11px; }
+
+  .explanation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 72px;
+    padding: 15px 22px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .step-number {
+    display: grid;
+    place-items: center;
+    flex: 0 0 27px;
+    height: 27px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .explanation p {
+    margin: 1px 0 0;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .explanation strong { color: var(--accent); }
+  .explanation .loss { color: var(--warning); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0 22px 15px;
+  }
+
+  .buttons { display: flex; gap: 8px; }
+
+  .control {
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .control:hover:not(:disabled) { background: var(--surface); }
+  .control:disabled { opacity: .38; cursor: default; }
+
+  .control.primary {
+    min-width: 91px;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .control.primary:hover { background: var(--surface); }
+
+  .motion {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .motion input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .note {
+    margin: 0;
+    padding: 10px 22px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (max-width: 540px) {
+    body { padding: 6px; }
+    header { padding: 15px 14px 10px; }
+    .heading { align-items: flex-start; gap: 8px; }
+    .badge { padding: 5px 7px; font-size: 11px; }
+    .explanation { padding: 13px 14px; min-height: 88px; gap: 9px; }
+    .controls { padding: 0 14px 14px; gap: 13px; }
+    .buttons { width: 100%; gap: 6px; }
+    .control { flex: 1; padding: 8px 9px; }
+    .note { padding: 9px 14px; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div class="heading">
+      <div>
+        <p class="course">王道计算机考研 · 数据结构 · 8.7.3 败者树</p>
+        <h1 id="title">冠军替换后沿原路径重新比赛</h1>
+      </div>
+      <span class="badge" id="stepBadge">初始 · 0 / 5</span>
+    </div>
+    <nav class="progress" aria-label="演示步骤">
+      <button class="dot" type="button" data-step="0" aria-label="查看初始状态" aria-current="step"></button>
+      <button class="dot" type="button" data-step="1" aria-label="第1步，替换冠军叶子"></button>
+      <button class="dot" type="button" data-step="2" aria-label="第2步，与阿乐比赛"></button>
+      <button class="dot" type="button" data-step="3" aria-label="第3步，与成龙比赛"></button>
+      <button class="dot" type="button" data-step="4" aria-label="第4步，与孙悟空比赛"></button>
+      <button class="dot" type="button" data-step="5" aria-label="第5步，更新冠军"></button>
+      <span class="progress-label">替换 → 三场重赛 → 更新</span>
+    </nav>
+  </header>
+
+  <div class="stage" tabindex="0" role="region" aria-label="八人败者树，窄屏可左右滚动">
+    <svg viewBox="0 0 800 350" role="img" aria-labelledby="treeTitle treeDescription">
+      <title id="treeTitle">八人败者树的冠军替换过程</title>
+      <desc id="treeDescription">初始冠军天津饭。其路径上的三个败者从下到上依次为阿乐、成龙、孙悟空。替换为派大星后，仅沿该路径进行三场比赛。</desc>
+
+      <g transform="translate(22 25)" aria-hidden="true">
+        <text class="status-heading" id="matchHeading" y="0">初始状态</text>
+        <text class="status-main" id="matchMain" y="27">天津饭是冠军</text>
+        <text class="status-detail" id="matchDetail" y="49">内部节点保存每场比赛的败者</text>
+      </g>
+
+      <g transform="translate(616 29)" aria-hidden="true">
+        <text class="counter" id="counter">已比较 0 / 3 场</text>
+        <line x1="0" y1="24" x2="20" y2="24" stroke="var(--accent)" stroke-width="3"/>
+        <text class="legend" x="27" y="28">原冠军的比赛路径</text>
+        <line x1="0" y1="46" x2="20" y2="46" stroke="var(--inactive-line)" stroke-width="3"/>
+        <text class="legend" x="27" y="50">沿用原有结果</text>
+      </g>
+
+      <g aria-hidden="true">
+        <path class="edge" id="edgeChampion" d="M400 94 V59"/>
+        <path class="edge" id="edge3" d="M204 164 V151 L400 151 V136"/>
+        <path class="edge" d="M596 164 V151 L400 151"/>
+        <path class="edge" id="edge2" d="M106 234 V220 L204 220 V206"/>
+        <path class="edge" d="M302 234 V220 H204"/>
+        <path class="edge" d="M498 234 V220 H596 V206"/>
+        <path class="edge" d="M694 234 V220 H596"/>
+        <path class="edge" id="edge1" d="M57 297 V285 H106 V276"/>
+        <path class="edge" d="M155 297 V285 H106"/>
+        <path class="edge" d="M253 297 V285 H302 V276"/>
+        <path class="edge" d="M351 297 V285 H302"/>
+        <path class="edge" d="M449 297 V285 H498 V276"/>
+        <path class="edge" d="M547 297 V285 H498"/>
+        <path class="edge" d="M645 297 V285 H694 V276"/>
+        <path class="edge" d="M743 297 V285 H694"/>
+      </g>
+
+      <g class="node champion" id="championNode" transform="translate(400 38)">
+        <rect x="-74" y="-21" width="148" height="42" rx="10"/>
+        <text class="label" id="championLabel" y="-8">冠军</text>
+        <text id="championName" y="8">天津饭</text>
+      </g>
+
+      <g class="node" id="rootNode" transform="translate(400 115)">
+        <rect x="-58" y="-21" width="116" height="42" rx="9"/>
+        <text class="label" y="-8">第 3 场 · 存败者</text>
+        <text id="rootName" y="8">孙悟空</text>
+      </g>
+
+      <g class="node" id="middleNode" transform="translate(204 185)">
+        <rect x="-58" y="-21" width="116" height="42" rx="9"/>
+        <text class="label" y="-8">第 2 场 · 存败者</text>
+        <text y="8">成龙</text>
+      </g>
+
+      <g class="node inactive" transform="translate(596 185)">
+        <rect x="-58" y="-21" width="116" height="42" rx="9"/>
+        <text class="label" y="-8">沿用原结果</text>
+        <text y="8">原败者</text>
+      </g>
+
+      <g class="node" id="firstNode" transform="translate(106 255)">
+        <rect x="-58" y="-21" width="116" height="42" rx="9"/>
+        <text class="label" y="-8">第 1 场 · 存败者</text>
+        <text y="8">阿乐</text>
+      </g>
+
+      <g class="node inactive" transform="translate(302 255)">
+        <rect x="-55" y="-21" width="110" height="42" rx="9"/>
+        <text class="label" y="-8">沿用原结果</text>
+        <text y="8">原败者</text>
+      </g>
+
+      <g class="node inactive" transform="translate(498 255)">
+        <rect x="-55" y="-21" width="110" height="42" rx="9"/>
+        <text class="label" y="-8">沿用原结果</text>
+        <text y="8">原败者</text>
+      </g>
+
+      <g class="node inactive" transform="translate(694 255)">
+        <rect x="-55" y="-21" width="110" height="42" rx="9"/>
+        <text class="label" y="-8">沿用原结果</text>
+        <text y="8">原败者</text>
+      </g>
+
+      <g class="node" id="leafNode" transform="translate(57 316)">
+        <rect x="-42" y="-19" width="84" height="38" rx="8"/>
+        <text id="leafName" y="1">天津饭</text>
+      </g>
+      <g class="node inactive" transform="translate(155 316)">
+        <rect x="-42" y="-19" width="84" height="38" rx="8"/>
+        <text y="1">阿乐</text>
+      </g>
+      <g class="node inactive" transform="translate(253 316)">
+        <rect x="-42" y="-19" width="84" height="38" rx="8"/>
+        <text y="1">成龙</text>
+      </g>
+      <g class="node inactive" transform="translate(351 316)">
+        <rect x="-42" y="-19" width="84" height="38" rx="8"/>
+        <text y="1">选手 A</text>
+      </g>
+      <g class="node inactive" transform="translate(449 316)">
+        <rect x="-42" y="-19" width="84" height="38" rx="8"/>
+        <text y="1">孙悟空</text>
+      </g>
+      <g class="node inactive" transform="translate(547 316)">
+        <rect x="-42" y="-19" width="84" height="38" rx="8"/>
+        <text y="1">选手 B</text>
+      </g>
+      <g class="node inactive" transform="translate(645 316)">
+        <rect x="-42" y="-19" width="84" height="38" rx="8"/>
+        <text y="1">选手 C</text>
+      </g>
+      <g class="node inactive" transform="translate(743 316)">
+        <rect x="-42" y="-19" width="84" height="38" rx="8"/>
+        <text y="1">选手 D</text>
+      </g>
+    </svg>
+  </div>
+
+  <section class="explanation" aria-label="当前步骤解说">
+    <span class="step-number" id="explanationNumber" aria-hidden="true">始</span>
+    <p id="explanation" aria-live="polite" aria-atomic="true">冠军是<strong>天津饭</strong>，他原路径上保存的三个败者依次是阿乐、成龙、孙悟空。</p>
+  </section>
+
+  <div class="controls" role="group" aria-label="动画播放控制">
+    <div class="buttons">
+      <button class="control" id="previous" type="button" disabled>上一步</button>
+      <button class="control primary" id="play" type="button" aria-pressed="false">▶ 播放</button>
+      <button class="control" id="next" type="button">下一步</button>
+      <button class="control" id="reset" type="button">重置</button>
+    </div>
+    <label class="motion">
+      <input type="checkbox" id="reduceMotion">
+      减少动态效果
+    </label>
+  </div>
+
+  <p class="note">前图未随文提供，其余四名选手用 A–D 占位，灰色内部节点用“原败者”占位；已知重赛路径按正文还原。窄屏可左右滑动树图。</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const states = [
+    {
+      heading: '初始状态',
+      main: '天津饭是冠军',
+      detail: '内部节点保存每场比赛的败者',
+      count: 0,
+      explanation: '冠军是<strong>天津饭</strong>，他原路径上保存的三个败者依次是阿乐、成龙、孙悟空。'
+    },
+    {
+      heading: '第 1 步 · 替换叶子',
+      main: '天津饭 → 派大星',
+      detail: '沿亮起的路径，依次取出三位对手',
+      count: 0,
+      explanation: '把天津饭的叶子换成<strong>派大星</strong>，沿原路径向上重赛，只需经过亮起的三个比赛节点。'
+    },
+    {
+      heading: '第 2 步 · 第一场',
+      main: '派大星 胜 阿乐',
+      detail: '派大星向上，阿乐仍存原处',
+      count: 1,
+      explanation: '<strong>派大星战胜阿乐</strong>，阿乐仍保存在原失败者节点，派大星继续向上。'
+    },
+    {
+      heading: '第 3 步 · 第二场',
+      main: '派大星 胜 成龙',
+      detail: '派大星继续向上，成龙仍存原处',
+      count: 2,
+      explanation: '<strong>派大星战胜成龙</strong>，成龙仍保存在原节点，派大星继续挑战孙悟空。'
+    },
+    {
+      heading: '第 4 步 · 第三场',
+      main: '孙悟空 胜 派大星',
+      detail: '最高比赛节点改存败者派大星',
+      count: 3,
+      explanation: '<strong>孙悟空获胜</strong>，最高比赛节点改存<span class="loss"><strong class="loss">败者派大星</strong></span>，孙悟空向冠军框晋级。'
+    },
+    {
+      heading: '第 5 步 · 更新冠军',
+      main: '新冠军 · 孙悟空',
+      detail: '完成三场比较，复用其余分支结果',
+      count: 3,
+      explanation: '冠军更新为<strong>孙悟空，共 3 场</strong>；灰色分支的参赛者及胜负关系均未变化，直接沿用原结果。'
+    }
+  ];
+
+  const byId = (id) => document.getElementById(id);
+  const previousButton = byId('previous');
+  const nextButton = byId('next');
+  const playButton = byId('play');
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const routeNodes = ['leafNode', 'firstNode', 'middleNode', 'rootNode'];
+  const routeEdges = ['edge1', 'edge2', 'edge3'];
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const motionInput = byId('reduceMotion');
+
+  let step = 0;
+  let timer = null;
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  function updatePlayButton() {
+    const playing = timer !== null;
+    playButton.textContent = playing ? 'Ⅱ 暂停' : '▶ 播放';
+    playButton.setAttribute('aria-pressed', String(playing));
+    playButton.setAttribute('aria-label', playing ? '暂停自动播放' : '播放，每 1.8 秒前进一步');
+  }
+
+  function pause() {
+    window.clearInterval(timer);
+    timer = null;
+    updatePlayButton();
+  }
+
+  function render() {
+    const state = states[step];
+
+    byId('stepBadge').textContent = step === 0 ? '初始 · 0 / 5' : '步骤 ' + step + ' / 5';
+    byId('matchHeading').textContent = state.heading;
+    byId('matchMain').textContent = state.main;
+    byId('matchDetail').textContent = state.detail;
+    byId('counter').textContent = step === 5 ? '共 3 场 · 已完成' : '已比较 ' + state.count + ' / 3 场';
+    byId('explanationNumber').textContent = step === 0 ? '始' : String(step);
+    byId('explanation').innerHTML = state.explanation;
+
+    byId('leafName').textContent = step === 0 ? '天津饭' : '派大星';
+    byId('rootName').textContent = step >= 4 ? '派大星' : '孙悟空';
+    byId('championName').textContent = step === 5 ? '孙悟空' : '天津饭';
+    byId('championLabel').textContent = step > 0 && step < 5 ? '原冠军 · 待更新' : '冠军';
+
+    const champion = byId('championNode');
+    champion.classList.toggle('pending', step > 0 && step < 5);
+    champion.classList.toggle('focus', step === 5);
+
+    routeNodes.forEach((id, index) => {
+      const node = byId(id);
+      node.classList.toggle('route', step >= 1);
+      node.classList.toggle('focus', step >= 1 && step <= 4 && index === step - 1);
+    });
+
+    routeEdges.forEach((id, index) => {
+      const edge = byId(id);
+      edge.classList.toggle('route', step >= 1);
+      edge.classList.toggle('current', step === index + 2);
+    });
+
+    byId('edgeChampion').classList.toggle('route', step === 5);
+
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('past', index < step);
+      if (index === step) {
+        dot.setAttribute('aria-current', 'step');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+
+    previousButton.disabled = step === 0;
+    nextButton.disabled = step === states.length - 1;
+
+    const championDescription = step === 5
+      ? '冠军孙悟空，最高比赛节点保存派大星。共比较三场，其他分支结果沿用。'
+      : '冠军框' + (step > 0 ? '待更新，原冠军为' : '显示') + '天津饭。';
+
+    byId('treeDescription').textContent = state.main + '。' + state.detail + '。' + championDescription;
+    postHeight();
+  }
+
+  function goTo(target) {
+    pause();
+    step = Math.max(0, Math.min(states.length - 1, target));
+    render();
+  }
+
+  previousButton.addEventListener('click', () => goTo(step - 1));
+  nextButton.addEventListener('click', () => goTo(step + 1));
+  byId('reset').addEventListener('click', () => goTo(0));
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => goTo(Number(dot.dataset.step)));
+  });
+
+  playButton.addEventListener('click', () => {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+
+    if (step === states.length - 1) {
+      step = 0;
+      render();
+    }
+
+    timer = window.setInterval(() => {
+      step += 1;
+      if (step === states.length - 1) pause();
+      render();
+    }, 1800);
+
+    updatePlayButton();
+  });
+
+  function updateMotion() {
+    document.documentElement.classList.toggle('reduce-motion', motionInput.checked);
+    postHeight();
+  }
+
+  motionInput.checked = motionQuery.matches;
+  motionInput.addEventListener('change', updateMotion);
+
+  function followMotionPreference(event) {
+    motionInput.checked = event.matches;
+    updateMotion();
+  }
+
+  if (motionQuery.addEventListener) {
+    motionQuery.addEventListener('change', followMotionPreference);
+  } else if (motionQuery.addListener) {
+    motionQuery.addListener(followMotionPreference);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+
+  if ('ResizeObserver' in window) {
+    const resizeObserver = new ResizeObserver(postHeight);
+    resizeObserver.observe(document.body);
+  }
+
+  updateMotion();
+  updatePlayButton();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,743 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p034",
+  "title": "2-8 滑动窗口",
+  "source_sha256": "19840871693d35200c62e4c7",
+  "block_count": 72,
+  "annotation_count": 32,
+  "level_counts": {
+    "2": 18,
+    "3": 8,
+    "4": 1,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 18,
+    "blue_bold": 8,
+    "wavy": 6
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2-8 滑动窗口"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 14 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=34)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从停止等待到流水线传输"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "滑动窗口是一种被高性能传输协议广泛采用的流量控制机制。理解它，可以先从最简单的可靠通信协议——停止等待——出发。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "发送方每发送一个分组，就等待接收方的确认。收到确认后，才能发送下一个分组。如果等待超时，发送方便重传。为识别重复数据，可以交替使用 0 和 1 两个序列号。在旧"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "停止等待的实现简单，但它把任意时刻尚未确认的分组数量限制为一个，可能造成极低的链路利用率。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 3,
+      "preview": "讲师用旧金山与波士顿之间的通信说明这个问题。假设路径的瓶颈带宽为 10 Mb/s，往返时间 RTT 为 50 ms，每个分组约为一个以太网帧的大小，即 1,50"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\frac{1,000\\ \\text{ms}}{50\\ \\text{ms}}=20\\ \\text{次/秒} \\]"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "因此，停止等待的吞吐量约为"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "\\[ 20\\times12,000=240,000\\ \\text{bit/s}=0.24\\ \\text{Mb/s} \\]"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 2,
+      "preview": "即使没有丢包，RTT 也始终稳定，它仍然只能利用约 2.4% 的瓶颈带宽。发送方本可以更快地发送数据，大部分时间却花在等待确认上。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "02:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "滑动窗口将停止等待推广为允许多个分组同时在途的协议。设窗口大小为 \\(N\\)，发送方最多可以有 \\(N\\) 个已经发出、尚未确认的分组。当 \\(N=1\\) 时，"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "02:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "讲师把路径比作一条管道。窗口足够大时，发送方可以持续向管道中注入数据，先前分组的确认则沿反方向返回。这样就能让路径保持忙碌。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "窗口需要多大才能填满路径？"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "要维持 10 Mb/s 的发送速率，发送方必须能够在等待确认的这段时间内持续发送。所需的在途数据量，可以用带宽时延积估算。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "\\[ \\text{在途数据量}\\approx\\text{瓶颈带宽}\\times\\text{RTT} \\]"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "代入前面的例子可得"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "\\[ 10\\times10^6\\ \\text{bit/s}\\times0.05\\ \\text{s} =500,000\\ \\text{bit} \\]"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "再换算成分组数量"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "\\[ N\\approx\\frac{500,000}{12,000}\\approx41.7 \\]"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "也就是说，需要允许约 42 个分组同时在途，才能在这一简化模型下支撑 10 Mb/s 的传输速率。讲师在讲解中将其近似为 40 个分组，以说明窗口大小的量级。4"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "编者说明：字幕中此处的时间、单位和计算存在识别混乱。这里统一沿用前文的 50 ms RTT、10 Mb/s 带宽和 12,000 比特分组大小，并据此整理计算。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:45",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "以窗口大小为 3 为例，发送方可以连续发送分组 0、1、2。确认 0 到达后，窗口腾出一个位置，发送方就能发送分组 3。随后，确认 1 允许发送分组 4，确认 "
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "03:45",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 发送方\n    participant R as 接收方\n    S->>R: 分组 "
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:45",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "确认不断返回，窗口便不断向前滑动。将窗口扩大到约 40 个分组，就可以想象有许多分组同时沿路径传输，发送方也能在等待较早分组的确认时继续工作。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:45",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "发送窗口如何移动"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b027.json",
+      "annotation_count": 2,
+      "preview": "滑动窗口要求每个数据段都具有序列号。TCP 按字节编号，以适应长度不同的数据段。本讲为了便于说明，先按分组编号。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "发送方维护三个变量。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "变量 | 含义"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "发送方始终保持以下约束"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{LFS-LAR\\leq SWS} \\]"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "如果最后确认到分组 \\(n\\)，发送方最多可以发送到分组 \\(n+SWS\\)。例如，窗口大小为 5，最后确认的分组为 11，则允许发送 12、13、14、15、"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "发送方还需要缓存尚未确认的数据，以便发生丢包时重传。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "假设 \\(SWS=3\\)，分组 0 已经确认，分组 1、2、3 已经发出，此时 \\(LAR=0\\)、\\(LFS=3\\)。收到分组 1 的确认后，窗口向前移动一个"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:04",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "窗口的移动受到最早缺失数据的限制。假设当前窗口包含分组 5、6、7，分组 5 丢失，而 6、7 已经到达接收方。即使接收方能够报告后两个分组的到达情况，窗口左边"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:04",
+      "file": "blocks/b036.json",
+      "annotation_count": 1,
+      "preview": "因此，判断能否继续发送时，必须关注连续确认的边界。窗口中有多少分组已经到达，并不足以单独决定窗口能否前移。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "06:04",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "接收窗口与累积确认"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:28",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "接收方也维护三个变量。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "06:28",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "变量 | 含义"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:28",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "接收方保持"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:28",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "\\[ LAF-LFR\\leq RWS \\]"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:28",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "这里的 \\(LFR\\) 表示连续接收边界。即使某个更大序列号的分组已经到达，中间的缺口仍会阻止这个边界推进。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:28",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "例如，\\(RWS=5\\)、\\(LFR=3\\) 时，接收窗口可以覆盖分组 4、5、6、7、8。序列号超过 8 的分组位于窗口之外，接收方可以直接丢弃。窗口内的乱序"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:08",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "多数基础滑动窗口协议采用累积确认。确认号表示接收方已经连续收到的数据末尾。ACK 3 的含义是，分组 3 及其之前的分组都已收到。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:08",
+      "file": "blocks/b045.json",
+      "annotation_count": 1,
+      "preview": "假设接收方已经收到 1、2、3、5，却还缺少 4。即使再次收到分组 5，它仍然只能返回 ACK 3。只有分组 4 到达，连续接收边界才能推进到 5。有些协议还支"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:02",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "TCP 的确认号表示下一个期望接收的字节。 如果接收方已经连续收到第 \\(n\\) 个字节，它会发送确认号 \\(n+1\\)。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:02",
+      "file": "blocks/b047.json",
+      "annotation_count": 1,
+      "preview": "阅读 TCP 首部时，应将确认号理解为第一个尚未收到的字节位置。本讲按分组解释算法时使用的 ACK 3，则表示已经连续收到分组 3。两种记号都表达连续接收进度，"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "08:02",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "接收窗口大小与序列号空间"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:21",
+      "file": "blocks/b049.json",
+      "annotation_count": 2,
+      "preview": "滑动窗口允许多个分组同时在途，因此需要考虑序列号空间能否区分旧数据与新数据。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:21",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "本讲讨论的基本模型满足"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:21",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "\\[ 1\\leq RWS\\leq SWS \\]"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:21",
+      "file": "blocks/b052.json",
+      "annotation_count": 1,
+      "preview": "讲师指出，在这个模型中，接收窗口超过发送窗口的部分无法得到充分利用，因为发送方允许的在途分组数量受到 SWS 限制。接收窗口小于发送窗口时，协议仍然可以运行，但"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:21",
+      "file": "blocks/b053.json",
+      "annotation_count": 1,
+      "preview": "一个典型例子是回退 N 帧（Go-Back-N）。它允许发送窗口大于 1，同时将接收窗口设为 1，接收方只接受当前期望的下一个分组。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:21",
+      "file": "blocks/b054.json",
+      "annotation_count": 1,
+      "preview": "假设 \\(SWS=3\\)。发送方先发出 0、1、2，收到相应确认后，依次发送 3、4、5。如果分组 3 丢失，接收方随后收到 4、5 时，仍然只期待 3，因此会"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:21",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "如果接收窗口大小为 3，接收方就可以缓存乱序到达的 4、5。发送方补发 3 后，接收方能够立即将连续接收边界推进到 5，发送方随后便可继续发送后续数据。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:00",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "序列号循环使用时，必须给新旧窗口留下足够的区分空间。在本讲采用的有限序列号模型中，序列号空间大小 \\(M\\) 应满足"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:00",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{M\\geq SWS+RWS} \\]"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "10:00",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "窗口配置 | 所需序列号数量"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:00",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "可以设想，若发送窗口为 3，却只使用 0、1、2 三个序列号，那么一轮发送之后就会立即复用这些编号。当确认延迟、发送方超时并重传时，旧一轮的分组可能与新一轮期望"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "10:00",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "编者说明：上述序列号空间条件还依赖对旧分组存活时间的约束。若旧分组能存活到序列号再次绕回，协议还需要额外机制来避免歧义。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "10:00",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "TCP 如何通告窗口，以及丢包后的推进过程"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:00",
+      "file": "blocks/b062.json",
+      "annotation_count": 3,
+      "preview": "TCP 使用滑动窗口实现流量控制。接收方通过 TCP 首部中的窗口字段通告自己当前还能接收多少字节，发送方据此限制发送范围，避免接收方缓冲区溢出。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:00",
+      "file": "blocks/b063.json",
+      "annotation_count": 1,
+      "preview": "设 TCP 确认号为 \\(A\\)，通告窗口大小为 \\(W\\)，接收方通告的可接收字节范围为"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:00",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "\\[ [A,\\ A+W) \\]"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:00",
+      "file": "blocks/b065.json",
+      "annotation_count": 1,
+      "preview": "其中 \\(A\\) 是下一个期望接收的字节，窗口右边界 \\(A+W\\) 不包含在范围内。发送方安排发送数据时，需要遵守这一边界。接收方因此能够通过窗口通告约束发送"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:40",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "最后，讲师用一个按分组编号的教学示例，演示滑动窗口在丢包后的行为。示例设发送窗口为 3、接收窗口为 2，并沿用“ACK 表示最后连续收到的分组”的记号。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:40",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "发送方先发送 0、1、2。接收方依次收到并确认这些分组，发送方也随着确认到达，依次发送 3、4、5。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:40",
+      "file": "blocks/b068.json",
+      "annotation_count": 1,
+      "preview": "假设分组 3 成功到达，分组 4 丢失，分组 5 随后到达。接收方可以缓存 5，但连续接收边界仍停在 3，因此再次返回 ACK 3。发送方看到确认没有继续前进，"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "11:40",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 发送方\n    participant R as 接收方\n    S->>R: 分组 "
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "13:11",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "分组 4 到达后，接收方将它与缓存中的分组 5 连起来，直接返回 ACK 5。发送方由此确认缺口已经补齐，窗口可以继续前移。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "13:11",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "这一过程同时体现了窗口大小与缓存容量的作用。发送窗口允许多个未确认分组同时在途，接收窗口允许接收方在容量范围内保留乱序数据，累积确认则随着连续数据边界推进。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "13:11",
+      "file": "blocks/b072.json",
+      "annotation_count": 1,
+      "preview": "TCP 使用较大的序列号空间，也需要应对网络中分组严重延迟的情况。自行设计滑动窗口协议时，可以根据窗口大小选择更小的序列号空间，同时必须考虑序列号复用与旧分组存"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:49+08:00"
+}

@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：二维数组按行优先与列优先拉直</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --line: #dfe6df;
+  --muted: #64736b;
+  --surface: #f6f9f7;
+  --green-soft: #e5f3eb;
+  --blue-soft: #e8f1fc;
+  --amber-soft: #fff3d9;
+  --empty: #f0f4f1;
+  --shadow: 0 3px 10px rgba(30, 65, 48, .08);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211d;
+  --ink: #e8f0eb;
+  --accent: #7bd5aa;
+  --blue: #8abdf8;
+  --amber: #f3bc62;
+  --line: #364940;
+  --muted: #a3b6ac;
+  --surface: #1d2a24;
+  --green-soft: #203d30;
+  --blue-soft: #20364d;
+  --amber-soft: #46371d;
+  --empty: #24322b;
+  --shadow: 0 3px 10px rgba(0, 0, 0, .15);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; color: inherit; }
+button:disabled { cursor: default; opacity: .4; }
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+button, .cell, .slot {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+[hidden] { display: none !important; }
+.mono, .cell, .slot, .flying, .compare-cell, .formula, .axis {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.card {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 18px 22px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(16px, 2.6vw, 21px);
+  line-height: 1.45;
+  font-weight: 700;
+  letter-spacing: -.35px;
+}
+.badge {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: var(--green-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 12px 0 14px;
+}
+.point {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.point::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--line);
+  transition: width .25s, background .25s;
+}
+.point.done::before { background: var(--accent); }
+.point.current { color: var(--accent); font-weight: 700; }
+.point.current::before { width: 19px; background: var(--accent); }
+.point:hover { color: var(--accent); }
+.connector {
+  flex: 0 1 22px;
+  height: 1px;
+  background: var(--line);
+}
+.stage {
+  --tone: var(--accent);
+  --tint: var(--green-soft);
+  position: relative;
+  overflow: hidden;
+  min-height: 313px;
+  padding: 15px 20px 17px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.stage.column { --tone: var(--blue); --tint: var(--blue-soft); }
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.section-title .mono { color: var(--tone); font-size: 14px; }
+.small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.mode {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 650;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: 32px repeat(4, minmax(0, 1fr));
+  grid-template-rows: 20px repeat(2, 43px);
+  gap: 5px;
+  width: min(100%, 365px);
+  margin: 3px auto 0;
+  padding-right: 16px;
+}
+.axis {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  transition: color .2s;
+}
+.axis.active { color: var(--tone); font-weight: 800; }
+.cell, .slot, .compare-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  font-size: 17px;
+  font-weight: 600;
+  transition: color .16s, background .16s, border-color .16s, transform .16s;
+}
+.cell.group {
+  background: var(--tint);
+  color: var(--tone);
+  border-color: var(--tone);
+}
+.cell.visited:not(.group) { color: var(--muted); }
+.cell.visited::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  right: 5px;
+  bottom: 5px;
+  background: var(--tone);
+}
+.cell.current {
+  background: var(--tone);
+  border-color: var(--tone);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.dark .cell.current, .dark .flying { color: #12221b; }
+.flow {
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--tone);
+  font-size: 13px;
+  font-weight: 600;
+}
+.flow svg { width: 17px; height: 23px; flex: none; }
+#flowText { min-width: 0; }
+.memory {
+  margin: 0 auto;
+  max-width: 670px;
+}
+.memory-grid, .index-grid, .compare-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+.memory-grid { margin-top: 8px; }
+.slot {
+  height: 42px;
+  background: var(--empty);
+  border-style: dashed;
+  color: var(--muted);
+  font-size: clamp(13px, 2.5vw, 17px);
+}
+.slot.empty::before {
+  content: "";
+  width: 10px;
+  height: 2px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.slot.filled {
+  background: var(--tint);
+  color: var(--tone);
+  border-style: solid;
+  border-color: var(--tone);
+}
+.slot.pending {
+  border: 2px dashed var(--amber);
+  background: var(--amber-soft);
+}
+.slot.latest {
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.index-grid { margin-top: 4px; }
+.index-grid span {
+  text-align: center;
+  color: var(--muted);
+  font: 12px/18px "SFMono-Regular", Consolas, monospace;
+}
+.index-grid span.active { color: var(--amber); font-weight: 800; }
+#writeCount { font-variant-numeric: tabular-nums; }
+.flying {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 53px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--tone);
+  color: white;
+  box-shadow: 0 5px 13px rgba(0,0,0,.16);
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none;
+  will-change: transform;
+}
+.explanation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  margin-top: 11px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: var(--green-soft);
+  line-height: 1.65;
+  font-size: 14px;
+}
+.explanation.column { background: var(--blue-soft); }
+.explanation svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.explanation strong { color: var(--accent); }
+.explanation.column strong, .explanation.column svg { color: var(--blue); }
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 41px;
+  padding: 8px 18px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s, transform .15s;
+}
+.control svg { width: 16px; height: 16px; flex: none; }
+.control:hover:not(:disabled) { background: var(--surface); }
+.control:active:not(:disabled) { transform: scale(.97); }
+.control.primary {
+  min-width: 105px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.dark .control.primary { color: #12221b; }
+.control.primary:hover { background: var(--accent); filter: brightness(1.07); }
+#reset { margin-left: auto; color: var(--muted); }
+.compare-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+.compare-top strong { font-size: 15px; }
+.compare-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.compare-panel {
+  --tone: var(--accent);
+  --tint: var(--green-soft);
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 11px;
+}
+.compare-panel.col { --tone: var(--blue); --tint: var(--blue-soft); }
+.compare-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--tone);
+  font-weight: 700;
+}
+.compare-label .small { font-size: 11px; }
+.compare-grid { gap: 3px; margin-top: 13px; }
+.compare-cell {
+  height: 37px;
+  padding: 0;
+  background: var(--tint);
+  color: var(--tone);
+  border-color: transparent;
+  border-radius: 5px;
+  font-size: clamp(11px, 1.7vw, 14px);
+}
+.compare-cell.selected {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+  box-shadow: inset 0 0 0 1px var(--amber);
+}
+.compare-cell:hover { border-color: var(--tone); }
+.compare-panel .index-grid { gap: 3px; }
+.formula {
+  margin-top: 12px;
+  padding: 8px 3px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--tone);
+  text-align: center;
+  font-size: clamp(13px, 2vw, 16px);
+  font-weight: 650;
+}
+.calculation {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.calculation strong { color: var(--amber); }
+.address {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 13px;
+}
+.address .mono { font-weight: 700; }
+.address .small { display: block; margin-top: 4px; }
+@media (max-width: 700px) {
+  .card { padding: 15px 14px; }
+  .stage { padding: 14px; }
+  .compare-panels { grid-template-columns: 1fr; gap: 8px; }
+  .compare-panel { padding: 9px 11px; }
+  .compare-grid { margin-top: 7px; }
+  .compare-cell { font-size: 14px; height: 31px; }
+  .formula { margin-top: 5px; padding: 4px; font-size: 14px; }
+  .calculation { margin-top: 3px; }
+  .compare-top { margin-bottom: 9px; }
+  .address { margin-top: 10px; }
+}
+@media (max-width: 500px) {
+  .card { padding: 13px 10px; border-radius: 12px; }
+  .heading { gap: 7px; }
+  h1 { font-size: 16px; }
+  .badge { padding: 4px 8px; font-size: 12px; }
+  .progress { margin: 9px 0 11px; }
+  .point { font-size: 11px; flex-direction: column; gap: 4px; }
+  .connector { display: none; }
+  .stage { padding: 12px 9px; min-height: 298px; }
+  .matrix { max-width: 310px; padding-right: 8px; grid-template-columns: 26px repeat(4,minmax(0,1fr)); }
+  .cell { font-size: 16px; }
+  .section-title, .section-title .mono { font-size: 13px; }
+  .flow { height: 40px; font-size: 12px; }
+  .memory-grid, .index-grid { gap: 3px; }
+  .slot { height: 38px; font-size: clamp(11px, 3.6vw, 15px); border-radius: 5px; }
+  .explanation { padding: 10px; gap: 8px; font-size: 13px; }
+  .controls { gap: 6px; margin-top: 11px; }
+  .control { flex: 1; padding: 8px 5px; font-size: 13px; gap: 3px; }
+  .control.primary { min-width: 0; flex: 1.12; }
+  .control svg { width: 14px; }
+  #reset { flex: .8; }
+  .compare-top { flex-wrap: wrap; }
+  .compare-top strong { font-size: 14px; }
+  .compare-cell { font-size: clamp(11px, 3.3vw, 14px); }
+  .compare-panel { padding: 8px; }
+  .compare-label { font-size: 13px; }
+  .address { font-size: 12px; }
+}
+@media (max-width: 340px) {
+  .control { font-size: 12px; }
+  .control:not(.primary) svg { display: none; }
+  .small { font-size: 11px; }
+  .matrix { padding-right: 0; }
+  .mode { padding: 3px 6px; }
+  .slot, .compare-cell { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="二维数组存储顺序交互演示">
+  <header>
+    <div class="heading">
+      <h1>动态演示：二维数组按行优先与列优先拉直</h1>
+      <span class="badge" id="badge">初始状态</span>
+    </div>
+    <nav class="progress" id="progress" aria-label="演示步骤"></nav>
+  </header>
+
+  <section class="stage" id="stage" aria-label="数组拉直演示舞台">
+    <div id="demo">
+      <div class="section-title">
+        <div>二维数组 <span class="mono">b[2][4]</span></div>
+        <span class="mode" id="mode">2 行 × 4 列</span>
+      </div>
+      <div class="matrix" id="matrix" role="img" aria-label="二维数组，第一行 b00、b01、b02、b03，第二行 b10、b11、b12、b13"></div>
+      <div class="flow">
+        <svg viewBox="0 0 20 26" fill="none" aria-hidden="true">
+          <path d="M10 2v20M3 15l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="flowText">选择存储顺序，依次写入内存</span>
+      </div>
+      <div class="memory">
+        <div class="section-title">
+          <span>一维内存 <span class="small">· 槽号从 0 开始</span></span>
+          <span class="small" id="writeCount">已写入 0 / 8</span>
+        </div>
+        <div class="memory-grid" id="memoryGrid" aria-label="一维内存槽"></div>
+        <div class="index-grid" id="indices" aria-hidden="true"></div>
+      </div>
+      <div class="flying" id="flying" hidden aria-hidden="true"></div>
+    </div>
+
+    <div id="comparison" hidden>
+      <div class="compare-top">
+        <strong>同一个元素，存在哪一槽？</strong>
+        <span class="small">点击任意元素，查看两种位置</span>
+      </div>
+      <div class="compare-panels">
+        <section class="compare-panel" aria-label="行优先存储结果">
+          <div class="compare-label">
+            <span>行优先 →</span>
+            <span class="small">每行 4 个元素</span>
+          </div>
+          <div id="rowResult" class="compare-grid"></div>
+          <div id="rowIndices" class="index-grid" aria-hidden="true"></div>
+          <div class="formula">k = 4 × i + j</div>
+          <div class="calculation" id="rowCalc"></div>
+        </section>
+        <section class="compare-panel col" aria-label="列优先存储结果">
+          <div class="compare-label">
+            <span>列优先 ↓</span>
+            <span class="small">每列 2 个元素</span>
+          </div>
+          <div id="colResult" class="compare-grid"></div>
+          <div id="colIndices" class="index-grid" aria-hidden="true"></div>
+          <div class="formula">k = 2 × j + i</div>
+          <div class="calculation" id="colCalc"></div>
+        </section>
+      </div>
+      <div class="address">
+        <span class="mono">地址 = 首地址 + k × L</span>
+        <span class="small">i、j 分别是从 0 开始的行、列下标，k 是槽号，L 是每个元素的字节数。</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="explanation" id="explanation" role="status" aria-live="polite" aria-atomic="true">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 11v5M12 7.5v.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+    </svg>
+    <span id="caption"></span>
+  </div>
+
+  <footer class="controls" aria-label="动画播放控制">
+    <button class="control" id="prev" type="button" disabled>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      上一步
+    </button>
+    <button class="control primary" id="play" type="button" aria-label="播放">
+      <svg id="playIcon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3.8a.8.8 0 011.2-.7l10 6.2a.8.8 0 010 1.4l-10 6.2a.8.8 0 01-1.2-.7z"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 20 20" fill="currentColor" hidden aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button class="control" id="next" type="button">
+      下一步
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="control" id="reset" type="button">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 8a6.8 6.8 0 116 8.8 6.8 6.8 0 01-5.7-3.1M3.5 3.5V8H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      重置
+    </button>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const rowOrder = [0, 1, 2, 3, 4, 5, 6, 7];
+  const colOrder = [0, 4, 1, 5, 2, 6, 3, 7];
+  const names = rowOrder.map(n => "b" + Math.floor(n / 4) + (n % 4));
+  const steps = [
+    {
+      label: "初始",
+      mode: "2 行 × 4 列",
+      caption: '数组里有 <strong>8 个元素</strong>，内存只有一排槽位，该按什么顺序放进去？'
+    },
+    {
+      label: "第 1 行",
+      mode: "行优先 →",
+      order: rowOrder,
+      start: 0, end: 4,
+      caption: '先从左到右读完<strong>第 1 行</strong>，把 b00～b03 依次写入槽 <strong>0～3</strong>。'
+    },
+    {
+      label: "第 2 行",
+      mode: "行优先 →",
+      order: rowOrder,
+      start: 4, end: 8,
+      caption: '接着把<strong>第 2 行</strong>的 b10～b13 写入槽 <strong>4～7</strong>，行优先存储就完成了。'
+    },
+    {
+      label: "第 1 列",
+      mode: "列优先 ↓",
+      order: colOrder,
+      start: 0, end: 2,
+      caption: '清空内存，改为<strong>按列存</strong>，先从上到下把 b00、b10 写入槽 <strong>0、1</strong>。'
+    },
+    {
+      label: "其余列",
+      mode: "列优先 ↓",
+      order: colOrder,
+      start: 2, end: 8,
+      caption: '按同样的顺序读完<strong>第 2、3、4 列</strong>，每列占两个连续的槽。'
+    },
+    {
+      label: "对比",
+      caption: '<strong>同一批数据，不同排列顺序，地址公式随之不同。</strong>'
+    }
+  ];
+
+  const cells = [];
+  const slots = [];
+  const indices = [];
+  const rowAxes = [];
+  const colAxes = [];
+  const points = [];
+  const comparisonButtons = [[], []];
+  const comparisonIndices = [[], []];
+
+  let step = 0;
+  let playing = false;
+  let running = false;
+  let elapsed = 0;
+  let lastTime = 0;
+  let frame = 0;
+  let lastPaint = "";
+  let selected = 4;
+  const STEP_TIME = 1850;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function make(tag, className, text, parent) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  steps.forEach((item, n) => {
+    if (n) make("span", "connector", "", $("progress")).setAttribute("aria-hidden", "true");
+    const p = make("button", "point", item.label, $("progress"));
+    p.type = "button";
+    p.setAttribute("aria-label", n === 0 ? "初始状态" : "步骤 " + n + "，" + item.label);
+    p.addEventListener("click", () => goTo(n, false));
+    points.push(p);
+  });
+
+  make("div", "axis", "i\\j", $("matrix"));
+  for (let j = 0; j < 4; j++) {
+    colAxes.push(make("div", "axis", j, $("matrix")));
+  }
+  for (let i = 0; i < 2; i++) {
+    rowAxes.push(make("div", "axis", i, $("matrix")));
+    for (let j = 0; j < 4; j++) {
+      const n = i * 4 + j;
+      const cell = make("div", "cell", names[n], $("matrix"));
+      cell.title = "b[" + i + "][" + j + "]";
+      cells.push(cell);
+    }
+  }
+  rowOrder.forEach(k => {
+    slots.push(make("div", "slot empty", "", $("memoryGrid")));
+    indices.push(make("span", "", k, $("indices")));
+  });
+
+  [rowOrder, colOrder].forEach((order, type) => {
+    const result = $(type ? "colResult" : "rowResult");
+    const indexBox = $(type ? "colIndices" : "rowIndices");
+    order.forEach((n, k) => {
+      const b = make("button", "compare-cell", names[n], result);
+      b.type = "button";
+      b.setAttribute("aria-label", (type ? "列优先" : "行优先") + "，" + names[n] + "，槽 " + k);
+      b.addEventListener("click", () => selectElement(n));
+      comparisonButtons[type].push(b);
+      comparisonIndices[type].push(make("span", "", k, indexBox));
+    });
+  });
+
+  function selectElement(n) {
+    selected = n;
+    const i = Math.floor(n / 4);
+    const j = n % 4;
+    [rowOrder, colOrder].forEach((order, type) => {
+      order.forEach((v, k) => {
+        const active = v === n;
+        const b = comparisonButtons[type][k];
+        b.classList.toggle("selected", active);
+        b.setAttribute("aria-pressed", String(active));
+        comparisonIndices[type][k].classList.toggle("active", active);
+      });
+    });
+    $("rowCalc").innerHTML = '<span class="mono">' + names[n] +
+      ' → 4×' + i + '+' + j + '</span> = <strong>槽 ' + (4 * i + j) + '</strong>';
+    $("colCalc").innerHTML = '<span class="mono">' + names[n] +
+      ' → 2×' + j + '+' + i + '</span> = <strong>槽 ' + (2 * j + i) + '</strong>';
+    postHeight();
+  }
+
+  function updateControls() {
+    $("prev").disabled = step === 0;
+    $("next").disabled = step === 5;
+    $("playIcon").toggleAttribute("hidden", playing);
+    $("pauseIcon").toggleAttribute("hidden", !playing);
+    $("playText").textContent = playing ? "暂停" : (step === 5 ? "重播" : "播放");
+    $("play").setAttribute("aria-label", $("playText").textContent);
+    $("play").setAttribute("aria-pressed", String(playing));
+  }
+
+  function renderHeader() {
+    $("badge").textContent = step === 0 ? "初始状态" : "步骤 " + step + " / 5";
+    points.forEach((p, n) => {
+      p.classList.toggle("current", n === step);
+      p.classList.toggle("done", n < step);
+      if (n === step) p.setAttribute("aria-current", "step");
+      else p.removeAttribute("aria-current");
+    });
+    const isColumn = step === 3 || step === 4;
+    $("stage").classList.toggle("column", isColumn);
+    $("explanation").classList.toggle("column", isColumn);
+    $("caption").innerHTML = steps[step].caption;
+    $("demo").hidden = step === 5;
+    $("comparison").hidden = step !== 5;
+    $("flying").hidden = true;
+    if (step !== 5) $("mode").textContent = steps[step].mode;
+    updateControls();
+  }
+
+  function drawState(count, current, group, finished) {
+    const key = [step, count, current, group, finished].join("/");
+    if (key === lastPaint) return;
+    lastPaint = key;
+    const data = steps[step];
+    const order = data.order || rowOrder;
+    const isColumn = step === 3 || step === 4;
+    const written = new Set(order.slice(0, count));
+    const currentId = current >= 0 ? order[current] : -1;
+
+    cells.forEach((cell, n) => {
+      const sameGroup = step !== 0 && (isColumn ? n % 4 : Math.floor(n / 4)) === group;
+      cell.classList.toggle("group", sameGroup);
+      cell.classList.toggle("current", n === currentId);
+      cell.classList.toggle("visited", written.has(n));
+    });
+    rowAxes.forEach((a, n) => a.classList.toggle("active", step > 0 && !isColumn && n === group));
+    colAxes.forEach((a, n) => a.classList.toggle("active", isColumn && n === group));
+
+    slots.forEach((slot, k) => {
+      const filled = k < count;
+      slot.className = "slot " + (filled ? "filled" : "empty");
+      if (k === current) slot.classList.add("pending");
+      if (filled && k === count - 1 && !finished) slot.classList.add("latest");
+      slot.textContent = filled ? names[order[k]] : "";
+      slot.setAttribute("aria-label", "槽 " + k + (filled ? "，" + names[order[k]] : "，空"));
+      indices[k].classList.toggle("active", k === current);
+    });
+
+    $("writeCount").textContent = "已写入 " + count + " / 8";
+    if (step === 0) {
+      $("flowText").textContent = "选择存储顺序，依次写入内存";
+    } else if (finished) {
+      $("flowText").textContent = [
+        "", "第 1 行已写入槽 0～3", "行优先完成 · 每行连续存放",
+        "第 1 列已写入槽 0～1", "列优先完成 · 每列连续存放"
+      ][step];
+    } else if (current >= 0) {
+      $("flowText").textContent = "第 " + (group + 1) + (isColumn ? " 列" : " 行") +
+        "　" + names[currentId] + " → 槽 " + current;
+    } else {
+      $("flowText").textContent = step === 3 ? "清空内存，改为从上到下读" :
+        "第 " + (group + 1) + (isColumn ? " 列 · 从上到下" : " 行 · 从左到右");
+    }
+  }
+
+  function fly(n, k, t) {
+    const el = $("flying");
+    if (reducedMotion.matches || t < 0 || t >= 1) {
+      el.hidden = true;
+      return;
+    }
+    const stageRect = $("stage").getBoundingClientRect();
+    const from = cells[n].getBoundingClientRect();
+    const to = slots[k].getBoundingClientRect();
+    const x0 = from.left + from.width / 2 - stageRect.left - $("stage").clientLeft;
+    const y0 = from.top + from.height / 2 - stageRect.top - $("stage").clientTop;
+    const x1 = to.left + to.width / 2 - stageRect.left - $("stage").clientLeft;
+    const y1 = to.top + to.height / 2 - stageRect.top - $("stage").clientTop;
+    const p = t * t * (3 - 2 * t);
+    const x = x0 + (x1 - x0) * p;
+    const y = y0 + (y1 - y0) * p - Math.sin(Math.PI * p) * 9;
+    const scale = .94 + .1 * Math.sin(Math.PI * p) - .2 * p;
+    el.textContent = names[n];
+    el.hidden = false;
+    el.style.left = "0";
+    el.style.top = "0";
+    el.style.transform = "translate(" + x + "px," + y + "px) translate(-50%,-50%) scale(" + scale + ")";
+    el.style.opacity = String(Math.min(1, t * 8 + .2, (1 - t) * 8 + .2));
+  }
+
+  function paint() {
+    if (step === 5) return;
+    if (step === 0) {
+      drawState(0, -1, -1, false);
+      return;
+    }
+
+    const data = steps[step];
+    const total = data.end - data.start;
+    const intro = step === 3 ? 270 : 120;
+    const duration = step === 3 ? 1030 : 1390;
+    const unit = duration / total;
+    const position = Math.max(0, (elapsed - intro) / unit);
+    const offset = Math.min(total, Math.floor(position));
+    const finished = offset === total;
+    const k = data.start + offset;
+    const group = step < 3 ? step - 1 : Math.floor(Math.min(k, data.end - 1) / 2);
+
+    if (elapsed < intro) {
+      $("flying").hidden = true;
+      drawState(data.start, -1, group, false);
+      return;
+    }
+    if (finished) {
+      $("flying").hidden = true;
+      drawState(data.end, -1, group, true);
+      return;
+    }
+    const local = position - offset;
+    const landed = local >= .8;
+    drawState(k + (landed ? 1 : 0), landed ? -1 : k, group, false);
+    if (landed) $("flying").hidden = true;
+    else fly(data.order[k], k, local / .8);
+  }
+
+  function stopFrame() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    running = false;
+  }
+
+  function animate(now) {
+    if (!running) return;
+    if (lastTime) elapsed += Math.min(65, now - lastTime);
+    lastTime = now;
+    paint();
+    if (elapsed >= STEP_TIME) {
+      if (playing && step < 5) {
+        goTo(step + 1, true);
+      } else {
+        stopFrame();
+        updateControls();
+      }
+      return;
+    }
+    frame = requestAnimationFrame(animate);
+  }
+
+  function startFrame() {
+    stopFrame();
+    running = true;
+    lastTime = 0;
+    frame = requestAnimationFrame(animate);
+  }
+
+  function goTo(n, auto) {
+    stopFrame();
+    step = Math.max(0, Math.min(5, n));
+    elapsed = 0;
+    lastPaint = "";
+    playing = auto && step < 5;
+    renderHeader();
+
+    if (step === 5) {
+      selectElement(selected);
+    } else {
+      paint();
+      if (step > 0 || playing) startFrame();
+    }
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  $("prev").addEventListener("click", () => goTo(step - 1, false));
+  $("next").addEventListener("click", () => goTo(step + 1, false));
+  $("reset").addEventListener("click", () => {
+    selected = 4;
+    goTo(0, false);
+  });
+  $("play").addEventListener("click", () => {
+    if (playing) {
+      playing = false;
+      stopFrame();
+      updateControls();
+      return;
+    }
+    if (step === 0 || step === 5) {
+      selected = 4;
+      goTo(1, true);
+      return;
+    }
+    if (elapsed >= STEP_TIME) {
+      goTo(step + 1, true);
+      return;
+    }
+    playing = true;
+    updateControls();
+    startFrame();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key === "ArrowRight" && step < 5) {
+      e.preventDefault();
+      goTo(step + 1, false);
+    } else if (e.key === "ArrowLeft" && step > 0) {
+      e.preventDefault();
+      goTo(step - 1, false);
+    } else if (e.code === "Space" && e.target.tagName !== "BUTTON") {
+      e.preventDefault();
+      $("play").click();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => { lastTime = 0; });
+  window.addEventListener("resize", () => {
+    if (step > 0 && step < 5 && !running) paint();
+  });
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(postHeight);
+    observer.observe(document.querySelector(".card"));
+  }
+  goTo(0, false);
+})();
+</script>
+</body>
+</html>

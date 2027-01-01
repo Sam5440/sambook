@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：KMP 原例匹配过程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#68776f;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --warning:#b36b00;
+  --red:#bd3434;
+  --line:#dfe6df;
+  --stage:#f7f9f7;
+  --green-bg:#e4f3eb;
+  --blue-bg:#e8f1fc;
+  --red-bg:#fde9e8;
+  --amber-bg:#fff3dc;
+  --shadow:0 3px 12px rgba(28,38,34,.045);
+}
+:root.dark {
+  color-scheme:dark;
+  --bg:#18221e;
+  --ink:#e7f0eb;
+  --muted:#a4b7ac;
+  --accent:#71d6ab;
+  --blue:#8abbff;
+  --warning:#efb95e;
+  --red:#ff9292;
+  --line:#35483e;
+  --stage:#131c18;
+  --green-bg:#203e31;
+  --blue-bg:#20364e;
+  --red-bg:#472728;
+  --amber-bg:#43351e;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.36;cursor:default}
+.card{max-width:1000px;margin:0 auto;border:1px solid var(--line);border-radius:18px;padding:20px 22px 18px;overflow:hidden;background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(17px,2.7vw,22px);line-height:1.4;letter-spacing:-.4px;margin:0;font-weight:750}
+.badge{flex-shrink:0;color:var(--accent);background:var(--green-bg);border-radius:30px;padding:6px 12px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;justify-content:space-between;gap:0;margin:16px 0 18px}
+.progress button{border:0;background:none;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:500;padding:4px 0;color:var(--muted);white-space:nowrap}
+.progress button.active{color:var(--accent);font-weight:750}
+.dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);font-size:11px;font-weight:700;background:var(--stage);transition:background .2s,color .2s,border .2s}
+.active .dot{background:var(--accent);color:var(--bg);border-color:var(--accent);box-shadow:0 0 0 4px var(--green-bg)}
+.done .dot{color:var(--accent);background:var(--green-bg);border-color:var(--accent)}
+.line{height:1px;flex:1;background:var(--line);margin:0 10px;transition:background .25s}
+.line.done{background:var(--accent)}
+.stage{background:var(--stage);border:1px solid var(--line);border-radius:13px;padding:14px 16px 12px;position:relative;overflow:hidden}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px}
+.readouts{display:flex;align-items:center;gap:7px}
+.readout{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:7px;min-width:67px;padding:5px 8px;font:600 14px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--blue);font-variant-numeric:tabular-nums}
+.readout.pattern{color:var(--accent)}
+.readout b{font-size:15px}
+.legend{display:flex;align-items:center;gap:13px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--accent)}
+.legend .fail{background:var(--red)}
+.legend .current{background:var(--blue)}
+.board{--label:60px;--cell:clamp(34px,6.1vw,48px);display:grid;grid-template-columns:var(--label) minmax(0,1fr);max-width:817px;margin:10px auto 0;align-items:center}
+.track{position:relative;height:calc(2 * var(--cell) + 132px);min-width:0}
+.labels{position:relative;height:100%;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+.labels div{position:absolute;left:0;display:flex;align-items:center;height:var(--cell)}
+.labels .s{top:51px}
+.labels .p{top:calc(81px + var(--cell))}
+.row,.indices,.relations{position:absolute;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));width:100%;left:0}
+.row{height:var(--cell);z-index:2}
+#mainRow{top:51px}
+#patternRow{top:calc(81px + var(--cell));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.indices{height:18px;color:var(--muted);font:12px/18px ui-monospace,SFMono-Regular,Consolas,monospace;text-align:center}
+#mainIndex{top:29px}
+#patternIndex{top:calc(85px + 2 * var(--cell));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.indices .marked{color:var(--blue);font-weight:800}
+#patternIndex .marked{color:var(--accent)}
+.cell{display:grid;place-items:center;border:1.5px solid var(--line);background:var(--bg);border-radius:9px;margin:0 clamp(1px,.42vw,4px);font:650 clamp(19px,3.3vw,26px)/1 ui-monospace,SFMono-Regular,Consolas,monospace;transition:background .2s,border-color .2s,color .2s,transform .2s,opacity .25s;box-shadow:var(--shadow);position:relative}
+.cell.pending{background:var(--blue-bg);border-color:color-mix(in srgb,var(--blue) 30%,var(--line))}
+.cell.focus{color:var(--blue);border-color:var(--blue);background:var(--blue-bg);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 13%,transparent);transform:translateY(-1px)}
+.cell.ok{color:var(--accent);background:var(--green-bg);border-color:var(--accent)}
+.cell.reuse{color:var(--accent);border-color:var(--accent);border-style:dashed;background:var(--green-bg)}
+.cell.bad{background:var(--red-bg);color:var(--red);border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 12%,transparent);animation:shake .32s ease-out}
+.cell.faded{opacity:.36;box-shadow:none}
+.cell.end{border-color:var(--accent);background:var(--green-bg);color:var(--accent);border-style:dashed;font-size:16px;box-shadow:none}
+.relations{top:calc(51px + var(--cell));height:30px;align-items:center;text-align:center;font:700 18px/1 ui-monospace,monospace;color:var(--accent)}
+.relations .neq{color:var(--red);font-size:23px}
+.relations .query{color:var(--blue);font-size:15px}
+.relations .reuseMark{font-size:13px;opacity:.75}
+.pointer{position:absolute;left:0;width:10%;display:flex;align-items:center;justify-content:center;color:var(--blue);z-index:4;transition:transform .22s ease;pointer-events:none}
+.pointer span{border-radius:5px;background:var(--blue);color:var(--bg);font:italic 700 14px/20px Georgia,serif;width:23px;text-align:center;position:relative}
+.pointer span:after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--blue)}
+#iPointer{top:0}
+#jPointer{bottom:0;color:var(--accent)}
+#jPointer span{background:var(--accent)}
+#jPointer span:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--accent)}
+#column{position:absolute;width:10%;height:calc(2 * var(--cell) + 43px);top:44px;left:0;border-radius:10px;background:var(--blue-bg);opacity:.7;transition:transform .22s ease,opacity .2s;z-index:0}
+#column.error{background:var(--red-bg)}
+.status-wrap{margin:12px auto 0;min-height:39px;display:flex;align-items:center;justify-content:center}
+.status{display:flex;justify-content:center;align-items:center;gap:9px;text-align:center;font-size:14px;line-height:1.45;font-weight:600;padding:8px 14px;border-radius:9px;color:var(--blue);background:var(--blue-bg)}
+.status.error{background:var(--red-bg);color:var(--red)}
+.status.shift{background:var(--amber-bg);color:var(--warning)}
+.status.success{background:var(--green-bg);color:var(--accent);animation:pop .4s cubic-bezier(.2,.9,.3,1.25)}
+.status code, .explain code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700;white-space:nowrap}
+.explain{margin-top:12px;display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:10px;background:var(--green-bg);min-height:69px;font-size:15px;line-height:1.65}
+.explain p{margin:0}
+.explain strong{color:var(--accent);font-weight:750}
+.explain .danger{color:var(--red)}
+.explain .blue{color:var(--blue)}
+.explain .num{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--bg);font:700 14px/1 ui-monospace,monospace}
+.controls{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px}
+.controls button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 19px;font-size:14px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.controls button:not(:disabled):hover{background:var(--stage);border-color:var(--accent)}
+.controls button:not(:disabled):active{transform:scale(.97)}
+.controls svg{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.controls #play{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:114px}
+.controls #play:hover{background:var(--accent);filter:brightness(1.08)}
+.controls #reset{color:var(--muted);border-color:transparent;padding:0 11px}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}65%{transform:translateX(3px)}}
+@media(max-width:580px){
+  .card{padding:15px 12px 13px;border-radius:13px}
+  .stage{padding:12px 8px 10px}
+  .board{--label:42px;--cell:clamp(29px,8.2vw,40px)}
+  .labels{font-size:11px}
+  .cell{border-radius:6px;font-size:clamp(16px,4.7vw,22px);margin:0 1.5px}
+  .legend{gap:8px;font-size:11px}
+  .legend span{gap:3px}
+  .legend i{width:7px;height:7px}
+  .readouts{gap:4px}
+  .readout{min-width:52px;font-size:12px;padding:5px;gap:3px}
+  .readout b{font-size:13px}
+  .progress{margin:12px 0 13px}
+  .progress button{flex-direction:column;gap:5px;font-size:11px}
+  .line{margin:0 3px;transform:translateY(-10px)}
+  .status{font-size:13px;padding:7px 9px;gap:5px}
+  .status-wrap{margin-top:9px}
+  .explain{font-size:14px;padding:11px 10px;gap:9px;min-height:72px}
+  .explain .num{flex-basis:23px;height:23px;font-size:12px}
+  .controls{gap:6px;margin-top:13px}
+  .controls button{padding:0 10px;gap:3px;font-size:13px;min-height:41px;flex:1}
+  .controls #play{min-width:0;flex:1.1}
+  .controls #reset{padding:0 4px;flex:.75}
+  .controls svg{width:15px;height:15px}
+  .badge{font-size:12px;padding:5px 9px}
+}
+@media(max-width:370px){
+  .card{padding:12px 8px}
+  .stage{padding-left:5px;padding-right:5px}
+  .board{--label:38px}
+  .legend{gap:5px}
+  .legend span:first-child{display:none}
+  .controls button{padding:0 5px}
+  .controls svg{width:13px;height:13px}
+  .indices{font-size:11px}
+  h1{font-size:15px}
+  .status{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="KMP 字符串匹配交互演示">
+  <header>
+    <h1>动态演示：KMP 原例匹配过程</h1>
+    <span id="badge" class="badge">步骤 1 / 5</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  <section class="stage" aria-label="主串与模式串比较舞台">
+    <div class="stage-head">
+      <div class="readouts">
+        <div class="readout"><i>i</i> = <b id="iv">1</b></div>
+        <div class="readout pattern"><i>j</i> = <b id="jv">1</b></div>
+      </div>
+      <div class="legend" aria-label="颜色图例">
+        <span><i class="current"></i>比较中</span>
+        <span><i></i>匹配</span>
+        <span><i class="fail"></i>失配</span>
+      </div>
+    </div>
+    <div class="board" id="board" role="img" aria-label="主串 a b a a b a a b c，模式串 a b a a b c，初始指针均为 1">
+      <div class="labels" aria-hidden="true"><div class="s">主串</div><div class="p">模式串</div></div>
+      <div class="track" aria-hidden="true">
+        <div id="column"></div>
+        <div id="iPointer" class="pointer"><span>i</span></div>
+        <div id="mainIndex" class="indices"></div>
+        <div id="mainRow" class="row"></div>
+        <div id="relations" class="relations"></div>
+        <div id="patternRow" class="row"></div>
+        <div id="patternIndex" class="indices"></div>
+        <div id="jPointer" class="pointer"><span>j</span></div>
+      </div>
+    </div>
+    <div class="status-wrap"><div id="status" class="status"></div></div>
+  </section>
+  <section class="explain" aria-live="polite" aria-atomic="true">
+    <span class="num" id="stepNum">1</span>
+    <p id="explanation"></p>
+  </section>
+  <div class="controls" aria-label="动画控制">
+    <button id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+    <button id="play" type="button" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 4l13 8-13 8Z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+    <button id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="reset" type="button" aria-label="重置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+  </div>
+</main>
+<script>
+(function(){
+  'use strict';
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const main = 'abaabaabc';
+  const pattern = 'abaabc';
+  const names = ['顺序比较','第 6 位失配','调整 j','继续比较','匹配成功'];
+  const explanations = [
+    '从 <strong>i = 1，j = 1</strong> 开始，前 5 对字符依次相同，两个指针一起向右走。',
+    '第 6 位 <strong class="danger">a ≠ c</strong>，朴素算法会让 i 回溯到 2，但 <strong>KMP 不回溯</strong>。',
+    '保持 <strong class="blue">i = 6</strong>，令 <strong><code>j = next[6] = 3</code></strong>，已匹配的末尾 <code>ab</code> 正好能复用。',
+    '从 <strong>j = 3</strong> 继续，主串第 6～9 位与模式串第 3～6 位的 <strong><code>a a b c</code></strong> 依次匹配。',
+    '<strong>j = 7</strong> 已超过模式串长度 6，匹配起点为 <strong><code>i − 6 = 4</code></strong>，即主串第 4～9 位。'
+  ];
+  const durations = [1900,1900,2050,1900,0];
+  const progressButtons = [];
+  const progressLines = [];
+  let step = 0;
+  let elapsed = 0;
+  let playing = false;
+  let animating = false;
+  let frame = 0;
+  let previousTime = 0;
+  let lastPaint = '';
+
+  function element(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  names.forEach((name,k) => {
+    if (k) {
+      const line = element('div','line');
+      $('progress').appendChild(line);
+      progressLines.push(line);
+    }
+    const button = element('button');
+    button.type = 'button';
+    button.setAttribute('aria-label','步骤 '+(k+1)+'，'+name);
+    button.append(element('span','dot',k+1),element('span','',name));
+    button.addEventListener('click',()=>go(k));
+    $('progress').appendChild(button);
+    progressButtons.push(button);
+  });
+
+  function makeRow(rowId,indexId,str) {
+    const cells = [], indices = [];
+    for (let k=0;k<=str.length;k++) {
+      const cell = element('div','cell',k<str.length?str[k]:'✓');
+      const index = element('div','',k+1);
+      if(k===str.length){cell.style.visibility='hidden';index.style.visibility='hidden'}
+      $(rowId).appendChild(cell);
+      $(indexId).appendChild(index);
+      cells.push(cell);
+      indices.push(index);
+    }
+    return {cells,indices};
+  }
+  const S = makeRow('mainRow','mainIndex',main);
+  const P = makeRow('patternRow','patternIndex',pattern);
+  const signs = Array.from({length:10},()=>{
+    const sign=element('div');
+    $('relations').appendChild(sign);
+    return sign;
+  });
+
+  function status(text,cls='') {
+    const box=$('status');
+    if(box.innerHTML!==text) box.innerHTML=text;
+    const className='status'+(cls?' '+cls:'');
+    if(box.className!==className) box.className=className;
+  }
+  function setCells(group,classes,position,showEnd) {
+    group.cells.forEach((cell,k)=>{
+      const end=k===group.cells.length-1;
+      cell.className='cell '+(end?'end':classes[k]||'');
+      group.indices[k].className=k+1===position?'marked':'';
+      if(end){
+        cell.style.visibility=showEnd?'visible':'hidden';
+        group.indices[k].style.visibility=showEnd?'visible':'hidden';
+      }
+    });
+  }
+  function paint(force=false) {
+    let count=0;
+    if(step===0) count=Math.min(5,Math.floor(elapsed/300));
+    if(step===3) count=Math.min(4,Math.floor(elapsed/360));
+    const key=step+':'+count;
+    if(!force && key===lastPaint) return;
+    lastPaint=key;
+    const shifted=step>=2;
+    const shift=shifted?3:0;
+    let i=1,j=1;
+    const a=Array(main.length).fill('');
+    const b=Array(pattern.length).fill('');
+    const rel=Array(10).fill('');
+    const relClass=Array(10).fill('');
+    function pair(s,p,cls,sign,signClass='') {
+      a[s-1]=cls;
+      b[p-1]=cls;
+      rel[s-1]=sign;
+      relClass[s-1]=signClass;
+    }
+    if(step===0){
+      i=j=count+1;
+      for(let k=1;k<=5;k++){
+        if(k<=count) pair(k,k,'ok','=');
+        else if(k===count+1) pair(k,k,'focus','?','query');
+        else pair(k,k,'pending','');
+      }
+      if(count===5){
+        status('✓ 前 5 对相同，下一对是第 6 位','success');
+      }else{
+        status('正在比较第 '+(count+1)+' 对　·　已匹配 '+count+' / 5');
+      }
+    }else if(step===1){
+      i=j=6;
+      for(let k=1;k<=5;k++) pair(k,k,'ok','=');
+      pair(6,6,'bad','≠','neq');
+      status('<code>S[6] = a ≠ c = P[6]</code>　失配','error');
+    }else{
+      a[0]=a[1]=a[2]='faded';
+      pair(4,1,'reuse','✓','reuseMark');
+      pair(5,2,'reuse','✓','reuseMark');
+      if(step===2){
+        i=6;j=3;
+        pair(6,3,'focus','?','query');
+        status('<code>i = 6</code> 不动　<code>j = next[6] = 3</code>','shift');
+      }else if(step===3){
+        i=Math.min(9,6+count);
+        j=Math.min(6,3+count);
+        for(let k=0;k<4;k++){
+          if(k<count) pair(6+k,3+k,'ok','=');
+          else if(k===count) pair(6+k,3+k,'focus','?','query');
+          else pair(6+k,3+k,'pending','');
+        }
+        if(count===4) status('✓ 最后 4 对全部相同','success');
+        else status('<code>S['+i+']</code> 对 <code>P['+j+']</code>　·　已匹配 '+count+' / 4');
+      }else{
+        i=10;j=7;
+        for(let k=0;k<6;k++) pair(4+k,1+k,'ok','=');
+        status('✓ 匹配成功，i 全程未回溯','success');
+      }
+    }
+    $('iv').textContent=i;
+    $('jv').textContent=j;
+    const offset='translateX('+(shift*10)+'%)';
+    $('patternRow').style.transform=offset;
+    $('patternIndex').style.transform=offset;
+    $('iPointer').style.transform='translateX('+((i-1)*100)+'%)';
+    $('jPointer').style.transform='translateX('+((j-1+shift)*100)+'%)';
+    $('column').style.transform='translateX('+((i-1)*100)+'%)';
+    $('column').className=step===1?'error':'';
+    $('column').style.opacity=step===4 || (step===3&&count===4)?'0':'.7';
+    setCells(S,a,i,step===4);
+    setCells(P,b,j,step===4);
+    signs.forEach((sign,k)=>{sign.textContent=rel[k];sign.className=relClass[k]});
+    $('board').setAttribute('aria-label','主串 '+main+'，模式串 '+pattern+'，主串指针 i 等于 '+i+'，模式串指针 j 等于 '+j+'。'+$('status').textContent);
+    postHeight();
+  }
+  function updateControls() {
+    $('prev').disabled=step===0;
+    $('next').disabled=step===4;
+    $('playText').textContent=playing?'暂停':'播放';
+    $('play').setAttribute('aria-label',playing?'暂停':step===4?'重新播放':'播放');
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('playIcon').innerHTML=playing?'<path d="M7 5v14M17 5v14" stroke-width="4"/>':'<path d="M7 4l13 8-13 8Z" fill="currentColor"/>';
+  }
+  function showStep() {
+    $('badge').textContent='步骤 '+(step+1)+' / 5';
+    $('stepNum').textContent=step+1;
+    $('explanation').innerHTML=explanations[step];
+    progressButtons.forEach((button,k)=>{
+      button.className=k===step?'active':k<step?'done':'';
+      if(k===step) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+      button.firstChild.textContent=k<step?'✓':k+1;
+    });
+    progressLines.forEach((line,k)=>line.className='line'+(k<step?' done':''));
+    if(step===4){playing=false;animating=false}
+    updateControls();
+    paint(true);
+    postHeight();
+  }
+  function stopClock() {
+    cancelAnimationFrame(frame);
+    frame=0;
+    previousTime=0;
+  }
+  function tick(now) {
+    if(!playing&&!animating) return;
+    if(previousTime) elapsed+=Math.min(100,now-previousTime);
+    previousTime=now;
+    paint();
+    if(elapsed>=durations[step]){
+      if(playing && step<4){
+        step++;
+        elapsed=0;
+        showStep();
+      }else{
+        animating=false;
+        playing=false;
+        updateControls();
+      }
+    }
+    if(playing||animating) frame=requestAnimationFrame(tick);
+    else previousTime=0;
+  }
+  function startClock() {
+    stopClock();
+    frame=requestAnimationFrame(tick);
+  }
+  function go(target,runLocal=true) {
+    stopClock();
+    step=Math.max(0,Math.min(4,target));
+    elapsed=0;
+    playing=false;
+    animating=runLocal&&(step===0||step===3);
+    showStep();
+    if(animating) startClock();
+  }
+  function togglePlay() {
+    if(playing){
+      playing=false;
+      animating=false;
+      stopClock();
+      updateControls();
+      return;
+    }
+    if(step===4){step=0;elapsed=0;showStep()}
+    else if(elapsed>=durations[step]){step++;elapsed=0;showStep()}
+    if(step===4) return;
+    playing=true;
+    animating=false;
+    updateControls();
+    startClock();
+  }
+  $('prev').addEventListener('click',()=>go(step-1));
+  $('next').addEventListener('click',()=>go(step+1));
+  $('reset').addEventListener('click',()=>go(0,false));
+  $('play').addEventListener('click',togglePlay);
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey) return;
+    if(e.key==='ArrowLeft'&&step>0){e.preventDefault();go(step-1)}
+    if(e.key==='ArrowRight'&&step<4){e.preventDefault();go(step+1)}
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
+  });
+  document.addEventListener('visibilitychange',()=>{previousTime=0});
+  if('ResizeObserver' in window){
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  go(0,true);
+})();
+</script>
+</body>
+</html>

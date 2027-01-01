@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b062",
+  "order": 62,
+  "type": "code",
+  "section_id": "sec_04",
+  "timestamp": "00:06:07",
+  "level": 0,
+  "callout_kind": "",
+  "text": "// 小根堆插入：新元素放表尾，沿父节点链上升\nvoid HeapInsert(int A[], int &n, int key) {\n    int i = ++n;                 // 表尾位置\n    A[i] = key;\n    while (i > 1 && A[i] < A[i / 2]) {  // 与父节点比较\n        swap(A[i], A[i / 2]);           // 更小则交换上升\n        i = i / 2;\n    }\n}\n\n// 小根堆删除：堆底元素填补空位，再下坠\nvoid HeapDelete(int A[], int &n, int i) {\n    A[i] = A[n--];               // 用堆底元素替代被删元素\n    while (2 * i <= n) {         // 存在孩子\n        int child = 2 * i;\n        if (child + 1 <= n && A[child + 1] < A[child])\n            child++;             // 选出较小孩子\n        if (A[child] < A[i]) {\n            swap(A[i], A[child]); // 与较小孩子交换\n            i = child;            // 继续下坠\n        } else {\n            break;                // 无法下坠，停止\n        }\n    }\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "cpp",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```cpp\n// 小根堆插入：新元素放表尾，沿父节点链上升\nvoid HeapInsert(int A[], int &n, int key) {\n    int i = ++n;                 // 表尾位置\n    A[i] = key;\n    while (i > 1 && A[i] < A[i / 2]) {  // 与父节点比较\n        swap(A[i], A[i / 2]);           // 更小则交换上升\n        i = i / 2;\n    }\n}\n\n// 小根堆删除：堆底元素填补空位，再下坠\nvoid HeapDelete(int A[], int &n, int i) {\n    A[i] = A[n--];               // 用堆底元素替代被删元素\n    while (2 * i <= n) {         // 存在孩子\n        int child = 2 * i;\n        if (child + 1 <= n && A[child + 1] < A[child])\n            child++;             // 选出较小孩子\n        if (A[child] < A[i]) {\n            swap(A[i], A[child]); // 与较小孩子交换\n            i = child;            // 继续下坠\n        } else {\n            break;                // 无法下坠，停止\n        }\n    }\n}\n```"
+}

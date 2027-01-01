@@ -1,0 +1,1165 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p084",
+  "title": "7.4.2 B+树",
+  "source_sha256": "97a8b87719ebbfcc0d1b719a",
+  "block_count": 114,
+  "annotation_count": 431,
+  "level_counts": {
+    "2": 365,
+    "3": 10,
+    "4": 54,
+    "5": 2
+  },
+  "style_counts": {
+    "bold": 45,
+    "blue_bold": 320,
+    "highlight": 53,
+    "underline": 3,
+    "wavy": 10
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.4.2 B+树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 21 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=84)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 21,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. B+树的引入：从分块查找看多级索引"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "B+树本质上是多级分块索引：上层只保存下层最大值，逐层缩小查找范围。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 先观察：B+树示例中的规律"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 3,
+      "preview": "先看一棵 B+树示例，重点观察“上层节点里的数字”和“下层节点里的数字”之间有什么关系。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:12",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "B+树示例结构与分块最大关键字索引"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 8,
+      "preview": "下层每个部分都有一个最大值，例如 3、9、15。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：B+树像“分块查找的多级升级版”：每一层只记下层最大值，查找时逐层缩小范围。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "1.2 与分块查找的对应关系"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 3,
+      "preview": "在 分块查找 中，元素被分成若干块，索引表保存每一块的最大关键字。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    subgraph L1[\"上层索引\"]\n        A[\"15 和 56\"]\n    end\n    subgraph L"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 7,
+      "preview": "块内数据：保存真实元素，块与块之间按范围划分。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "分块查找与B+树多级索引类比"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "1.3 多级索引的形成"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 3,
+      "preview": "B+树把“块最大关键字”逐层上提，根节点保存的是更大范围的最大值。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 9,
+      "preview": "第一层：根节点保存若干子树的最大关键字。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：上层记最大，逐层往下查；B+树就是“多级分块索引”。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2. B+树的定义与结构性质"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "B+树的分支节点只做索引，叶子节点才保存全部关键字与记录指针。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "2.1 四阶 B+树的五条性质"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "以一棵 4 阶 B+树为例，定义包含以下五条性质。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b026.json",
+      "annotation_count": 21,
+      "preview": "性质 | 四阶 B+树示例 | 说明"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b027.json",
+      "annotation_count": 16,
+      "preview": "非叶根节点：根节点不是最下层节点时，至少要有两棵子树。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b028.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：叶子节点是一整块而非单个小方块；一个叶子节点可以包含多个关键字。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.2 为什么限制根节点与分支节点的下限"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b030.json",
+      "annotation_count": 2,
+      "preview": "限制下限的目的，和 B树一致：让树尽可能矮，避免节点太空。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b031.json",
+      "annotation_count": 8,
+      "preview": "如果每个节点分叉太少，整棵树就会长得更高。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b032.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：下限不是“为了好看”，而是为了 压低树高，保证查找效率。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.3 叶子节点与分支节点的分工"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b034.json",
+      "annotation_count": 3,
+      "preview": "B+树把“索引信息”和“真实记录入口”分开存放。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "typedef struct BPlusNode {\n    int key[MAX_KEY];                   // 分支节点：子树最大关"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b036.json",
+      "annotation_count": 13,
+      "preview": "分支节点：只保存 关键字 与子树指针，不保存记录地址。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "四阶B+树结构示意图"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:05",
+      "file": "blocks/b038.json",
+      "annotation_count": 6,
+      "preview": "📌 408 速记口诀：分支节点“只记最大”，叶子节点“全包记录”；关键字数等于子树数。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:05",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3. B+树的查找：成功与失败都要走到叶子"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "B+树的查找无论成功还是失败，都必须走到叶子层才能下结论。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3.1 查找关键字 9：成功路径"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b043.json",
+      "annotation_count": 3,
+      "preview": "从根节点出发，逐层比较关键字，最终到达叶子节点。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b044.json",
+      "annotation_count": 21,
+      "preview": "根节点比较：目标 9 小于根节点中的 15，进入 15 左侧子树。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "动态演示：B+树查找关键字9的成功路径"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "3.2 查找关键字 7：失败也要到叶子"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b047.json",
+      "annotation_count": 2,
+      "preview": "查找失败时，同样必须到达叶子节点才能确认“不存在”。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b048.json",
+      "annotation_count": 15,
+      "preview": "根节点比较：目标 7 小于 15，进入 15 左侧子树。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "动态演示：B+树查找关键字7的失败路径"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "3.3 沿叶子链表顺序查找"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b051.json",
+      "annotation_count": 2,
+      "preview": "除了从根逐层下探，B+树还支持从第一个叶子开始顺序查找。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b052.json",
+      "annotation_count": 9,
+      "preview": "指针 `p` 指向第一个叶子节点。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"从根节点开始\"]) --> B{\"当前节点是叶子?\"}\n    B -- \"否\" --> C[\"在分支节点中比较关键字"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b054.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：查找失败也必须到叶子层；分支节点中的关键字只是索引，不能证明记录存在。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "3.4 与 B树查找停止位置对比"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b056.json",
+      "annotation_count": 2,
+      "preview": "在 B树 中，查找可能停在中间某一层。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b057.json",
+      "annotation_count": 11,
+      "preview": "B树节点同时保存关键字与记录地址。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:05:53",
+      "file": "blocks/b058.json",
+      "annotation_count": 6,
+      "preview": "📌 408 速记口诀：B+树查找“不见叶子不罢休”；B树查找“见到关键字可收工”。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:53",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "4. B+树与 B树的核心区别"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b061.json",
+      "annotation_count": 1,
+      "preview": "B+树“n 个关键字对应 n 棵子树”，B树“n 个关键字对应 n+1 棵子树”，这是两者许多差异的根源。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.1 关键字与子树的对应关系"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b063.json",
+      "annotation_count": 11,
+      "preview": "B+树：n 个关键字对应 n 棵子树，一个关键字对应一个分支。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b064.json",
+      "annotation_count": 8,
+      "preview": "对比项 | B树 | B+树"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b065.json",
+      "annotation_count": 2,
+      "preview": "🎯 对比抓手：先记“n 对 n”还是“n 对 n+1”，再推关键字上下限。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "4.2 关键字是否重复"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b067.json",
+      "annotation_count": 10,
+      "preview": "B+树：叶子节点包含全部关键字；非叶节点出现过的关键字，也会在叶子节点中再次出现。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b068.json",
+      "annotation_count": 6,
+      "preview": "例如 B+树中 15 可以同时出现在分支节点和叶子节点中，而 B树中的 22 不会在下层重复出现。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "4.3 记录地址存放位置"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b070.json",
+      "annotation_count": 20,
+      "preview": "B+树：非叶节点只起 索引 作用，不保存关键字对应记录的存储地址；记录指针只在叶子节点。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "B树与B树节点结构对比"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "4.4 一张表看清核心区别"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b073.json",
+      "annotation_count": 11,
+      "preview": "对比维度 | B树 | B+树 | 记忆点"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:09:39",
+      "file": "blocks/b074.json",
+      "annotation_count": 6,
+      "preview": "📌 408 速记口诀：B+树“n 对 n、可重复、记录在叶子”；B树“n 对 n+1、不重复、记录在节点”。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:09:39",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "5. 磁盘 I/O 视角：为什么 B+树更矮"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "B+树非叶节点不存记录地址，让固定磁盘块容纳更多关键字，从而降低树高、减少磁盘 I/O。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b078.json",
+      "annotation_count": 4,
+      "preview": "编者说明：本段涉及操作系统文件管理与磁盘读写，408 数据结构大纲不要求深入；抓住“树高越低，读盘次数越少”即可。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "5.1 节点映射磁盘块"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b080.json",
+      "annotation_count": 5,
+      "preview": "B+树的节点通常存放在外存中，操作系统以 磁盘块 为单位读写。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b081.json",
+      "annotation_count": 7,
+      "preview": "一个 B+树节点通常存放在一个磁盘块中。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:14:34",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "B+树节点映射磁盘块并读入内存"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "B+树节点映射磁盘块并读入内存"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "5.2 一次查找的读盘过程"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b085.json",
+      "annotation_count": 3,
+      "preview": "以查找关键字 42 为例，系统背后会逐层读盘。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant CPU as 查找程序\n    participant MEM as 内存\n    partic"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b087.json",
+      "annotation_count": 17,
+      "preview": "根节点层：读入根节点磁盘块，确定 42 应进入 56 所指向的分支。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b088.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：每下一层都要读盘；磁盘是慢速设备，读盘次数直接决定查找速度。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "5.3 为什么非叶节点不存记录地址"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b090.json",
+      "annotation_count": 4,
+      "preview": "磁盘块大小固定，例如 1 KB；要让一个磁盘块容纳更多关键字，就必须节省空间。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b091.json",
+      "annotation_count": 12,
+      "preview": "B树节点：既要保存关键字，又要保存记录地址，占用空间更多。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b092.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：非叶节点“瘦身”，是为了让每个磁盘块装下更多索引项。"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "5.4 设计动机链"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b094.json",
+      "annotation_count": 1,
+      "preview": "B+树的设计动机可以串成一条清晰的因果链。"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b095.json",
+      "annotation_count": 11,
+      "preview": "节点存放在磁盘块中，查找每下一层都要读盘。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:21",
+      "file": "blocks/b096.json",
+      "annotation_count": 5,
+      "preview": "🧭 拓展延伸：`MySQL` 等关系型数据库的索引常采用 B+树，核心原因正是 减少磁盘 I/O。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:14:21",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "6. 小结与知识联系"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b099.json",
+      "annotation_count": 1,
+      "preview": "B树与 B+树共同追求绝对平衡与最小分叉下限，核心目标都是压低树高、提升查找效率。"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "6.1 考试重点"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b101.json",
+      "annotation_count": 9,
+      "preview": "B+树在考研中一般不会考得特别深，重点是 基本概念。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b102.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：B+树考概念，常与 B树同题；先记“n 对 n”，再记“记录在叶子”。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "6.2 知识联系：从旧知识理解新结构"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b104.json",
+      "annotation_count": 2,
+      "preview": "B树和 B+树都不是孤立出现的，可以和已有知识建立联系。"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b105.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"二叉查找树\"] --> B[\"m叉查找树\"]\n    B --> C[\"B树\"]\n    D[\"分块查找\"] --> E"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b106.json",
+      "annotation_count": 9,
+      "preview": "B树：可从 二叉查找树 出发，引出 m 叉查找树，再增加限定条件进化为 B树。"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b107.json",
+      "annotation_count": 0,
+      "preview": "6.3 共同设计思想"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b108.json",
+      "annotation_count": 4,
+      "preview": "无论是 B树还是 B+树，都追求“绝对平衡”和“节点不能太空”。"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b109.json",
+      "annotation_count": 4,
+      "preview": "共同点 | 具体规定 | 目的"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:19:11",
+      "file": "blocks/b110.json",
+      "annotation_count": 6,
+      "preview": "🎯 核心结论：B树与 B+树的分叉下限和平衡要求，都是为了 压低树高，从而保证查找效率。"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b111.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:19:11",
+      "file": "blocks/b112.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:19:11",
+      "file": "blocks/b113.json",
+      "annotation_count": 16,
+      "preview": "速记点 | 一句话"
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:19:11",
+      "file": "blocks/b114.json",
+      "annotation_count": 5,
+      "preview": "一句话口诀：B+树“上层记最大，叶子全包记录；查找不见叶子不罢休；瘦身索引换来更矮的树”。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:38+08:00"
+}

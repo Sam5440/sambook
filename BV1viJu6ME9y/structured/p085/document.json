@@ -1,0 +1,384 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p085",
+  "title": "6-1 路由——泛洪、源路由与生成树",
+  "source_sha256": "5a9f1af6a1e01a45adf7f5d3",
+  "block_count": 36,
+  "annotation_count": 29,
+  "level_counts": {
+    "2": 16,
+    "3": 10,
+    "4": 0,
+    "5": 3
+  },
+  "style_counts": {
+    "bold": 16,
+    "blue_bold": 7,
+    "underline": 3,
+    "wavy": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6-1 路由——泛洪、源路由与生成树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 12 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=85)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "路由要解决什么问题？"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "路由的基本问题是，数据包如何从 A 点到达 B 点。无论根据第三层的 IP 地址转发，还是根据以太网地址通过交换机转发，都需要面对路径选择问题。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 5,
+      "preview": "路径可以由发送方主机选定，也可以由中间网络或其他实体决定。选择路径时，还要确定衡量标准，例如距离最短、拥塞最少，或采用其他规则。本讲依次介绍泛洪、源路由、基于转"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "泛洪与源路由"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:45",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "泛洪是一种简单直接的转发方式。发送方 A 发出目的地址为 B 的数据包后，每个路由器都将收到的包从除入接口以外的所有接口转发出去。后续路由器重复同样的操作，数据"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:45",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[主机 A] --> R1[路由器 R1]\n    R1 --> R2[路由器 R2]\n    R1 --> R3[路由器 R3]\n"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:45",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "泛洪无需路由器预先维护转发状态，A 也无需了解网络拓扑。代价是大量重复传输。如果网络存在环路，数据包副本可能反复绕环传播。IP 等协议通过跳数限制或生存时间字段"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "源路由把路径选择交给发送方。假设 A 已经了解网络拓扑，并希望数据包按 R1、R2、R3、R6 的顺序到达 B，它就把这一系列路由器的信息写入包头。数据包沿指定"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[主机 A] --> R1[R1] --> R2[R2] --> R3[R3] --> R6[R6] --> B[主机 B]"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "讲师将源路由作为端到端原则的一个典型应用来讲解。路径决策由终端主机完成，路由器无需预先填好用于这一决策的转发表。当主机希望控制具体路径时，这种方式有直接的用途。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "它也增加了主机的负担。A 必须掌握网络拓扑、选择路径，并把路径信息放进数据包。路径较长时，包头可能携带大量地址信息。接下来介绍的逐跳转发将这项常用工作交给网络承"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "02:20",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "转发表与面向目的地的生成树"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:54",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "Internet 使用转发表逐跳传递数据包。例如，A 发往 B 的包经过 S1、S2、S4 时，每一跳都查询本地转发表，决定下一步把包送往哪里。网络代替各个终端"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:54",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "转发表需要通过相应机制填充。本讲先假设表项已经准备好，后续课程再讨论如何计算和填充。网络通常维护基于目的地的状态，为目的地记录下一跳。发往同一目的地的多个数据流"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:59",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "为某个目的地填充转发表时，可以构造一棵以该目的地为根的生成树。它覆盖需要到达目的地的源节点，并且没有环路。讲师以主机 A、B、C、D 向目的地 X 发送数据为例"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:59",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "转发表中的下一跳记录体现了这棵树。例如，R1 可以记录“目的地为 X，下一跳为 R3”，R3 则记录“目的地为 X，直接发送给 X”。另一条分支上的 R4 可以"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "04:59",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[主机 A] --> R1[R1]\n    B[主机 B] --> R1\n    R1 --> R3[R3]\n    C[主机 C]"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "04:59",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "编者说明：图中展示转发表如何形成无环的转发树。字幕未完整给出课堂拓扑，各主机与路由器的连接用于说明结构。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "04:59",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "路径指标与最短路径计算"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "网络中可能存在多棵覆盖所需节点的树，选择哪一棵取决于路由目标。讲师列举了多种可能的指标。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "06:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "指标 | 路径选择依据"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "这些指标也可以组合使用。通常先构造一个带权图，把选定指标转换为链路成本，再根据成本选择路径。由于拥塞程度或吞吐量等条件可能随方向不同而变化，一条链路两个方向的成"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:37",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "讲师在示例中寻找各主机到 X 的低成本路径。B 到 X 的最低成本为 4，C 到 X 的最低成本为 5，由两段成本 3 和 2 相加得到。D 的路径可以直接从图"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "07:37",
+      "file": "blocks/b026.json",
+      "annotation_count": 3,
+      "preview": "编者说明：最短路径树使各源到根的路径成本最小。其所有树边的成本之和，不一定在所有生成树中最小。字幕没有给出示例图的完整边和权重，因此这里保留讲师报告的路径成本。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:37",
+      "file": "blocks/b027.json",
+      "annotation_count": 2,
+      "preview": "小规模例子可以凭图观察，大型网络则需要自动化计算。讲师以 Internet 骨干网拓扑为例，说明路由器需要通过路由算法计算路径，并将必要的转发条目填入转发表。为"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:37",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[路由器交换网络状态] --> B[路由算法计算路径]\n    B --> C[生成下一跳转发表项]\n    C --> D[数据包"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "07:37",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "多路径与组播"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:00",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "此前的例子通常让发往同一目的地的数据包沿同一棵最短路径树前进。这样可能使树中的部分链路特别繁忙，甚至发生拥塞。一种应对方式是随着网络状况变化调整路径，另一种方式"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:00",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "多路径路由允许从 A 发往 X 的流量使用多条路径，在部分或全部可用路径上进行负载均衡，让网络负载分布得更均匀。例如，一部分数据包沿一条路径发送，另一部分沿另一"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:00",
+      "file": "blocks/b032.json",
+      "annotation_count": 3,
+      "preview": "不同路径的长度和延迟可能不同，因此数据包可能乱序到达。Internet 本身不保证按序交付，TCP 等上层协议负责将数据按正确顺序重组。讲师指出，实践中通常会尽"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b033.json",
+      "annotation_count": 2,
+      "preview": "前面的例子主要讨论单播，即数据包发往一个目的地。组播则用于向一组主机发送数据。例如，A 希望向 B、C 和 X 发送同一份数据，而不发送给 D。讲师举出的应用包"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "A 可以分别向每个接收者发送数据，但这样会在共享链路上重复传输相同内容。组播让网络参与复制。A 发出一个包，数据包沿覆盖接收者的树前进，在需要分叉的位置复制，再"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[发送方 A] --> R1[网络分叉点]\n    R1 --> B[接收方 B]\n    R1 --> R2[网络分叉点]\n   "
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b036.json",
+      "annotation_count": 2,
+      "preview": "讲师画出的组播分发结构同样是一棵树，它覆盖所有目标接收者，并在分叉处完成数据包复制。Internet 中实现组播的具体方法将在后续课程介绍。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:58+08:00"
+}

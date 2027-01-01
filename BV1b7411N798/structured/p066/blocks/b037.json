@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b037",
+  "order": 37,
+  "type": "code",
+  "section_id": "sec_03",
+  "timestamp": "00:03:01",
+  "level": 0,
+  "callout_kind": "",
+  "text": "void BFS_MIN_Distance(Graph G, int u) {\n    for (int i = 0; i < G.vexnum; ++i) {\n        d[i] = INF;          // 最短距离初始化为无穷\n        path[i] = -1;        // 直接前驱初始化为 -1\n        visited[i] = false;  // 访问标记初始化\n    }\n\n    d[u] = 0;                // 源点到自身距离为 0\n    visited[u] = true;       // 标记源点已访问\n    EnQueue(Q, u);           // 源点入队\n\n    while (!QueueEmpty(Q)) {\n        DeQueue(Q, u);       // 队头出队\n        for (int w = FirstNeighbor(G, u); w >= 0; w = NextNeighbor(G, u, w)) {\n            if (!visited[w]) {           // w 是 u 尚未访问的邻接点\n                d[w] = d[u] + 1;         // 最短距离 = 当前距离 + 1\n                path[w] = u;             // 记录直接前驱\n                visited[w] = true;       // 标记已访问\n                EnQueue(Q, w);           // 入队，等待扩展\n            }\n        }\n    }\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\nvoid BFS_MIN_Distance(Graph G, int u) {\n    for (int i = 0; i < G.vexnum; ++i) {\n        d[i] = INF;          // 最短距离初始化为无穷\n        path[i] = -1;        // 直接前驱初始化为 -1\n        visited[i] = false;  // 访问标记初始化\n    }\n\n    d[u] = 0;                // 源点到自身距离为 0\n    visited[u] = true;       // 标记源点已访问\n    EnQueue(Q, u);           // 源点入队\n\n    while (!QueueEmpty(Q)) {\n        DeQueue(Q, u);       // 队头出队\n        for (int w = FirstNeighbor(G, u); w >= 0; w = NextNeighbor(G, u, w)) {\n            if (!visited[w]) {           // w 是 u 尚未访问的邻接点\n                d[w] = d[u] + 1;         // 最短距离 = 当前距离 + 1\n                path[w] = u;             // 记录直接前驱\n                visited[w] = true;       // 标记已访问\n                EnQueue(Q, w);           // 入队，等待扩展\n            }\n        }\n    }\n}\n```"
+}

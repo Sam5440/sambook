@@ -1,0 +1,294 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p077",
+  "title": "5-6 HTTP/1.1 长连接",
+  "source_sha256": "e66f8d3c0a9360fd976febd9",
+  "block_count": 27,
+  "annotation_count": 28,
+  "level_counts": {
+    "2": 13,
+    "3": 14,
+    "4": 0,
+    "5": 1
+  },
+  "style_counts": {
+    "blue_bold": 12,
+    "bold": 13,
+    "underline": 2,
+    "wavy": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5-6 HTTP/1.1 长连接"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 3 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=77)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "HTTP/1.0 反复建立连接的代价"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 3,
+      "preview": "HTTP 是一种请求—响应协议。HTTP/1.0 的基本交互过程很简单，客户端建立 TCP 连接，发送 GET 请求，服务器返回状态码（如 `200 OK`）和"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "早期网页主要由手工编写的文本和少量图片组成，这种方式尚能满足需求。随着页面包含的资源增多，连接开销逐渐显现。讲师回顾此前的计算，加载一个页面需要约 230 毫秒"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 2,
+      "preview": "此外，每次新建 TCP 连接都会重新初始化拥塞窗口。连接很快结束，窗口往往来不及增长，传输就已完成。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "用长连接复用 TCP 连接"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:50",
+      "file": "blocks/b008.json",
+      "annotation_count": 3,
+      "preview": "HTTP/1.1 通过持久连接（长连接），让客户端在同一条 TCP 连接上继续请求其他资源，减少重复建连的开销。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:50",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "讲师用“客户端提出建议，服务器给出最终决定”来解释连接管理。客户端通过 `Connection` 头部表达连接意图，服务器在响应中说明处理方式。若只需下载一个纯"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:50",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "编者说明：HTTP/1.1 默认使用持久连接，可通过 `Connection: close` 表示响应后关闭。后文的性能计算还采用了请求管道化，即连续发出多个请"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:50",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant C as 客户端\n    participant S as 服务器\n    C->>S: 建立 "
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:50",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "客户端仍可建立更多连接，但获取多个资源时已有复用连接的选择。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:50",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "页面与 11 张图片的加载时间"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:15",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "接下来沿用此前分析 HTTP/1.0 的方法。页面包含 11 张图片，允许同时使用两条连接，分组发送延迟为 1 毫秒，并假定初始拥塞窗口足以容纳所需数据，传输过"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:15",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "现实浏览器通常使用更多连接，页面资源也往往更多。这里保留较小数字，以便观察连接复用带来的影响。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:15",
+      "file": "blocks/b016.json",
+      "annotation_count": 2,
+      "preview": "HTTP/1.0 共需七轮。第一轮获取页面，接下来每轮获取两张图片，最后一轮只取一张。每轮耗时 203 毫秒，因此总时间为"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:15",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "\\[ T_{\\text{HTTP/1.0}} =203+6\\times203 =1421\\text{ 毫秒} \\]"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:15",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "HTTP/1.1 的计算如下。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "01:15",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "阶段 | 耗时"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:15",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "图片阶段中，首个请求到达服务器需要 51 毫秒，11 个响应返回需要 72 毫秒，后者包含 50 毫秒传播延迟与 22 毫秒分组发送延迟。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:15",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "在这些假设下，加载速度提高到原来的约 4.36 倍，主要收益来自复用连接并连续发送请求。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "01:15",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "按序响应的瓶颈与 SPDY"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:20",
+      "file": "blocks/b023.json",
+      "annotation_count": 2,
+      "preview": "HTTP/1.1 自 1997 年起得到广泛应用，但其管道化要求服务器按照请求顺序返回响应。如果排在前面的资源生成缓慢，后续资源就会被阻塞。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:20",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "讲师以 Ruby on Rails 或 Django 动态生成页面为例。数据库负载较高时，生成页面可能很慢，而图片通常能迅速发送。若慢页面的请求排在前面，后续图"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:20",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "Google 推出的 SPDY 进一步改进了 HTTP 的传输方式，并成为 HTTP/2 的技术基础之一。它通过多路复用缓解响应排队问题，也减少了重复头部的开销"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:11",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "讲师建议使用 Wireshark 观察 HTTP 请求与响应。浏览器类型等信息会反复出现在头部中，如果能在会话中复用这些信息，便可减少重复传输。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:11",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "在本讲录制时，讲师预测 HTTP/2 将凭借速度优势，尤其是在移动设备上的收益，在随后几年被更多网站采用。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:57+08:00"
+}

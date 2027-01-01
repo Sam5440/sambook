@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>归并函数逐步执行</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #637169;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --green-soft: #eaf4ee;
+    --blue-soft: #edf3fb;
+    --warning-soft: #fff3d9;
+    --inactive: #859087;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #18211d;
+    --text: #edf3ef;
+    --muted: #a9b8ae;
+    --accent: #79c7a4;
+    --blue: #91bdf4;
+    --warning: #f0ba60;
+    --border: #3b4a40;
+    --surface: #202c25;
+    --green-soft: #253d31;
+    --blue-soft: #25374b;
+    --warning-soft: #493a20;
+    --inactive: #95a299;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  button { font: inherit; }
+
+  .card {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 22px 24px 18px;
+    background: var(--bg);
+  }
+
+  .heading,
+  .heading-title,
+  .controls,
+  .pointers,
+  .panel-heading {
+    display: flex;
+    align-items: center;
+  }
+
+  .heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .heading-title { gap: 12px; flex-wrap: wrap; }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(20px, 3.5vw, 25px);
+    letter-spacing: -.5px;
+    font-weight: 750;
+  }
+
+  .step-badge {
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--green-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .progress { display: flex; gap: 7px; }
+
+  .dot {
+    width: 13px;
+    height: 13px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+
+  .dot.passed { background: var(--accent); border-color: var(--accent); }
+  .dot[aria-current="step"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    transform: scale(.9);
+  }
+
+  .parameters {
+    margin: 9px 0 16px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .parameters code {
+    color: var(--text);
+    font-family: ui-monospace, Consolas, monospace;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .stage, .code-panel {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .stage { padding: 14px 12px 12px; }
+
+  .pointers {
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .pointer-value {
+    flex: 1;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    text-align: center;
+    font: 700 14px/1.5 ui-monospace, Consolas, monospace;
+    transition: background .25s, border-color .25s;
+  }
+
+  .pointer-value.i { color: var(--accent); }
+  .pointer-value.j { color: var(--blue); }
+  .pointer-value.k { color: var(--warning); }
+  .pointer-value.changed { border-color: currentColor; background: var(--warning-soft); }
+
+  .array-track, .pointer-track, .segments {
+    display: grid;
+    grid-template-columns: 20px repeat(7, minmax(0, 1fr)) 25px;
+    gap: 4px;
+  }
+
+  .segments {
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .segment-left {
+    grid-column: 2 / 6;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 3px;
+  }
+
+  .segment-right {
+    grid-column: 6 / 9;
+    color: var(--blue);
+    border-bottom: 2px solid var(--blue);
+    padding-bottom: 3px;
+  }
+
+  .row-name {
+    align-self: center;
+    font: 700 17px ui-monospace, Consolas, monospace;
+  }
+
+  .cell { min-width: 0; text-align: center; }
+
+  .index {
+    display: block;
+    height: 19px;
+    color: var(--muted);
+    font: 11px/19px ui-monospace, Consolas, monospace;
+  }
+
+  .value {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1px;
+    height: 43px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font: 650 17px ui-monospace, Consolas, monospace;
+    transition: background .25s, border-color .25s, box-shadow .25s, transform .25s;
+  }
+
+  .identity {
+    align-self: center;
+    margin-top: 8px;
+    font-family: system-ui, "Microsoft YaHei", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .identity.left { color: var(--accent); }
+  .identity.right { color: var(--blue); }
+
+  .cell.left .value { background: var(--green-soft); }
+  .cell.right .value { background: var(--blue-soft); }
+
+  .cell.written .value {
+    background: var(--green-soft);
+    border-color: var(--accent);
+  }
+
+  .cell.reading .value {
+    background: var(--warning-soft);
+    border: 2px solid var(--warning);
+    transform: translateY(-2px);
+  }
+
+  .cell.writing .value {
+    background: var(--warning-soft);
+    border: 2px solid var(--warning);
+    box-shadow: 0 0 0 2px var(--warning-soft);
+    transform: translateY(-2px);
+  }
+
+  .sentinel { opacity: .32; transition: opacity .2s; }
+  .sentinel .value {
+    border-style: dashed;
+    background: transparent;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .sentinel.active { opacity: 1; }
+  .sentinel.active .value { color: var(--warning); border-color: var(--warning); }
+
+  .pointer-track {
+    min-height: 24px;
+    margin: 4px 0 6px;
+    align-items: start;
+    text-align: center;
+  }
+
+  .marker {
+    justify-self: center;
+    font: 750 12px/19px ui-monospace, Consolas, monospace;
+    white-space: nowrap;
+  }
+
+  .marker.i { color: var(--accent); }
+  .marker.j { color: var(--blue); }
+  .marker.k { color: var(--warning); }
+
+  .decision {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 41px;
+    margin-top: 4px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .decision.emphasis { background: var(--warning-soft); color: var(--warning); }
+  .decision.success { background: var(--green-soft); color: var(--accent); }
+
+  .panel-heading {
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .panel-heading span:last-child {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .code-scroll { overflow-x: auto; padding: 9px 0; }
+
+  .code-line {
+    display: flex;
+    min-width: max-content;
+    padding: 2px 12px 2px 0;
+    border-left: 3px solid transparent;
+    font: 11.5px/1.8 ui-monospace, "SFMono-Regular", Consolas, monospace;
+    white-space: pre;
+    transition: background .2s, border-color .2s;
+  }
+
+  .line-number {
+    display: inline-block;
+    flex: 0 0 29px;
+    color: var(--muted);
+    text-align: right;
+    padding-right: 9px;
+    user-select: none;
+  }
+
+  .code-line.active {
+    background: var(--warning-soft);
+    border-left-color: var(--warning);
+    color: var(--text);
+    font-weight: 750;
+  }
+
+  .explanation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 71px;
+    margin: 14px 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  .explanation p { margin: 0; font-size: 14px; line-height: 1.7; }
+  .explanation strong { color: var(--accent); }
+
+  .controls { gap: 8px; }
+
+  .control {
+    min-height: 39px;
+    padding: 8px 17px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 650;
+    transition: background .15s, opacity .15s;
+  }
+
+  .control:hover:not(:disabled) { background: var(--surface); }
+  .control.primary { min-width: 100px; background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .control.primary:hover { filter: brightness(.95); background: var(--accent); }
+  .control:disabled { opacity: .4; cursor: default; }
+  .control.reset { margin-left: auto; }
+
+  button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  .footnote {
+    margin: 11px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  @media (max-width: 760px) {
+    .card { padding: 16px 14px; }
+    .workspace { grid-template-columns: 1fr; gap: 12px; }
+    .stage { padding: 12px 10px 10px; }
+    .code-scroll {
+      display: grid;
+      grid-template-columns: 1fr;
+      max-height: 157px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+    .code-line { font-size: 12px; line-height: 1.6; }
+    .value { height: 40px; }
+    .explanation { min-height: 78px; }
+    .control { padding: 8px 12px; flex: 1; }
+    .control.primary { min-width: 85px; }
+    .control.reset { margin-left: 0; }
+  }
+
+  @media (max-width: 360px) {
+    .card { padding: 14px 9px; }
+    .stage { padding-left: 6px; padding-right: 6px; }
+    .array-track, .pointer-track, .segments {
+      grid-template-columns: 16px repeat(7, minmax(0, 1fr)) 22px;
+      gap: 3px;
+    }
+    .value { font-size: 15px; }
+    .identity { font-size: 9px; }
+    .control { padding: 8px 7px; font-size: 13px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="heading">
+    <div class="heading-title">
+      <h1 id="title">归并函数逐步执行</h1>
+      <span class="step-badge" id="stepBadge">步骤 1 / 6</span>
+    </div>
+    <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  </header>
+
+  <p class="parameters">
+    <code>low = 0</code>　<code>mid = 3</code>　<code>high = 6</code>
+    · 两个子段均已有序
+  </p>
+
+  <div class="workspace">
+    <section class="stage" aria-label="数组与指针">
+      <div class="pointers" aria-label="当前下标值">
+        <div class="pointer-value i" id="iValue">i = 0</div>
+        <div class="pointer-value j" id="jValue">j = 4</div>
+        <div class="pointer-value k" id="kValue">k = 0</div>
+      </div>
+
+      <div class="array-track" id="arrayA" aria-label="数组 a，合并结果写入此处"></div>
+      <div class="pointer-track" id="pointerA" aria-label="写入位置 k"></div>
+
+      <div class="segments" aria-hidden="true">
+        <span class="segment-left">左段 0—3</span>
+        <span class="segment-right">右段 4—6</span>
+      </div>
+      <div class="array-track" id="arrayB" aria-label="辅助数组 b，读取来源"></div>
+      <div class="pointer-track" id="pointerB" aria-label="读取位置 i 和 j"></div>
+
+      <div class="decision" id="decision"></div>
+    </section>
+
+    <section class="code-panel" aria-label="归并函数伪代码">
+      <div class="panel-heading">
+        <span>Merge(a, low, mid, high)</span>
+        <span>高亮当前执行行</span>
+      </div>
+      <div class="code-scroll" id="codeScroll">
+        <div class="code-line" data-line="1"><span class="line-number">1</span><span>for (t = low; t &lt;= high; ++t)</span></div>
+        <div class="code-line" data-line="2"><span class="line-number">2</span><span>  b[t] = a[t];</span></div>
+        <div class="code-line" data-line="3"><span class="line-number">3</span><span>i = low; j = mid + 1; k = low;</span></div>
+        <div class="code-line" data-line="4"><span class="line-number">4</span><span>while (i &lt;= mid &amp;&amp; j &lt;= high) {</span></div>
+        <div class="code-line" data-line="5"><span class="line-number">5</span><span>  if (b[i] &lt;= b[j])</span></div>
+        <div class="code-line" data-line="6"><span class="line-number">6</span><span>    a[k++] = b[i++];</span></div>
+        <div class="code-line" data-line="7"><span class="line-number">7</span><span>  else</span></div>
+        <div class="code-line" data-line="8"><span class="line-number">8</span><span>    a[k++] = b[j++];</span></div>
+        <div class="code-line" data-line="9"><span class="line-number">9</span><span>}</span></div>
+        <div class="code-line" data-line="10"><span class="line-number">10</span><span>while (i &lt;= mid) a[k++] = b[i++];</span></div>
+        <div class="code-line" data-line="11"><span class="line-number">11</span><span>while (j &lt;= high) a[k++] = b[j++];</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="explanation" aria-live="polite" aria-atomic="true">
+    <p id="explanation"></p>
+  </section>
+
+  <div class="controls" role="group" aria-label="动画控制">
+    <button class="control" id="previous" type="button">上一步</button>
+    <button class="control primary" id="play" type="button">播放</button>
+    <button class="control" id="next" type="button">下一步</button>
+    <button class="control reset" id="reset" type="button">重置</button>
+  </div>
+
+  <p class="footnote">
+    左、右仅标记 24 的身份，比较时只看数字。i 读取左段，j 读取右段，k 指向下一写入位置。
+  </p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const original = [
+    { key: 12 },
+    { key: 24, identity: "左", side: "left" },
+    { key: 37 },
+    { key: 45 },
+    { key: 16 },
+    { key: 24, identity: "右", side: "right" },
+    { key: 33 }
+  ];
+
+  const sorted = [
+    original[0], original[4], original[1], original[5],
+    original[6], original[2], original[3]
+  ];
+
+  const pointerStates = [
+    { i: 0, j: 4, k: 0 },
+    { i: 1, j: 4, k: 1 },
+    { i: 1, j: 5, k: 2 },
+    { i: 2, j: 5, k: 3 },
+    { i: 2, j: 6, k: 4 },
+    { i: 2, j: 7, k: 5 },
+    { i: 3, j: 7, k: 6 },
+    { i: 4, j: 7, k: 7 }
+  ];
+
+  function snapshot(writtenCount, details) {
+    return Object.assign({
+      a: sorted.slice(0, writtenCount).concat(original.slice(writtenCount)),
+      count: writtenCount,
+      pointers: pointerStates[writtenCount],
+      lines: [],
+      reading: [],
+      writing: -1,
+      decision: "",
+      tone: "",
+      initialized: true,
+      explanation: ""
+    }, details);
+  }
+
+  const steps = [
+    {
+      title: "复制到辅助数组",
+      frames: [
+        snapshot(0, {
+          lines: [1, 2],
+          initialized: false,
+          decision: "a[0…6] → b[0…6] · 已全部复制",
+          tone: "success",
+          explanation: "先把 a 全部复制到 <strong>b</strong>，接下来从 b 读取、向 a 写回。"
+        })
+      ]
+    },
+    {
+      title: "初始化并写入 12",
+      frames: [
+        snapshot(0, {
+          lines: [3],
+          decision: "i = 0，j = 4，k = 0",
+          explanation: "把 <strong>i、j</strong> 放在两段开头，把 <strong>k</strong> 放在 a 的开头。"
+        }),
+        snapshot(0, {
+          lines: [4, 5],
+          reading: [0, 4],
+          decision: "12 ≤ 16 · 成立",
+          tone: "emphasis",
+          explanation: "比较 b[0] 和 b[4]，<strong>12 ≤ 16</strong>，这次取左段。"
+        }),
+        snapshot(1, {
+          lines: [6],
+          reading: [0],
+          writing: 0,
+          decision: "b[0] → a[0] · 写入 12",
+          explanation: "将 <strong>12 写入 a[0]</strong>，随后 i 变为 1、k 变为 1。"
+        })
+      ]
+    },
+    {
+      title: "写入 16",
+      frames: [
+        snapshot(1, {
+          lines: [4, 5],
+          reading: [1, 4],
+          decision: "24左 ≤ 16 · 不成立",
+          tone: "emphasis",
+          explanation: "比较 24左 和 16，<strong>16 更小</strong>，这次取右段。"
+        }),
+        snapshot(2, {
+          lines: [7, 8],
+          reading: [4],
+          writing: 1,
+          decision: "b[4] → a[1] · 写入 16",
+          explanation: "将 <strong>16 写入 a[1]</strong>，随后 j 变为 5、k 变为 2。"
+        })
+      ]
+    },
+    {
+      title: "两个 24 保持先后顺序",
+      frames: [
+        snapshot(2, {
+          lines: [4, 5],
+          reading: [1, 5],
+          decision: "24 ≤ 24 · 成立，相等时取左",
+          tone: "emphasis",
+          explanation: "两个关键字都是 24，<strong>小于等于成立，优先取 24左</strong>。"
+        }),
+        snapshot(3, {
+          lines: [6],
+          reading: [1],
+          writing: 2,
+          decision: "b[1] → a[2] · 先写入 24左",
+          tone: "success",
+          explanation: "先将 <strong>24左 写入 a[2]</strong>，随后 i 变为 2、k 变为 3。"
+        }),
+        snapshot(3, {
+          lines: [4, 5],
+          reading: [2, 5],
+          decision: "37 ≤ 24右 · 不成立",
+          tone: "emphasis",
+          explanation: "继续比较 37 和 24右，<strong>24右 更小</strong>，轮到右段。"
+        }),
+        snapshot(4, {
+          lines: [7, 8],
+          reading: [5],
+          writing: 3,
+          decision: "b[5] → a[3] · 再写入 24右",
+          tone: "success",
+          explanation: "再将 <strong>24右 写入 a[3]</strong>，随后 j 变为 6、k 变为 4。"
+        })
+      ]
+    },
+    {
+      title: "写入 33，右段耗尽",
+      frames: [
+        snapshot(4, {
+          lines: [4, 5],
+          reading: [2, 6],
+          decision: "37 ≤ 33 · 不成立",
+          tone: "emphasis",
+          explanation: "比较 37 和 33，<strong>33 更小</strong>，继续取右段。"
+        }),
+        snapshot(5, {
+          lines: [7, 8],
+          reading: [6],
+          writing: 4,
+          decision: "b[6] → a[4] · 写入 33",
+          explanation: "将 <strong>33 写入 a[4]</strong>，随后 j 变为 7、k 变为 5。"
+        }),
+        snapshot(5, {
+          lines: [4],
+          decision: "j = 7 > high = 6 · 主循环结束",
+          tone: "emphasis",
+          explanation: "<strong>j = 7 已超出 high</strong>，右段用完，退出主循环。"
+        })
+      ]
+    },
+    {
+      title: "复制左段剩余元素",
+      frames: [
+        snapshot(6, {
+          lines: [10],
+          reading: [2],
+          writing: 5,
+          decision: "b[2] → a[5] · 补入 37",
+          explanation: "左段还有元素，将 <strong>37 写入 a[5]</strong>，随后 i 变为 3、k 变为 6。"
+        }),
+        snapshot(7, {
+          lines: [10],
+          reading: [3],
+          writing: 6,
+          decision: "b[3] → a[6] · 补入 45",
+          explanation: "将 <strong>45 写入 a[6]</strong>，随后 i 变为 4、k 变为 7，左段也已用完。"
+        }),
+        snapshot(7, {
+          lines: [11],
+          decision: "合并完成 · 24左 仍在 24右 前面",
+          tone: "success",
+          explanation: "右段也无剩余，合并完成，<strong>24左 仍在 24右 前面</strong>，保持了稳定性。"
+        })
+      ]
+    }
+  ];
+
+  const elements = {
+    a: document.getElementById("arrayA"),
+    b: document.getElementById("arrayB"),
+    pointerA: document.getElementById("pointerA"),
+    pointerB: document.getElementById("pointerB"),
+    decision: document.getElementById("decision"),
+    explanation: document.getElementById("explanation"),
+    badge: document.getElementById("stepBadge"),
+    progress: document.getElementById("progress"),
+    previous: document.getElementById("previous"),
+    play: document.getElementById("play"),
+    next: document.getElementById("next"),
+    reset: document.getElementById("reset"),
+    codeScroll: document.getElementById("codeScroll")
+  };
+
+  const codeLines = Array.from(document.querySelectorAll(".code-line"));
+  const pointerElements = {
+    i: document.getElementById("iValue"),
+    j: document.getElementById("jValue"),
+    k: document.getElementById("kValue")
+  };
+
+  let stepIndex = 0;
+  let frameIndex = 0;
+  let running = false;
+  let continuePlayback = false;
+  let timer = null;
+  let previousPointers = null;
+
+  const dots = steps.map(function (step, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dot";
+    button.title = "步骤 " + (index + 1) + " · " + step.title;
+    button.setAttribute("aria-label", button.title);
+    button.addEventListener("click", function () {
+      beginStep(index, false);
+    });
+    elements.progress.appendChild(button);
+    return button;
+  });
+
+  function createCell(item, index, classes) {
+    const cell = document.createElement("div");
+    cell.className = "cell " + classes;
+    cell.setAttribute("aria-label",
+      "下标 " + index + "，值 " + item.key + (item.identity || ""));
+
+    const indexLabel = document.createElement("span");
+    indexLabel.className = "index";
+    indexLabel.textContent = index;
+
+    const value = document.createElement("span");
+    value.className = "value";
+    value.appendChild(document.createTextNode(String(item.key)));
+
+    if (item.identity) {
+      const identity = document.createElement("span");
+      identity.className = "identity " + item.side;
+      identity.textContent = item.identity;
+      value.appendChild(identity);
+    }
+
+    cell.append(indexLabel, value);
+    return cell;
+  }
+
+  function renderArray(container, name, items, state) {
+    const fragment = document.createDocumentFragment();
+    const label = document.createElement("span");
+    label.className = "row-name";
+    label.textContent = name;
+    fragment.appendChild(label);
+
+    items.forEach(function (item, index) {
+      const classes = [];
+      if (name === "b") {
+        classes.push(index <= 3 ? "left" : "right");
+        if (state.reading.includes(index)) classes.push("reading");
+      } else {
+        if (index < state.count) classes.push("written");
+        if (index === state.writing) classes.push("writing");
+      }
+      fragment.appendChild(createCell(item, index, classes.join(" ")));
+    });
+
+    const overflow = document.createElement("div");
+    const active = state.initialized &&
+      (name === "a" ? state.pointers.k === 7 : state.pointers.j === 7);
+    overflow.className = "cell sentinel" + (active ? " active" : "");
+    overflow.setAttribute("aria-label", "下标 7，位于数组范围外");
+    overflow.innerHTML = '<span class="index">7</span><span class="value">∅</span>';
+    fragment.appendChild(overflow);
+    container.replaceChildren(fragment);
+  }
+
+  function renderMarkers(state) {
+    elements.pointerA.replaceChildren();
+    elements.pointerB.replaceChildren();
+    if (!state.initialized) return;
+
+    ["i", "j", "k"].forEach(function (name) {
+      const marker = document.createElement("span");
+      marker.className = "marker " + name;
+      marker.textContent = "↑" + name;
+      marker.style.gridColumn = String(state.pointers[name] + 2);
+      marker.title = name + " = " + state.pointers[name];
+      if (name === "i" && state.pointers.i > 3) {
+        marker.title += "，已越过左段末尾 mid";
+      }
+      if (state.pointers[name] === 7) marker.title += "，已超出 high";
+      const track = name === "k" ? elements.pointerA : elements.pointerB;
+      track.appendChild(marker);
+    });
+  }
+
+  function updateControls() {
+    elements.previous.disabled = stepIndex === 0;
+    elements.next.disabled = stepIndex === steps.length - 1;
+    elements.play.textContent = running ? "暂停" : "播放";
+    elements.play.setAttribute("aria-label", running ? "暂停当前动画" : "连续播放动画");
+  }
+
+  function render() {
+    const state = steps[stepIndex].frames[frameIndex];
+
+    renderArray(elements.a, "a", state.a, state);
+    renderArray(elements.b, "b", original, state);
+    renderMarkers(state);
+
+    ["i", "j", "k"].forEach(function (name) {
+      const element = pointerElements[name];
+      element.textContent = name + " = " + state.pointers[name];
+      element.classList.toggle("changed",
+        Boolean(previousPointers && previousPointers[name] !== state.pointers[name]));
+      element.title = state.initialized ? "当前下标" : "初值预览，在步骤 2 初始化";
+    });
+    previousPointers = state.pointers;
+
+    elements.badge.textContent = "步骤 " + (stepIndex + 1) + " / " + steps.length;
+    elements.badge.title = steps[stepIndex].title;
+    elements.decision.textContent = state.decision;
+    elements.decision.className = "decision " + state.tone;
+    elements.explanation.innerHTML = state.explanation;
+
+    dots.forEach(function (dot, index) {
+      dot.classList.toggle("passed", index < stepIndex);
+      if (index === stepIndex) dot.setAttribute("aria-current", "step");
+      else dot.removeAttribute("aria-current");
+    });
+
+    codeLines.forEach(function (line) {
+      line.classList.toggle("active", state.lines.includes(Number(line.dataset.line)));
+    });
+
+    const activeLine = codeLines.find(function (line) {
+      return state.lines.includes(Number(line.dataset.line));
+    });
+
+    if (activeLine) {
+      const scroller = elements.codeScroll;
+      const top = activeLine.offsetTop - scroller.offsetTop;
+      if (top < scroller.scrollTop || top + activeLine.offsetHeight > scroller.scrollTop + scroller.clientHeight) {
+        scroller.scrollTop = Math.max(0, top - scroller.clientHeight / 2);
+      }
+    }
+
+    updateControls();
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function stop() {
+    window.clearTimeout(timer);
+    timer = null;
+    running = false;
+    continuePlayback = false;
+    updateControls();
+  }
+
+  function schedule() {
+    window.clearTimeout(timer);
+    const delay = 1800 / steps[stepIndex].frames.length;
+    timer = window.setTimeout(advance, delay);
+  }
+
+  function advance() {
+    if (!running) return;
+
+    const frames = steps[stepIndex].frames;
+    if (frameIndex < frames.length - 1) {
+      frameIndex += 1;
+      render();
+      schedule();
+      return;
+    }
+
+    if (continuePlayback && stepIndex < steps.length - 1) {
+      stepIndex += 1;
+      frameIndex = 0;
+      render();
+      schedule();
+      return;
+    }
+
+    stop();
+    postHeight();
+  }
+
+  function beginStep(index, continuous) {
+    stop();
+    stepIndex = index;
+    frameIndex = 0;
+    running = true;
+    continuePlayback = continuous;
+    render();
+    schedule();
+  }
+
+  elements.next.addEventListener("click", function () {
+    if (stepIndex < steps.length - 1) beginStep(stepIndex + 1, false);
+  });
+
+  elements.previous.addEventListener("click", function () {
+    if (stepIndex === 0) return;
+    stop();
+    stepIndex -= 1;
+    frameIndex = steps[stepIndex].frames.length - 1;
+    previousPointers = null;
+    render();
+  });
+
+  elements.play.addEventListener("click", function () {
+    if (running) {
+      stop();
+      return;
+    }
+
+    const atStepEnd = frameIndex === steps[stepIndex].frames.length - 1;
+    if (atStepEnd) {
+      const nextStep = stepIndex === steps.length - 1 ? 0 : stepIndex + 1;
+      beginStep(nextStep, true);
+      return;
+    }
+
+    running = true;
+    continuePlayback = true;
+    updateControls();
+    schedule();
+  });
+
+  elements.reset.addEventListener("click", function () {
+    stop();
+    stepIndex = 0;
+    frameIndex = 0;
+    previousPointers = null;
+    render();
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && running) stop();
+  });
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(postHeight);
+    observer.observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

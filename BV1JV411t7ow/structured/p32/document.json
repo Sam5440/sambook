@@ -1,0 +1,3116 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1JV411t7ow",
+  "episode_tag": "p32",
+  "title": "4.3 IP Internet Protocol",
+  "source_sha256": "a65687b67b24f450203cbaf1",
+  "block_count": 309,
+  "annotation_count": 250,
+  "level_counts": {
+    "2": 80,
+    "3": 92,
+    "4": 52,
+    "5": 26
+  },
+  "style_counts": {
+    "blue_bold": 78,
+    "bold": 64,
+    "underline": 18,
+    "wavy": 59,
+    "highlight": 15,
+    "italic": 16
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4.3 IP：Internet Protocol"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 118 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1JV411t7ow?p=32)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "1. IP 在网络层中的位置与 IPv4 数据报格式"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b004.json",
+      "annotation_count": 3,
+      "preview": "网络层位于传输层和链路层之间，但网络层并不只有 IP 协议。要理解 IP 的职责，需要先区分网络层的两类功能：控制平面的路由选择和数据平面的分组转发。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b005.json",
+      "annotation_count": 5,
+      "preview": "RIP、OSPF、BGP 等路由选择协议负责计算路径，其结果体现为路由表以及据此形成的转发表。IP 则对到来的分组进行处理：提取首部中的目的 IP 地址，查找转"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "IP 协议还必须约定一整套共同遵守的规则："
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "地址有多长，如何划分网络部分和主机部分；"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[路由选择协议<br/>RIP、OSPF、BGP 等] --> B[计算路由信息]\n    B --> C[路由表与转发表]\n   "
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "网络层中还有 ICMP（Internet Control Message Protocol，Internet 控制报文协议）。讲师将其称为网络层的“信令协议”："
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "例如，Traceroute 可以发送一系列 TTL 逐步增加的探测分组。第一轮 TTL 为 1，分组到第一台路由器时便因 TTL 耗尽而被丢弃；该路由器向源主机"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b011.json",
+      "annotation_count": 2,
+      "preview": "Ping 则利用 ICMP 的回显请求与回显应答测试目标是否可达。Ping 程序生成 ICMP 报文，再将其封装进 IP 数据报；目标收到请求后返回应答。收到应"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "IPv4 首部：固定部分为 20 字节"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 4,
+      "preview": "IPv4 数据报由首部和数据部分组成。首部的固定部分为 20 字节，后面可以带选项；没有选项时，数据部分紧接在这 20 字节之后。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 4,
+      "preview": "IPv4 数据部分可以承载 TCP 段、UDP 数据报、ICMP 报文或其他协议的数据。接收端必须知道首部在哪里结束，也必须知道后面的数据应交给哪个协议处理，因"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 3,
+      "preview": "字段 | 长度 | 含义"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "首部长度以 4 字节为单位，而不是以字节为单位。 最小值为 5，表示："
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "\\[ 5\\times 4=20\\ \\text{字节} \\]"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "如果存在选项，IHL 就大于 5。由于该字段只有 4 位，IPv4 首部最长为："
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "\\[ 15\\times 4=60\\ \\text{字节} \\]"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "各部分长度之间的关系为："
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\begin{aligned} \\text{首部长度}&=4\\times \\mathrm{IHL}\\\\ \\text{选项及填充长度}&=\\text{首部长"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "不能只用总长度减去 20 来求选项长度，因为总长度还包含数据部分。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "04:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "优先级不仅是技术问题"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:28",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "早期 IPv4 首部设置了 TOS（Type of Service，服务类型），希望为路由器调度提供依据：某些分组可以优先处理，另一些分组可以稍后处理。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:28",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "讲师用机场贵宾服务作类比：如果贵宾服务和普通服务价格一样，任何人都能把自己标为贵宾，那么大家都会选择贵宾；当所有人都是贵宾时，贵宾与普通旅客的区别也就消失了。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:28",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "这说明，首部中提供优先级字段，并不等于网络就能自动实现有意义的差异化服务。还需要配套的管理策略、资源约束或收费机制，防止所有发送方都声明最高优先级。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "06:28",
+      "file": "blocks/b027.json",
+      "annotation_count": 2,
+      "preview": "编者说明：早期 TOS 的定义后来经过调整，现代 IPv4 中对应的 8 位主要用于 DSCP 和 ECN。因此，不宜将这一字段整体理解为“已经废弃不用”；课堂"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "06:28",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "TTL、协议字段与首部检验和"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "08:39",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "TTL（Time to Live，生存时间）最初带有“限制数据报在网络中存活时间”的含义。实际处理中，路由器通常每转发一次便将 TTL 减 1；当 TTL 耗尽"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "08:39",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "这一机制可以防止分组因路由环路而无限循环。讲师将差错报告形象地解释为：路由器把分组丢弃后，还要把“这个分组已被我丢弃”的消息告诉源主机。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "08:39",
+      "file": "blocks/b031.json",
+      "annotation_count": 3,
+      "preview": "协议字段解决的是数据部分的分用问题：这个载荷应交给 TCP、UDP，还是 ICMP？它与传输层端口号有相似的设计思想，都是标识“交给谁”，但作用层次不同："
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "08:39",
+      "file": "blocks/b032.json",
+      "annotation_count": 3,
+      "preview": "IP 协议字段标识接收载荷的协议实体；"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "08:39",
+      "file": "blocks/b033.json",
+      "annotation_count": 3,
+      "preview": "IPv4 首部检验和只校验首部，不校验数据部分。 其计算采用与 UDP 检验和类似的反码求和方法。首部包含目的地址、长度等关键控制信息，一旦损坏，可能直接影响分"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "08:39",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "由于路由器转发时会修改 TTL，首部发生变化，首部检验和也必须相应更新。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "08:39",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "选项则用于某些特殊目的。例如，记录路由选项可以让沿途路由器将地址记录到首部中，使接收端了解数据报经过的路径。一般数据报通常不携带这类选项。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "08:39",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "2. IPv4 分片与重组：让数据报适应不同 MTU"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "11:41",
+      "file": "blocks/b037.json",
+      "annotation_count": 2,
+      "preview": "IP 将不同类型的链路连接起来，而不同链路可以承载的最大分组长度并不相同。这就引出了 MTU（Maximum Transmission Unit，最大传输单元）"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "11:41",
+      "file": "blocks/b038.json",
+      "annotation_count": 2,
+      "preview": "在这里，MTU 指链路层帧能够承载的网络层数据报的最大长度，不包括链路层自身的首部和尾部。例如，普通以太网的 MTU 通常为 1500 字节。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "11:41",
+      "file": "blocks/b039.json",
+      "annotation_count": 3,
+      "preview": "讲师用卡车作类比：一辆最大载重 5 吨的卡车，不能直接装下 6 吨货物。同样，一条 MTU 为 1500 字节的链路，也不能直接承载一个 4000 字节的 IP"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "11:41",
+      "file": "blocks/b040.json",
+      "annotation_count": 3,
+      "preview": "假设路由器从某条较大 MTU 的链路收到一个 4000 字节 IPv4 数据报，查表后决定通过以太网转发。由于出口 MTU 只有 1500 字节，若允许分片，就"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "11:41",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "但不能把整个数据报直接“裸切”。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "11:41",
+      "file": "blocks/b042.json",
+      "annotation_count": 3,
+      "preview": "原数据报只有一个首部。如果简单地每隔若干字节切开，第一片还包含源地址、目的地址等信息，后续片却没有首部，其他路由器就无法解释和转发。因此，每一片都必须具有自己的"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "11:41",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[收到较大的 IPv4 数据报] --> B[查询转发表并确定出口]\n    B --> C{长度是否超过出口 MTU}\n    C"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "11:41",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "4000 字节数据报如何通过 1500 字节的链路"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "假设原始数据报没有选项："
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b046.json",
+      "annotation_count": 2,
+      "preview": "总长度为 4000 字节；"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b047.json",
+      "annotation_count": 1,
+      "preview": "每个分片都要有 20 字节首部，因此每片最多承载："
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "\\[ 1500-20=1480\\ \\text{字节数据} \\]"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "前两片各承载 1480 字节，剩余数据为："
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "\\[ 3980-1480-1480=1020\\ \\text{字节} \\]"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "得到三个分片："
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "分片 | 首部长度 | 数据长度 | 分片总长度 | 在原数据中的字节偏移 | 片偏移字段 | MF"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b053.json",
+      "annotation_count": 1,
+      "preview": "各分片分别被后续路由器处理。它们可以乱序到达，甚至可能经过不同路径，因此目的主机必须解决三个问题："
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "哪些片属于同一个原始数据报？"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "这正是标识、片偏移和 MF 标志的用途。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "16:41",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "标识、片偏移和 MF 的配合"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b057.json",
+      "annotation_count": 1,
+      "preview": "标识字段 Identification：同一个原始数据报分出的各片携带相同标识。接收端结合源地址、目的地址、协议等信息，判断哪些分片属于同一个数据报。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b058.json",
+      "annotation_count": 4,
+      "preview": "片偏移 Fragment Offset：表示本片数据相对于原始数据部分起点的位置，单位是 8 字节，而不是 1 字节。因此，上例中的第二片和第三片分别填写："
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "\\[ 1480/8=185 \\]"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "\\[ 2960/8=370 \\]"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b061.json",
+      "annotation_count": 1,
+      "preview": "偏移的参照物是原数据部分，不包含 IP 首部。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b062.json",
+      "annotation_count": 3,
+      "preview": "由于偏移粒度为 8 字节，除最后一片外，各片的数据长度应为 8 字节的整数倍。这也意味着分片不能在任意位置随意切开。最后一片的数据不必再为后续片提供对齐起点，因"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b063.json",
+      "annotation_count": 1,
+      "preview": "MF（More Fragments）表示后面是否还有分片："
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "`MF=1`：后面还有片；"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "同一数据报的标识帮助接收端“认亲”，片偏移帮助它“排序和定位”，MF 则告诉它数据报在哪里结束。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "18:58",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "为什么只在目的主机重组"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "21:11",
+      "file": "blocks/b067.json",
+      "annotation_count": 3,
+      "preview": "IPv4 分片后，通常由最终目的主机重组，而不是下一台路由器立即重组。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "21:11",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "首先，路由器的主要工作是快速转发分组。如果每台路由器都要缓存已经到达的片、等待剩余分片、完成重组，再继续转发，就会增加存储、处理和等待开销。讲师用“路由器比杜甫"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "21:11",
+      "file": "blocks/b069.json",
+      "annotation_count": 2,
+      "preview": "其次，各分片作为独立数据报转发，可能走不同路径。下一台路由器未必能够收到所有分片，因此也不能把重组建立在“所有片必然经过这里”的假设上。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "21:11",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "目的主机收到某个数据报的分片后，需要维护重组状态并启动定时器："
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "21:11",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "在超时前收齐全部分片，就重组原始数据报；"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "21:11",
+      "file": "blocks/b072.json",
+      "annotation_count": 3,
+      "preview": "假设三个分片只到了两个，剩余部分不能组成完整数据报，保留这些残片也无法交付给上层。IP 本身不会为了缺失分片而执行可靠重传；是否重传，要由 TCP 等上层机制决"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "21:11",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "3. IP 地址、子网与历史上的分类编址"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "23:57",
+      "file": "blocks/b074.json",
+      "annotation_count": 2,
+      "preview": "日常常说“这台主机的 IP 地址”或“这台路由器的 IP 地址”，但更准确地说，IP 地址标识的是网络接口，而不是整台设备本身。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "23:57",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "一台路由器连接多个网络，在每个网络上都有相应接口。通过这些接口，它才能在不同网络之间转发分组。课堂采用的典型模型是：路由器具有两个或更多网络接口，各接口配置相应"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "23:57",
+      "file": "blocks/b076.json",
+      "annotation_count": 1,
+      "preview": "主机通常只有一个接入接口，但也可以有多个。例如，一台计算机同时连接有线网络和无线网络，就可能拥有多个 IP 地址；一个物理接口也可以配置多个逻辑地址。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "23:57",
+      "file": "blocks/b077.json",
+      "annotation_count": 3,
+      "preview": "因此，分析拓扑时，应把 IP 地址放在设备与网络的连接点上，而不是笼统地写在整台设备上。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "23:57",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "一个子网内，IP 层面一跳可达"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "26:37",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "同一网络内部的接口可以借助链路层完成分组传递："
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "26:37",
+      "file": "blocks/b080.json",
+      "annotation_count": 2,
+      "preview": "在以太网中，IP 数据报封装进以太网帧，经交换机到达目标网卡；"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "26:37",
+      "file": "blocks/b081.json",
+      "annotation_count": 1,
+      "preview": "这些链路层细节将在后续章节展开。当前需要把握的是：在同一 IP 子网内，接口之间可以不经过路由器完成传递，从 IP 层面看是一跳可达。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "26:37",
+      "file": "blocks/b082.json",
+      "annotation_count": 2,
+      "preview": "这里的“一跳”不是指物理上只能经过一台设备。即使中间经过多台以太网交换机，只要没有经过路由器的网络层转发，仍可以属于同一个 IP 子网。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "26:37",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "课堂用两个条件说明这种直接连接意义上的子网："
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "26:37",
+      "file": "blocks/b084.json",
+      "annotation_count": 1,
+      "preview": "接口的 IP 地址具有相同的网络前缀；"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "26:37",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "例如，在 `/24` 前缀下，`202.38.64.1`、`202.38.64.5` 和 `202.38.64.8` 的前 24 位相同；如果它们接入同一链路层"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "26:37",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "用“孤岛法”识别子网"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "讲师给出一种识别拓扑中子网的直观方法：把主机、路由器等设备与其接口之间的连接“断开”，观察剩下哪些接口仍通过链路或交换网络连在一起。每一片这样的“孤岛”，就是一"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "例如："
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "多台主机接口和一个路由器接口，通过以太网交换机连成一片，构成一个子网；"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "讲师还区分了直接连接的子网与从更高层次观察到的地址聚合。多个子网可能具有更短的共同前缀，对外可以被表示成一个较大的网络，但其内部通信仍可能经过路由器。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b091.json",
+      "annotation_count": 3,
+      "preview": "课堂把前一种情况非正式地称为“纯子网”。阅读时应区分：一个直接连接的子网，与多个子网聚合而成的地址块，不是同一个层面的概念。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b092.json",
+      "annotation_count": 1,
+      "preview": "IP 下方常见的连接形式有两类："
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "连接形式 | 典型场景 | 特点"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "讲师以近百人的课堂作类比：如果每个人都分别与其余所有人建立独立连线，连接关系会十分复杂；若大家接入交换机，再由交换机连接起来，组织局域网就方便得多。长途链路则常"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "31:49",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "A、B、C 类地址的设计"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b096.json",
+      "annotation_count": 3,
+      "preview": "IPv4 地址长 32 位。早期采用分类编址，根据地址最高几位决定网络号和主机号的边界。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "类别 | 起始比特 | 网络前缀长度 | 主机号长度 | 每个网络通常可用的主机地址数"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "A 类第一个字节中，最高位固定为 0，其余 7 位用于区分网络。按传统教材口径，排除特殊用途的首字节取值后，有 126 个普通 A 类网络。每个网络却可以容纳一"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b099.json",
+      "annotation_count": 1,
+      "preview": "B 类使用前两个字节表示网络部分，其中最高两位固定为 `10`，可变网络编号有 14 位；每个网络能提供六万多个普通主机地址。"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "C 类使用前三个字节作为网络部分，只有最后一个字节作为主机号，一个网络通常提供 254 个主机地址。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b101.json",
+      "annotation_count": 1,
+      "preview": "这里的“减 2”，是因为在通常的 IPv4 子网中："
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "主机部分全 0 表示网络地址；"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "讲师用“想不想要？早已分完了”描述早期大块地址的稀缺。真正的问题在于分配粒度：A 类极大，B 类对多数机构仍然偏大，C 类又容易不够用。一个只有几百或几千台设备"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b104.json",
+      "annotation_count": 2,
+      "preview": "编者说明：分类编址是理解 IPv4 历史的重要背景，现代 Internet 的地址分配与路由主要采用 CIDR。B 类可变网络编号的组合数为 \\(2^{14}="
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "37:19",
+      "file": "blocks/b105.json",
+      "annotation_count": 0,
+      "preview": "单播、广播与组播"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "41:13",
+      "file": "blocks/b106.json",
+      "annotation_count": 1,
+      "preview": "A、B、C 类在历史分类中主要用于单播：一个发送方向一个目标接口发送数据。"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "41:13",
+      "file": "blocks/b107.json",
+      "annotation_count": 4,
+      "preview": "广播是发送给一个广播范围内的所有接收者。课堂强调，广播通常限制在局域网或子网范围内，不能把它想象为向整个 Internet 的所有主机发送。否则每个人都发送一次"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "41:13",
+      "file": "blocks/b108.json",
+      "annotation_count": 2,
+      "preview": "组播则是发送给某个组的成员。成员可以加入或退出组，相关组管理协议负责维护成员关系。IPv4 的 D 类地址用于标识组播组，IGMP 用于主机与相邻路由器之间的组"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "41:13",
+      "file": "blocks/b109.json",
+      "annotation_count": 1,
+      "preview": "单播、广播和组播的差别，核心在于接收者集合：一个、范围内全部，或某个特定组。"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "41:13",
+      "file": "blocks/b110.json",
+      "annotation_count": 0,
+      "preview": "特殊地址与私有地址"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "48:59",
+      "file": "blocks/b111.json",
+      "annotation_count": 1,
+      "preview": "并非所有 IPv4 地址都能分配给普通接口。某些取值具有约定用途："
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "48:59",
+      "file": "blocks/b112.json",
+      "annotation_count": 0,
+      "preview": "地址或形式 | 含义"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "48:59",
+      "file": "blocks/b113.json",
+      "annotation_count": 2,
+      "preview": "环回地址用于本机通信与测试。向 `127.0.0.1` 发送分组，并不是访问外部设备，而是访问本机协议栈。例如，本机在 80 端口运行 Web 服务时，可以用 "
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "48:59",
+      "file": "blocks/b114.json",
+      "annotation_count": 2,
+      "preview": "IPv4 还保留了三块常用的私有地址空间："
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "48:59",
+      "file": "blocks/b115.json",
+      "annotation_count": 0,
+      "preview": "私有地址块 | 地址范围"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "48:59",
+      "file": "blocks/b116.json",
+      "annotation_count": 0,
+      "preview": "私有地址不作为全球唯一的公网地址分配。不同家庭、学校或公司可以重复使用同一块私有地址，因为它们只在各自管理的内部网络中有意义。"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "48:59",
+      "file": "blocks/b117.json",
+      "annotation_count": 0,
+      "preview": "假设一个机构尚未获得公网地址，但希望先运行内部网络、部署服务和测试设备，就可以使用这些私有地址。家庭路由器后的 `192.168.x.x` 地址也是同样的用途。"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "48:59",
+      "file": "blocks/b118.json",
+      "annotation_count": 1,
+      "preview": "应注意，私有地址可以在私有网络内部被路由，但不能依靠公共 Internet 的路由系统实现全球可达。不能把这一点理解成“任何路由器都绝不会转发私有地址”。"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "48:59",
+      "file": "blocks/b119.json",
+      "annotation_count": 0,
+      "preview": "4. CIDR、逐跳转发与路由聚合"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b120.json",
+      "annotation_count": 1,
+      "preview": "分类地址的问题可以概括为：B 类太大，C 类太小，网络号与主机号只能在少数固定位置分界，不能灵活适应机构规模。"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b121.json",
+      "annotation_count": 1,
+      "preview": "CIDR（Classless Inter-Domain Routing，无类别域间路由）取消了必须按 A、B、C 类边界划分的限制。网络前缀可以有不同长度，地址"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b122.json",
+      "annotation_count": 0,
+      "preview": "例如，一个机构需要为约 1000 台设备编址，保留 10 位主机号便有："
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b123.json",
+      "annotation_count": 0,
+      "preview": "\\[ 2^{10}=1024 \\]"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b124.json",
+      "annotation_count": 1,
+      "preview": "个地址。普通子网中扣除网络地址和广播地址，通常可提供 1022 个主机地址。因此可以分配一个 `/22` 地址块：前 22 位是网络前缀，后 10 位用于主机部"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b125.json",
+      "annotation_count": 1,
+      "preview": "CIDR 的灵活性也带来一个问题：既然不能只看地址最高几位就判断网络号长度，路由器如何知道应该比较多少位？"
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b126.json",
+      "annotation_count": 1,
+      "preview": "答案是：地址必须与前缀长度或子网掩码配合解释。"
+    },
+    {
+      "id": "b127",
+      "order": 127,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b127.json",
+      "annotation_count": 0,
+      "preview": "子网掩码与按位与运算"
+    },
+    {
+      "id": "b128",
+      "order": 128,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b128.json",
+      "annotation_count": 0,
+      "preview": "子网掩码同样是 32 位："
+    },
+    {
+      "id": "b129",
+      "order": 129,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b129.json",
+      "annotation_count": 0,
+      "preview": "对应网络前缀的位置为 1；"
+    },
+    {
+      "id": "b130",
+      "order": 130,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b130.json",
+      "annotation_count": 0,
+      "preview": "例如 `/23` 表示高 23 位为网络前缀，后 9 位为主机部分："
+    },
+    {
+      "id": "b131",
+      "order": 131,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b131.json",
+      "annotation_count": 0,
+      "preview": "11111111.11111111.11111110.00000000"
+    },
+    {
+      "id": "b132",
+      "order": 132,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b132.json",
+      "annotation_count": 0,
+      "preview": "写成点分十进制为："
+    },
+    {
+      "id": "b133",
+      "order": 133,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b133.json",
+      "annotation_count": 0,
+      "preview": "255.255.254.0"
+    },
+    {
+      "id": "b134",
+      "order": 134,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b134.json",
+      "annotation_count": 0,
+      "preview": "常见对应关系如下："
+    },
+    {
+      "id": "b135",
+      "order": 135,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b135.json",
+      "annotation_count": 0,
+      "preview": "前缀长度 | 子网掩码 | 地址总数"
+    },
+    {
+      "id": "b136",
+      "order": 136,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b136.json",
+      "annotation_count": 2,
+      "preview": "将 IP 地址与掩码进行按位与，就能保留网络前缀，并把主机部分清零："
+    },
+    {
+      "id": "b137",
+      "order": 137,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b137.json",
+      "annotation_count": 1,
+      "preview": "\\[ \\text{网络地址}=\\text{IP 地址}\\ \\&\\ \\text{子网掩码} \\]"
+    },
+    {
+      "id": "b138",
+      "order": 138,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b138.json",
+      "annotation_count": 0,
+      "preview": "例如："
+    },
+    {
+      "id": "b139",
+      "order": 139,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b139.json",
+      "annotation_count": 0,
+      "preview": "目的地址：202.38.64.1\n子网掩码：255.255.255.0\n按位与：  202.38.64.0"
+    },
+    {
+      "id": "b140",
+      "order": 140,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b140.json",
+      "annotation_count": 1,
+      "preview": "从地址范围的角度看，这一操作是在判断：目的地址是否落在某个前缀所表示的范围之内。"
+    },
+    {
+      "id": "b141",
+      "order": 141,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b141.json",
+      "annotation_count": 0,
+      "preview": "为什么以网络前缀为单位路由"
+    },
+    {
+      "id": "b142",
+      "order": 142,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b142.json",
+      "annotation_count": 1,
+      "preview": "(约 43:52、56:54)"
+    },
+    {
+      "id": "b143",
+      "order": 143,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b143.json",
+      "annotation_count": 0,
+      "preview": "互联网通常不为每一个普通主机地址单独传播一条全球路由。如果让几十亿个地址分别宣布“我在这里，应通过这条路到达我”，路由信息传输、存储和计算的代价都会非常高。"
+    },
+    {
+      "id": "b144",
+      "order": 144,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b144.json",
+      "annotation_count": 1,
+      "preview": "同一个网络中的接口具有共同前缀。从外部看，发往这些接口的分组可以先沿相同方向到达该网络。因此，一个网络可以用一条前缀路由代表一批地址。"
+    },
+    {
+      "id": "b145",
+      "order": 145,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b145.json",
+      "annotation_count": 1,
+      "preview": "讲师反复强调：Internet 路由的基本组织单位是网络前缀，而不是为所有主机逐个维护全球路由。 更进一步，多个相邻地址块还可能继续聚合，从而减少外部路由表的规"
+    },
+    {
+      "id": "b146",
+      "order": 146,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b146.json",
+      "annotation_count": 2,
+      "preview": "这不意味着路由系统绝不能有单主机路由，而是说明可扩展性的关键在于前缀化、层次化表示。"
+    },
+    {
+      "id": "b147",
+      "order": 147,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "55:50",
+      "file": "blocks/b147.json",
+      "annotation_count": 0,
+      "preview": "转发表中的下一跳与输出接口"
+    },
+    {
+      "id": "b148",
+      "order": 148,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b148.json",
+      "annotation_count": 0,
+      "preview": "课堂采用的转发表模型包含四类信息："
+    },
+    {
+      "id": "b149",
+      "order": 149,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b149.json",
+      "annotation_count": 0,
+      "preview": "项目 | 作用"
+    },
+    {
+      "id": "b150",
+      "order": 150,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b150.json",
+      "annotation_count": 0,
+      "preview": "路由器从数据报中取出目的地址，将其与候选表项的掩码进行按位与，再与该表项的网络地址比较。如果一致，说明目的地址属于该表项覆盖的范围。"
+    },
+    {
+      "id": "b151",
+      "order": 151,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b151.json",
+      "annotation_count": 1,
+      "preview": "“输出接口”和“下一跳”不是一回事。输出接口说明从哪个网卡出去；若该接口连接的是一个多点接入网络，网络上可能有多个路由器，还需要知道具体交给谁。"
+    },
+    {
+      "id": "b152",
+      "order": 152,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b152.json",
+      "annotation_count": 2,
+      "preview": "在以太网中，路由器可以通过 ARP 根据下一跳 IP 地址获得下一跳 MAC 地址，然后构造链路层帧："
+    },
+    {
+      "id": "b153",
+      "order": 153,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b153.json",
+      "annotation_count": 1,
+      "preview": "帧的源 MAC 地址是本机输出接口的 MAC 地址；"
+    },
+    {
+      "id": "b154",
+      "order": 154,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b154.json",
+      "annotation_count": 1,
+      "preview": "下一跳收到帧后，取出 IP 数据报，再次进行查表与转发。如此逐跳前进，最终到达目的主机所在网络，再由最后一跳路由器直接交付给目标接口。"
+    },
+    {
+      "id": "b155",
+      "order": 155,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b155.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[接收链路层帧] --> B[取出 IP 数据报]\n    B --> C[检查首部并处理 TTL]\n    C --> D[按目的"
+    },
+    {
+      "id": "b156",
+      "order": 156,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b156.json",
+      "annotation_count": 1,
+      "preview": "这里改变的是每一跳的链路层封装；在没有 NAT 等特殊处理时，IP 数据报的源地址和目的地址并不会每过一跳就被替换。"
+    },
+    {
+      "id": "b157",
+      "order": 157,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b157.json",
+      "annotation_count": 2,
+      "preview": "如果没有更具体的匹配，可以使用默认路由。默认路由通常写为 `0.0.0.0/0`，可以匹配任意 IPv4 目的地址。对普通主机而言，其下一跳通常就是默认网关。"
+    },
+    {
+      "id": "b158",
+      "order": 158,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b158.json",
+      "annotation_count": 1,
+      "preview": "但默认路由并非必然存在；既没有具体匹配，也没有默认路由时，路由器不能继续正常转发该数据报。"
+    },
+    {
+      "id": "b159",
+      "order": 159,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b159.json",
+      "annotation_count": 0,
+      "preview": "从一个大地址块划分多个小地址块"
+    },
+    {
+      "id": "b160",
+      "order": 160,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b160.json",
+      "annotation_count": 1,
+      "preview": "(约 1:12:09)"
+    },
+    {
+      "id": "b161",
+      "order": 161,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b161.json",
+      "annotation_count": 0,
+      "preview": "一个机构可以先获得较大的地址块，再分给下属校区、部门或子公司。"
+    },
+    {
+      "id": "b162",
+      "order": 162,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b162.json",
+      "annotation_count": 1,
+      "preview": "例如，机构获得一个 `/20` 地址块，后面剩下 12 位。若从这 12 位中取出高 3 位作为下属网络编号，就可以分成："
+    },
+    {
+      "id": "b163",
+      "order": 163,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b163.json",
+      "annotation_count": 0,
+      "preview": "\\[ 2^3=8 \\]"
+    },
+    {
+      "id": "b164",
+      "order": 164,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b164.json",
+      "annotation_count": 1,
+      "preview": "个 `/23` 地址块。每个块剩余 9 位，用于更低层次的地址分配。"
+    },
+    {
+      "id": "b165",
+      "order": 165,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b165.json",
+      "annotation_count": 0,
+      "preview": "原地址块：\n|       20 位前缀       |           12 位           |\n\n划分以后：\n|       20 位前缀   "
+    },
+    {
+      "id": "b166",
+      "order": 166,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b166.json",
+      "annotation_count": 0,
+      "preview": "获得 `/23` 的下属机构还可以继续划分，形成子网的子网。讲师用“从一块大饼中切出小饼”解释这种层次分配：上级分一块，下级再按内部需要细分。"
+    },
+    {
+      "id": "b167",
+      "order": 167,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b167.json",
+      "annotation_count": 1,
+      "preview": "地址资源在现实中也采用层次管理。ICANN/IANA 体系负责全球协调，区域互联网注册机构、运营商及其他分配机构再逐级分配；普通机构往往从运营商或上级组织获得地"
+    },
+    {
+      "id": "b168",
+      "order": 168,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b168.json",
+      "annotation_count": 0,
+      "preview": "八条路由如何聚合为一条"
+    },
+    {
+      "id": "b169",
+      "order": 169,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b169.json",
+      "annotation_count": 1,
+      "preview": "(约 1:16:21)"
+    },
+    {
+      "id": "b170",
+      "order": 170,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b170.json",
+      "annotation_count": 0,
+      "preview": "假设一个机构持有 `200.23.16.0/20`，再划分为八个 `/23` 地址块："
+    },
+    {
+      "id": "b171",
+      "order": 171,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b171.json",
+      "annotation_count": 0,
+      "preview": "下属网络 | 地址块"
+    },
+    {
+      "id": "b172",
+      "order": 172,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b172.json",
+      "annotation_count": 0,
+      "preview": "各下属网络向机构路由器通告自己的可达信息。课堂将其含义表述为："
+    },
+    {
+      "id": "b173",
+      "order": 173,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b173.json",
+      "annotation_count": 0,
+      "preview": "凡是目的地址属于这个前缀的分组，都发给我；我作为到达这个前缀的下一跳，负责继续转发。"
+    },
+    {
+      "id": "b174",
+      "order": 174,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b174.json",
+      "annotation_count": 0,
+      "preview": "机构内部需要保留这八条较细的路由，但向外部通告时，可以将它们合并为："
+    },
+    {
+      "id": "b175",
+      "order": 175,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b175.json",
+      "annotation_count": 0,
+      "preview": "200.23.16.0/20 → 本机构的边界路由器"
+    },
+    {
+      "id": "b176",
+      "order": 176,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b176.json",
+      "annotation_count": 1,
+      "preview": "因为这八个连续地址块恰好覆盖同一个 `/20`，外部不必了解机构内部的八个划分。这就是路由聚合。"
+    },
+    {
+      "id": "b177",
+      "order": 177,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b177.json",
+      "annotation_count": 0,
+      "preview": "例如，外部收到目的地址为 `200.23.18.7` 的分组："
+    },
+    {
+      "id": "b178",
+      "order": 178,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b178.json",
+      "annotation_count": 0,
+      "preview": "外部路由器匹配 `200.23.16.0/20`，将其送往机构边界；"
+    },
+    {
+      "id": "b179",
+      "order": 179,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b179.json",
+      "annotation_count": 0,
+      "preview": "聚合只隐藏内部细节，并不取消内部细分路由。"
+    },
+    {
+      "id": "b180",
+      "order": 180,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b180.json",
+      "annotation_count": 0,
+      "preview": "有例外路由时，选择最长前缀匹配"
+    },
+    {
+      "id": "b181",
+      "order": 181,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b181.json",
+      "annotation_count": 1,
+      "preview": "(约 1:24:57)"
+    },
+    {
+      "id": "b182",
+      "order": 182,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b182.json",
+      "annotation_count": 0,
+      "preview": "假设其中的 `200.23.18.0/23` 改由另一家 ISP 接入。原机构仍然可能通告较大的 `200.23.16.0/20`，新 ISP 则通告更具体的 "
+    },
+    {
+      "id": "b183",
+      "order": 183,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b183.json",
+      "annotation_count": 0,
+      "preview": "此时，一台外部路由器可能同时具有："
+    },
+    {
+      "id": "b184",
+      "order": 184,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b184.json",
+      "annotation_count": 0,
+      "preview": "目的前缀 | 下一跳"
+    },
+    {
+      "id": "b185",
+      "order": 185,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b185.json",
+      "annotation_count": 0,
+      "preview": "目的地址 `200.23.18.7` 同时匹配两项："
+    },
+    {
+      "id": "b186",
+      "order": 186,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b186.json",
+      "annotation_count": 0,
+      "preview": "它属于 `/20` 覆盖的范围；"
+    },
+    {
+      "id": "b187",
+      "order": 187,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b187.json",
+      "annotation_count": 1,
+      "preview": "应采用最长前缀匹配（Longest Prefix Match），选择 `/23`，因为更长前缀代表更小、更精确的目的地址集合。"
+    },
+    {
+      "id": "b188",
+      "order": 188,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b188.json",
+      "annotation_count": 1,
+      "preview": "这也说明，不能把查表理解为“遇到任意一个匹配项就立即转发”。逻辑上需要在所有可用匹配中选择前缀最长的表项。"
+    },
+    {
+      "id": "b189",
+      "order": 189,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b189.json",
+      "annotation_count": 1,
+      "preview": "讲师将这种情况称为允许一定“空洞”的聚合：对外保留一个较大的汇总前缀，再由更具体的路由处理例外。实际部署必须确保有权通告该汇总，并正确处理未被具体路由覆盖的流量"
+    },
+    {
+      "id": "b190",
+      "order": 190,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b190.json",
+      "annotation_count": 0,
+      "preview": "聚合的收益在于减少："
+    },
+    {
+      "id": "b191",
+      "order": 191,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b191.json",
+      "annotation_count": 0,
+      "preview": "路由通告的信息量；"
+    },
+    {
+      "id": "b192",
+      "order": 192,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "58:25",
+      "file": "blocks/b192.json",
+      "annotation_count": 1,
+      "preview": "而最长前缀匹配使汇总路由与更具体的例外路由能够同时存在。"
+    },
+    {
+      "id": "b193",
+      "order": 193,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b193.json",
+      "annotation_count": 0,
+      "preview": "5. 主机配置、DHCP 与 NAT"
+    },
+    {
+      "id": "b194",
+      "order": 194,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b194.json",
+      "annotation_count": 1,
+      "preview": "(约 1:03:33)"
+    },
+    {
+      "id": "b195",
+      "order": 195,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b195.json",
+      "annotation_count": 0,
+      "preview": "理解地址与前缀后，还要回答一个实际问题：设备如何获得上网所需的配置？"
+    },
+    {
+      "id": "b196",
+      "order": 196,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b196.json",
+      "annotation_count": 0,
+      "preview": "常见方式有两种："
+    },
+    {
+      "id": "b197",
+      "order": 197,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b197.json",
+      "annotation_count": 2,
+      "preview": "静态配置：由网络管理员分配，用户或管理工具写入设备；"
+    },
+    {
+      "id": "b198",
+      "order": 198,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b198.json",
+      "annotation_count": 0,
+      "preview": "课堂反复强调四项基本信息："
+    },
+    {
+      "id": "b199",
+      "order": 199,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b199.json",
+      "annotation_count": 0,
+      "preview": "配置信息 | 用途"
+    },
+    {
+      "id": "b200",
+      "order": 200,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b200.json",
+      "annotation_count": 2,
+      "preview": "手工配置并不复杂到无法完成，但不适合要求每个普通用户都理解这些概念。讲师以不熟悉计算机的老年用户为例：如果接入网络前还必须填写掩码、网关和 DNS，使用门槛就会"
+    },
+    {
+      "id": "b201",
+      "order": 201,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b201.json",
+      "annotation_count": 1,
+      "preview": "DHCP（Dynamic Host Configuration Protocol，动态主机配置协议）的目标就是让设备接入后自动取得这些信息，实现“即插即用”。"
+    },
+    {
+      "id": "b202",
+      "order": 202,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b202.json",
+      "annotation_count": 0,
+      "preview": "DHCP 的租约与四步交互"
+    },
+    {
+      "id": "b203",
+      "order": 203,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b203.json",
+      "annotation_count": 1,
+      "preview": "(约 1:05:55)"
+    },
+    {
+      "id": "b204",
+      "order": 204,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b204.json",
+      "annotation_count": 2,
+      "preview": "DHCP 地址通常是按租约分配，而不是永久属于某台设备。客户端在租期内使用地址，必要时续租；地址不再被使用后，可以重新分配。"
+    },
+    {
+      "id": "b205",
+      "order": 205,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b205.json",
+      "annotation_count": 0,
+      "preview": "这还有提高地址利用率的好处。假设机构有 400 名用户，但同时在线通常不超过 200 人，动态地址池就不必为每个人永久保留一个地址。当然，地址池仍须足以支持实际"
+    },
+    {
+      "id": "b206",
+      "order": 206,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b206.json",
+      "annotation_count": 3,
+      "preview": "DHCP 运行在 UDP 之上。客户端刚启动时，既不知道自己的有效 IP 地址，也不知道 DHCP 服务器在哪里，因此首先广播寻找服务器。"
+    },
+    {
+      "id": "b207",
+      "order": 207,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b207.json",
+      "annotation_count": 0,
+      "preview": "典型初始配置采用四步交互："
+    },
+    {
+      "id": "b208",
+      "order": 208,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b208.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant C as DHCP 客户端\n    participant S as DHCP 服务器\n    "
+    },
+    {
+      "id": "b209",
+      "order": 209,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b209.json",
+      "annotation_count": 0,
+      "preview": "初始发现报文常使用："
+    },
+    {
+      "id": "b210",
+      "order": 210,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b210.json",
+      "annotation_count": 0,
+      "preview": "源 IP 地址：`0.0.0.0`；"
+    },
+    {
+      "id": "b211",
+      "order": 211,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b211.json",
+      "annotation_count": 0,
+      "preview": "前者表示客户端尚未配置有效源地址，后者使本地网络中的 DHCP 服务器能够收到发现请求。DHCP 报文还带有事务标识，用于将请求和响应对应起来。"
+    },
+    {
+      "id": "b212",
+      "order": 212,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b212.json",
+      "annotation_count": 1,
+      "preview": "为什么不是服务器提出地址后，客户端立即使用，而要继续 Request 和 ACK？"
+    },
+    {
+      "id": "b213",
+      "order": 213,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b213.json",
+      "annotation_count": 1,
+      "preview": "因为同一网络中可能存在多个 DHCP 服务器，客户端可能收到多个 Offer。客户端需要明确选择一个方案，服务器再确认相应租约。例如，服务器提出租期为 3600"
+    },
+    {
+      "id": "b214",
+      "order": 214,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b214.json",
+      "annotation_count": 0,
+      "preview": "编者说明：课堂将后续交互简化为单播。实际初始配置中的 DHCP Request 通常采用广播，以便其他服务器知道客户端的选择；Offer 和 ACK 是否广播，"
+    },
+    {
+      "id": "b215",
+      "order": 215,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b215.json",
+      "annotation_count": 0,
+      "preview": "一个公网地址，如何供多台私有主机使用"
+    },
+    {
+      "id": "b216",
+      "order": 216,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b216.json",
+      "annotation_count": 1,
+      "preview": "(约 1:29:41)"
+    },
+    {
+      "id": "b217",
+      "order": 217,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b217.json",
+      "annotation_count": 3,
+      "preview": "假设一个机构只有一个公网 IPv4 地址，内部却有数百台设备需要访问 Internet。内部设备可以使用私有地址，但外部 Internet 无法直接依靠公共路由"
+    },
+    {
+      "id": "b218",
+      "order": 218,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b218.json",
+      "annotation_count": 1,
+      "preview": "NAT（Network Address Translation，网络地址转换）在边界处修改地址，使内部主机可以共享有限的公网地址。"
+    },
+    {
+      "id": "b219",
+      "order": 219,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b219.json",
+      "annotation_count": 1,
+      "preview": "课堂重点介绍的是同时转换地址和端口的形式，也常称为 NAPT/PAT。其基本思路是："
+    },
+    {
+      "id": "b220",
+      "order": 220,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b220.json",
+      "annotation_count": 2,
+      "preview": "出站时，把私有源 IP 地址和源端口转换为公网 IP 地址与一个映射端口；"
+    },
+    {
+      "id": "b221",
+      "order": 221,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b221.json",
+      "annotation_count": 0,
+      "preview": "例如，内部主机发出："
+    },
+    {
+      "id": "b222",
+      "order": 222,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b222.json",
+      "annotation_count": 0,
+      "preview": "源端点：10.0.0.1:3345\n目的端点：128.119.40.186:80"
+    },
+    {
+      "id": "b223",
+      "order": 223,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b223.json",
+      "annotation_count": 0,
+      "preview": "NAT 路由器使用公网地址 `138.76.29.7`，选择公网端口 `5001`，将其改写为："
+    },
+    {
+      "id": "b224",
+      "order": 224,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b224.json",
+      "annotation_count": 0,
+      "preview": "源端点：138.76.29.7:5001\n目的端点：128.119.40.186:80"
+    },
+    {
+      "id": "b225",
+      "order": 225,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b225.json",
+      "annotation_count": 0,
+      "preview": "并记录转换表："
+    },
+    {
+      "id": "b226",
+      "order": 226,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b226.json",
+      "annotation_count": 0,
+      "preview": "内部端点 | 公网映射端点"
+    },
+    {
+      "id": "b227",
+      "order": 227,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b227.json",
+      "annotation_count": 0,
+      "preview": "响应发往 `138.76.29.7:5001` 时，NAT 再将目的端点还原为 `10.0.0.1:3345`。"
+    },
+    {
+      "id": "b228",
+      "order": 228,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b228.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant H as 内部主机<br/>10.0.0.1:3345\n    participant N as"
+    },
+    {
+      "id": "b229",
+      "order": 229,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b229.json",
+      "annotation_count": 1,
+      "preview": "关键不只是“把私有 IP 换成公网 IP”。如果很多内部主机共用同一个公网地址，还必须区分返回流量应该交给哪个内部端点，端口映射正是课堂模型中的区分手段。"
+    },
+    {
+      "id": "b230",
+      "order": 230,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b230.json",
+      "annotation_count": 3,
+      "preview": "实际转换状态还需要区分 TCP、UDP 等协议，具体设备的映射与过滤行为也可能不同。修改 IP 地址和传输层端口后，相关检验和同样需要更新。"
+    },
+    {
+      "id": "b231",
+      "order": 231,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b231.json",
+      "annotation_count": 0,
+      "preview": "NAT 的收益与代价"
+    },
+    {
+      "id": "b232",
+      "order": 232,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b232.json",
+      "annotation_count": 1,
+      "preview": "(约 1:31:24)"
+    },
+    {
+      "id": "b233",
+      "order": 233,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b233.json",
+      "annotation_count": 0,
+      "preview": "NAT 的现实收益包括："
+    },
+    {
+      "id": "b234",
+      "order": 234,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b234.json",
+      "annotation_count": 2,
+      "preview": "多台设备共享少量公网地址，缓解 IPv4 地址不足；"
+    },
+    {
+      "id": "b235",
+      "order": 235,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b235.json",
+      "annotation_count": 1,
+      "preview": "但“外部看不到内部地址”并不意味着 NAT 本身就等同于完整的安全机制。"
+    },
+    {
+      "id": "b236",
+      "order": 236,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b236.json",
+      "annotation_count": 0,
+      "preview": "讲师还从网络体系结构角度指出 NAT 的两项代价。"
+    },
+    {
+      "id": "b237",
+      "order": 237,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b237.json",
+      "annotation_count": 0,
+      "preview": "第一，传统路由器是网络层设备，NAT 却需要读取并修改传输层端口。讲师以“团长拆了师长的信，还改了内容”作类比，强调它越过了原本清晰的分层边界。"
+    },
+    {
+      "id": "b238",
+      "order": 238,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b238.json",
+      "annotation_count": 0,
+      "preview": "第二，NAT 在网络内部维护会话相关状态，并对往返分组进行改写。这偏离了“网络内部尽量简单，把复杂性放在端系统”的端到端设计思想。"
+    },
+    {
+      "id": "b239",
+      "order": 239,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b239.json",
+      "annotation_count": 2,
+      "preview": "课堂提到端口字段有 16 位，因而具有约六万多个取值。但不能据此简单断言一个 NAT 必然只能支持固定数量的会话；实际容量还取决于协议区分、映射规则、目的端点及"
+    },
+    {
+      "id": "b240",
+      "order": 240,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b240.json",
+      "annotation_count": 0,
+      "preview": "外部为什么难以主动连接内部主机"
+    },
+    {
+      "id": "b241",
+      "order": 241,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b241.json",
+      "annotation_count": 1,
+      "preview": "(约 1:36:00)"
+    },
+    {
+      "id": "b242",
+      "order": 242,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b242.json",
+      "annotation_count": 0,
+      "preview": "内部主机主动访问外部时，NAT 可以在出站过程中建立映射。但若外部设备主动访问内部 Web 服务器，问题就出现了："
+    },
+    {
+      "id": "b243",
+      "order": 243,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b243.json",
+      "annotation_count": 0,
+      "preview": "公网地址后面有很多私有主机，NAT 应该把新到来的请求交给哪一台主机、哪个端口？"
+    },
+    {
+      "id": "b244",
+      "order": 244,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b244.json",
+      "annotation_count": 2,
+      "preview": "如果没有已有映射或显式配置，NAT 不能仅凭这个公网目的地址判断内部目标。这就是课堂讨论的 NAT 穿越问题。"
+    },
+    {
+      "id": "b245",
+      "order": 245,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b245.json",
+      "annotation_count": 0,
+      "preview": "本讲给出三类处理方式。"
+    },
+    {
+      "id": "b246",
+      "order": 246,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b246.json",
+      "annotation_count": 1,
+      "preview": "静态端口映射。 管理员预先配置："
+    },
+    {
+      "id": "b247",
+      "order": 247,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b247.json",
+      "annotation_count": 0,
+      "preview": "138.76.29.7:80 → 10.0.0.1:80"
+    },
+    {
+      "id": "b248",
+      "order": 248,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b248.json",
+      "annotation_count": 0,
+      "preview": "外部访问公网 80 端口时，NAT 就将请求转交给指定内部服务器。"
+    },
+    {
+      "id": "b249",
+      "order": 249,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b249.json",
+      "annotation_count": 1,
+      "preview": "UPnP IGD 动态映射。 内部应用通过支持的网关协议查询公网地址及映射状态，并请求增加或删除端口映射。服务启动前申请所需映射，不再使用时再撤销。这样不必每次"
+    },
+    {
+      "id": "b250",
+      "order": 250,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b250.json",
+      "annotation_count": 1,
+      "preview": "借助中继。 内部设备先主动连接一个外部可达的中继服务器，其他设备也连接该服务器，再由服务器转发通信。"
+    },
+    {
+      "id": "b251",
+      "order": 251,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b251.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[NAT 后的内部设备] -->|主动建立连接| R[公网中继服务器]\n    B[外部设备] -->|建立连接| R\n    R "
+    },
+    {
+      "id": "b252",
+      "order": 252,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "58:25",
+      "file": "blocks/b252.json",
+      "annotation_count": 1,
+      "preview": "讲师将其解释为：别人不能直接找到我，但我可以先找到中继；以后别人要找我，就让中继沿着已经建立的联系把消息送进来。其代价是通信需要经过中继，增加服务器资源消耗及可"
+    },
+    {
+      "id": "b253",
+      "order": 253,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b253.json",
+      "annotation_count": 0,
+      "preview": "6. IPv6：简化转发与从 IPv4 平滑过渡"
+    },
+    {
+      "id": "b254",
+      "order": 254,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b254.json",
+      "annotation_count": 1,
+      "preview": "(约 1:42:09)"
+    },
+    {
+      "id": "b255",
+      "order": 255,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b255.json",
+      "annotation_count": 3,
+      "preview": "IPv6 最直接的动机是 IPv4 地址空间不足。IPv4 只有 32 位地址，而 Internet 的发展远超早期设计时的预期。"
+    },
+    {
+      "id": "b256",
+      "order": 256,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b256.json",
+      "annotation_count": 0,
+      "preview": "讲师提醒，早期网络起源于实验与研究项目，设计者并没有预见到它会成为连接人类社会的基础设施。事后再问“为什么当初不把地址多设几位”，容易忽视当时的背景。"
+    },
+    {
+      "id": "b257",
+      "order": 257,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b257.json",
+      "annotation_count": 1,
+      "preview": "除了地址不足，IPv4 还有一些增加路由器处理负担的机制："
+    },
+    {
+      "id": "b258",
+      "order": 258,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b258.json",
+      "annotation_count": 0,
+      "preview": "TTL 每跳变化，首部检验和也要更新；"
+    },
+    {
+      "id": "b259",
+      "order": 259,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b259.json",
+      "annotation_count": 0,
+      "preview": "IPv6 的主要改变是："
+    },
+    {
+      "id": "b260",
+      "order": 260,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b260.json",
+      "annotation_count": 0,
+      "preview": "项目 | IPv4 | IPv6"
+    },
+    {
+      "id": "b261",
+      "order": 261,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b261.json",
+      "annotation_count": 0,
+      "preview": "128 位地址空间为："
+    },
+    {
+      "id": "b262",
+      "order": 262,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b262.json",
+      "annotation_count": 0,
+      "preview": "\\[ 2^{128} \\]"
+    },
+    {
+      "id": "b263",
+      "order": 263,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b263.json",
+      "annotation_count": 2,
+      "preview": "这是远大于 IPv4 的规模。讲师用“足以为地球表面极小区域分配大量地址”的数量级类比，说明其容量非常充裕。但地址空间大，并不意味着实际分配可以完全不考虑层次结"
+    },
+    {
+      "id": "b264",
+      "order": 264,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b264.json",
+      "annotation_count": 0,
+      "preview": "IPv6 基本首部"
+    },
+    {
+      "id": "b265",
+      "order": 265,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b265.json",
+      "annotation_count": 1,
+      "preview": "(约 1:46:20)"
+    },
+    {
+      "id": "b266",
+      "order": 266,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b266.json",
+      "annotation_count": 2,
+      "preview": "IPv6 基本首部固定为 40 字节："
+    },
+    {
+      "id": "b267",
+      "order": 267,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b267.json",
+      "annotation_count": 0,
+      "preview": "字段 | 长度 | 作用"
+    },
+    {
+      "id": "b268",
+      "order": 268,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b268.json",
+      "annotation_count": 2,
+      "preview": "Hop Limit直接按跳数命名，比 TTL 更贴近实际处理方式：每经过一台路由器递减，耗尽时不能继续转发。"
+    },
+    {
+      "id": "b269",
+      "order": 269,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b269.json",
+      "annotation_count": 3,
+      "preview": "Traffic Class和Flow Label为网络识别、分类和处理流量提供信息。讲师再次强调，字段只是“抓手”，不是服务质量承诺本身。若所有发送方都能无约束"
+    },
+    {
+      "id": "b270",
+      "order": 270,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b270.json",
+      "annotation_count": 1,
+      "preview": "流标签可用于标识属于同一流的一组分组，使网络有机会对其进行一致处理；但不能理解为只要标签相同，就自动获得带宽或时延保障。"
+    },
+    {
+      "id": "b271",
+      "order": 271,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b271.json",
+      "annotation_count": 0,
+      "preview": "Next Header 与扩展首部链"
+    },
+    {
+      "id": "b272",
+      "order": 272,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b272.json",
+      "annotation_count": 1,
+      "preview": "(约 1:47:41)"
+    },
+    {
+      "id": "b273",
+      "order": 273,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b273.json",
+      "annotation_count": 2,
+      "preview": "IPv4 的协议字段告诉接收端“数据部分交给谁”。IPv6 的 Next Header进一步统一了两种情况："
+    },
+    {
+      "id": "b274",
+      "order": 274,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b274.json",
+      "annotation_count": 2,
+      "preview": "后面直接是 TCP、UDP 等上层协议数据；"
+    },
+    {
+      "id": "b275",
+      "order": 275,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b275.json",
+      "annotation_count": 0,
+      "preview": "如果后面是扩展首部，该扩展首部通常还会用自己的 Next Header 字段继续指向后面的内容，最终到达上层协议。"
+    },
+    {
+      "id": "b276",
+      "order": 276,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b276.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[IPv6 基本首部<br/>Next Header 指向扩展首部] --> B[扩展首部 1<br/>Next Header 指向"
+    },
+    {
+      "id": "b277",
+      "order": 277,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b277.json",
+      "annotation_count": 0,
+      "preview": "这使可选功能不必全部塞进可变长的基本首部中，基本首部保持固定格式。"
+    },
+    {
+      "id": "b278",
+      "order": 278,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b278.json",
+      "annotation_count": 1,
+      "preview": "讲师借用 TLV（Type、Length、Value）的思路解释这种“能够说明自身结构”的设计：类型说明如何解释内容，长度说明边界，值承载具体信息。不过，扩展首"
+    },
+    {
+      "id": "b279",
+      "order": 279,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b279.json",
+      "annotation_count": 1,
+      "preview": "IPv6 去掉了网络层首部检验和，避免路由器因为修改 Hop Limit 而逐跳更新该检验和。差错检测由链路层和传输层等机制配合承担。"
+    },
+    {
+      "id": "b280",
+      "order": 280,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b280.json",
+      "annotation_count": 0,
+      "preview": "路由器不分片，过大的分组怎么办"
+    },
+    {
+      "id": "b281",
+      "order": 281,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b281.json",
+      "annotation_count": 1,
+      "preview": "(约 1:45:21、1:50:06)"
+    },
+    {
+      "id": "b282",
+      "order": 282,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b282.json",
+      "annotation_count": 2,
+      "preview": "IPv6 不允许中间路由器像 IPv4 那样对过大的数据报进行分片。假设分组长度超过出口链路 MTU，路由器的处理是："
+    },
+    {
+      "id": "b283",
+      "order": 283,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b283.json",
+      "annotation_count": 1,
+      "preview": "丢弃无法转发的分组；"
+    },
+    {
+      "id": "b284",
+      "order": 284,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b284.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 源主机\n    participant R as 路由器\n    participan"
+    },
+    {
+      "id": "b285",
+      "order": 285,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b285.json",
+      "annotation_count": 1,
+      "preview": "这将处理负担从中间路由器移向源端。严格地说，IPv6 并非完全没有分片机制；必要的分片由源主机通过分片扩展首部完成，重组仍在目的端进行。"
+    },
+    {
+      "id": "b286",
+      "order": 286,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b286.json",
+      "annotation_count": 3,
+      "preview": "ICMPv6 除了差错报告，还承担更多控制功能。例如，IPv6 的组播成员管理使用基于 ICMPv6 的 MLD，而不是继续沿用 IPv4 中独立的 IGMP "
+    },
+    {
+      "id": "b287",
+      "order": 287,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b287.json",
+      "annotation_count": 0,
+      "preview": "为什么不能约定一天全部切换"
+    },
+    {
+      "id": "b288",
+      "order": 288,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b288.json",
+      "annotation_count": 1,
+      "preview": "(约 1:51:08)"
+    },
+    {
+      "id": "b289",
+      "order": 289,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b289.json",
+      "annotation_count": 2,
+      "preview": "从 IPv4 迁移到 IPv6，不能简单地采用“今天全网停机，明天全部升级”的方式。"
+    },
+    {
+      "id": "b290",
+      "order": 290,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b290.json",
+      "annotation_count": 4,
+      "preview": "讲师提到 Internet 历史上的 Flag Day（标记日）：1983 年，早期网络按约定从 NCP 迁移到 TCP/IP。当时规模较小，集中协调尚有可能。"
+    },
+    {
+      "id": "b291",
+      "order": 291,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b291.json",
+      "annotation_count": 2,
+      "preview": "今天的 Internet 有海量终端、众多网络、应用及独立运营主体。如果要求它们在同一天更新协议、重新配置并保证全部兼容，几乎不可行。普通用户也不会关心协议版本"
+    },
+    {
+      "id": "b292",
+      "order": 292,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b292.json",
+      "annotation_count": 2,
+      "preview": "因此，IPv4 与 IPv6 必须长期共存，并以渐进方式部署。"
+    },
+    {
+      "id": "b293",
+      "order": 293,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b293.json",
+      "annotation_count": 0,
+      "preview": "双栈与隧道：IPv6 孤岛穿过 IPv4 海洋"
+    },
+    {
+      "id": "b294",
+      "order": 294,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b294.json",
+      "annotation_count": 1,
+      "preview": "(约 1:53:07)"
+    },
+    {
+      "id": "b295",
+      "order": 295,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b295.json",
+      "annotation_count": 1,
+      "preview": "讲师把早期部署状态比作“IPv4 海洋中的若干 IPv6 孤岛”："
+    },
+    {
+      "id": "b296",
+      "order": 296,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b296.json",
+      "annotation_count": 3,
+      "preview": "岛内设备使用 IPv6；"
+    },
+    {
+      "id": "b297",
+      "order": 297,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b297.json",
+      "annotation_count": 2,
+      "preview": "双栈表示设备能够运行两套协议，但两个 IPv6 网络之间若隔着纯 IPv4 网络，还需要解决 IPv6 分组如何穿过的问题。本讲重点介绍隧道。"
+    },
+    {
+      "id": "b298",
+      "order": 298,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b298.json",
+      "annotation_count": 1,
+      "preview": "隧道入口把一个完整 IPv6 分组封装为 IPv4 数据报的载荷："
+    },
+    {
+      "id": "b299",
+      "order": 299,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b299.json",
+      "annotation_count": 0,
+      "preview": "外层 IPv4 首部\n└── 完整 IPv6 分组\n    ├── IPv6 首部\n    └── IPv6 载荷"
+    },
+    {
+      "id": "b300",
+      "order": 300,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b300.json",
+      "annotation_count": 1,
+      "preview": "外层 IPv4 的源、目的地址是两个隧道端点的 IPv4 地址。中间 IPv4 路由器只按外层首部转发，不必理解内部 IPv6 分组。"
+    },
+    {
+      "id": "b301",
+      "order": 301,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b301.json",
+      "annotation_count": 1,
+      "preview": "到达隧道出口后，边界设备去掉外层 IPv4 首部，取出原来的 IPv6 分组，再交给后续 IPv6 网络。"
+    },
+    {
+      "id": "b302",
+      "order": 302,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b302.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as IPv6 主机 A\n    participant I as 双栈隧道入口\n    p"
+    },
+    {
+      "id": "b303",
+      "order": 303,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b303.json",
+      "annotation_count": 1,
+      "preview": "讲师把外层 IPv4 封装比作运送 IPv6 分组的“小船”：借助 IPv4 海洋，把分组从一个 IPv6 岛屿运到另一个岛屿。"
+    },
+    {
+      "id": "b304",
+      "order": 304,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b304.json",
+      "annotation_count": 3,
+      "preview": "随着 IPv6 部署扩大，孤岛可以逐渐连成更大的区域。课堂进一步设想，当 IPv6 成为主要承载网络时，剩余 IPv4 网络反过来也可以借助 IPv6 隧道连接"
+    },
+    {
+      "id": "b305",
+      "order": 305,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b305.json",
+      "annotation_count": 1,
+      "preview": "(约 1:57:13)"
+    },
+    {
+      "id": "b306",
+      "order": 306,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b306.json",
+      "annotation_count": 1,
+      "preview": "课堂引用的 Google 用户比例和政府网站支持比例，是授课时点的部署观察，不能直接作为当前统计。它们所说明的问题是：网络层协议的迁移远比上线一个新应用缓慢。"
+    },
+    {
+      "id": "b307",
+      "order": 307,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b307.json",
+      "annotation_count": 0,
+      "preview": "讲师沿用教材中的房屋类比："
+    },
+    {
+      "id": "b308",
+      "order": 308,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b308.json",
+      "annotation_count": 1,
+      "preview": "部署一个新应用，像给房子重新刷漆，主要改变表层；"
+    },
+    {
+      "id": "b309",
+      "order": 309,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "58:25",
+      "file": "blocks/b309.json",
+      "annotation_count": 2,
+      "preview": "因此，过渡不只是“新协议设计完成了没有”，还包括整个生态能否在不中断用户服务的情况下逐步完成部署。IPv4 与 IPv6 的共存，也就需要持续相当长的时间。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:31+08:00"
+}

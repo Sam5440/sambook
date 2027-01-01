@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：删除一个黑节点后黑路同被破坏与修复</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f7faf7;
+    --text: #1c2622;
+    --muted: #63716a;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warn: #b36b00;
+    --danger: #c53d3d;
+    --line: #dfe6df;
+    --shadow: 0 10px 28px rgba(28, 38, 34, .08);
+  }
+
+  :root.dark {
+    --bg: #17201d;
+    --panel: #202b27;
+    --text: #eef5f0;
+    --muted: #afc0b6;
+    --accent: #72c9a4;
+    --blue: #82b9ee;
+    --warn: #f0b762;
+    --danger: #ff8888;
+    --line: #3c4c45;
+    --shadow: 0 10px 28px rgba(0, 0, 0, .24);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Atkinson Hyperlegible Next", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  }
+
+  body {
+    padding: 16px;
+  }
+
+  .card {
+    width: min(100%, 920px);
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    margin: 0 0 5px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .08em;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(19px, 3vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -.02em;
+  }
+
+  .step-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .step-badge {
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    transition: background .25s ease, transform .25s ease, border-color .25s ease;
+  }
+
+  .dot.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    transform: scale(1.25);
+  }
+
+  .stage-wrap {
+    padding: 14px 16px 0;
+  }
+
+  .stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background:
+      linear-gradient(rgba(31, 111, 84, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(31, 111, 84, .035) 1px, transparent 1px),
+      var(--panel);
+    background-size: 24px 24px;
+    overflow: hidden;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .link {
+    stroke: var(--muted);
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    transition: opacity .35s ease, stroke .35s ease, stroke-dasharray .35s ease;
+  }
+
+  .path-highlight {
+    stroke: var(--danger);
+    stroke-width: 5;
+    stroke-dasharray: 9 8;
+    fill: none;
+    opacity: 0;
+    transition: opacity .35s ease;
+  }
+
+  .path-highlight.show {
+    opacity: 1;
+  }
+
+  .node {
+    transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .35s ease;
+  }
+
+  .node circle,
+  .node rect {
+    stroke: var(--text);
+    stroke-width: 3;
+    transition: fill .45s ease, stroke .35s ease, opacity .35s ease;
+  }
+
+  .node text {
+    fill: #fff;
+    text-anchor: middle;
+    dominant-baseline: central;
+    font-size: 17px;
+    font-weight: 800;
+    pointer-events: none;
+  }
+
+  .node.null text {
+    font-size: 12px;
+  }
+
+  .node.red circle,
+  .node.red rect {
+    fill: #c94c4c;
+  }
+
+  .node.black circle,
+  .node.black rect {
+    fill: #202b29;
+  }
+
+  .node.green circle,
+  .node.green rect {
+    fill: var(--accent);
+  }
+
+  .node.blue circle,
+  .node.blue rect {
+    fill: var(--blue);
+  }
+
+  .node.target circle,
+  .node.target rect {
+    stroke: var(--warn);
+    stroke-width: 6;
+    filter: drop-shadow(0 0 7px rgba(179, 107, 0, .45));
+  }
+
+  .node.removed {
+    opacity: 0;
+    transform: scale(.2);
+  }
+
+  .node.ghost {
+    opacity: .42;
+  }
+
+  .annotation,
+  .count-label,
+  .rotation-label {
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .annotation {
+    fill: var(--danger);
+  }
+
+  .count-label {
+    fill: var(--accent);
+  }
+
+  .rotation-label {
+    fill: var(--blue);
+  }
+
+  .arrow {
+    stroke: var(--blue);
+    stroke-width: 4;
+    fill: none;
+    marker-end: url(#arrowHead);
+    opacity: 0;
+    transition: opacity .35s ease, stroke-dashoffset .65s ease;
+  }
+
+  .arrow.show {
+    opacity: 1;
+  }
+
+  .check {
+    fill: var(--accent);
+    font-size: 28px;
+    font-weight: 900;
+    opacity: 0;
+    transition: opacity .35s ease;
+  }
+
+  .check.show {
+    opacity: 1;
+  }
+
+  .explain {
+    margin: 12px 16px 0;
+    padding: 13px 15px;
+    border-left: 5px solid var(--accent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+  .explain strong {
+    color: var(--accent);
+  }
+
+  .framework {
+    margin: 12px 16px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .framework span {
+    color: var(--accent);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 15px 16px 17px;
+  }
+
+  button {
+    min-height: 40px;
+    padding: 9px 15px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    transition: transform .15s ease, border-color .2s ease, background .2s ease;
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  }
+
+  button:active {
+    transform: scale(.96);
+  }
+
+  button.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 620px) {
+    body {
+      padding: 8px;
+    }
+
+    .topbar {
+      flex-direction: column;
+      gap: 11px;
+      padding: 15px;
+    }
+
+    .step-meta {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .stage-wrap {
+      padding: 10px 10px 0;
+    }
+
+    .explain,
+    .framework {
+      margin-left: 10px;
+      margin-right: 10px;
+    }
+
+    .controls {
+      gap: 6px;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding-left: 7px;
+      padding-right: 7px;
+      font-size: 13px;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="红黑树删除修复动态演示">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">王道计算机考研 · 数据结构 · 7.3.3</p>
+      <h1>动态演示：删除一个黑节点后黑路同被破坏与修复</h1>
+    </div>
+    <div class="step-meta">
+      <span class="step-badge" id="stepBadge">步骤 1 / 5</span>
+      <div class="dots" aria-label="步骤进度">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="stage-wrap">
+    <div class="stage">
+      <svg viewBox="0 0 800 320" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">红黑树删除黑色叶节点并修复</title>
+        <desc id="svgDesc">动画展示二叉排序树删除、黑路同破坏以及通过变色和旋转修复的过程。</desc>
+        <defs>
+          <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="var(--blue)"></path>
+          </marker>
+        </defs>
+
+        <g id="links">
+          <line id="l-root-left" class="link" x1="400" y1="65" x2="260" y2="135"></line>
+          <line id="l-root-right" class="link" x1="400" y1="65" x2="540" y2="135"></line>
+          <line id="l-left-z" class="link" x1="260" y1="155" x2="180" y2="225"></line>
+          <line id="l-left-sibling" class="link" x1="260" y1="155" x2="340" y2="225"></line>
+          <line id="l-sibling-null-a" class="link" x1="340" y1="245" x2="310" y2="292"></line>
+          <line id="l-sibling-null-b" class="link" x1="340" y1="245" x2="370" y2="292"></line>
+          <line id="l-right-a" class="link" x1="540" y1="155" x2="490" y2="225"></line>
+          <line id="l-right-b" class="link" x1="540" y1="155" x2="590" y2="225"></line>
+          <line id="l-path-a" class="path-highlight" x1="400" y1="65" x2="260" y2="145"></line>
+          <line id="l-path-b" class="path-highlight" x1="260" y1="145" x2="180" y2="235"></line>
+        </g>
+
+        <g id="tree">
+          <g id="node-root" class="node black" transform="translate(400 50)">
+            <circle r="22"></circle><text>18</text>
+          </g>
+          <g id="node-parent" class="node black" transform="translate(260 140)">
+            <circle r="22"></circle><text>10</text>
+          </g>
+          <g id="node-right" class="node red" transform="translate(540 140)">
+            <circle r="22"></circle><text>25</text>
+          </g>
+          <g id="node-z" class="node black target" transform="translate(180 235)">
+            <circle r="22"></circle><text>z</text>
+          </g>
+          <g id="node-sibling" class="node red" transform="translate(340 235)">
+            <circle r="22"></circle><text>14</text>
+          </g>
+          <g id="node-null-a" class="node black null" transform="translate(310 300)">
+            <rect x="-18" y="-14" width="36" height="28" rx="4"></rect><text>NULL</text>
+          </g>
+          <g id="node-null-b" class="node black null" transform="translate(370 300)">
+            <rect x="-18" y="-14" width="36" height="28" rx="4"></rect><text>NULL</text>
+          </g>
+          <g id="node-right-a" class="node black" transform="translate(490 235)">
+            <circle r="22"></circle><text>22</text>
+          </g>
+          <g id="node-right-b" class="node black" transform="translate(590 235)">
+            <circle r="22"></circle><text>28</text>
+          </g>
+        </g>
+
+        <g id="annotations">
+          <text id="targetLabel" class="annotation" x="112" y="274">待删除的黑叶子 z</text>
+          <text id="brokenLabel" class="annotation" x="75" y="45" opacity="0">黑路同少 1</text>
+          <text id="colorLabel" class="annotation" x="442" y="282" opacity="0">先尝试变色</text>
+          <text id="rotationLabel" class="rotation-label" x="388" y="112" opacity="0">旋转</text>
+          <text id="countLabel" class="count-label" x="566" y="45" opacity="0">各路径黑节点数相等</text>
+          <text id="check" class="check" x="735" y="54">✓</text>
+        </g>
+
+        <path id="rotationArrow" class="arrow" d="M305 110 C355 75 430 78 470 112"></path>
+        <path id="colorArrow" class="arrow" d="M275 180 C300 190 320 197 339 211"></path>
+      </svg>
+    </div>
+  </section>
+
+  <div class="explain" id="explain">
+    <strong>先看初始状态。</strong> 根是黑色，左右路径的黑节点数相同，黑色叶子 z 被标出。
+  </div>
+
+  <div class="framework">
+    两步框架：<span>BST 删除</span> → <span>变色 / 旋转修复</span>
+  </div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="prevButton" type="button">上一步</button>
+    <button id="playButton" class="primary" type="button">播放</button>
+    <button id="nextButton" type="button">下一步</button>
+    <button id="resetButton" type="button">重置</button>
+  </nav>
+</main>
+
+<script>
+  const totalSteps = 5;
+  let currentStep = 1;
+  let timer = null;
+
+  const stepBadge = document.getElementById('stepBadge');
+  const explain = document.getElementById('explain');
+  const playButton = document.getElementById('playButton');
+  const prevButton = document.getElementById('prevButton');
+  const nextButton = document.getElementById('nextButton');
+  const resetButton = document.getElementById('resetButton');
+  const dots = Array.from(document.querySelectorAll('.dot'));
+
+  const elements = {
+    z: document.getElementById('node-z'),
+    sibling: document.getElementById('node-sibling'),
+    parent: document.getElementById('node-parent'),
+    root: document.getElementById('node-root'),
+    targetLabel: document.getElementById('targetLabel'),
+    brokenLabel: document.getElementById('brokenLabel'),
+    colorLabel: document.getElementById('colorLabel'),
+    rotationLabel: document.getElementById('rotationLabel'),
+    countLabel: document.getElementById('countLabel'),
+    check: document.getElementById('check'),
+    pathA: document.getElementById('l-path-a'),
+    pathB: document.getElementById('l-path-b'),
+    colorArrow: document.getElementById('colorArrow'),
+    rotationArrow: document.getElementById('rotationArrow'),
+    leftLink: document.getElementById('l-left-z'),
+    siblingLink: document.getElementById('l-left-sibling')
+  };
+
+  const descriptions = [
+    '<strong>先看初始状态。</strong> 根是黑色，左右路径的黑节点数相同，黑色叶子 z 被标出。',
+    '<strong>直接摘除 z。</strong> 按二叉排序树规则删除节点，父节点的对应指针置空，但黑路同已经被破坏。',
+    '<strong>问题被定位了。</strong> 从根到被删位置的路径少经过一个黑节点，所以这条路径的黑节点数少 1。',
+    '<strong>进入调整。</strong> 先尝试变色，兄弟节点由红变黑，父节点由黑变红，让黑色数量向缺口处移动。',
+    '<strong>仍需进一步平衡。</strong> 执行一次旋转并重新染色，把局部结构调整到合法形态。',
+    '<strong>重新统计完成。</strong> 所有根到 NULL 的路径黑节点数相等，特性恢复，删除结束。'
+  ];
+
+  function setClass(element, className) {
+    element.classList.remove('red', 'black', 'green', 'blue', 'target', 'removed');
+    element.classList.add('node', className);
+  }
+
+  function setOpacity(element, value) {
+    element.style.opacity = value;
+  }
+
+  function resetVisualState() {
+    setClass(elements.root, 'black');
+    setClass(elements.parent, 'black');
+    setClass(elements.sibling, 'red');
+    setClass(elements.z, 'black target');
+    elements.z.style.transform = 'translate(180px, 235px)';
+    elements.parent.style.transform = 'translate(260px, 140px)';
+    elements.sibling.style.transform = 'translate(340px, 235px)';
+    elements.root.style.transform = 'translate(400px, 50px)';
+    elements.leftLink.setAttribute('x2', '180');
+    elements.leftLink.setAttribute('y2', '225');
+    elements.siblingLink.setAttribute('x2', '340');
+    elements.siblingLink.setAttribute('y2', '225');
+    elements.z.style.opacity = '1';
+    elements.targetLabel.style.opacity = '1';
+    elements.brokenLabel.style.opacity = '0';
+    elements.colorLabel.style.opacity = '0';
+    elements.rotationLabel.style.opacity = '0';
+    elements.countLabel.style.opacity = '0';
+    elements.check.classList.remove('show');
+    elements.pathA.classList.remove('show');
+    elements.pathB.classList.remove('show');
+    elements.colorArrow.classList.remove('show');
+    elements.rotationArrow.classList.remove('show');
+  }
+
+  function renderStep(step) {
+    resetVisualState();
+
+    if (step >= 2) {
+      elements.z.classList.add('removed');
+      elements.z.style.opacity = '0';
+      elements.targetLabel.style.opacity = '0';
+      elements.leftLink.setAttribute('x2', '260');
+      elements.leftLink.setAttribute('y2', '155');
+    }
+
+    if (step >= 3) {
+      elements.pathA.classList.add('show');
+      elements.pathB.classList.add('show');
+      elements.brokenLabel.style.opacity = '1';
+    }
+
+    if (step >= 4) {
+      setClass(elements.sibling, 'black');
+      setClass(elements.parent, 'red');
+      elements.colorLabel.style.opacity = '1';
+      elements.colorArrow.classList.add('show');
+    }
+
+    if (step >= 5) {
+      elements.colorLabel.style.opacity = '0';
+      elements.rotationLabel.style.opacity = '1';
+      elements.rotationArrow.classList.add('show');
+      elements.parent.style.transform = 'translate(330px, 140px)';
+      elements.sibling.style.transform = 'translate(260px, 235px)';
+      elements.siblingLink.setAttribute('x2', '260');
+      elements.siblingLink.setAttribute('y2', '225');
+      setClass(elements.parent, 'black');
+      setClass(elements.sibling, 'green');
+      setClass(elements.root, 'black');
+    }
+
+    if (step === 5) {
+      elements.countLabel.style.opacity = '1';
+      elements.check.classList.add('show');
+      elements.pathA.classList.remove('show');
+      elements.pathB.classList.remove('show');
+      elements.rotationLabel.style.opacity = '0';
+    }
+
+    currentStep = step;
+    stepBadge.textContent = '步骤 ' + step + ' / ' + totalSteps;
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('active', index < step);
+    });
+
+    if (step === 1) {
+      explain.innerHTML = descriptions[0];
+    } else if (step === 2) {
+      explain.innerHTML = descriptions[1];
+    } else if (step === 3) {
+      explain.innerHTML = descriptions[2];
+    } else if (step === 4) {
+      explain.innerHTML = descriptions[3];
+    } else {
+      explain.innerHTML = descriptions[4] + (step === 5 ? '<br><strong>绿色对勾表示特性恢复，删除结束。</strong>' : '');
+    }
+
+    prevButton.disabled = currentStep === 1;
+    nextButton.disabled = currentStep === totalSteps;
+    postHeight();
+  }
+
+  function stopPlaying() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    playButton.textContent = '播放';
+  }
+
+  function togglePlaying() {
+    if (timer) {
+      stopPlaying();
+      return;
+    }
+
+    if (currentStep === totalSteps) {
+      renderStep(1);
+    }
+
+    playButton.textContent = '暂停';
+    timer = setInterval(() => {
+      if (currentStep >= totalSteps) {
+        stopPlaying();
+        return;
+      }
+      renderStep(currentStep + 1);
+    }, 1800);
+  }
+
+  prevButton.addEventListener('click', () => {
+    stopPlaying();
+    if (currentStep > 1) {
+      renderStep(currentStep - 1);
+    }
+  });
+
+  nextButton.addEventListener('click', () => {
+    stopPlaying();
+    if (currentStep < totalSteps) {
+      renderStep(currentStep + 1);
+    }
+  });
+
+  resetButton.addEventListener('click', () => {
+    stopPlaying();
+    renderStep(1);
+  });
+
+  playButton.addEventListener('click', togglePlaying);
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  renderStep(1);
+</script>
+</body>
+</html>

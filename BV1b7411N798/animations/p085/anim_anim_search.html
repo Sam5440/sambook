@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：查找 19 成功与查找 16 失败的完整过程</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #626e67;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --danger: #b13232;
+      --border: #dfe6df;
+      --surface: #f5f8f5;
+      --green-soft: #eaf5ee;
+      --blue-soft: #edf4fc;
+      --red-soft: #fceeee;
+      --focus: #b36b00;
+      --focus-bg: #fff4da;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #17201c;
+      --text: #ecf2ee;
+      --muted: #aab8ae;
+      --accent: #7acaa4;
+      --blue: #8abcf5;
+      --warning: #efbd65;
+      --danger: #ff9999;
+      --border: #38483e;
+      --surface: #202c25;
+      --green-soft: #233e30;
+      --blue-soft: #21354b;
+      --red-soft: #45292b;
+      --focus: #efbd65;
+      --focus-bg: #443820;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+    }
+
+    .heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.6vw, 23px);
+      line-height: 1.5;
+      font-weight: 750;
+      letter-spacing: -.4px;
+    }
+
+    .step-badge {
+      flex-shrink: 0;
+      margin-top: 3px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress {
+      display: flex;
+      gap: 8px;
+      margin: 17px 0 20px;
+    }
+
+    .progress button {
+      width: 28px;
+      height: 24px;
+      padding: 9px 0;
+      border: 0;
+      border-radius: 5px;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .progress button::after {
+      display: block;
+      height: 6px;
+      content: "";
+      border-radius: 5px;
+      background: var(--border);
+      transition: background .25s, transform .25s;
+    }
+
+    .progress button.visited::after { background: var(--accent); }
+    .progress button[aria-current="step"]::after {
+      background: var(--accent);
+      transform: scaleY(1.6);
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      padding: 18px 18px 0;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 30px;
+    }
+
+    .table-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .complexity {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: var(--accent);
+      font: 750 18px ui-monospace, monospace;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity .3s, transform .3s;
+    }
+
+    .summary .complexity {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .operation {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 78px;
+      padding: 13px 0 6px;
+    }
+
+    .formula {
+      color: var(--blue);
+      font: 700 clamp(20px, 3.8vw, 30px) ui-monospace, "SFMono-Regular", Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .formula strong {
+      display: inline-block;
+      min-width: 34px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: var(--focus-bg);
+      color: var(--focus);
+      text-align: center;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: var(--warning);
+      background: var(--focus-bg);
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .status.success { color: var(--accent); background: var(--green-soft); }
+    .status.failure { color: var(--danger); background: var(--red-soft); }
+    .status.summary-status { color: var(--accent); background: var(--green-soft); }
+
+    .status-icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .diagram {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .diagram text { font-family: inherit; }
+
+    .cell {
+      fill: var(--bg);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      transition: fill .3s, stroke .3s;
+    }
+
+    .cell-value {
+      fill: var(--muted);
+      font-size: 19px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      transition: fill .3s;
+    }
+
+    .stored { fill: var(--text); font-size: 25px; font-weight: 750; }
+
+    .index {
+      fill: var(--muted);
+      font-size: 17px;
+      text-anchor: middle;
+      transition: fill .3s;
+    }
+
+    .cell-group.active .cell {
+      fill: var(--focus-bg);
+      stroke: var(--focus);
+      stroke-width: 3;
+    }
+
+    .cell-group.active .cell-value,
+    .cell-group.active .index {
+      fill: var(--focus);
+      font-weight: 750;
+    }
+
+    .pointer {
+      color: var(--focus);
+      transition: transform .48s cubic-bezier(.22,.7,.25,1), opacity .25s;
+    }
+
+    .pointer text {
+      fill: currentColor;
+      font-size: 17px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .pointer path { fill: currentColor; }
+    .diagram-label { fill: var(--muted); font-size: 14px; }
+
+    .caption {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 76px;
+      margin: 14px 0 18px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--focus);
+      border-radius: 0 9px 9px 0;
+      background: var(--focus-bg);
+    }
+
+    .caption p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .caption strong { color: var(--focus); font-weight: 800; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .controls button {
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 650;
+      transition: background .2s, opacity .2s, transform .2s;
+    }
+
+    .controls button:hover:not(:disabled) { background: var(--surface); }
+    .controls button:active:not(:disabled) { transform: translateY(1px); }
+    .controls .primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+    }
+    .controls .primary:hover:not(:disabled) { background: var(--accent); opacity: .88; }
+    .controls button:disabled { opacity: .35; cursor: default; }
+
+    button:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 8px; }
+      .card { padding: 16px; border-radius: 13px; }
+      .heading { gap: 9px; }
+      h1 { font-size: 18px; }
+      .step-badge { padding: 5px 7px; font-size: 11px; }
+      .stage { padding: 12px 8px 0; }
+      .operation { align-content: center; gap: 8px; min-height: 102px; padding-left: 4px; }
+      .formula { font-size: 23px; }
+      .status { font-size: 12px; min-height: 30px; }
+      .caption { min-height: 98px; padding: 12px; margin-bottom: 14px; }
+      .caption p { font-size: 15px; }
+      .controls { gap: 6px; }
+      .controls button { padding: 9px 4px; font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" aria-labelledby="title">
+    <header class="heading">
+      <h1 id="title">动态演示：查找 19 成功与查找 16 失败的完整过程</h1>
+      <span class="step-badge" id="stepBadge">步骤 1 / 5</span>
+    </header>
+
+    <nav class="progress" aria-label="选择演示步骤">
+      <button type="button" aria-label="步骤 1，计算 19 的地址" aria-current="step"></button>
+      <button type="button" aria-label="步骤 2，检查 19 并查找成功"></button>
+      <button type="button" aria-label="步骤 3，计算 16 的地址"></button>
+      <button type="button" aria-label="步骤 4，检查空位置并查找失败"></button>
+      <button type="button" aria-label="步骤 5，理解理想查找复杂度"></button>
+    </nav>
+
+    <section class="stage" id="stage" aria-label="散列表查找舞台">
+      <div class="stage-top">
+        <span class="table-note">示例表仅存放 19 · 理想无冲突情况</span>
+        <span class="complexity" id="complexity" aria-hidden="true">O(1)</span>
+      </div>
+
+      <div class="operation">
+        <div class="formula" id="formula">19 mod 13 = <strong>6</strong></div>
+        <div class="status" id="status">
+          <span class="status-icon" id="statusIcon" aria-hidden="true">↓</span>
+          <span id="statusText">定位下标 6</span>
+        </div>
+      </div>
+
+      <svg class="diagram" id="diagram" viewBox="0 0 800 190" role="img" aria-labelledby="diagramTitle diagramDescription">
+        <title id="diagramTitle">查找 19，定位下标 6</title>
+        <desc id="diagramDescription">散列表下标从 0 到 12，仅下标 6 存放 19，其余位置为空。</desc>
+        <text class="diagram-label" x="16" y="25">散列表</text>
+        <g id="cells"></g>
+        <g class="pointer" id="pointer" transform="translate(400 0)" aria-hidden="true">
+          <text id="pointerLabel" x="0" y="26">下标 6</text>
+          <path d="M -3 36 H 3 V 47 H 9 L 0 57 L -9 47 H -3 Z"></path>
+        </g>
+        <text class="diagram-label" x="16" y="177">下标</text>
+      </svg>
+    </section>
+
+    <section class="caption" aria-label="当前步骤解说" aria-live="polite" aria-atomic="true">
+      <p id="explanation">先算出 <strong>19 mod 13 = 6</strong>，指针直接跳到下标 6。</p>
+    </section>
+
+    <footer class="controls" aria-label="动画控制">
+      <button type="button" id="previous" disabled>上一步</button>
+      <button type="button" id="play" class="primary" aria-pressed="false">播放</button>
+      <button type="button" id="next">下一步</button>
+      <button type="button" id="reset">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+        requestAnimationFrame(postHeight);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const steps = [
+      {
+        address: 6,
+        formula: '19 mod 13 = <strong>6</strong>',
+        status: '定位下标 6',
+        icon: '↓',
+        state: 'locating',
+        title: '查找 19，定位下标 6',
+        explanation: '先算出 <strong>19 mod 13 = 6</strong>，指针直接跳到下标 6。'
+      },
+      {
+        address: 6,
+        formula: '19 mod 13 = <strong>6</strong>',
+        status: '查找成功',
+        icon: '✓',
+        state: 'success',
+        title: '下标 6 中是 19，查找成功',
+        explanation: '下标 6 中存放的正是 <strong>19</strong>，检查一次就能判定<strong>查找成功</strong>。'
+      },
+      {
+        address: 3,
+        formula: '16 mod 13 = <strong>3</strong>',
+        status: '定位下标 3',
+        icon: '↓',
+        state: 'locating',
+        title: '查找 16，定位下标 3',
+        explanation: '换成查找 16，算出 <strong>16 mod 13 = 3</strong>，指针直接跳到下标 3。'
+      },
+      {
+        address: 3,
+        formula: '16 mod 13 = <strong>3</strong>',
+        status: '查找失败',
+        icon: '✕',
+        state: 'failure',
+        title: '下标 3 为空，查找失败',
+        explanation: '下标 3 <strong>为空</strong>，直接判定 <strong>16 不在表中</strong>，查找结束。'
+      },
+      {
+        address: null,
+        formula: 'H(key) = key mod 13',
+        status: '理想查找',
+        icon: '✓',
+        state: 'summary',
+        title: '理想情况下，一次地址计算加一次位置检查，时间复杂度为 O(1)',
+        explanation: '理想情况：<strong>一次地址计算 + 一次位置检查</strong>，所需操作次数不随表中元素个数增长，时间复杂度为 <strong>O(1)</strong>。'
+      }
+    ];
+
+    const card = document.getElementById('card');
+    const stage = document.getElementById('stage');
+    const stepBadge = document.getElementById('stepBadge');
+    const formula = document.getElementById('formula');
+    const status = document.getElementById('status');
+    const statusIcon = document.getElementById('statusIcon');
+    const statusText = document.getElementById('statusText');
+    const pointer = document.getElementById('pointer');
+    const pointerLabel = document.getElementById('pointerLabel');
+    const complexity = document.getElementById('complexity');
+    const explanation = document.getElementById('explanation');
+    const diagramTitle = document.getElementById('diagramTitle');
+    const previousButton = document.getElementById('previous');
+    const nextButton = document.getElementById('next');
+    const playButton = document.getElementById('play');
+    const resetButton = document.getElementById('reset');
+    const progressButtons = Array.from(document.querySelectorAll('.progress button'));
+    const cellsContainer = document.getElementById('cells');
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+
+    let currentStep = 0;
+    let timer = null;
+    const cellGroups = [];
+
+    for (let index = 0; index < 13; index += 1) {
+      const x = 16 + index * 59;
+      const group = document.createElementNS(svgNamespace, 'g');
+      group.setAttribute('class', 'cell-group');
+
+      const cell = document.createElementNS(svgNamespace, 'rect');
+      cell.setAttribute('class', 'cell');
+      cell.setAttribute('x', x);
+      cell.setAttribute('y', 68);
+      cell.setAttribute('width', 56);
+      cell.setAttribute('height', 60);
+      cell.setAttribute('rx', 7);
+
+      const value = document.createElementNS(svgNamespace, 'text');
+      value.setAttribute('class', index === 6 ? 'cell-value stored' : 'cell-value');
+      value.setAttribute('x', x + 28);
+      value.setAttribute('y', 100);
+      value.textContent = index === 6 ? '19' : '空';
+
+      const label = document.createElementNS(svgNamespace, 'text');
+      label.setAttribute('class', 'index');
+      label.setAttribute('x', x + 28);
+      label.setAttribute('y', 151);
+      label.textContent = index;
+
+      group.append(cell, value, label);
+      cellsContainer.append(group);
+      cellGroups.push(group);
+    }
+
+    function stopPlayback() {
+      window.clearInterval(timer);
+      timer = null;
+      playButton.textContent = '播放';
+      playButton.setAttribute('aria-pressed', 'false');
+    }
+
+    function render() {
+      const step = steps[currentStep];
+      const isSummary = step.state === 'summary';
+      const color = step.state === 'success' || isSummary
+        ? 'var(--accent)'
+        : step.state === 'failure' ? 'var(--danger)' : 'var(--warning)';
+      const background = step.state === 'success' || isSummary
+        ? 'var(--green-soft)'
+        : step.state === 'failure' ? 'var(--red-soft)' : 'var(--focus-bg)';
+
+      card.style.setProperty('--focus', color);
+      if (step.state === 'locating') {
+        card.style.removeProperty('--focus-bg');
+      } else {
+        card.style.setProperty('--focus-bg', background);
+      }
+
+      stepBadge.textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+      formula.innerHTML = step.formula;
+      formula.style.fontSize = isSummary ? 'clamp(17px, 3.2vw, 25px)' : '';
+      status.className = 'status';
+      if (step.state === 'success' || step.state === 'failure') {
+        status.classList.add(step.state);
+      }
+      if (isSummary) status.classList.add('summary-status');
+      statusIcon.textContent = step.icon;
+      statusText.textContent = step.status;
+      explanation.innerHTML = step.explanation;
+      diagramTitle.textContent = step.title;
+
+      stage.classList.toggle('summary', isSummary);
+      complexity.setAttribute('aria-hidden', String(!isSummary));
+      pointer.style.opacity = isSummary ? '0' : '1';
+
+      if (!isSummary) {
+        pointer.setAttribute('transform', `translate(${44 + step.address * 59} 0)`);
+        pointer.style.transform = `translateX(${44 + step.address * 59}px)`;
+        pointerLabel.textContent = `下标 ${step.address}`;
+      }
+
+      cellGroups.forEach((group, index) => {
+        group.classList.toggle('active', index === step.address);
+      });
+
+      progressButtons.forEach((button, index) => {
+        button.classList.toggle('visited', index < currentStep);
+        if (index === currentStep) {
+          button.setAttribute('aria-current', 'step');
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      });
+
+      previousButton.disabled = currentStep === 0;
+      nextButton.disabled = currentStep === steps.length - 1;
+      postHeight();
+    }
+
+    function goToStep(index) {
+      stopPlayback();
+      currentStep = Math.max(0, Math.min(steps.length - 1, index));
+      render();
+    }
+
+    previousButton.addEventListener('click', () => goToStep(currentStep - 1));
+    nextButton.addEventListener('click', () => goToStep(currentStep + 1));
+    resetButton.addEventListener('click', () => goToStep(0));
+
+    progressButtons.forEach((button, index) => {
+      button.addEventListener('click', () => goToStep(index));
+    });
+
+    playButton.addEventListener('click', () => {
+      if (timer !== null) {
+        stopPlayback();
+        return;
+      }
+
+      if (currentStep === steps.length - 1) {
+        currentStep = 0;
+        render();
+      }
+
+      playButton.textContent = '暂停';
+      playButton.setAttribute('aria-pressed', 'true');
+
+      timer = window.setInterval(() => {
+        currentStep += 1;
+        render();
+        if (currentStep === steps.length - 1) stopPlayback();
+      }, 1800);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopPlayback();
+    });
+
+    render();
+  </script>
+</body>
+</html>

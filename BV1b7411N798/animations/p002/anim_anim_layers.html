@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：四门课程在系统层次中的位置</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#61716a;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--line:#dfe6df;--surface:#f6f9f7;--soft:#eaf5ef;--blueSoft:#edf4fc;--amberSoft:#fff5e3;--purple:#7352a0;--purpleSoft:#f5f0fb;--shadow:0 3px 10px #193d2910}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e8f0eb;--muted:#abbdb4;--accent:#71d5ac;--blue:#8ec2ff;--amber:#f5bd63;--line:#354940;--surface:#1c2a25;--soft:#203e32;--blueSoft:#20344b;--amberSoft:#3b3020;--purple:#c5a5f5;--purpleSoft:#322844;--shadow:0 3px 10px #0002}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+.card{max-width:960px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+header,.progress,.controls,.examples,.example,.course,.level,.net,button{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.6vw,22px);line-height:1.4;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{white-space:nowrap;color:var(--accent);background:var(--soft);border-radius:20px;font-weight:700;font-size:13px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.progress{gap:4px;margin:8px 0 12px}
+button{font:inherit;cursor:pointer;justify-content:center;gap:7px;touch-action:manipulation;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-weight:600;transition:background .2s,border-color .2s,transform .2s}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.36;cursor:default}
+button:not(:disabled):active{transform:scale(.96)}
+.dot{height:24px;width:24px;border:0;background:transparent;padding:0}
+.dot:before{content:'';height:8px;width:8px;border-radius:10px;background:var(--line);transition:width .3s,background .3s}
+.dot.done:before{background:var(--accent);opacity:.48}
+.dot.current{width:32px}
+.dot.current:before{width:29px;background:var(--accent)}
+.progress small{font-size:12px;color:var(--muted);margin-left:8px}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px 14px;overflow:hidden}
+.headings,.row{display:grid;grid-template-columns:23% 49% 28%;align-items:center}
+.headings{color:var(--muted);font-size:12px;letter-spacing:.06em;padding:0 0 9px;text-align:center}
+.stack{display:flex;flex-direction:column;gap:8px}
+.row{--tone:var(--accent);--tint:var(--soft);min-height:69px;border:1px dashed var(--line);border-radius:11px;position:relative;transition:background .38s,border-color .38s,box-shadow .38s,transform .38s}
+.row[data-n='2']{--tone:var(--blue);--tint:var(--blueSoft)}
+.row[data-n='3']{--tone:var(--amber);--tint:var(--amberSoft)}
+.row[data-n='4']{--tone:var(--purple);--tint:var(--purpleSoft)}
+.row.revealed{background:var(--bg);border:1px solid var(--line)}
+.row.active{background:var(--tint);border:1.5px solid var(--tone);box-shadow:var(--shadow)}
+.row.active:before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:4px;border-radius:0 4px 4px 0;background:var(--tone)}
+.level{justify-content:center;gap:8px;flex-direction:column;line-height:1.15;font-weight:700;transition:color .3s;color:var(--muted)}
+.level small{font-size:11px;font-weight:500;color:var(--muted)}
+.active .level,.active .course{color:var(--tone)}
+.revealed:not(.active) .level{color:var(--ink)}
+.examples,.course{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .4s;visibility:hidden}
+.revealed .examples,.revealed .course{opacity:1;transform:translateY(0);visibility:visible}
+.examples{justify-content:space-evenly;gap:3px;min-width:0;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.example{flex-direction:column;justify-content:center;gap:3px;flex:1;min-width:0;font-size:12px;white-space:nowrap;color:var(--ink);font-weight:500}
+.example svg{width:29px;height:29px;color:var(--tone)}
+svg{display:block;flex-shrink:0}
+.course{justify-content:center;flex-direction:column;gap:4px;text-align:center;font-size:15px;font-weight:750;line-height:1.3;padding:0 5px;color:var(--ink)}
+.course small{font-size:11px;color:var(--muted);font-weight:500}
+.row:not(.revealed):after{content:'待展开';position:absolute;left:47.5%;transform:translateX(-50%);font-size:12px;color:var(--muted);opacity:.7}
+.row:not(.revealed) .level{opacity:.68}
+.row:not(.revealed) .level small{visibility:hidden}
+.net{justify-content:center;gap:4px;width:100%;padding:0 10px;color:var(--tone)}
+.net .device{flex:0 0 26px;width:26px;height:40px}
+.net .computer{width:40px;flex-basis:40px}
+.link{position:relative;flex:1;max-width:85px;height:18px;transform:scaleX(0);transform-origin:left;transition:transform .6s .1s}
+.revealed .link{transform:scaleX(1)}
+.link:before,.link:after{content:'';position:absolute;left:0;right:0;height:1.5px;background:currentColor;opacity:.65}
+.link:before{top:4px}.link:after{bottom:4px}
+.arrow{position:absolute;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);top:2px;right:0}
+.arrow.back{left:0;top:auto;bottom:2px;transform:rotate(225deg)}
+.packet{width:7px;height:5px;border-radius:2px;background:var(--tone);position:absolute;top:2px;left:0;opacity:0}
+.active .packet{animation:send 1.45s ease-in-out .45s infinite}
+.active .packet.return{top:auto;bottom:2px;animation-direction:reverse;animation-delay:.85s}
+@keyframes send{0%{left:0;opacity:0}15%,85%{opacity:1}100%{left:calc(100% - 7px);opacity:0}}
+.caption{margin:13px 0 15px;min-height:64px;border-radius:10px;background:var(--soft);border-left:4px solid var(--accent);display:flex;align-items:center;gap:12px;padding:12px 16px;line-height:1.65;font-size:16px;transition:background .3s,border-color .3s}
+.caption strong{color:var(--accent);font-weight:750}
+.caption .number{flex-shrink:0;font-weight:750;font-size:13px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;color:var(--accent);background:var(--bg)}
+.caption[data-step='2']{--accent:var(--blue);background:var(--blueSoft)}
+.caption[data-step='3']{--accent:var(--amber);background:var(--amberSoft)}
+.caption[data-step='4']{--accent:var(--purple);background:var(--purpleSoft)}
+.caption[data-step='5']{font-size:17px;justify-content:center}
+.controls{justify-content:center;gap:10px}
+.controls button{height:43px;padding:0 19px;font-size:14px;white-space:nowrap}
+.controls svg{width:17px;height:17px}
+.controls .primary{background:var(--accent);color:#fff;border-color:var(--accent);min-width:110px}
+:root.dark .primary{color:#102820}
+.controls .reset{color:var(--muted);margin-left:5px}
+@media(hover:hover){.controls button:not(:disabled):not(.primary):hover{background:var(--surface);border-color:var(--accent);color:var(--accent)}.primary:hover{filter:brightness(1.09)}.dot:hover:before{background:var(--accent)}}
+@media(max-width:650px){.card{padding:15px 12px;border-radius:12px}.stage{padding:10px 7px}.headings,.row{grid-template-columns:23% 48% 29%}.level{font-size:13px;gap:5px}.level small{font-size:10px}.course{font-size:13px}.course small{font-size:10px}.example{font-size:11px}.example svg{width:25px;height:25px}.net{padding:0 5px;gap:2px}.net .device{width:21px;flex-basis:21px}.net .computer{width:31px;flex-basis:31px}.controls{gap:7px}.controls button{padding:0 12px;flex:1;gap:4px}.controls .primary{min-width:0}.controls .reset{margin-left:0}.caption{font-size:15px;padding:10px 12px;gap:9px}.caption[data-step='5']{font-size:16px}}
+@media(max-width:460px){.card{padding:13px 9px}.badge{font-size:11px;padding:5px 8px}h1{font-size:16px}.stage{padding:9px 5px}.headings{font-size:11px}.row{min-height:75px}.level{font-size:12px;padding:0 2px;text-align:center}.level small{font-size:10px;line-height:1.4}.course{font-size:12px;padding:0 3px}.course small{display:none}.examples{gap:0}.example{font-size:10px}.example svg{width:23px;height:23px}.example.windows{font-size:9px;flex:1.25}.net .computer{width:26px;flex-basis:26px}.net .device{width:19px;flex-basis:19px}.net{padding:0 3px}.controls button{font-size:13px;padding:0 5px;height:42px}.controls svg{width:14px;height:14px}.caption{margin:10px 0 12px;min-height:70px;font-size:14px}.caption[data-step='5']{font-size:15px}.caption .number{width:23px;height:23px}.progress{margin:5px 0 8px}.progress small{font-size:11px}.stack{gap:6px}}
+@media(max-width:350px){.controls button{gap:2px;padding:0 3px}.controls svg{display:none}.level small{display:none}.example{font-size:9px}.caption .number{display:none}.course{font-size:11px}.level{font-size:11px}.net .computer{display:none}.net .link:nth-of-type(2){display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.active .packet{opacity:1;left:45%}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="四门课程与计算机系统层次交互演示">
+<header>
+<h1>动态演示：四门课程在系统层次中的位置</h1>
+<span class="badge" id="badge">步骤 1 / 5</span>
+</header>
+<nav class="progress" aria-label="选择演示步骤">
+<button class="dot current" aria-label="第1步，硬件层" data-step="1"></button>
+<button class="dot" aria-label="第2步，操作系统层" data-step="2"></button>
+<button class="dot" aria-label="第3步，应用软件层" data-step="3"></button>
+<button class="dot" aria-label="第4步，网络互联层" data-step="4"></button>
+<button class="dot" aria-label="第5步，四门课程总结" data-step="5"></button>
+<small id="focusLabel">从底层硬件开始</small>
+</nav>
+<section class="stage" aria-label="计算机系统层次图">
+<div class="headings"><span>系统层次</span><span>典型代表</span><span>对应课程</span></div>
+<div class="stack">
+<div class="row" data-n="4">
+<div class="level">网络互联层<small>设备如何通信？</small></div>
+<div class="examples">
+<div class="net" role="img" aria-label="两台手机与一台电脑之间双向传输信息">
+<svg class="device" viewBox="0 0 28 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="2" width="22" height="40" rx="5"/><path d="M11 6h6M12 38h4"/><rect x="7" y="11" width="14" height="21" rx="2" fill="currentColor" opacity=".12" stroke="none"/><path d="M9 18h10m-10 5h7"/></svg>
+<div class="link"><i class="arrow"></i><i class="arrow back"></i><i class="packet"></i><i class="packet return"></i></div>
+<svg class="device computer" viewBox="0 0 44 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="38" height="26" rx="3"/><path d="M3 26h38M22 31v6m-9 0h18"/><path d="M8 10h28v12H8z" fill="currentColor" opacity=".13" stroke="none"/><path d="M16 17l4 3 8-7"/></svg>
+<div class="link"><i class="arrow"></i><i class="arrow back"></i><i class="packet"></i><i class="packet return"></i></div>
+<svg class="device" viewBox="0 0 28 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="2" width="22" height="40" rx="5"/><path d="M11 6h6M12 38h4"/><rect x="7" y="11" width="14" height="21" rx="2" fill="currentColor" opacity=".12" stroke="none"/><path d="M9 18h10m-10 5h7"/></svg>
+</div>
+</div>
+<div class="course">计算机网络<small>跨设备传递信息</small></div>
+</div>
+<div class="row" data-n="3">
+<div class="level">应用软件层<small>如何处理信息？</small></div>
+<div class="examples">
+<div class="example"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M19 18c-2 2-5 3-8 3l-6 3 1-5C-2 13 3 4 12 4c7 0 11 4 11 9" fill="currentColor" fill-opacity=".12"/><path d="M30 20c0 4-3 7-7 7l-1 3-4-3c-4-1-6-3-6-7 0-5 4-8 9-8s9 3 9 8Z"/><path d="M8 12h1m5 0h1m3 8h1m5 0h1" stroke-width="2.5" stroke-linecap="round"/></svg><span>微信</span></div>
+<div class="example"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="7" fill="currentColor" fill-opacity=".1"/><path d="M8 10h16v11H13l-4 3v-3H8z"/><path d="M12 14h8m-8 3h5"/></svg><span>QQ</span></div>
+<div class="example"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 8h12c5 0 7 8 8 15 .5 5-4 6-7 2l-3-4h-8l-3 4c-3 4-7.5 3-7-2C3 16 5 8 10 8Z" fill="currentColor" fill-opacity=".12"/><path d="M7 15h6m-3-3v6m11-3h.1m3-3h.1" stroke-width="2.5"/></svg><span>王者荣耀</span></div>
+</div>
+<div class="course"><span>数据结构 + C 语言</span><small>组织数据，编写程序</small></div>
+</div>
+<div class="row" data-n="2">
+<div class="level">操作系统层<small>谁来管理设备？</small></div>
+<div class="examples">
+<div class="example windows"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M3 6l11-1.5V15H3zm13-1.8L29 2v13H16zM3 17h11v10.5L3 26zm13 0h13v13l-13-2.2z"/></svg><span>Windows</span></div>
+<div class="example"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="22" height="19" rx="5" fill="currentColor" fill-opacity=".12"/><path d="M10 7 7 3m15 4 3-4M5 16h22M11 26v3m10-3v3M2 14v7m28-7v7"/><path d="M11 12h.1m9.9 0h.1" stroke-width="3"/></svg><span>安卓</span></div>
+<div class="example"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="20" height="28" rx="5" fill="currentColor" fill-opacity=".1"/><path d="M13 5h6m-6 22h6"/><g fill="currentColor" stroke="none"><rect x="10" y="10" width="5" height="5" rx="1.5"/><rect x="17" y="10" width="5" height="5" rx="1.5"/><rect x="10" y="17" width="5" height="5" rx="1.5"/><rect x="17" y="17" width="5" height="5" rx="1.5"/></g></svg><span>iOS</span></div>
+</div>
+<div class="course">操作系统<small>管理硬件与软件资源</small></div>
+</div>
+<div class="row revealed active" data-n="1">
+<div class="level">硬件层<small>硬件如何工作？</small></div>
+<div class="examples">
+<div class="example"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="6" width="20" height="20" rx="3" fill="currentColor" fill-opacity=".1"/><rect x="10" y="10" width="12" height="12" rx="2"/><path d="M10 2v4m6-4v4m6-4v4M10 26v4m6-4v4m6-4v4M2 10h4m-4 6h4m-4 6h4m20-12h4m-4 6h4m-4 6h4"/></svg><span>CPU</span></div>
+<div class="example"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="28" height="17" rx="2" fill="currentColor" fill-opacity=".1"/><path d="M2 20h28M6 24v3m4-3v3m4-3v3m5-3v3m4-3v3m4-3v3"/><g fill="currentColor" stroke="none"><rect x="5" y="10" width="5" height="7" rx="1"/><rect x="13" y="10" width="5" height="7" rx="1"/><rect x="21" y="10" width="5" height="7" rx="1"/></g></svg><span>内存</span></div>
+<div class="example"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="3" fill="currentColor" fill-opacity=".1"/><rect x="7" y="7" width="11" height="11" rx="1.5"/><path d="M22 7v12m3-12v12M7 23h12m-12 3h8m-3-8v5m6-11h4"/><circle cx="24" cy="24" r="2"/></svg><span>主板</span></div>
+</div>
+<div class="course">计算机组成原理<small>理解硬件工作原理</small></div>
+</div>
+</div>
+</section>
+<div class="caption" id="caption" data-step="1" role="status" aria-live="polite" aria-atomic="true"><span class="number" id="number">1</span><div id="explanation"><strong>计算机组成原理：</strong>研究底层硬件怎么工作。</div></div>
+<div class="controls" role="group" aria-label="动画控制">
+<button id="prev" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>上一步</button>
+<button id="play" class="primary" aria-pressed="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M5 3L17 10 5 17Z"/></svg><span id="playText">播放</span></button>
+<button id="next">下一步<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
+<button id="reset" class="reset"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a7 7 0 1 1 2 6M3 3v6h6"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+  const steps=[
+    ['从底层硬件开始','计算机组成原理：','研究底层硬件怎么工作。'],
+    ['向上叠加操作系统','操作系统：','研究系统怎么管理手机和电脑。'],
+    ['向上叠加应用软件','数据结构 + C 语言：','把现实问题信息化并交给计算机处理。'],
+    ['横向连接不同设备','计算机网络：','信息怎么从一个设备传到另一个设备？'],
+    ['回顾四门课程','四门课合起来',' = 真正理解信息化世界的本质。']
+  ];
+  const $=id=>document.getElementById(id);
+  const rows=Array.from(document.querySelectorAll('.row'));
+  const dots=Array.from(document.querySelectorAll('.dot'));
+  let step=1,timer=null;
+  function updatePlay(){
+    const playing=timer!==null;
+    $('playText').textContent=playing?'暂停':step===5?'重播':'播放';
+    $('playIcon').setAttribute('d',playing?'M4 3H8V17H4ZM12 3H16V17H12Z':'M5 3L17 10 5 17Z');
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('play').setAttribute('aria-label',playing?'暂停自动播放':step===5?'从头重播':'自动播放');
+  }
+  function pause(){
+    if(timer!==null)clearInterval(timer);
+    timer=null;
+    updatePlay();
+  }
+  function render(n){
+    step=Math.max(1,Math.min(5,n));
+    const data=steps[step-1];
+    $('badge').textContent='步骤 '+step+' / 5';
+    $('focusLabel').textContent=data[0];
+    rows.forEach(row=>{
+      const level=Number(row.dataset.n);
+      const visible=level<=step;
+      row.classList.toggle('revealed',visible);
+      row.classList.toggle('active',level===step||step===5);
+      row.setAttribute('aria-hidden',String(!visible));
+    });
+    dots.forEach((dot,index)=>{
+      dot.classList.toggle('current',index+1===step);
+      dot.classList.toggle('done',index+1<step);
+      if(index+1===step)dot.setAttribute('aria-current','step');
+      else dot.removeAttribute('aria-current');
+    });
+    $('caption').dataset.step=String(step);
+    $('number').textContent=step===5?'✓':step;
+    const strong=document.createElement('strong');
+    strong.textContent=data[1];
+    $('explanation').replaceChildren(strong,document.createTextNode(data[2]));
+    $('prev').disabled=step===1;
+    $('next').disabled=step===5;
+    if(step===5)pause();
+    updatePlay();
+    postHeight();
+  }
+  function go(n){pause();render(n)}
+  $('prev').addEventListener('click',()=>go(step-1));
+  $('next').addEventListener('click',()=>go(step+1));
+  $('reset').addEventListener('click',()=>go(1));
+  dots.forEach(dot=>dot.addEventListener('click',()=>go(Number(dot.dataset.step))));
+  $('play').addEventListener('click',()=>{
+    if(timer!==null){pause();return}
+    if(step===5)render(1);
+    timer=setInterval(()=>render(step+1),1800);
+    updatePlay();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'){e.preventDefault();go(step-1)}
+    if(e.key==='ArrowRight'){e.preventDefault();go(step+1)}
+    if(e.key==='Home'){e.preventDefault();go(1)}
+    if(e.key==='End'){e.preventDefault();go(5)}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+  render(1);
+})();
+</script>
+</body>
+</html>

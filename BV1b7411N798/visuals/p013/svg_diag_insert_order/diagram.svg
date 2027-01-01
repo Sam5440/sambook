@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="单链表插入时指针修改顺序对比。正确顺序先将新节点 s 接到原第 i 个节点，再将 p 接到 s。错误顺序先修改 p 的 next，导致 s 指向自身，原第 i 个节点及后续节点丢失。">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#53615b"/></marker>
+    <marker id="greenArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#1f6f54"/></marker>
+    <marker id="redArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#be123c"/></marker>
+    <g id="head">
+      <rect width="88" height="44" rx="7" fill="#f3f6f4" stroke="#9aaea2" stroke-width="1.5"/>
+      <path d="M42 0V44" stroke="#9aaea2" stroke-width="1.5"/>
+      <text x="21" y="28" font-size="18" font-weight="700" text-anchor="middle" fill="#1c2622">H</text>
+      <text x="65" y="27" font-size="12" text-anchor="middle" fill="#53615b" font-family="'JetBrains Mono',ui-monospace,monospace">next</text>
+    </g>
+    <g id="predecessor">
+      <rect width="110" height="44" rx="7" fill="#e3eefb" stroke="#225fa3" stroke-width="1.5"/>
+      <path d="M60 0V44" stroke="#225fa3" stroke-width="1.5"/>
+      <text x="30" y="27" text-anchor="middle" font-size="19" font-style="italic" fill="#225fa3">a<tspan dy="5" font-size="12">i−1</tspan></text>
+      <text x="85" y="27" text-anchor="middle" font-size="12" fill="#225fa3" font-family="'JetBrains Mono',ui-monospace,monospace">next</text>
+    </g>
+    <g id="successor">
+      <rect width="100" height="44" rx="7" fill="#f2f6fc" stroke="#225fa3" stroke-width="1.5"/>
+      <path d="M50 0V44" stroke="#225fa3" stroke-width="1.5"/>
+      <text x="25" y="27" text-anchor="middle" font-size="19" font-style="italic" fill="#225fa3">a<tspan dy="5" font-size="12">i</tspan></text>
+      <text x="75" y="27" text-anchor="middle" font-size="12" fill="#225fa3" font-family="'JetBrains Mono',ui-monospace,monospace">next</text>
+    </g>
+    <g id="chainStart">
+      <text x="351" y="32" text-anchor="middle" font-size="13" fill="#53615b">头节点（0）</text>
+      <use href="#head" x="307" y="45"/>
+      <path d="M395 67H415" fill="none" stroke="#53615b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <text x="432" y="72" text-anchor="middle" font-size="19" fill="#53615b">…</text>
+      <path d="M448 67H469" fill="none" stroke="#53615b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <rect x="467" y="11" width="28" height="25" rx="12.5" fill="#e3eefb"/>
+      <text x="481" y="29" font-size="16" font-weight="700" text-anchor="middle" fill="#225fa3" font-family="'JetBrains Mono',ui-monospace,monospace">p</text>
+      <text x="502" y="29" font-size="13" fill="#225fa3">第 i−1 个</text>
+      <use href="#predecessor" x="471" y="45"/>
+    </g>
+    <g id="chainEnd">
+      <text x="805" y="32" font-size="13" text-anchor="middle" fill="#225fa3">原第 i 个节点</text>
+      <use href="#successor" x="755" y="45"/>
+      <path d="M855 67H882" fill="none" stroke="#53615b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <text x="900" y="72" text-anchor="middle" font-size="20" fill="#53615b">…</text>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="28" y="33" font-size="22" font-weight="700">单链表插入：指针修改顺序正确与错误对比</text>
+    <text x="29" y="56" font-size="13" fill="#53615b">在第 i 个位置插入新节点 s。修改 p 的 next 之前，先让 s 记住原来的后继。</text>
+    <g transform="translate(0 72)">
+      <rect x="20" y="0" width="920" height="218" rx="12" fill="#ffffff" stroke="#b9d6c6" stroke-width="1.5"/>
+      <path d="M32 1H273V217H32Q21 217 21 206V12Q21 1 32 1Z" fill="#f0f8f3"/>
+      <path d="M273 14V204" stroke="#c8ded1"/>
+      <circle cx="51" cy="29" r="12" fill="#1f6f54"/>
+      <path d="M45 29L49 33L57 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="72" y="35" font-size="18" font-weight="700" fill="#1f6f54">正确顺序</text>
+      <g fill="#1f6f54" font-size="14" font-weight="700">
+        <circle cx="51" cy="64" r="10.5" fill="#1f6f54"/><text x="51" y="69" text-anchor="middle" fill="#fff" font-size="13">1</text>
+        <text x="70" y="69">先接后</text>
+        <circle cx="51" cy="122" r="10.5" fill="#1f6f54"/><text x="51" y="127" text-anchor="middle" fill="#fff" font-size="13">2</text>
+        <text x="70" y="127">再改前驱</text>
+      </g>
+      <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="14" fill="#1c2622">
+        <text x="42" y="93">s-&gt;next = p-&gt;next;</text>
+        <text x="42" y="151">p-&gt;next = s;</text>
+      </g>
+      <rect x="39" y="170" width="215" height="32" rx="8" fill="#dceee3"/>
+      <text x="146.5" y="191" text-anchor="middle" font-size="13" fill="#1f6f54" font-weight="700">原后继保留，插入成功</text>
+      <use href="#chainStart"/>
+      <use href="#chainEnd"/>
+      <path d="M581 67H755" fill="none" stroke="#9aaea2" stroke-width="1.6" stroke-dasharray="5 5"/>
+      <text x="668" y="52" text-anchor="middle" font-size="12" fill="#53615b">原指向</text>
+      <path d="M661 60L675 74M675 60L661 74" stroke="#83998c" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="605" y="139" width="110" height="44" rx="7" fill="#e4f1ea" stroke="#1f6f54" stroke-width="1.8"/>
+      <path d="M661 139V183" stroke="#1f6f54" stroke-width="1.5"/>
+      <text x="633" y="167" font-size="20" font-style="italic" fill="#1f6f54" text-anchor="middle">e</text>
+      <text x="688" y="166" font-size="12" fill="#1f6f54" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace">next</text>
+      <text x="660" y="204" font-size="14" font-weight="700" fill="#1f6f54" text-anchor="middle">新节点 s</text>
+      <path d="M715 161C779 161 780 127 780 91" stroke="#1f6f54" stroke-width="2.8" fill="none" stroke-linecap="round" marker-end="url(#greenArrow)"/>
+      <path d="M556 89V126Q556 161 588 161H603" stroke="#1f6f54" stroke-width="2.8" fill="none" stroke-linecap="round" marker-end="url(#greenArrow)"/>
+      <circle cx="801" cy="130" r="11" fill="#1f6f54"/>
+      <text x="801" y="135" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+      <text x="819" y="135" font-size="13" font-weight="600" fill="#1f6f54">接原后继</text>
+      <circle cx="461" cy="135" r="11" fill="#1f6f54"/>
+      <text x="461" y="140" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+      <text x="479" y="140" font-size="13" font-weight="600" fill="#1f6f54">接入 s</text>
+      <text x="307" y="199" font-size="13" fill="#53615b">最终链表</text>
+      <text x="379" y="199" font-size="15" fill="#1f6f54" font-weight="600">H → … → p → s → a<tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> → …</tspan></text>
+    </g>
+    <g transform="translate(0 302)">
+      <rect x="20" y="0" width="920" height="218" rx="12" fill="#ffffff" stroke="#e8bfca" stroke-width="1.5"/>
+      <path d="M32 1H273V217H32Q21 217 21 206V12Q21 1 32 1Z" fill="#fff3f5"/>
+      <path d="M273 14V204" stroke="#eed0d7"/>
+      <circle cx="51" cy="29" r="12" fill="#be123c"/>
+      <path d="M46 24L56 34M56 24L46 34" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="72" y="35" font-size="18" font-weight="700" fill="#be123c">错误顺序</text>
+      <g fill="#be123c" font-size="14" font-weight="700">
+        <circle cx="51" cy="64" r="10.5" fill="#be123c"/><text x="51" y="69" text-anchor="middle" fill="#fff" font-size="13">1</text>
+        <text x="70" y="69">先改前驱</text>
+        <circle cx="51" cy="122" r="10.5" fill="#be123c"/><text x="51" y="127" text-anchor="middle" fill="#fff" font-size="13">2</text>
+        <text x="70" y="127">再读 p 的 next</text>
+      </g>
+      <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="14" fill="#1c2622">
+        <text x="42" y="93">p-&gt;next = s;</text>
+        <text x="42" y="151">s-&gt;next = p-&gt;next;</text>
+      </g>
+      <rect x="39" y="170" width="215" height="32" rx="8" fill="#ffe4e6"/>
+      <text x="146.5" y="191" text-anchor="middle" font-size="13" fill="#be123c" font-weight="700">s 指向自己，后续节点丢失</text>
+      <use href="#chainStart"/>
+      <rect x="738" y="10" width="185" height="116" rx="10" fill="#fff7f8" stroke="#be123c" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <use href="#chainEnd"/>
+      <text x="830.5" y="113" text-anchor="middle" fill="#be123c" font-weight="700" font-size="14">断链丢失</text>
+      <path d="M581 67H643M684 67H734" stroke="#c6a0aa" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+      <circle cx="664" cy="67" r="13" fill="#ffe4e6"/>
+      <path d="M658 61L670 73M670 61L658 73" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="659" y="42" text-anchor="middle" font-size="12" fill="#be123c">原指向被覆盖</text>
+      <rect x="605" y="135" width="110" height="44" rx="7" fill="#ffe4e6" stroke="#be123c" stroke-width="1.8"/>
+      <path d="M661 135V179" stroke="#be123c" stroke-width="1.5"/>
+      <text x="633" y="163" font-size="20" font-style="italic" fill="#be123c" text-anchor="middle">e</text>
+      <text x="688" y="162" font-size="12" fill="#be123c" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace">next</text>
+      <text x="660" y="122" font-size="14" font-weight="700" fill="#be123c" text-anchor="middle">新节点 s</text>
+      <path d="M556 89V122Q556 157 588 157H603" stroke="#be123c" stroke-width="2.8" fill="none" stroke-linecap="round" marker-end="url(#redArrow)"/>
+      <circle cx="453" cy="135" r="11" fill="#be123c"/>
+      <text x="453" y="140" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+      <text x="471" y="140" font-size="13" font-weight="600" fill="#be123c">接入 s</text>
+      <path d="M715 157H732C768 157 768 203 730 203H659Q633 203 633 181" stroke="#be123c" stroke-width="2.8" fill="none" stroke-linecap="round" marker-end="url(#redArrow)"/>
+      <circle cx="782" cy="167" r="11" fill="#be123c"/>
+      <text x="782" y="172" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+      <text x="801" y="172" font-size="15" font-weight="700" fill="#be123c">形成自环</text>
+      <text x="781" y="195" font-size="13" fill="#be123c" font-family="'JetBrains Mono',ui-monospace,monospace">s-&gt;next = s</text>
+      <text x="307" y="187" font-size="13" fill="#53615b">执行第 ① 步后，</text>
+      <text x="307" y="205" font-size="13" font-weight="600" fill="#be123c">p-&gt;next 已经是 s</text>
+    </g>
+  </g>
+</svg>

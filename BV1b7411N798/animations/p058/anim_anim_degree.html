@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：逐条边累加度数</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #65736c;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --soft: #f5f8f5;
+    --green-soft: #eaf5ef;
+    --blue-soft: #edf4fc;
+    --warning-soft: #fff3dc;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #18211d;
+    --text: #e7efe9;
+    --muted: #a6b7ad;
+    --accent: #75cba6;
+    --blue: #87baff;
+    --warning: #f2bd65;
+    --border: #384b40;
+    --soft: #202d25;
+    --green-soft: #233d30;
+    --blue-soft: #23374d;
+    --warning-soft: #41351f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  button { font: inherit; }
+  button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+  }
+  .card {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  .heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: clamp(19px, 3.2vw, 25px); line-height: 1.4; }
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--green-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 12px 0 16px;
+  }
+  .dot {
+    width: 30px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .dot::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 8px;
+    background: var(--border);
+    transition: width .25s, background .25s;
+  }
+  .dot.done::after { background: var(--accent); }
+  .dot[aria-current="step"]::after { width: 26px; background: var(--accent); }
+  .phase { margin-left: 8px; color: var(--muted); font-size: 13px; }
+  .stage {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--soft);
+    overflow: hidden;
+  }
+  .scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(170px, 1fr);
+    align-items: center;
+    min-height: 265px;
+    padding: 12px 20px 8px 8px;
+    gap: 12px;
+  }
+  svg { display: block; width: 100%; height: auto; max-height: 260px; overflow: visible; }
+  .edge {
+    stroke: var(--accent);
+    stroke-width: 5;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity .35s, stroke .35s, stroke-width .35s;
+  }
+  .edge.visible { opacity: .65; }
+  .edge.current { opacity: 1; stroke: var(--warning); stroke-width: 7; }
+  .edge.summary { opacity: 1; }
+  .node circle {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 3;
+    transition: fill .3s, stroke .3s;
+  }
+  .node text {
+    fill: var(--text);
+    font-size: 23px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node.active circle { fill: var(--warning-soft); stroke: var(--warning); }
+  .node.complete circle { fill: var(--green-soft); stroke: var(--accent); }
+  .increment { opacity: 0; transition: opacity .25s, transform .25s; transform: translateY(5px); }
+  .increment.show { opacity: 1; transform: translateY(0); }
+  .increment rect { fill: var(--warning-soft); stroke: var(--warning); }
+  .increment text { fill: var(--warning); font-size: 15px; }
+  .degrees { align-self: center; }
+  .table-head, .degree-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 42px;
+    align-items: center;
+    text-align: center;
+  }
+  .table-head { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .degree-row {
+    min-height: 42px;
+    margin-top: 5px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    transition: border-color .3s, background .3s;
+  }
+  .degree-row.active { border-color: var(--warning); background: var(--warning-soft); }
+  .degree-row.complete { border-color: var(--accent); background: var(--green-soft); }
+  .vertex { font-size: 15px; font-weight: 650; }
+  .value { font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .delta { font-size: 13px; color: var(--warning); font-weight: 750; visibility: hidden; }
+  .active .delta { visibility: visible; }
+  .totals {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-height: 58px;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .equation { font-size: clamp(17px, 2.8vw, 21px); font-weight: 700; }
+  .equation strong { color: var(--accent); }
+  .tip {
+    padding: 6px 10px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--green-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    animation: appear .3s ease-out;
+  }
+  .tip[hidden] { display: none; }
+  .explanation {
+    margin-top: 12px;
+    min-height: 66px;
+    display: flex;
+    align-items: center;
+    padding: 13px 16px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--green-soft);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .explanation strong { color: var(--accent); }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr .85fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .controls button {
+    min-height: 43px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+  }
+  .controls button:hover:enabled { background: var(--soft); }
+  .controls .primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .controls .primary:hover:enabled { background: var(--accent); filter: brightness(1.08); }
+  .controls button:disabled { opacity: .38; cursor: default; }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 520px) {
+    .card { padding: 16px 12px; }
+    .heading { align-items: flex-start; gap: 8px; }
+    .badge { padding: 5px 7px; font-size: 12px; }
+    .scene {
+      grid-template-columns: minmax(0, 1fr) 126px;
+      padding: 12px 10px 12px 0;
+      gap: 2px;
+      min-height: 245px;
+    }
+    .table-head, .degree-row { grid-template-columns: 1fr 1fr 30px; }
+    .degree-row { min-height: 39px; }
+    .controls { gap: 6px; }
+    .controls button { font-size: 14px; padding: 8px 3px; }
+    .explanation { min-height: 82px; font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="heading">
+    <h1 id="title">动态演示：逐条边累加度数</h1>
+    <span class="badge" id="stepBadge">步骤 1 / 6</span>
+  </header>
+
+  <nav class="progress" aria-label="演示步骤">
+    <button class="dot" aria-label="初始状态" data-step="0"></button>
+    <button class="dot" aria-label="加入边 A、B" data-step="1"></button>
+    <button class="dot" aria-label="加入边 B、C" data-step="2"></button>
+    <button class="dot" aria-label="加入边 C、D" data-step="3"></button>
+    <button class="dot" aria-label="加入边 A、D" data-step="4"></button>
+    <button class="dot" aria-label="汇总度数" data-step="5"></button>
+    <span class="phase" id="phase">初始状态</span>
+  </nav>
+
+  <section class="stage" aria-label="无向图及各顶点的度">
+    <div class="scene">
+      <svg viewBox="0 0 380 270" role="img" aria-labelledby="graphTitle graphDescription">
+        <title id="graphTitle">四个顶点的无向图</title>
+        <desc id="graphDescription">顶点 A、B、C、D，当前没有边。</desc>
+        <g aria-hidden="true">
+          <line class="edge" x1="85" y1="60" x2="295" y2="60"></line>
+          <line class="edge" x1="295" y1="60" x2="295" y2="210"></line>
+          <line class="edge" x1="295" y1="210" x2="85" y2="210"></line>
+          <line class="edge" x1="85" y1="60" x2="85" y2="210"></line>
+        </g>
+        <g class="node" data-vertex="0">
+          <circle cx="85" cy="60" r="28"></circle>
+          <text x="85" y="60">A</text>
+          <g class="increment" aria-hidden="true">
+            <rect x="104" y="19" width="38" height="25" rx="8"></rect>
+            <text x="123" y="31.5">+1</text>
+          </g>
+        </g>
+        <g class="node" data-vertex="1">
+          <circle cx="295" cy="60" r="28"></circle>
+          <text x="295" y="60">B</text>
+          <g class="increment" aria-hidden="true">
+            <rect x="314" y="19" width="38" height="25" rx="8"></rect>
+            <text x="333" y="31.5">+1</text>
+          </g>
+        </g>
+        <g class="node" data-vertex="2">
+          <circle cx="295" cy="210" r="28"></circle>
+          <text x="295" y="210">C</text>
+          <g class="increment" aria-hidden="true">
+            <rect x="314" y="169" width="38" height="25" rx="8"></rect>
+            <text x="333" y="181.5">+1</text>
+          </g>
+        </g>
+        <g class="node" data-vertex="3">
+          <circle cx="85" cy="210" r="28"></circle>
+          <text x="85" y="210">D</text>
+          <g class="increment" aria-hidden="true">
+            <rect x="104" y="169" width="38" height="25" rx="8"></rect>
+            <text x="123" y="181.5">+1</text>
+          </g>
+        </g>
+      </svg>
+
+      <div class="degrees" role="table" aria-label="各顶点当前的度">
+        <div class="table-head" role="row">
+          <span role="columnheader">顶点</span>
+          <span role="columnheader">度</span>
+          <span role="columnheader">增量</span>
+        </div>
+        <div class="degree-row" role="row">
+          <span class="vertex" role="cell">A</span>
+          <span class="value" role="cell">0</span>
+          <span class="delta" role="cell"></span>
+        </div>
+        <div class="degree-row" role="row">
+          <span class="vertex" role="cell">B</span>
+          <span class="value" role="cell">0</span>
+          <span class="delta" role="cell"></span>
+        </div>
+        <div class="degree-row" role="row">
+          <span class="vertex" role="cell">C</span>
+          <span class="value" role="cell">0</span>
+          <span class="delta" role="cell"></span>
+        </div>
+        <div class="degree-row" role="row">
+          <span class="vertex" role="cell">D</span>
+          <span class="value" role="cell">0</span>
+          <span class="delta" role="cell"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="totals">
+      <div class="equation" id="equation">度之和 <strong>0</strong> = 2 × <strong>0</strong> 条边</div>
+      <div class="tip" id="tip" hidden>每条边贡献 2 个度</div>
+    </div>
+  </section>
+
+  <div class="explanation" role="status" aria-live="polite" aria-atomic="true">
+    <span id="explanation"></span>
+  </div>
+
+  <footer class="controls" aria-label="播放控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" type="button" class="primary" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+
+<script>
+  const edges = [[0, 1], [1, 2], [2, 3], [0, 3]];
+  const names = ["A", "B", "C", "D"];
+  const phases = [
+    "初始状态", "加入 (A,B)", "加入 (B,C)",
+    "加入 (C,D)", "加入 (A,D)", "汇总度数"
+  ];
+  const explanations = [
+    "还没有边，A、B、C、D 的度都为 <strong>0</strong>。",
+    "加入边 (A,B)，两个端点的度各 <strong>+1</strong>，A、B 都变为 <strong>1</strong>。",
+    "加入边 (B,C)，两个端点的度各 <strong>+1</strong>，B 变为 <strong>2</strong>、C 变为 <strong>1</strong>。",
+    "加入边 (C,D)，两个端点的度各 <strong>+1</strong>，C 变为 <strong>2</strong>、D 变为 <strong>1</strong>。",
+    "加入边 (A,D)，两个端点的度各 <strong>+1</strong>，A、D 都变为 <strong>2</strong>。",
+    "四个顶点的度相加，<strong>2 + 2 + 2 + 2 = 8</strong>，正好是 4 条边的两倍。"
+  ];
+
+  const nodes = [...document.querySelectorAll(".node")];
+  const lines = [...document.querySelectorAll(".edge")];
+  const rows = [...document.querySelectorAll(".degree-row")];
+  const dots = [...document.querySelectorAll(".dot")];
+  const previousButton = document.getElementById("previous");
+  const nextButton = document.getElementById("next");
+  const playButton = document.getElementById("play");
+  let currentStep = 0;
+  let timer = null;
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  function stopPlayback() {
+    window.clearInterval(timer);
+    timer = null;
+    playButton.textContent = "播放";
+    playButton.setAttribute("aria-pressed", "false");
+  }
+
+  function render() {
+    const edgeCount = Math.min(currentStep, edges.length);
+    const degrees = [0, 0, 0, 0];
+    const isSummary = currentStep === 5;
+    const activeVertices = currentStep > 0 && !isSummary
+      ? edges[currentStep - 1]
+      : [];
+
+    edges.slice(0, edgeCount).forEach(([first, second]) => {
+      degrees[first] += 1;
+      degrees[second] += 1;
+    });
+
+    lines.forEach((line, index) => {
+      line.classList.toggle("visible", index < edgeCount);
+      line.classList.toggle("current", !isSummary && index === currentStep - 1);
+      line.classList.toggle("summary", isSummary);
+    });
+
+    nodes.forEach((node, index) => {
+      const active = activeVertices.includes(index);
+      node.classList.toggle("active", active);
+      node.classList.toggle("complete", isSummary);
+      node.querySelector(".increment").classList.toggle("show", active);
+      rows[index].classList.toggle("active", active);
+      rows[index].classList.toggle("complete", isSummary);
+      rows[index].querySelector(".value").textContent = degrees[index];
+      rows[index].querySelector(".delta").textContent = active ? "+1" : "";
+    });
+
+    dots.forEach((dot, index) => {
+      dot.classList.toggle("done", index < currentStep);
+      if (index === currentStep) {
+        dot.setAttribute("aria-current", "step");
+      } else {
+        dot.removeAttribute("aria-current");
+      }
+    });
+
+    document.getElementById("stepBadge").textContent = `步骤 ${currentStep + 1} / 6`;
+    document.getElementById("phase").textContent = phases[currentStep];
+    document.getElementById("explanation").innerHTML = explanations[currentStep];
+    document.getElementById("equation").innerHTML =
+      `度之和 <strong>${edgeCount * 2}</strong> = 2 × <strong>${edgeCount}</strong> 条边`;
+    document.getElementById("tip").hidden = !isSummary;
+    document.getElementById("graphDescription").textContent =
+      `当前有 ${edgeCount} 条无向边。` +
+      names.map((name, index) => `${name} 的度为 ${degrees[index]}`).join("，") + "。";
+
+    previousButton.disabled = currentStep === 0;
+    nextButton.disabled = isSummary;
+    if (isSummary) stopPlayback();
+    postHeight();
+  }
+
+  function goToStep(step) {
+    stopPlayback();
+    currentStep = Math.max(0, Math.min(5, step));
+    render();
+  }
+
+  previousButton.addEventListener("click", () => goToStep(currentStep - 1));
+  nextButton.addEventListener("click", () => goToStep(currentStep + 1));
+  document.getElementById("reset").addEventListener("click", () => goToStep(0));
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => goToStep(Number(dot.dataset.step)));
+  });
+
+  playButton.addEventListener("click", () => {
+    if (timer !== null) {
+      stopPlayback();
+      return;
+    }
+    if (currentStep === 5) {
+      currentStep = 0;
+      render();
+    }
+    playButton.textContent = "暂停";
+    playButton.setAttribute("aria-pressed", "true");
+    timer = window.setInterval(() => {
+      currentStep += 1;
+      render();
+    }, 1800);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopPlayback();
+  });
+
+  render();
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+</script>
+</body>
+</html>

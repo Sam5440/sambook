@@ -1,0 +1,945 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p087",
+  "title": "7.5.3 1 处理冲突的方法 拉链法",
+  "source_sha256": "c47cea659cad93ba628d0a1a",
+  "block_count": 92,
+  "annotation_count": 260,
+  "level_counts": {
+    "2": 220,
+    "3": 7,
+    "4": 27,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 18,
+    "blue_bold": 171,
+    "underline": 37,
+    "highlight": 26,
+    "wavy": 8
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.5.3 处理冲突的方法：拉链法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=87)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 22,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 拉链法的基本思想与散列表结构"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "冲突不可避免，拉链法把映射到同一散列地址的同义词用链表串起来。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 为什么需要拉链法"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 5,
+      "preview": "在 散列表 中，多个 关键字 可能映射到同一个 散列地址，插入时就会发生 冲突。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 4,
+      "preview": "拉链法的处理方式很直接：把散列地址相同的 同义词 用一个 链表 连起来。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：拉链法不是把同义词挤在同一个槽里，而是让每个槽只存一个链表头指针，同义词挂到这条链上。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 长度 13 的散列表本质：13 个链表头指针"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 5,
+      "preview": "假设散列表长度为 13，散列函数为 $H(key)=key \\bmod 13$，采用拉链法解决冲突。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 7,
+      "preview": "此时，这个长度为 13 的散列表本质上就是 13 个 链表头指针；初始时 13 条链表都为空。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    K[\"关键字 key\"] --> H[\"散列函数 H(key)=key%13\"]\n    H --> A[\"散列地址 0~12"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "拉链法散列表结构：13 个头指针与同义词链表"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:01:18",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "长度为13的散列表即13个链表头指针"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "1.3 插入的通用两步与头插/尾插选择"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 3,
+      "preview": "向拉链法散列表插入新元素，固定先做两步："
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 6,
+      "preview": "用 关键字 结合 散列函数，计算散列地址。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 3,
+      "preview": "插入方式 | 操作位置 | 链表形态 | 本讲约定"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 4,
+      "preview": "考试默认约定：题目没有特别强调时，拉链法插入默认按 头插法 处理。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2. 拉链法的插入操作演示"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "先算散列地址，再头插到对应链表；同义词在链表中按插入顺序逆序排列。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.1 前三个关键字：19、14、23"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "依次计算前三个关键字的散列地址："
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "关键字 | 计算 | 散列地址 | 插入链表 | 头插后链表"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b028.json",
+      "annotation_count": 6,
+      "preview": "19 插入地址 6 的链表，14 插入地址 1 的链表，23 插入地址 10 的链表。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.2 同义词 1 与 14：头插法形成 1→14"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b030.json",
+      "annotation_count": 5,
+      "preview": "下一个关键字是 1，散列地址也是 1，因此要插入地址 1 对应的链表。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b031.json",
+      "annotation_count": 2,
+      "preview": "由于采用 头插法，新元素 1 插到 14 的前面，形成链表 `1 → 14`。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "动态演示：拉链法头插法插入关键字"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.3 全部插入结果与代码骨架"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b034.json",
+      "annotation_count": 2,
+      "preview": "继续插入 68、20 等关键字，仍然遵循“先算地址、再头插”的流程。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "typedef struct Node {\n    int key;\n    struct Node *next;\n} Node;\n\nvoid insert(N"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b036.json",
+      "annotation_count": 9,
+      "preview": "计算地址：`key % 13` 得到 散列地址。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:56",
+      "file": "blocks/b037.json",
+      "annotation_count": 4,
+      "preview": "后续同义词继续头插，地址 1 的链表最终达到 4 个结点，其中包含 1、14、27 等关键字。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:56",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "3. 查找操作与查找长度分析"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "查找长度定义为关键字比较次数；空指针比较默认不计入查找长度。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "3.1 查找通用流程"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b042.json",
+      "annotation_count": 5,
+      "preview": "查找时，先由散列函数确定链表，再在链表中 顺序比较关键字。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant U as 查找者\n    participant H as 散列函数\n    participa"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.2 四个查找案例逐项分析"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b045.json",
+      "annotation_count": 3,
+      "preview": "在已建好的拉链法散列表中，依次查找 27、20、66、21。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b046.json",
+      "annotation_count": 8,
+      "preview": "查找关键字 | 散列地址 | 链表情况 | 比较过程 | 结果 | 查找长度"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "查找案例：地址1链表与地址8空链表"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "3.3 为什么空链表查找长度是 0"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b049.json",
+      "annotation_count": 3,
+      "preview": "“在查找运算中，对比关键字的次数称为查找长度。” —— 讲师原话"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b050.json",
+      "annotation_count": 5,
+      "preview": "查找 21 时，地址 8 是空链表，只保存了一个空指针；这里比较的是空指针，并不是 关键字 的值。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b051.json",
+      "annotation_count": 6,
+      "preview": "因此，空指针的对比默认 不计入查找长度，查找 21 的查找长度为 0 次。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b052.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：有的教材会把空指针比较算作 1 次，但 408 默认约定 是只统计关键字比较次数；题目特别说明时再按题目处理。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "查找66失败并统计比较4次"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "3.4 查找成功与失败的判定"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:44",
+      "file": "blocks/b055.json",
+      "annotation_count": 12,
+      "preview": "查找成功：在对应链表中找到与目标 关键字 相同的结点。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:03:44",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "4. 删除操作演示"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b058.json",
+      "annotation_count": 1,
+      "preview": "删除成功的前提是查找成功；删除唯一结点后必须把头指针置空。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "4.1 删除通用流程"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b060.json",
+      "annotation_count": 5,
+      "preview": "删除时仍然先算散列地址，再在对应链表中 查找目标结点；找到后 摘除结点。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"开始删除 key\"]) --> A[\"计算散列地址 H(key)\"]\n    A --> B[\"定位 head[H(k"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.2 删除 27：定位后摘除"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b063.json",
+      "annotation_count": 7,
+      "preview": "计算 $H(27)=27 \\bmod 13=1$。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "4.3 删除 20：唯一结点需头指针置空"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b065.json",
+      "annotation_count": 1,
+      "preview": "计算 $H(20)=20 \\bmod 13=7$。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b066.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：删除唯一结点后若忘记 头指针置空，会留下 悬空指针 或脏链，后续查找会出错。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "4.4 删除 66：查找失败则删除失败"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b068.json",
+      "annotation_count": 3,
+      "preview": "删除对象 | 散列地址 | 链表情况 | 操作 | 结果"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b069.json",
+      "annotation_count": 5,
+      "preview": "尝试删除 66 时，先算 $H(66)=66 \\bmod 13=1$，再遍历地址 1 链表，未找到 66，因此 删除失败。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "动态演示：拉链法删除27、20与删除66失败"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:17",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "5. 小结与有序链表拓展"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b073.json",
+      "annotation_count": 1,
+      "preview": "拉链法的插入、查找、删除都先算散列地址，再转化为链表操作；有序链表可提前终止查找。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "5.1 拉链法操作总览"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b075.json",
+      "annotation_count": 9,
+      "preview": "操作 | 第一步 | 第二步 | 关键点"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b076.json",
+      "annotation_count": 10,
+      "preview": "无论插入、查找还是删除，第一步都是根据 散列函数 确定 散列地址；确定地址后，操作就转变为对 链表 的插入、查找或删除。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "5.2 查找长度统计约定"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b078.json",
+      "annotation_count": 4,
+      "preview": "默认只统计 关键字 的对比次数。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b079.json",
+      "annotation_count": 5,
+      "preview": "408 高频考点：拉链法查找长度分析，常考“成功/失败各比较几次”和“空链表查找长度是否为 0”。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "5.3 拓展：插入时保持链表有序"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b081.json",
+      "annotation_count": 5,
+      "preview": "头插法会让同义词链表变成乱序；查找时通常只能从头到尾查完整条链表。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b082.json",
+      "annotation_count": 6,
+      "preview": "如果插入新元素时，总是确保链表保持 递增有序 或 递减有序，查找就可以在合适位置 提前终止。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b083.json",
+      "annotation_count": 3,
+      "preview": "方案 | 插入方式 | 链表形态 | 查找特点 | 代价"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b084.json",
+      "annotation_count": 1,
+      "preview": "例如查找 16："
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b085.json",
+      "annotation_count": 4,
+      "preview": "计算 $H(16)=16 \\bmod 13=3$。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"查找 16\"]) --> A[\"H(16)=16%13=3\"]\n    A --> B[\"取地址 3 的链表头指针\"]"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "有序链表拓展：查找16在地址3提前终止"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:07:21",
+      "file": "blocks/b088.json",
+      "annotation_count": 5,
+      "preview": "🧭 拓展资源：讲师推荐 [旧金山大学算法可视化：Open Hashing (Separate Chaining)](https://www.cs.usfca.e"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:07:21",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:07:21",
+      "file": "blocks/b091.json",
+      "annotation_count": 30,
+      "preview": "拉链法本质：长度为 13 的散列表 = 13 个链表头指针，同义词挂到同一条链表。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:07:21",
+      "file": "blocks/b092.json",
+      "annotation_count": 6,
+      "preview": "📌 408 速记口诀：先算地址再进链，头插默认记心间；查找只数关键字，空指针不算长度；删除先查后摘，唯一结点头置空；有序链表可早停。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:40+08:00"
+}

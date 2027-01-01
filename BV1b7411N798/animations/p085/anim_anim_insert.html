@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：19、14、23 依次插入长度 13 的散列表</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #1c2622;
+      --muted: #56665d;
+      --line: #dfe6df;
+      --panel: #f6f8f5;
+      --accent: #1f6f54;
+      --green-wash: #e5f2e9;
+      --blue: #225fa3;
+      --blue-wash: #edf4fc;
+      --gold: #b36b00;
+      --gold-wash: #fff1cf;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #17201c;
+      --ink: #edf4ee;
+      --muted: #afbeb4;
+      --line: #405048;
+      --panel: #202a25;
+      --accent: #84d5ac;
+      --green-wash: #243e32;
+      --blue: #97c6ff;
+      --blue-wash: #233448;
+      --gold: #ffc469;
+      --gold-wash: #403522;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(10px, 2vw, 22px);
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+    }
+    main {
+      max-width: 960px;
+      margin: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    header, footer, .stage, .caption { padding: 16px clamp(12px, 3vw, 28px); }
+    header { border-bottom: 1px solid var(--line); }
+    .meta, .formula, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .meta { font-size: 13px; color: var(--muted); }
+    .badge { margin-left: auto; color: var(--accent); font-weight: 700; }
+    .dots { display: flex; gap: 4px; }
+    .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+    .dots .past, .dots .here { background: var(--accent); }
+    .dots .here { width: 16px; border-radius: 4px; }
+    h1 { margin: 8px 0 0; font-size: clamp(19px, 3vw, 26px); line-height: 1.35; }
+    .stage { background: var(--panel); }
+    .formula {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    code, .value { font-family: "IBM Plex Mono", Consolas, monospace; }
+    code { color: var(--ink); font-size: clamp(15px, 2.2vw, 19px); font-weight: 700; }
+    #calculation { margin-left: auto; color: var(--blue); }
+    .diagram { position: relative; padding: 14px 0 0; }
+    .row-label { font-size: 13px; color: var(--muted); margin-bottom: 7px; }
+    .keys { display: flex; justify-content: center; gap: clamp(14px, 6vw, 76px); }
+    .key {
+      background: var(--blue-wash);
+      color: var(--blue);
+      border: 1px solid var(--blue);
+      border-radius: 9px;
+      padding: 4px 15px;
+      font: bold 21px/1.4 "IBM Plex Mono", monospace;
+    }
+    .key.active { background: var(--gold-wash); border-color: var(--gold); color: var(--ink); outline: 2px solid var(--gold); }
+    .key.mapped { border: 2px solid var(--accent); color: var(--accent); background: var(--green-wash); padding: 3px 14px; }
+    .slots { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); margin-top: 80px; }
+    .slot { text-align: center; min-width: 0; }
+    .value {
+      display: grid;
+      place-items: center;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-right-width: 0;
+      background: var(--paper);
+      color: var(--muted);
+      font-size: clamp(13px, 2vw, 18px);
+      transition: background-color .25s;
+    }
+    .slot:first-child .value { border-radius: 7px 0 0 7px; }
+    .slot:last-child .value { border-right-width: 1px; border-radius: 0 7px 7px 0; }
+    .filled .value { background: var(--green-wash); color: var(--accent); font-weight: 700; }
+    .target .value { outline: 2px solid var(--gold); outline-offset: -2px; background: var(--gold-wash); color: var(--ink); }
+    .target .value span { animation: enter .6s both; }
+    .index { display: block; margin-top: 4px; font: 14px/1.5 "IBM Plex Mono", monospace; color: var(--muted); }
+    .target .index, .filled .index { color: var(--ink); font-weight: 700; }
+    .axis { margin: 2px 0 0; }
+    svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .route { fill: none; stroke-width: 2.5; stroke-dasharray: 1; animation: trace .38s ease-out both; }
+    .caption {
+      margin: 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      line-height: 1.65;
+    }
+    .caption strong { color: var(--accent); }
+    button {
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+    button:hover:enabled, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button:disabled { opacity: .42; cursor: default; }
+    #play { color: var(--accent); background: var(--green-wash); border-color: var(--accent); }
+    #reset { margin-left: auto; }
+    @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes enter { 0%, 55% { opacity: 0; transform: translateY(-6px); } 100% { opacity: 1; transform: none; } }
+    @media (max-width: 480px) {
+      .formula { gap: 5px 10px; }
+      #calculation { width: 100%; margin: 0; }
+      footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      button { padding: 8px 2px; }
+      #reset { margin: 0; }
+      .index { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="meta">
+        <span>7.5.1　散列表的基本概念</span>
+        <span class="badge" id="badge"></span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <h1>动态演示：19、14、23 依次插入长度 13 的散列表</h1>
+    </header>
+    <section class="stage" aria-label="关键字与散列表">
+      <div class="formula">
+        <span>散列函数</span><code>H(key) = key mod 13</code>
+        <span id="calculation"></span>
+      </div>
+      <div class="diagram" id="diagram">
+        <div class="row-label">关键字 · 按插入顺序排列</div>
+        <div class="keys" id="keys"></div>
+        <svg aria-hidden="true">
+          <defs>
+            <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+              <path id="tipShape" d="M0 0 L10 5 L0 10 Z"></path>
+            </marker>
+          </defs>
+          <g id="routes"></g>
+        </svg>
+        <div class="slots" id="slots" role="list" aria-label="散列表内容"></div>
+        <div class="row-label axis">存储地址（下标）</div>
+      </div>
+    </section>
+    <p class="caption" id="caption" aria-live="polite" aria-atomic="true"></p>
+    <footer aria-label="动画控制">
+      <button id="previous" type="button">上一步</button>
+      <button id="play" type="button">播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </footer>
+  </main>
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const byId = id => document.getElementById(id);
+    const keys = [19, 14, 23];
+    const length = 13;
+    const finalStep = keys.length + 1;
+    const addresses = keys.map(key => key % length);
+    let step = 0;
+    let timer = null;
+
+    const keyNodes = keys.map(key => {
+      const node = document.createElement('span');
+      node.className = 'key';
+      node.textContent = key;
+      byId('keys').append(node);
+      return node;
+    });
+
+    const slots = Array.from({ length }, (_, address) => {
+      const node = document.createElement('div');
+      node.className = 'slot';
+      node.setAttribute('role', 'listitem');
+      node.innerHTML = `<div class="value"><span>空</span></div><span class="index">${address}</span>`;
+      byId('slots').append(node);
+      return node;
+    });
+
+    function drawRoutes() {
+      const routes = byId('routes');
+      routes.replaceChildren();
+      const origin = byId('diagram').getBoundingClientRect();
+      const color = step === finalStep ? 'var(--accent)' : 'var(--gold)';
+      byId('tipShape').style.fill = color;
+      keys.forEach((key, index) => {
+        if (step !== finalStep && step !== index + 1) return;
+        const start = keyNodes[index].getBoundingClientRect();
+        const end = slots[addresses[index]].firstElementChild.getBoundingClientRect();
+        const x1 = start.left + start.width / 2 - origin.left;
+        const x2 = end.left + end.width / 2 - origin.left;
+        const y1 = start.bottom - origin.top + 3;
+        const y2 = end.top - origin.top - 4;
+        const bend = (y1 + y2) / 2;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M${x1} ${y1} C${x1} ${bend}, ${x2} ${bend}, ${x2} ${y2}`);
+        path.setAttribute('class', 'route');
+        path.setAttribute('pathLength', '1');
+        path.setAttribute('marker-end', 'url(#tip)');
+        path.style.stroke = color;
+        routes.append(path);
+      });
+    }
+
+    function render() {
+      const current = step - 1;
+      const complete = step === finalStep;
+      const key = keys[current];
+      const address = addresses[current];
+      byId('badge').textContent = step === 0 ? '初始状态' : `步骤 ${step} / ${finalStep}`;
+      document.querySelectorAll('.dots i').forEach((dot, index) => {
+        dot.className = index === step ? 'here' : index < step ? 'past' : '';
+      });
+      keyNodes.forEach((node, index) => {
+        node.classList.toggle('active', index === current);
+        node.classList.toggle('mapped', complete);
+      });
+      slots.forEach((node, index) => {
+        const insertion = addresses.indexOf(index);
+        const filled = insertion >= 0 && insertion < step;
+        const value = filled ? keys[insertion] : '空';
+        node.classList.toggle('filled', filled);
+        node.classList.toggle('target', address === index);
+        node.querySelector('.value span').textContent = value;
+        node.setAttribute('aria-label', `下标 ${index}，${value}`);
+      });
+      let calculation = '等待插入';
+      let caption = '从下标 0 到 12，<strong>13 个位置都是空的</strong>。';
+      if (complete) {
+        calculation = '关键字 → 存储地址';
+        caption = '沿连线看，19、14、23 分别落在下标 6、1、10，<strong>一次计算即可定位</strong>。';
+      } else if (step > 0) {
+        calculation = `${key} mod 13 = ${address}`;
+        caption = `${key} 除以 13 的余数是 <strong>${address}</strong>，就把 ${key} 放进<strong>下标 ${address}</strong> 的格子。`;
+      }
+      byId('calculation').textContent = calculation;
+      byId('caption').innerHTML = caption;
+      byId('previous').disabled = step === 0;
+      byId('next').disabled = complete;
+      drawRoutes();
+      postHeight();
+    }
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+      byId('play').textContent = '播放';
+    }
+
+    function goTo(destination) {
+      pause();
+      step = destination;
+      render();
+    }
+
+    byId('previous').onclick = () => goTo(Math.max(0, step - 1));
+    byId('next').onclick = () => goTo(Math.min(finalStep, step + 1));
+    byId('reset').onclick = () => goTo(0);
+    byId('play').onclick = () => {
+      if (timer !== null) {
+        pause();
+        return;
+      }
+      if (step === finalStep) goTo(0);
+      byId('play').textContent = '暂停';
+      timer = setInterval(() => {
+        step += 1;
+        if (step === finalStep) pause();
+        render();
+      }, 1800);
+    };
+    window.addEventListener('resize', drawRoutes);
+    render();
+  </script>
+</body>
+</html>

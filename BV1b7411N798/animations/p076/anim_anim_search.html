@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：查找关键字 30 的路径</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #627168;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --danger: #b83f3f;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --visited: #e9f1fa;
+    --success-bg: #e6f3eb;
+    --danger-bg: #fff0ef;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #edf3ee;
+    --muted: #a7b8ad;
+    --accent: #79c9a4;
+    --blue: #8dbcf0;
+    --warning: #edb760;
+    --danger: #f28f88;
+    --border: #394b40;
+    --surface: #202d25;
+    --visited: #253a4d;
+    --success-bg: #243f30;
+    --danger-bg: #422c2c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .card {
+    max-width: 900px;
+    margin: auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+  header { padding: 20px 24px 14px; }
+  .heading, .meta, .controls, .status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .heading { justify-content: space-between; }
+  h1 { margin: 0; font-size: clamp(17px, 2.5vw, 22px); line-height: 1.4; }
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta { margin-top: 12px; justify-content: space-between; }
+  .context { color: var(--muted); font-size: 12px; }
+  .dots { display: flex; gap: 6px; }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background .25s, transform .25s;
+  }
+  .dot.done { background: var(--accent); opacity: .45; }
+  .dot.current { background: var(--accent); transform: scale(1.3); }
+  .stage {
+    margin: 0 16px;
+    padding: 12px 8px 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .status { justify-content: space-between; padding: 0 12px; flex-wrap: wrap; }
+  .target { font-size: 14px; color: var(--muted); }
+  .target strong { color: var(--text); font-size: 20px; }
+  .comparison {
+    color: var(--warning);
+    font-weight: 700;
+    font-size: 15px;
+    min-height: 24px;
+  }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .edge {
+    stroke: var(--border);
+    stroke-width: 2.5;
+    fill: none;
+    transition: stroke .35s, stroke-width .35s;
+  }
+  .edge.traced { stroke: var(--blue); stroke-width: 4; }
+  .edge.failed { stroke: var(--danger); stroke-width: 4; }
+  .node circle {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 2;
+    transition: fill .35s, stroke .35s, stroke-width .35s;
+  }
+  .node text {
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: central;
+    font-size: 19px;
+    font-weight: 650;
+  }
+  .node.visited circle { fill: var(--visited); stroke: var(--blue); }
+  .node.compared circle { stroke: var(--warning); stroke-width: 4; }
+  .node.found circle { fill: var(--accent); stroke: var(--accent); }
+  .node.found text { fill: var(--bg); }
+  #null-node rect {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+    transition: fill .35s, stroke .35s;
+  }
+  #null-node text {
+    fill: var(--muted);
+    font: 14px ui-monospace, monospace;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  #null-node.failed rect { fill: var(--danger-bg); stroke: var(--danger); stroke-dasharray: none; stroke-width: 3; }
+  #null-node.failed text { fill: var(--danger); font-weight: 700; }
+  #pointer { transition: transform .5s ease-in-out; pointer-events: none; }
+  #pointer circle { fill: none; stroke: var(--accent); stroke-width: 3; }
+  #pointer path { stroke: var(--accent); stroke-width: 2; fill: none; }
+  #pointer text { fill: var(--accent); font-size: 17px; font-weight: 800; }
+  #pointer.failed circle, #pointer.failed path { stroke: var(--danger); }
+  #pointer.failed text { fill: var(--danger); }
+  .explanation {
+    margin: 12px 16px 0;
+    padding: 13px 16px;
+    min-height: 70px;
+    border-left: 4px solid var(--accent);
+    border-radius: 4px 10px 10px 4px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+  .explanation strong { color: var(--accent); font-size: 16px; }
+  .explanation span { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .explanation.failure { border-color: var(--danger); background: var(--danger-bg); }
+  .explanation.failure strong { color: var(--danger); }
+  .explanation.success { background: var(--success-bg); }
+  .controls { padding: 16px; justify-content: center; }
+  button {
+    padding: 10px 18px;
+    min-height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+    touch-action: manipulation;
+  }
+  button:hover:not(:disabled) { background: var(--surface); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button:disabled { opacity: .35; cursor: default; }
+  #play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 100px; }
+  #play:hover { opacity: .85; }
+  .note { margin: 0; padding: 0 20px 15px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  @media (max-width: 520px) {
+    body { padding: 8px; }
+    header { padding: 16px 14px 12px; }
+    .heading { align-items: flex-start; gap: 8px; }
+    .badge { font-size: 11px; padding: 6px; }
+    .stage { margin: 0 8px; padding: 10px 0 0; }
+    .explanation { margin: 10px 8px 0; padding: 12px; min-height: 90px; }
+    .controls { gap: 6px; padding: 14px 8px; }
+    button { padding: 10px 11px; font-size: 13px; }
+    #play { min-width: 88px; }
+    .note { padding: 0 14px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="二叉排序树查找交互演示">
+  <header>
+    <div class="heading">
+      <h1>动态演示：查找关键字 30 的路径</h1>
+      <span class="badge" id="step-badge">步骤 1 / 7</span>
+    </div>
+    <div class="meta">
+      <span class="context">7.3.1 二叉排序树 · 沿比较结果移动指针 T</span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="二叉排序树与当前查找指针">
+    <div class="status">
+      <span class="target">目标关键字 <strong id="target">30</strong></span>
+      <span class="comparison" id="comparison">T = 根节点 19</span>
+    </div>
+    <svg viewBox="0 0 800 320" role="img" aria-labelledby="tree-title tree-description">
+      <title id="tree-title">二叉排序树查找路径</title>
+      <desc id="tree-description">根节点为 19，指针 T 从根开始查找。失败示例中，11 的右孩子为空。</desc>
+      <g aria-hidden="true">
+        <path id="e19-13" class="edge" d="M360 43 L160 103"/>
+        <path id="e19-50" class="edge" d="M360 43 L520 103"/>
+        <path id="e13-11" class="edge" d="M160 103 L90 167"/>
+        <path id="e11-null" class="edge" stroke-dasharray="5 5" d="M90 167 L155 231"/>
+        <path id="e50-26" class="edge" d="M520 103 L420 167"/>
+        <path id="e50-66" class="edge" d="M520 103 L650 167"/>
+        <path id="e26-21" class="edge" d="M420 167 L365 231"/>
+        <path id="e26-30" class="edge" d="M420 167 L475 231"/>
+        <path id="e66-60" class="edge" d="M650 167 L585 231"/>
+        <path id="e66-70" class="edge" d="M650 167 L720 231"/>
+        <path id="e70-68" class="edge" d="M720 231 L680 290"/>
+      </g>
+      <g id="nodes"></g>
+      <g id="null-node" transform="translate(155 231)">
+        <rect x="-29" y="-16" width="58" height="32" rx="7"/>
+        <text y="0">NULL</text>
+      </g>
+      <g id="pointer" transform="translate(360 43)" aria-hidden="true">
+        <circle r="28"/>
+        <path d="M-39 -24 L-24 -15 M-30 -16 L-24 -15 L-26 -21"/>
+        <text x="-51" y="-26">T</text>
+      </g>
+    </svg>
+  </section>
+
+  <section class="explanation" id="explanation" aria-live="polite" aria-atomic="true">
+    <strong id="headline"></strong>
+    <span id="detail"></span>
+  </section>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+  <p class="note">图示按正文的失败示例绘制，11 的右孩子为 NULL。题述树形中的节点 12 与此冲突，因此未绘入本图。</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const coordinates = {
+    19: [360, 43], 13: [160, 103], 11: [90, 167],
+    50: [520, 103], 26: [420, 167], 21: [365, 231],
+    30: [475, 231], 66: [650, 167], 60: [585, 231],
+    70: [720, 231], 68: [680, 290], null: [155, 231]
+  };
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const nodesContainer = document.getElementById('nodes');
+
+  Object.entries(coordinates).forEach(function ([value, position]) {
+    if (value === 'null') return;
+    const group = document.createElementNS(svgNamespace, 'g');
+    group.setAttribute('class', 'node');
+    group.setAttribute('id', 'node-' + value);
+    group.setAttribute('transform', 'translate(' + position.join(' ') + ')');
+    const circle = document.createElementNS(svgNamespace, 'circle');
+    circle.setAttribute('r', '21');
+    const text = document.createElementNS(svgNamespace, 'text');
+    text.textContent = value;
+    group.append(circle, text);
+    nodesContainer.appendChild(group);
+  });
+
+  const states = [
+    {
+      target: 30, pointer: 19, visited: [], edges: [],
+      comparison: 'T = 根节点 19',
+      headline: '从根节点 19 开始查找。',
+      detail: '每到一个节点，比较目标关键字与当前节点的关键字。'
+    },
+    {
+      target: 30, pointer: 50, visited: [19], compared: 19,
+      edges: ['19-50'], comparison: '30 > 19 → 向右',
+      headline: '目标更大，去右子树。',
+      detail: '第 1 次比较后，T 从 19 右移到 50。'
+    },
+    {
+      target: 30, pointer: 26, visited: [19, 50], compared: 50,
+      edges: ['19-50', '50-26'], comparison: '30 < 50 → 向左',
+      headline: '目标更小，去左子树。',
+      detail: '第 2 次比较后，T 从 50 左移到 26。'
+    },
+    {
+      target: 30, pointer: 30, visited: [19, 50, 26], compared: 26,
+      edges: ['19-50', '50-26', '26-30'], comparison: '30 > 26 → 向右',
+      headline: '目标更大，去右子树。',
+      detail: '第 3 次比较后，T 从 26 右移到 30，接着比较当前节点。'
+    },
+    {
+      target: 30, pointer: 30, visited: [19, 50, 26], found: 30,
+      edges: ['19-50', '50-26', '26-30'], comparison: '30 = 30 ✓',
+      headline: '查找成功，返回该节点。',
+      detail: '路径 19 → 50 → 26 → 30，共比较 4 次关键字。'
+    },
+    {
+      target: 12, pointer: 19, visited: [], edges: [],
+      comparison: '切换目标，T 回到根节点',
+      headline: '改查 12，从根开始向左查找。',
+      detail: '接下来依次比较 19、13 和 11。'
+    },
+    {
+      target: 12, pointer: 'null', visited: [19, 13, 11],
+      edges: ['19-13', '13-11'], failed: true,
+      comparison: '12 > 11 → 右孩子为 NULL',
+      headline: '查找失败，返回 NULL。',
+      detail: '路径 19 → 13 → 11 → NULL，共比较 3 次关键字，空指针结束查找。'
+    }
+  ];
+
+  const dots = document.getElementById('dots');
+  states.forEach(function () {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dots.appendChild(dot);
+  });
+
+  const pointer = document.getElementById('pointer');
+  const previousButton = document.getElementById('previous');
+  const nextButton = document.getElementById('next');
+  const playButton = document.getElementById('play');
+  const explanation = document.getElementById('explanation');
+  let currentStep = 0;
+  let playing = false;
+  let playTimer = null;
+  let movementTimers = [];
+
+  function clearMovementTimers() {
+    movementTimers.forEach(clearTimeout);
+    movementTimers = [];
+  }
+
+  function paint(state) {
+    document.getElementById('target').textContent = state.target;
+    document.getElementById('comparison').textContent = state.comparison;
+    document.getElementById('headline').textContent = state.headline;
+    document.getElementById('detail').textContent = state.detail;
+
+    document.querySelectorAll('.node').forEach(function (node) {
+      const value = Number(node.id.replace('node-', ''));
+      node.classList.toggle('visited', state.visited.includes(value));
+      node.classList.toggle('compared', state.compared === value);
+      node.classList.toggle('found', state.found === value);
+    });
+    document.querySelectorAll('.edge').forEach(function (edge) {
+      edge.classList.toggle('traced', state.edges.includes(edge.id.slice(1)));
+      edge.classList.toggle('failed', !!state.failed && edge.id === 'e11-null');
+    });
+
+    const position = coordinates[state.pointer];
+    pointer.style.transform = 'translate(' + position[0] + 'px, ' + position[1] + 'px)';
+    pointer.classList.toggle('failed', !!state.failed);
+    document.getElementById('null-node').classList.toggle('failed', !!state.failed);
+    explanation.classList.toggle('failure', !!state.failed);
+    explanation.classList.toggle('success', state.found === 30);
+    requestAnimationFrame(postHeight);
+  }
+
+  function render() {
+    clearMovementTimers();
+    paint(states[currentStep]);
+    document.getElementById('step-badge').textContent =
+      '步骤 ' + (currentStep + 1) + ' / ' + states.length;
+    Array.from(dots.children).forEach(function (dot, index) {
+      dot.classList.toggle('current', index === currentStep);
+      dot.classList.toggle('done', index < currentStep);
+    });
+    previousButton.disabled = currentStep === 0;
+    nextButton.disabled = currentStep === states.length - 1;
+
+    if (currentStep === 5) {
+      movementTimers.push(setTimeout(function () {
+        paint({
+          target: 12, pointer: 13, visited: [19], compared: 19,
+          edges: ['19-13'], comparison: '12 < 19 → 向左',
+          headline: '12 小于 19，T 左移到 13。',
+          detail: '失败示例的第 1 次比较。'
+        });
+      }, 550));
+      movementTimers.push(setTimeout(function () {
+        paint({
+          target: 12, pointer: 11, visited: [19, 13], compared: 13,
+          edges: ['19-13', '13-11'], comparison: '12 < 13 → 向左',
+          headline: '12 小于 13，T 再左移到 11。',
+          detail: '已比较 2 次，下一步比较 12 与 11。'
+        });
+      }, 1100));
+    }
+    postHeight();
+  }
+
+  function stopPlayback() {
+    playing = false;
+    clearTimeout(playTimer);
+    playTimer = null;
+    playButton.textContent = '播放';
+    playButton.setAttribute('aria-pressed', 'false');
+  }
+
+  function scheduleNext() {
+    playTimer = setTimeout(function () {
+      if (currentStep < states.length - 1) {
+        currentStep += 1;
+        render();
+      }
+      if (currentStep === states.length - 1) {
+        stopPlayback();
+      } else {
+        scheduleNext();
+      }
+    }, 1800);
+  }
+
+  previousButton.addEventListener('click', function () {
+    stopPlayback();
+    currentStep = Math.max(0, currentStep - 1);
+    render();
+  });
+
+  nextButton.addEventListener('click', function () {
+    stopPlayback();
+    currentStep = Math.min(states.length - 1, currentStep + 1);
+    render();
+  });
+
+  playButton.addEventListener('click', function () {
+    if (playing) {
+      stopPlayback();
+      clearMovementTimers();
+      return;
+    }
+    if (currentStep === states.length - 1) currentStep = 0;
+    playing = true;
+    playButton.textContent = '暂停';
+    playButton.setAttribute('aria-pressed', 'true');
+    render();
+    scheduleNext();
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    stopPlayback();
+    currentStep = 0;
+    render();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      requestAnimationFrame(postHeight);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

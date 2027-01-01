@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="归并树中的节点与磁盘读写对应关系。长度为五块和一块的两个有序段经三个单块缓冲区归并，读六次、写六次。父节点权值为六，本次归并共十二次磁盘读写。">
+  <title>归并树中的节点与磁盘读写对应关系</title>
+  <desc>每格代表一个磁盘块。两个输入缓冲区分别服务于 r₂ 和 r₃，按需补读。归并后的记录进入输出缓冲区，装满一块即写回。下方的小树表示这一次归并，父节点权值等于两个孩子的权值之和。</desc>
+  <defs>
+    <marker id="readArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#225fa3"/>
+    </marker>
+    <marker id="mergeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#53615b"/>
+    </marker>
+    <marker id="writeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1f6f54"/>
+    </marker>
+    <rect id="block" width="30" height="32" rx="4"/>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="30" y="39" font-size="22" font-weight="700">归并树中的节点与磁盘读写对应关系</text>
+    <text x="30" y="64" font-size="13" fill="#53615b">每格代表一个磁盘块，每次读或写一块。沿箭头看两个有序段如何合成一段。</text>
+    <text x="930" y="39" text-anchor="end" font-size="14" fill="#53615b">8.7.5　最佳归并树</text>
+
+    <g fill="#fff" stroke="#d2ddd5">
+      <rect x="28" y="88" width="242" height="260" rx="12"/>
+      <rect x="313" y="88" width="350" height="260" rx="12"/>
+      <rect x="706" y="88" width="226" height="260" rx="12"/>
+    </g>
+    <g font-size="18" font-weight="700">
+      <text x="47" y="121">输入磁盘</text>
+      <text x="332" y="121">内存</text>
+      <text x="725" y="121">输出磁盘</text>
+    </g>
+    <g stroke="#d2ddd5">
+      <path d="M47 135 H251 M332 135 H644 M725 135 H913"/>
+    </g>
+
+    <g font-size="16" font-weight="600">
+      <text x="48" y="164">r₂<tspan dx="10" font-size="14" fill="#53615b">长度 5 块</tspan></text>
+      <text x="48" y="242">r₃<tspan dx="10" font-size="14" fill="#53615b">长度 1 块</tspan></text>
+    </g>
+    <g fill="#e3eefb" stroke="#225fa3" stroke-width="1.4">
+      <use href="#block" x="48" y="176"/>
+      <use href="#block" x="82" y="176"/>
+      <use href="#block" x="116" y="176"/>
+      <use href="#block" x="150" y="176"/>
+      <use href="#block" x="184" y="176"/>
+      <use href="#block" x="48" y="254"/>
+    </g>
+
+    <g fill="none" stroke="#225fa3" stroke-width="2.3" marker-end="url(#readArrow)">
+      <path d="M215 192 H333"/>
+      <path d="M79 270 H333"/>
+    </g>
+    <text x="274" y="181" text-anchor="middle" fill="#225fa3" font-size="15" font-weight="700">共读 6 次</text>
+    <g fill="#e3eefb" stroke="#91b1d3">
+      <rect x="335" y="170" width="104" height="44" rx="8"/>
+      <rect x="335" y="248" width="104" height="44" rx="8"/>
+    </g>
+    <g text-anchor="middle" font-size="14" fill="#225fa3" font-weight="600">
+      <text x="387" y="198">输入缓冲区 1</text>
+      <text x="387" y="276">输入缓冲区 2</text>
+    </g>
+
+    <g fill="none" stroke="#53615b" stroke-width="2" marker-end="url(#mergeArrow)">
+      <path d="M440 192 C459 192 456 214 468 218"/>
+      <path d="M440 270 C459 270 456 248 468 244"/>
+      <path d="M519 231 H543"/>
+    </g>
+    <circle cx="492" cy="231" r="26" fill="#f3f6f4" stroke="#9aaea2"/>
+    <text x="492" y="236" text-anchor="middle" font-size="15" font-weight="600">归并</text>
+    <rect x="545" y="209" width="99" height="44" rx="8" fill="#e4f1ea" stroke="#89af9d"/>
+    <text x="594.5" y="236" text-anchor="middle" font-size="14" font-weight="600" fill="#1f6f54">输出缓冲区</text>
+
+    <text x="725" y="202" font-size="15" font-weight="600">有序归并段<tspan dx="8" font-size="13" fill="#53615b">长度 6 块</tspan></text>
+    <g fill="#e4f1ea" stroke="#1f6f54" stroke-width="1.4">
+      <use href="#block" x="723" y="215"/>
+      <use href="#block" x="755" y="215"/>
+      <use href="#block" x="787" y="215"/>
+      <use href="#block" x="819" y="215"/>
+      <use href="#block" x="851" y="215"/>
+      <use href="#block" x="883" y="215"/>
+    </g>
+    <path d="M645 231 H721" fill="none" stroke="#1f6f54" stroke-width="2.3" marker-end="url(#writeArrow)"/>
+    <text x="683" y="258" text-anchor="middle" fill="#1f6f54" font-size="15" font-weight="700">共写 6 次</text>
+    <g font-size="13" fill="#53615b">
+      <text x="48" y="326">各段按块顺序读入</text>
+      <text x="332" y="326">每个缓冲区只占 1 块，输入用完再补读。</text>
+      <text x="725" y="326">输出缓冲区满一块就写回</text>
+    </g>
+
+    <rect x="28" y="366" width="904" height="150" rx="12" fill="#f0f5f2" stroke="#d2ddd5"/>
+    <text x="48" y="395" font-size="16" font-weight="700">本次归并的子树</text>
+    <g stroke="#789084" stroke-width="2" fill="none">
+      <path d="M190 427 L152 466 M202 427 L240 466"/>
+      <path d="M350 386 V496" stroke="#d2ddd5" stroke-width="1"/>
+    </g>
+    <circle cx="196" cy="418" r="20" fill="#1f6f54"/>
+    <g fill="#e3eefb" stroke="#225fa3">
+      <circle cx="148" cy="470" r="17"/>
+      <circle cx="244" cy="470" r="17"/>
+    </g>
+    <g text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="18" font-weight="700">
+      <text x="196" y="424" fill="#fff">6</text>
+      <text x="148" y="476" fill="#225fa3">5</text>
+      <text x="244" y="476" fill="#225fa3">1</text>
+    </g>
+    <g font-size="14" fill="#53615b">
+      <text x="117" y="475" text-anchor="end">r₂</text>
+      <text x="275" y="475">r₃</text>
+    </g>
+    <text x="377" y="401" font-size="15">父节点权值等于归并后的段长<tspan dx="16" font-weight="700">5 + 1 = 6 块</tspan></text>
+    <text x="377" y="444" font-size="21" font-weight="700" fill="#1f6f54">一次归并成本 = 2 × 父节点权值</text>
+    <text x="377" y="483" font-size="18" font-weight="600"><tspan fill="#225fa3">读 6 次</tspan><tspan> + </tspan><tspan fill="#1f6f54">写 6 次</tspan><tspan> = 12 次磁盘读写</tspan></text>
+  </g>
+</svg>

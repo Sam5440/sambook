@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动画演示折半插入排序查找与右移过程</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #617169;
+    --accent: #1f6f54;
+    --accent-soft: #edf6f0;
+    --blue: #225fa3;
+    --blue-soft: #eef4fc;
+    --warn: #b36b00;
+    --warn-soft: #fff5df;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --tile: #ffffff;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #ecf2ee;
+    --muted: #aabbb0;
+    --accent: #79c9a5;
+    --accent-soft: #203d30;
+    --blue: #91bdf4;
+    --blue-soft: #23364c;
+    --warn: #efbb62;
+    --warn-soft: #44351e;
+    --border: #3a4b40;
+    --surface: #1e2a23;
+    --tile: #253229;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+
+  body { padding: 16px; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+  }
+
+  .card {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  .heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.7vw, 23px);
+    line-height: 1.45;
+    font-weight: 750;
+  }
+
+  .step-badge {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .progress {
+    display: flex;
+    gap: 5px;
+    margin: 10px 0 14px;
+  }
+
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 5px;
+  }
+
+  .dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 180ms, width 180ms;
+  }
+
+  .dot.visited::before { background: var(--accent); }
+  .dot[aria-current="step"]::before {
+    width: 23px;
+    border-radius: 5px;
+    background: var(--accent);
+  }
+
+  .variables {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .variable {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+
+  .variable span { color: var(--muted); font-size: 13px; }
+  .variable strong { font-size: 20px; font-weight: 700; }
+  .variable.changed { border-color: var(--warn); background: var(--warn-soft); }
+  .variable.changed strong { color: var(--warn); }
+
+  .stage {
+    position: relative;
+    height: 240px;
+    margin-top: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .separator {
+    position: absolute;
+    top: 14px;
+    bottom: 18px;
+    left: 12.5%;
+    border-left: 1px dashed var(--border);
+  }
+
+  .slot, .tile {
+    position: absolute;
+    left: calc(var(--position) * 12.5% + 6px);
+    width: calc(12.5% - 12px);
+  }
+
+  .slot {
+    top: 58px;
+    height: 76px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    transition: background 250ms, border-color 250ms;
+  }
+
+  .slot.in-range {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .index {
+    position: absolute;
+    top: -40px;
+    width: 100%;
+    text-align: center;
+    color: var(--muted);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .index.current { color: var(--accent); font-weight: 800; }
+
+  .tile {
+    top: 58px;
+    height: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--tile);
+    font-size: clamp(18px, 3.3vw, 27px);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    transition: left 430ms ease-in-out, opacity 220ms, background 220ms, border-color 220ms;
+    z-index: 2;
+  }
+
+  .tile small {
+    font-size: 11px;
+    line-height: 1.2;
+    font-weight: 650;
+    color: var(--muted);
+  }
+
+  .tile.old small { color: var(--blue); }
+  .tile.new small { color: var(--accent); }
+  .tile.comparing {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+    box-shadow: 0 0 0 2px var(--warn-soft);
+    z-index: 3;
+  }
+
+  .tile.moving, .tile.inserted, .sentinel {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .tile.hidden { opacity: 0; pointer-events: none; }
+
+  .sentinel {
+    color: var(--accent);
+    transition: background 220ms, border-color 220ms;
+  }
+
+  .sentinel-label {
+    position: absolute;
+    top: 143px;
+    left: 0;
+    width: 12.5%;
+    text-align: center;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  .ghost {
+    position: absolute;
+    top: 66px;
+    left: calc(var(--position) * 12.5% + 6px);
+    width: calc(12.5% - 12px);
+    text-align: center;
+    color: var(--muted);
+    font-size: 21px;
+    opacity: 0;
+    transition: opacity 180ms;
+  }
+
+  .ghost.visible { opacity: .72; }
+  .ghost small { display: block; margin-top: 4px; font-size: 10px; }
+
+  .pointer {
+    position: absolute;
+    left: calc((var(--position) + .5) * 12.5%);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: left 350ms ease-in-out;
+    z-index: 4;
+  }
+
+  .pointer::before {
+    content: "↑";
+    font-size: 19px;
+    line-height: 20px;
+  }
+
+  .pointer.low { top: 146px; color: var(--accent); }
+  .pointer.high { top: 188px; color: var(--blue); }
+
+  .move-arrow {
+    position: absolute;
+    left: 56.25%;
+    top: 43px;
+    width: 12.5%;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+
+  .move-arrow::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -4px;
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid var(--accent);
+    border-right: 2px solid var(--accent);
+    transform: rotate(45deg);
+  }
+
+  .move-arrow.visible { opacity: 1; }
+  .move-arrow.all { left: 18.75%; width: 75%; }
+
+  .narration {
+    min-height: 79px;
+    margin-top: 12px;
+    padding: 13px 15px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--accent-soft);
+  }
+
+  .narration p { margin: 0; font-size: 15px; line-height: 1.7; }
+  .narration strong { color: var(--accent); }
+  .detail {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr .8fr;
+    gap: 9px;
+    margin-top: 16px;
+  }
+
+  .control {
+    min-height: 43px;
+    padding: 9px 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .control:hover:not(:disabled) { background: var(--surface); }
+  .control.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .control.primary:hover { filter: brightness(.95); background: var(--accent); }
+  .control:disabled { opacity: .38; cursor: default; }
+
+  @media (max-width: 520px) {
+    body { padding: 8px; }
+    .card { padding: 14px 10px; border-radius: 12px; }
+    .heading { gap: 8px; }
+    h1 { font-size: 17px; }
+    .step-badge { font-size: 11px; padding: 6px 7px; }
+    .variables { gap: 5px; }
+    .variable { padding: 8px 7px; }
+    .variable span { font-size: 11px; }
+    .variable strong { font-size: 18px; }
+    .slot, .tile, .ghost {
+      left: calc(var(--position) * 12.5% + 2px);
+      width: calc(12.5% - 4px);
+    }
+    .tile { border-radius: 7px; font-size: 20px; }
+    .tile small { font-size: 10px; }
+    .index { font-size: 10px; }
+    .pointer { font-size: 11px; }
+    .controls { gap: 5px; }
+    .control { font-size: 12px; padding-inline: 4px; }
+    .narration { min-height: 100px; padding: 10px; }
+    .narration p { font-size: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="折半插入排序交互演示">
+  <header class="heading">
+    <h1>折半插入排序查找与右移过程</h1>
+    <span class="step-badge" id="stepBadge">步骤 1 / 7</span>
+  </header>
+
+  <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+
+  <section class="variables" aria-label="当前查找变量">
+    <div class="variable" id="varLow"><span>low</span><strong id="lowValue">1</strong></div>
+    <div class="variable" id="varHigh"><span>high</span><strong id="highValue">4</strong></div>
+    <div class="variable" id="varMid"><span>mid</span><strong id="midValue">—</strong></div>
+    <div class="variable"><span>i</span><strong id="iValue">5</strong></div>
+  </section>
+
+  <div class="stage" id="stage" role="img" aria-label="数组与查找指针">
+    <div class="separator" aria-hidden="true"></div>
+    <div id="slots" aria-hidden="true"></div>
+    <div class="move-arrow" id="moveArrow" aria-hidden="true"></div>
+    <div class="ghost" id="ghost" aria-hidden="true"></div>
+    <div id="tiles" aria-hidden="true"></div>
+    <div class="tile sentinel" style="--position:0" aria-hidden="true">
+      <span id="sentinelValue">60</span>
+    </div>
+    <div class="sentinel-label" aria-hidden="true">暂存值</div>
+    <div class="pointer low" id="lowPointer" style="--position:1" aria-hidden="true">low=1</div>
+    <div class="pointer high" id="highPointer" style="--position:4" aria-hidden="true">high=4</div>
+  </div>
+
+  <section class="narration" aria-live="polite" aria-atomic="true">
+    <p id="explanation"></p>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <footer class="controls" aria-label="动画播放控制">
+    <button class="control" id="previous" type="button">上一步</button>
+    <button class="control primary" id="play" type="button" aria-pressed="false">播放</button>
+    <button class="control" id="next" type="button">下一步</button>
+    <button class="control" id="reset" type="button">重置</button>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const steps = [
+    {
+      low: 1, high: 4, mid: null, i: 5, changed: [],
+      text: "处理后到的 <strong>60</strong>，先存入 a[0]，在 a[1..4] 中查找插入位置。",
+      detail: "初始数组 [50,55,60,70,60,90,10]，前 4 个元素已有序。"
+    },
+    {
+      low: 3, high: 4, mid: 2, i: 5, changed: ["Low", "Mid"],
+      text: "<strong>a[2]=55 &lt; 60</strong>，继续向右找，令 low=3。",
+      detail: "mid=⌊(1+4)/2⌋=2，更新 low=mid+1。"
+    },
+    {
+      low: 4, high: 4, mid: 3, i: 5, changed: ["Low", "Mid"],
+      text: "<strong>a[3]=60 等于暂存值</strong>，继续向右找，令 low=4。",
+      detail: "相等时更新 low=mid+1，让后到的 60 排在先到的 60 后面。"
+    },
+    {
+      low: 4, high: 3, mid: 4, i: 5, changed: ["High", "Mid"],
+      text: "<strong>a[4]=70 &gt; 60</strong>，缩小右边界，令 high=3。",
+      detail: "mid=⌊(4+4)/2⌋=4，更新 high=mid−1。"
+    },
+    {
+      low: 4, high: 3, mid: null, i: 5, changed: [],
+      text: "<strong>low=4 &gt; high=3</strong>，查找结束，把 70 从 a[4] 复制到 a[5]。",
+      detail: "右移范围为 low..i−1，即 4..4，a[4] 随后写入暂存值。"
+    },
+    {
+      low: 4, high: 3, mid: null, i: 5, changed: [],
+      text: "写入 <strong>a[4]=60</strong>，先到的 60 仍在左侧，保持稳定。",
+      detail: "有序前缀变为 [50,55,60先,60后,70]，两个 60 的先后顺序保持一致。"
+    },
+    {
+      low: 1, high: 0, mid: null, i: 7, changed: ["Low", "High"],
+      text: "处理 <strong>10</strong>，查找得到 low=1、high=0，准备右移前 6 个元素。",
+      detail: "90 已在正确位置，无需移动。查找 10 时，mid=3 → high=2，再由 mid=1 → high=0。"
+    }
+  ];
+
+  const items = [
+    { value: 50, position: 1 },
+    { value: 55, position: 2 },
+    { value: 60, position: 3, identity: "old", label: "先" },
+    { value: 70, position: 4 },
+    { value: 60, position: 5, identity: "new", label: "后" },
+    { value: 90, position: 6 },
+    { value: 10, position: 7 }
+  ];
+
+  const byId = id => document.getElementById(id);
+  const stage = byId("stage");
+  const slotElements = [];
+  const indexElements = [];
+  const tileElements = [];
+  const progressButtons = [];
+  const playButton = byId("play");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let currentStep = 0;
+  let elapsed = 0;
+  let playing = false;
+  let settling = false;
+  let lastPhase = -1;
+  let lastFrame = null;
+  let frameRequest = null;
+
+  for (let position = 0; position <= 7; position++) {
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    slot.style.setProperty("--position", position);
+
+    const index = document.createElement("div");
+    index.className = "index";
+    index.textContent = "a[" + position + "]";
+    slot.appendChild(index);
+
+    byId("slots").appendChild(slot);
+    slotElements.push(slot);
+    indexElements.push(index);
+  }
+
+  items.forEach(item => {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.style.setProperty("--position", item.position);
+
+    const value = document.createElement("span");
+    value.textContent = item.value;
+    tile.appendChild(value);
+
+    if (item.label) {
+      const label = document.createElement("small");
+      label.textContent = item.label;
+      tile.appendChild(label);
+    }
+
+    byId("tiles").appendChild(tile);
+    tileElements.push(tile);
+  });
+
+  steps.forEach((step, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dot";
+    button.setAttribute("aria-label", "跳到步骤 " + (index + 1));
+    button.addEventListener("click", () => goToStep(index));
+    byId("progress").appendChild(button);
+    progressButtons.push(button);
+  });
+
+  function syncPlayButton() {
+    playButton.textContent = playing ? "暂停" : "播放";
+    playButton.setAttribute("aria-pressed", String(playing));
+    playButton.setAttribute("aria-label", playing ? "暂停自动播放和当前演示" : "播放动画");
+  }
+
+  function getPhase() {
+    if (currentStep === 4) return elapsed >= 180 ? 1 : 0;
+    if (currentStep === 6) {
+      if (elapsed >= 1200) return 2;
+      if (elapsed >= 600) return 1;
+    }
+    return 0;
+  }
+
+  function render() {
+    const step = steps[currentStep];
+    const phase = getPhase();
+    lastPhase = phase;
+
+    byId("stepBadge").textContent = "步骤 " + (currentStep + 1) + " / 7";
+    byId("lowValue").textContent = step.low;
+    byId("highValue").textContent = step.high;
+    byId("midValue").textContent = step.mid === null ? "—" : step.mid;
+    byId("iValue").textContent = step.i;
+    byId("sentinelValue").textContent = currentStep === 6 ? 10 : 60;
+
+    ["Low", "High", "Mid"].forEach(name => {
+      byId("var" + name).classList.toggle("changed", step.changed.includes(name));
+    });
+
+    progressButtons.forEach((button, index) => {
+      button.classList.toggle("visited", index < currentStep);
+      if (index === currentStep) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+
+    slotElements.forEach((slot, position) => {
+      slot.classList.toggle(
+        "in-range",
+        currentStep < 4 && position >= step.low && position <= step.high
+      );
+      indexElements[position].classList.toggle("current", position === step.i);
+    });
+
+    const lowPointer = byId("lowPointer");
+    const highPointer = byId("highPointer");
+    lowPointer.style.setProperty("--position", step.low);
+    highPointer.style.setProperty("--position", step.high);
+    lowPointer.textContent = "low=" + step.low;
+    highPointer.textContent = "high=" + step.high;
+
+    const shifted70 = currentStep > 4 || (currentStep === 4 && phase === 1);
+    const inserted60 = currentStep >= 5;
+    const shiftedAll = currentStep === 6 && phase >= 1;
+    const inserted10 = currentStep === 6 && phase === 2;
+    const positions = [];
+
+    items.forEach((item, index) => {
+      const tile = tileElements[index];
+      let position = item.position;
+      let hidden = false;
+
+      if (index === 3 && shifted70) position = 5;
+      if (index === 4 && inserted60) position = 4;
+      if (index === 4 && currentStep === 4 && phase === 1) hidden = true;
+
+      if (shiftedAll && index < 6) position += 1;
+      if (index === 6 && shiftedAll) {
+        position = 1;
+        hidden = !inserted10;
+      }
+
+      tile.style.setProperty("--position", position);
+      tile.className = "tile";
+      if (item.identity) tile.classList.add(item.identity);
+      tile.classList.toggle("hidden", hidden);
+      tile.classList.toggle(
+        "comparing",
+        currentStep >= 1 && currentStep <= 3 && item.position === step.mid
+      );
+      tile.classList.toggle(
+        "moving",
+        (currentStep === 4 && index === 3) ||
+        (currentStep === 6 && phase === 1 && index < 6)
+      );
+      tile.classList.toggle(
+        "inserted",
+        (currentStep === 5 && index === 4) ||
+        (inserted10 && index === 6)
+      );
+      if (!hidden) positions[position] = item.value;
+    });
+
+    const ghost = byId("ghost");
+    const showGhost = (currentStep === 4 && phase === 1) ||
+      (currentStep === 6 && phase === 1);
+    ghost.classList.toggle("visible", showGhost);
+    ghost.style.setProperty("--position", currentStep === 6 ? 1 : 4);
+    ghost.innerHTML = (currentStep === 6 ? "50" : "70") + "<small>待覆盖</small>";
+
+    const arrow = byId("moveArrow");
+    arrow.classList.toggle(
+      "visible",
+      currentStep === 4 || (currentStep === 6 && phase === 1)
+    );
+    arrow.classList.toggle("all", currentStep === 6);
+
+    let text = step.text;
+    let detail = step.detail;
+
+    if (currentStep === 6 && phase === 1) {
+      text = "<strong>从右向左</strong>复制 a[1..6] 到 a[2..7]，给 10 腾出首位。";
+      detail = "复制顺序为 90 → 70 → 60后 → 60先 → 55 → 50，图中合并展示整段右移。";
+    }
+
+    if (inserted10) {
+      text = "写入 <strong>a[1]=10</strong>，最终得到 [10,50,55,60,60,70,90]。";
+      detail = "两个 60 仍按“先、后”排列，折半查找与从右向左右移共同完成稳定插入。";
+    }
+
+    byId("explanation").innerHTML = text;
+    byId("detail").textContent = detail;
+
+    const arrayDescription = positions.slice(1, 8).map(value => {
+      return value === undefined ? "待写入" : String(value);
+    }).join("，");
+
+    stage.setAttribute(
+      "aria-label",
+      "步骤 " + (currentStep + 1) +
+      "，a[0]=" + (currentStep === 6 ? 10 : 60) +
+      "，low=" + step.low + "，high=" + step.high +
+      (step.mid === null ? "" : "，mid=" + step.mid) +
+      "。数组位置从 1 到 7 为 " + arrayDescription +
+      (showGhost ? "。待写入位置保留的旧值随后将被覆盖。" : "。")
+    );
+
+    byId("previous").disabled = currentStep === 0;
+    byId("next").disabled = currentStep === steps.length - 1;
+    syncPlayButton();
+    postHeight();
+  }
+
+  function requestFrame() {
+    if (frameRequest === null && (playing || settling)) {
+      frameRequest = window.requestAnimationFrame(tick);
+    }
+  }
+
+  function tick(timestamp) {
+    frameRequest = null;
+    if (!playing && !settling) {
+      lastFrame = null;
+      return;
+    }
+
+    if (lastFrame !== null) elapsed += Math.min(timestamp - lastFrame, 80);
+    lastFrame = timestamp;
+
+    if (getPhase() !== lastPhase) render();
+
+    if (playing && elapsed >= 1800) {
+      if (currentStep < steps.length - 1) {
+        currentStep += 1;
+        elapsed = 0;
+        render();
+      } else {
+        playing = false;
+        settling = false;
+        syncPlayButton();
+      }
+    }
+
+    if (!playing && elapsed >= 1700) settling = false;
+    if (playing || settling) requestFrame();
+    else lastFrame = null;
+  }
+
+  function goToStep(index) {
+    playing = false;
+    currentStep = Math.max(0, Math.min(steps.length - 1, index));
+    elapsed = reduceMotion ? 1500 : 0;
+    settling = !reduceMotion && (currentStep === 4 || currentStep === 6);
+    lastFrame = null;
+    render();
+    requestFrame();
+  }
+
+  byId("previous").addEventListener("click", () => goToStep(currentStep - 1));
+  byId("next").addEventListener("click", () => goToStep(currentStep + 1));
+  byId("reset").addEventListener("click", () => goToStep(0));
+
+  playButton.addEventListener("click", () => {
+    if (playing) {
+      playing = false;
+      settling = false;
+    } else {
+      if (currentStep === steps.length - 1 && elapsed >= 1700) {
+        currentStep = 0;
+        elapsed = 0;
+        render();
+      }
+      playing = true;
+      settling = false;
+    }
+    lastFrame = null;
+    syncPlayButton();
+    requestFrame();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      playing = false;
+      settling = false;
+      lastFrame = null;
+      syncPlayButton();
+    }
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：递归调用栈的入栈、打印与出栈</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--muted:#62736b;--accent:#1f6f54;
+  --blue:#225fa3;--amber:#b36b00;--line:#dfe6df;--surface:#f6f9f7;
+  --green-bg:#e8f5ee;--blue-bg:#eaf2fc;--amber-bg:#fff3da;
+  --frame:#ffffff;--shadow:0 2px 5px #183c2410;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#151c19;--ink:#edf5f0;--muted:#a4b7ad;--accent:#75d5ad;
+  --blue:#8dbfff;--amber:#ffc267;--line:#36483f;--surface:#1b2621;
+  --green-bg:#203f32;--blue-bg:#20364d;--amber-bg:#47361d;
+  --frame:#24312b;--shadow:0 2px 6px #0002;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+.card{max-width:940px;margin:auto;padding:18px 22px 20px}
+header,.row,.controls,.panel-head,.meter,.output,.progress{display:flex;align-items:center}
+header,.panel-head,.row{justify-content:space-between;gap:10px}
+h1{font-size:clamp(16px,2.6vw,21px);line-height:1.4;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{flex:none;border-radius:7px;padding:5px 11px;background:var(--green-bg);color:var(--accent);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{gap:6px;margin:12px 0 15px}
+.dot{height:20px;flex:1;background:transparent;border:0;padding:7px 0;position:relative}
+.dot:before{content:"";display:block;height:5px;border-radius:6px;background:var(--line);transition:background .25s,transform .25s}
+.dot.past:before{background:var(--accent);opacity:.45}
+.dot.current:before{background:var(--accent);transform:scaleY(1.4)}
+.dot:hover:before{background:var(--blue)}
+.stage{display:grid;grid-template-columns:1.12fr 1fr;gap:14px}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.panel-head{font-size:13px;font-weight:700;margin-bottom:9px}
+.small{font-weight:400;font-size:12px;color:var(--muted)}
+.mono,code,.frame,.number{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.meter{gap:5px;color:var(--muted);font-size:12px;font-weight:400;white-space:nowrap}
+.meter strong{font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums}
+.bars{display:flex;gap:3px;align-items:center;margin-left:2px}
+.bars i{width:5px;height:13px;border-radius:2px;background:var(--line);transition:background .25s}
+.bars .on{background:var(--accent)}
+.stack{position:relative;display:grid;grid-template-rows:repeat(6,36px);gap:5px;padding-left:42px;margin:4px 0 0}
+.slot{border:1px dashed var(--line);border-radius:7px;position:relative;min-width:0}
+.frame{position:absolute;inset:-1px;padding:0 11px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:8px;border:1px solid var(--line);background:var(--frame);box-shadow:var(--shadow);border-radius:7px;font-size:14px;font-weight:600;opacity:0;transform:translateY(-12px) scale(.975);transition:opacity .23s,transform .26s ease,background .22s,border-color .22s;color:var(--muted)}
+.frame.visible{opacity:1;transform:none}
+.frame.active{background:var(--green-bg);border:2px solid var(--accent);color:var(--accent)}
+.frame.printing{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.frame .param{padding:1px 8px;border-radius:5px;white-space:nowrap}
+.frame.compare .param{background:var(--blue-bg);color:var(--blue);outline:1px solid var(--blue)}
+.frame.compare.active .param{background:var(--amber-bg);color:var(--amber);outline-color:var(--amber)}
+.locals{justify-self:end;font-weight:400;font-size:13px;white-space:nowrap;letter-spacing:.04em}
+.main{display:flex;justify-content:space-between}
+.main span:last-child{font:12px system-ui,sans-serif}
+.pointer{position:absolute;left:0;bottom:0;height:36px;display:flex;align-items:center;gap:3px;color:var(--accent);font-size:11px;font-weight:700;transition:transform .27s ease;white-space:nowrap}
+.pointer:after{content:"";border:5px solid transparent;border-left:6px solid currentColor}
+.stack-note{display:flex;justify-content:space-between;margin-top:10px;color:var(--muted);font-size:12px;gap:6px}
+.stack-note b{color:var(--blue);font-weight:650}
+.right{display:flex;flex-direction:column;gap:11px;min-width:0}
+.code-panel{flex:1}
+#action{font-size:12px;color:var(--accent);font-weight:650;text-align:right}
+.code{font-size:clamp(12px,1.8vw,14px);line-height:26px;display:block}
+.line{display:flex;align-items:center;white-space:pre;border-radius:5px;border-left:3px solid transparent;padding:0 5px;transition:background .2s,color .2s}
+.line:before{content:attr(data-no);width:23px;color:var(--muted);font-size:11px;flex:none;opacity:.8}
+.line.focus{background:var(--green-bg);border-color:var(--accent);color:var(--accent);font-weight:700}
+.line.warn{background:var(--amber-bg);border-color:var(--amber);color:var(--amber);font-weight:700}
+.comment{color:var(--muted);font-size:12px}
+.output-panel{padding-top:10px;padding-bottom:12px}
+.output-panel .panel-head{margin-bottom:7px}
+.output{gap:7px;min-height:33px}
+.number{height:33px;flex:1;max-width:50px;display:grid;place-items:center;font-size:18px;font-weight:700;border-radius:6px;border:1px dashed var(--line);color:transparent;transition:background .2s,color .2s,transform .2s}
+.number.filled{color:var(--blue);background:var(--blue-bg);border:1px solid transparent}
+.number.latest{background:var(--amber-bg);border-color:var(--amber);color:var(--amber);animation:pop .32s ease-out}
+@keyframes pop{0%{transform:scale(.75)}65%{transform:scale(1.1)}100%{transform:scale(1)}}
+.explain{margin-top:13px;display:flex;gap:12px;align-items:center;border-radius:9px;background:var(--green-bg);padding:12px 15px;min-height:63px;border-left:4px solid var(--accent)}
+.phase{font-size:13px;color:var(--accent);font-weight:750;padding-right:12px;border-right:1px solid var(--line);flex:none}
+#caption{font-size:15px;line-height:1.65}
+#caption strong{color:var(--accent)}
+#caption em{font-style:normal;font-weight:750;color:var(--amber)}
+.controls{justify-content:center;gap:10px;margin-top:15px}
+.control{border:1px solid var(--line);background:var(--bg);min-height:41px;border-radius:8px;padding:8px 17px;display:inline-flex;justify-content:center;align-items:center;gap:6px;font-size:14px;font-weight:600;transition:background .2s,transform .15s;white-space:nowrap}
+.control:not(:disabled):hover{background:var(--surface);border-color:var(--accent)}
+.control:not(:disabled):active{transform:scale(.97)}
+.control svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.control.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:108px}
+.control.primary:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{color:var(--muted)}
+@media(max-width:620px){
+ .card{padding:13px 12px 16px}.stage{gap:8px;grid-template-columns:1.05fr 1fr}.panel{padding:10px 8px}.stack{padding-left:0}.pointer{display:none}.frame{padding:0 6px;gap:3px;font-size:13px}.frame .param{padding:1px 4px}.locals{font-size:12px}.bars{display:none}.line{padding:0 2px}.line:before{width:17px}.code{font-size:12px}.control{padding:8px 12px}.progress{margin:8px 0 10px}.stack-note{font-size:11px}.explain{gap:9px;padding:10px 12px}.phase{padding-right:9px}#caption{font-size:14px}.panel-head{gap:4px}.comment{font-size:11px}
+}
+@media(max-width:480px){
+ .card{padding:12px 10px}header{align-items:flex-start}h1{font-size:16px}.badge{font-size:11px;padding:4px 6px}.stage{grid-template-columns:1fr 1fr;gap:7px}.panel{padding:10px 6px}.frame{grid-template-columns:auto auto 1fr;font-size:12px;padding:0 4px}.locals{font-size:11px;letter-spacing:0}.frame .param{padding:0 3px}.code{font-size:clamp(10px,2.9vw,12px);line-height:26px}.line:before{display:none}.line{padding:0 2px}.panel-head{font-size:12px}.meter{font-size:11px;gap:2px}.meter strong{font-size:14px}.stack-note{display:block;text-align:center}.stack-note span:first-child{display:none}.main span:last-child{font-size:10px}.right{gap:8px}.output{gap:4px}.number{font-size:15px;height:30px}.small,#action{font-size:10px}.controls{gap:6px}.control{padding:8px 5px;flex:1;font-size:13px;gap:3px}.control.primary{min-width:0}.control svg{width:14px;height:14px}.explain{margin-top:10px}.phase{font-size:12px}.comment{font-size:10px}
+}
+@media(max-width:350px){.locals{font-size:10px}.control svg{display:none}.frame{font-size:11px}.panel-head{flex-wrap:wrap}.line{font-size:9px}.frame .param{padding:0 1px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="递归调用栈交互演示">
+  <header>
+    <h1>动态演示：递归调用栈的入栈、打印与出栈</h1>
+    <span class="badge" id="badge">初始状态</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  <section class="stage" aria-label="递归执行过程">
+    <section class="panel">
+      <div class="panel-head">
+        <span>调用栈 ↑</span>
+        <div class="meter">递归深度 <strong id="depth">0</strong><div class="bars" id="bars" aria-hidden="true"></div></div>
+      </div>
+      <div class="stack" id="stack" aria-label="栈帧从下向上排列">
+        <div class="pointer" id="pointer">栈顶</div>
+      </div>
+      <div class="stack-note"><span>栈底为 main</span><span id="peak">最多同时存在 <b>5 层 f</b></span></div>
+    </section>
+    <div class="right">
+      <section class="panel code-panel">
+        <div class="panel-head"><span>执行位置</span><span id="action">准备调用</span></div>
+        <code class="code" aria-label="递归函数示意代码">
+          <span class="line" data-no="1">void f(int n) {</span>
+          <span class="line" data-no="2">  int a, b, c;</span>
+          <span class="line" data-no="3">  if (n &gt; 1)</span>
+          <span class="line" data-no="4">    f(n - 1);</span>
+          <span class="line" data-no="5">  printf("%d ", n);</span>
+          <span class="line" data-no="6">}</span>
+          <span class="line" data-no="7">f(5); <span class="comment"> // main 中</span></span>
+        </code>
+      </section>
+      <section class="panel output-panel">
+        <div class="panel-head"><span>打印输出</span><span class="small" id="outputStatus">尚未打印</span></div>
+        <div class="output" id="output" aria-label="尚未打印"></div>
+      </section>
+    </div>
+  </section>
+  <section class="explain" aria-live="polite" aria-atomic="true">
+    <span class="phase" id="phase">初始</span>
+    <div id="caption"></div>
+  </section>
+  <div class="controls" aria-label="动画控制">
+    <button class="control" id="prev" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg>上一步</button>
+    <button class="control primary" id="play" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span id="playLabel">播放</span></button>
+    <button class="control" id="next" type="button">下一步<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
+    <button class="control" id="reset" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6.5 6.5 0 1 1 1 6M4 3v5h5"/></svg>重置</button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const frames = [], dots = [], bars = [], numbers = [];
+  const lines = Array.from(document.querySelectorAll('.line'));
+  const titles = ['初始','首次入栈','独立栈帧','递归入栈','打印 1','返回上层','逐层出栈'];
+  const captions = [
+    '现在栈中只有 <strong>main</strong>，它准备调用 <strong>f(5)</strong>。',
+    '<strong>f(5) 入栈</strong>，这一层有自己的参数 n = 5 和局部变量 a、b、c。',
+    '<strong>f(4) 入栈</strong>后，新一层的 <em>n = 4</em>，上一层的 n 仍然是 5。',
+    '继续调用 <strong>f(3)、f(2)、f(1)</strong>，栈中最多同时保留 <strong>5 层</strong>递归调用。',
+    '当 <strong>n = 1</strong> 时，条件 n &gt; 1 不成立，跳过递归调用并<em>打印 1</em>。',
+    '<strong>f(1) 出栈</strong>，恢复 f(2) 的执行环境，从递归调用的下一行继续，<em>打印 2</em>。',
+    '每层独立内存，返回只释放当前层。'
+  ];
+  // 每个子状态分别记录递归深度、已打印数量、执行行、状态文字及持续时间。
+  const steps = [
+    [[0,0,7,'main 调用 f(5)',1800]],
+    [[1,0,2,'f(5) 入栈',1800]],
+    [[2,0,2,'f(4) 入栈',1800]],
+    [[3,0,4,'f(3) 入栈',520],[4,0,4,'f(2) 入栈',520],[5,0,3,'f(1) 入栈',850]],
+    [[5,0,3,'1 > 1 不成立',650],[5,1,5,'打印 1',1150]],
+    [[4,1,5,'恢复 f(2)',600],[4,2,5,'打印 2',1200]],
+    [[3,2,5,'恢复 f(3)',280],[3,3,5,'打印 3',510],[2,3,5,'恢复 f(4)',280],[2,4,5,'打印 4',510],[1,4,5,'恢复 f(5)',280],[1,5,5,'打印 5',570],[0,5,7,'回到 main',0]]
+  ];
+  for(let i=0;i<=6;i++){
+    const b=document.createElement('button');
+    b.type='button';b.className='dot';
+    b.title=i===0?'初始状态':'步骤 '+i+' · '+titles[i];
+    b.setAttribute('aria-label',b.title);
+    b.addEventListener('click',()=>go(i,true));
+    $('progress').appendChild(b);dots.push(b);
+  }
+  for(let d=5;d>=0;d--){
+    const slot=document.createElement('div');slot.className='slot';
+    const frame=document.createElement('div');
+    frame.className='frame'+(d===0?' main':'');
+    const n=6-d;
+    frame.innerHTML=d===0?'<span>main</span><span id="mainState">准备调用</span>':'<span>f('+n+')</span><span class="param">n='+n+'</span><span class="locals">a b c</span>';
+    slot.appendChild(frame);$('stack').appendChild(slot);frames[d]=frame;
+  }
+  for(let i=1;i<=5;i++){
+    const bar=document.createElement('i');$('bars').appendChild(bar);bars.push(bar);
+    const num=document.createElement('span');num.className='number';num.textContent=i;
+    num.setAttribute('aria-hidden','true');$('output').appendChild(num);numbers.push(num);
+  }
+  let step=0,sub=0,playing=false,timer=null,paused=false;
+  let remaining=0,scheduledAt=0;
+  const lastSub=()=>steps[step].length-1;
+  const finished=()=>step===6 && sub===lastSub();
+  function controls(){
+    $('prev').disabled=step===0;
+    $('next').disabled=step===6;
+    $('playLabel').textContent=playing?'暂停':'播放';
+    $('play').setAttribute('aria-label',playing?'暂停动画':finished()?'重新播放动画':'播放动画');
+    $('playIcon').setAttribute('d',playing?'M6 4h2v12H6z M12 4h2v12h-2z':'M6 4l10 6-10 6z');
+  }
+  function render(){
+    const [depth,count,line,action]=steps[step][sub];
+    const printing=action.startsWith('打印');
+    $('badge').textContent=step===0?'初始状态':'步骤 '+step+' / 6';
+    $('depth').textContent=depth;
+    $('action').textContent=action;
+    $('action').style.color=printing?'var(--amber)':'var(--accent)';
+    $('phase').textContent=titles[step];
+    let text=captions[step];
+    if(step===6&&!finished()){
+      const current=6-depth;
+      text='<strong>f('+(current-1)+') 出栈</strong>，回到 f('+current+')，'+(printing?'<em>打印 '+current+'</em>。':'恢复这一层的 n = '+current+'。');
+    }
+    if(finished())text='<strong>每层独立内存，返回只释放当前层。</strong>输出 1 2 3 4 5 后，程序回到 main。';
+    $('caption').innerHTML=text;
+    $('mainState').textContent=depth>0?'等待返回':finished()?'继续执行':'准备调用';
+    $('pointer').style.transform='translateY('+(-41*depth)+'px)';
+    $('pointer').style.color=printing?'var(--amber)':'var(--accent)';
+    frames.forEach((frame,d)=>{
+      frame.classList.toggle('visible',d<=depth);
+      frame.classList.toggle('active',d===depth);
+      frame.classList.toggle('printing',printing&&d===depth);
+      frame.classList.toggle('compare',step===2&&d>0&&d<=2);
+      frame.setAttribute('aria-hidden',String(d>depth));
+    });
+    bars.forEach((bar,i)=>bar.classList.toggle('on',i<depth));
+    dots.forEach((dot,i)=>{
+      dot.classList.toggle('past',i<step);
+      dot.classList.toggle('current',i===step);
+      if(i===step)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');
+    });
+    lines.forEach((el,i)=>{
+      const active=i+1===line&&!finished();
+      el.classList.toggle('focus',active);
+      el.classList.toggle('warn',active&&(printing||step===4));
+    });
+    numbers.forEach((num,i)=>{
+      num.classList.toggle('filled',i<count);
+      num.classList.toggle('latest',printing&&i===count-1);
+    });
+    $('outputStatus').textContent=count===0?'尚未打印':finished()?'打印完成':'已打印 '+count+' 个数';
+    $('output').setAttribute('aria-label',count?'打印输出 '+[1,2,3,4,5].slice(0,count).join(' '):'尚未打印');
+    $('peak').innerHTML=finished()?'峰值 <b>5 层 · O(n)</b>':'最多同时存在 <b>5 层 f</b>';
+    controls();postHeight();
+  }
+  function cancel(){clearTimeout(timer);timer=null}
+  function schedule(delay){
+    cancel();
+    if(finished()){playing=false;paused=false;controls();return}
+    if(!playing&&sub===lastSub())return;
+    remaining=delay===undefined?steps[step][sub][4]:delay;
+    scheduledAt=performance.now();
+    timer=setTimeout(()=>{
+      timer=null;
+      if(sub<lastSub())sub++;
+      else if(playing&&step<6){step++;sub=0}
+      else return;
+      render();schedule();
+    },remaining);
+  }
+  function go(target,animate){
+    cancel();playing=false;paused=false;
+    step=Math.max(0,Math.min(6,target));
+    sub=animate?0:lastSub();
+    render();schedule();
+  }
+  $('prev').addEventListener('click',()=>go(step-1,false));
+  $('next').addEventListener('click',()=>go(step+1,true));
+  $('reset').addEventListener('click',()=>go(0,false));
+  $('play').addEventListener('click',()=>{
+    if(playing){
+      remaining=Math.max(0,remaining-(performance.now()-scheduledAt));
+      cancel();playing=false;paused=true;controls();return;
+    }
+    if(finished()){step=0;sub=0;paused=false;render()}
+    if(timer!==null)remaining=Math.max(0,remaining-(performance.now()-scheduledAt));
+    const resume=paused||timer!==null;
+    playing=true;paused=false;controls();
+    schedule(resume?remaining:undefined);
+  });
+  render();
+  if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.body);
+})();
+</script>
+</body>
+</html>

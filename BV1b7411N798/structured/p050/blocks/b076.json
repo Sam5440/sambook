@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b076",
+  "order": 76,
+  "type": "code",
+  "section_id": "sec_05",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "void PreThread(ThreadTree T, ThreadNode *&pre) {\n    if (T != NULL) {\n        visit(T, pre);              // 先访问根节点\n        if (T->ltag == 0) {         // 关键：左指针不是线索才递归\n            PreThread(T->lchild, pre);\n        }\n        PreThread(T->rchild, pre);  // 再递归右子树\n    }\n}\n\nvoid CreatePreThread(ThreadTree T) {\n    ThreadNode *pre = NULL;\n    if (T != NULL) {\n        PreThread(T, pre);\n        if (pre->rchild == NULL) {  // 处理最后一个节点\n            pre->rtag = 1;\n        }\n    }\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\nvoid PreThread(ThreadTree T, ThreadNode *&pre) {\n    if (T != NULL) {\n        visit(T, pre);              // 先访问根节点\n        if (T->ltag == 0) {         // 关键：左指针不是线索才递归\n            PreThread(T->lchild, pre);\n        }\n        PreThread(T->rchild, pre);  // 再递归右子树\n    }\n}\n\nvoid CreatePreThread(ThreadTree T) {\n    ThreadNode *pre = NULL;\n    if (T != NULL) {\n        PreThread(T, pre);\n        if (pre->rchild == NULL) {  // 处理最后一个节点\n            pre->rtag = 1;\n        }\n    }\n}\n```"
+}

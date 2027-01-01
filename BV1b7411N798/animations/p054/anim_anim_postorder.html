@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：树后根遍历的深入与回溯</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper:#fff; --ink:#1c2622; --muted:#53655b; --line:#dfe6df;
+  --accent:#1f6f54; --blue:#225fa3; --purple:#7949a3; --orange:#ad6200;
+  --wash:#f5f8f5; --blue-wash:#eaf3ff; --gold-wash:#fff1d9;
+}
+:root.dark {
+  color-scheme:dark;
+  --paper:#19221e; --ink:#edf3ee; --muted:#bbcac1; --line:#425249;
+  --accent:#85d7b6; --blue:#8bbfff; --purple:#c99cf5; --orange:#ffc16a;
+  --wash:#222e27; --blue-wash:#24394f; --gold-wash:#433420;
+}
+* {box-sizing:border-box}
+body {margin:0;padding:8px;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,"Microsoft YaHei",sans-serif}
+main {max-width:900px;margin:auto;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+header,footer,.readout {padding:14px clamp(14px,3vw,28px)}
+header {border-bottom:1px solid var(--line)}
+.meta,.heading,.legend,footer,.sequence {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meta {justify-content:space-between;font-size:12px;color:var(--muted)}
+.heading {justify-content:space-between;margin-top:6px}
+h1 {font-size:clamp(18px,3vw,24px);letter-spacing:.01em;margin:0}
+#badge {font-size:13px;font-weight:700;color:var(--accent);background:var(--wash);border-radius:8px;padding:4px 9px;white-space:nowrap}
+#dots {display:flex;gap:4px}
+#dots i {width:8px;height:6px;border-radius:5px;background:var(--line)}
+#dots .past {background:var(--accent);opacity:.55}
+#dots .current {width:20px;background:var(--accent)}
+.stage {background:var(--wash);padding:10px 8px 2px}
+.legend {justify-content:center;font-size:12px;color:var(--muted);gap:16px}
+.legend b {font-size:18px;vertical-align:middle;margin-right:4px}
+.down {color:var(--blue)} .up {color:var(--purple)} .visit {color:var(--orange)}
+svg {display:block;width:100%;height:auto;max-height:270px}
+.edge {stroke:var(--line);stroke-width:3}
+path.route {fill:none;stroke-width:3;stroke-linecap:round}
+.descent {stroke:var(--blue)}
+.return {stroke:var(--purple);stroke-dasharray:5 5}
+.node circle {fill:var(--paper);stroke:var(--line);stroke-width:2;transition:fill .2s,stroke .2s}
+.node text {fill:var(--ink);text-anchor:middle;font:bold 19px "IBM Plex Mono",monospace}
+.node.deep circle {stroke:var(--blue);fill:var(--blue-wash)}
+.node.done circle {stroke:var(--orange);fill:var(--gold-wash)}
+.node.focus circle {stroke-width:4}
+.rank circle {fill:var(--orange);stroke:none}
+.rank text {fill:var(--paper);font:bold 11px monospace;text-anchor:middle}
+.readout {border-top:1px solid var(--line)}
+#caption {margin:0;border-left:4px solid var(--accent);padding-left:12px;font-size:clamp(15px,2.3vw,18px)}
+#caption strong {color:var(--accent)}
+.sequence {margin-top:14px;gap:8px;color:var(--muted);font-size:13px}
+#output {display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:30px}
+.token {display:grid;place-items:center;width:25px;height:28px;border:1px solid var(--line);border-radius:5px;font:bold 16px monospace;color:var(--ink)}
+.token.latest {color:var(--orange);border-color:var(--orange);background:var(--gold-wash)}
+footer {border-top:1px solid var(--line);gap:8px}
+button {background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:7px 16px;font:600 14px inherit;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button:focus-visible {outline:3px solid var(--blue);outline-offset:2px}
+button:hover:enabled {border-color:var(--accent)}
+button:disabled {opacity:.4;cursor:default}
+#play {background:var(--accent);color:var(--paper);border-color:var(--accent)}
+#reset {margin-left:auto}
+@media(max-width:460px){
+  body {padding:4px}
+  footer {display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  button {padding:6px 3px}
+  #reset {margin:0}
+  .meta {gap:4px}
+}
+@media(prefers-reduced-motion:reduce){* {transition:none!important}}
+</style>
+</head>
+<body>
+<main aria-labelledby="title">
+  <header>
+    <div class="meta"><span>5.4.3　树和森林的遍历</span><div id="dots" aria-hidden="true"></div></div>
+    <div class="heading"><h1 id="title">树后根遍历的深入与回溯</h1><span id="badge"></span></div>
+  </header>
+  <section class="stage" aria-label="遍历路径">
+    <div class="legend"><span><b class="down">→</b>深入</span><span><b class="up">⇢</b>回溯</span><span><b class="visit">①</b>访问次序</span></div>
+    <svg viewBox="0 0 620 250" role="img" aria-labelledby="treeTitle treeDesc">
+      <title id="treeTitle">有序树的后根遍历</title>
+      <desc id="treeDesc">A 的孩子为 B、C、D。B 的孩子为 E、F，E 的孩子为 K。C 的孩子为 G。D 的孩子为 H、I、J。</desc>
+      <defs>
+        <marker id="downArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="var(--blue)"/></marker>
+        <marker id="upArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="var(--purple)"/></marker>
+      </defs>
+      <g id="edges"></g><g id="routes"></g><g id="nodes"></g><g id="ranks"></g>
+    </svg>
+  </section>
+  <section class="readout" aria-live="polite" aria-atomic="true">
+    <p id="caption"></p>
+    <div class="sequence"><b>累计访问序列</b><span id="output"></span></div>
+  </section>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+"use strict";
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const get = id => document.getElementById(id);
+const position = {
+  A:[310,29], B:[150,91], C:[310,91], D:[479,91],
+  E:[92,155], F:[201,155], G:[310,155], H:[400,155],
+  I:[479,155], J:[558,155], K:[92,219]
+};
+const links = ["AB","AC","AD","BE","BF","CG","DH","DI","DJ","EK"];
+const order = "KEFBGCHIJDA";
+const steps = [
+  {count:0, deep:["AB","BE","EK"], back:[], focus:"K", text:"从 A 沿最左边的孩子一路深入到 <strong>K</strong>，此时访问序列为空。"},
+  {count:1, deep:[], back:["KE"], focus:"K", text:"K 没有孩子，离开时先记下 <strong>K</strong>，再回到 E。"},
+  {count:2, deep:[], back:["EB"], focus:"E", text:"E 唯一的孩子 K 已处理完，记下 <strong>E</strong>，回到 B。"},
+  {count:3, deep:["BF"], back:["FB"], focus:"F", text:"从 B 进入右边的孩子 F，记下叶子 <strong>F</strong> 后回到 B。"},
+  {count:4, deep:[], back:["BA"], focus:"B", text:"E、F 两棵子树都已处理完，记下 <strong>B</strong>，回到 A。"},
+  {count:6, deep:["AC","CG"], back:["GC","CA"], focus:"C", text:"进入 C 的子树，先记下 <strong>G</strong>，回到 C 记下 <strong>C</strong>，再返回 A。"},
+  {count:10, deep:["AD","DH","DI","DJ"], back:["HD","ID","JD","DA"], focus:"D", text:"从左到右依次记下 <strong>H、I、J</strong>，每次都回到 D，最后记下 <strong>D</strong> 并返回 A。"},
+  {count:11, deep:[], back:["DA"], focus:"A", text:"从 D 回到根，A 的三棵子树都已处理完，最后记下 <strong>A</strong>。"}
+];
+function svgElement(tag, attrs, parent) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  parent.appendChild(el);
+  return el;
+}
+for (const [a,b] of links) {
+  const [x1,y1] = position[a], [x2,y2] = position[b];
+  svgElement("line",{x1,y1,x2,y2,class:"edge"},get("edges"));
+}
+const nodeGroups = {};
+for (const [name,[x,y]] of Object.entries(position)) {
+  const group = svgElement("g",{class:"node",transform:`translate(${x} ${y})`},get("nodes"));
+  svgElement("circle",{r:18},group);
+  svgElement("text",{y:6},group).textContent = name;
+  nodeGroups[name] = group;
+}
+for (const step of steps) get("dots").appendChild(document.createElement("i"));
+
+function drawRoute([a,b], returning) {
+  const [ax,ay] = position[a], [bx,by] = position[b];
+  const length = Math.hypot(bx-ax,by-ay);
+  const dx = (bx-ax)/length, dy = (by-ay)/length;
+  const offset = 9, trim = 19;
+  const x1 = ax + dx*trim - dy*offset, y1 = ay + dy*trim + dx*offset;
+  const x2 = bx - dx*trim - dy*offset, y2 = by - dy*trim + dx*offset;
+  svgElement("path",{
+    d:`M${x1} ${y1} L${x2} ${y2}`,
+    class:`route ${returning ? "return" : "descent"}`,
+    "marker-end":`url(#${returning ? "upArrow" : "downArrow"})`
+  },get("routes"));
+}
+
+let index = 0, timer = null;
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  get("play").textContent = "播放";
+  get("play").setAttribute("aria-pressed","false");
+}
+function render() {
+  const step = steps[index];
+  const visited = order.slice(0,step.count);
+  const previousCount = index ? steps[index-1].count : 0;
+  get("badge").textContent = `步骤 ${index+1} / ${steps.length}`;
+  Array.from(get("dots").children).forEach((dot,i) => {
+    dot.className = i === index ? "current" : i < index ? "past" : "";
+  });
+  get("routes").replaceChildren();
+  step.deep.forEach(edge => drawRoute(edge,false));
+  step.back.forEach(edge => drawRoute(edge,true));
+  for (const [name,group] of Object.entries(nodeGroups)) {
+    group.classList.toggle("done",visited.includes(name));
+    group.classList.toggle("deep",step.deep.some(edge => edge.includes(name)));
+    group.classList.toggle("focus",step.focus === name);
+  }
+  get("caption").innerHTML = step.text;
+  get("output").replaceChildren();
+  get("ranks").replaceChildren();
+  if (!visited) get("output").textContent = "［空］";
+  Array.from(visited).forEach((name,i) => {
+    const token = document.createElement("span");
+    token.className = i >= previousCount ? "token latest" : "token";
+    token.textContent = name;
+    get("output").appendChild(token);
+    const [x,y] = position[name];
+    const rank = svgElement("g",{class:"rank",transform:`translate(${x+17} ${y-14})`},get("ranks"));
+    svgElement("circle",{r:9},rank);
+    svgElement("text",{y:4},rank).textContent = i+1;
+  });
+  get("prev").disabled = index === 0;
+  get("next").disabled = index === steps.length-1;
+  if (get("next").disabled) stop();
+  postHeight();
+}
+function seek(target) {
+  stop();
+  index = Math.max(0,Math.min(steps.length-1,target));
+  render();
+}
+get("prev").onclick = () => seek(index-1);
+get("next").onclick = () => seek(index+1);
+get("reset").onclick = () => seek(0);
+get("play").onclick = () => {
+  if (timer !== null) {stop(); return;}
+  if (index === steps.length-1) seek(0);
+  get("play").textContent = "暂停";
+  get("play").setAttribute("aria-pressed","true");
+  timer = setInterval(() => {index++; render();},1800);
+};
+stop();
+render();
+</script>
+</body>
+</html>

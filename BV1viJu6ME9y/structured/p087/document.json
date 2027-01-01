@@ -1,0 +1,492 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p087",
+  "title": "6-3 路由——Dijkstra 算法",
+  "source_sha256": "3e3e41303722b632fd3f5e75",
+  "block_count": 47,
+  "annotation_count": 24,
+  "level_counts": {
+    "2": 19,
+    "3": 0,
+    "4": 0,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 19,
+    "wavy": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6-3 路由——Dijkstra 算法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 8 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=87)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "链路状态路由如何获得最短路径"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "链路状态算法的基本思路，是让每台路由器掌握网络拓扑，再独立计算从自身出发的最低成本路径。Dijkstra 最短路径优先算法是其中广泛使用的一种算法。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "这个过程首先需要交换链路状态信息。每台路由器把自己所连接链路的状态发布出去，包括哪些链路存在、哪些链路正常工作，以及哪些链路已经故障。这些信息通过泛洪在网络中传"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "链路状态信息会定期发布。链路发生变化时，路由器也会立即发布更新，以便其他路由器及时获知变化。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "获得拓扑图后，每台路由器以自身为起点，独立运行 Dijkstra 算法，计算到其他所有路由器的最低成本路径。这些路径共同构成一棵以自身为根的最短路径树。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"路由器发现本地链路状态\"] --> B[\"向网络泛洪链路状态信息\"]\n    B --> C[\"各路由器建立完整拓扑图\"]\n  "
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "从 R8 出发，逐步生长最短路径树"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "讲师用一个包含八台路由器的拓扑演示计算过程。链路旁的数字表示使用该链路的成本，目标是求出从 R8 到其他所有路由器的最低成本路径。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "可以先画出一棵从 R8 向外延伸、覆盖所有路由器的树，帮助理解结果的形状。不过，要得到最短路径树，还需要按照成本逐步选择节点。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b012.json",
+      "annotation_count": 3,
+      "preview": "最初，树中只有 R8。第一步加入距离 R8 最近的路由器 R7，它到 R8 的成本为 1。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "随后，在能够连接到当前树、尚未加入树的路由器中，寻找从 R8 出发的路径成本最低者。此时有两个选择，R4 和 R6 的路径成本都是 2。讲师任意选择 R6，然后"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "这里比较的是从根节点 R8 出发的累计路径成本。每加入一个路由器，都要考虑通过它能否找到到达其他节点的更低成本路径。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "接着继续按成本递增的顺序扩展。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b016.json",
+      "annotation_count": 4,
+      "preview": "成本为 3 的候选节点没有。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "演示中还会遇到成本为 6、通向 R3 或 R4 的路径。不过，这两台路由器已经通过更低成本的路径加入树中，因此无需重复加入。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "加入顺序 | 路由器 | 从 R8 出发的最低成本"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "这一过程始终围绕同一条规则展开。每次选择当前路径成本最低、尚未确定的路由器，将它加入最短路径树。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "01:09",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "用候选集和已确定集合整理计算过程"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "讲师随后用表格重新梳理刚才的操作。为理解这个过程，可以维护两个集合。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "最短路径集合包含已经加入树、最短路径成本已经确定的路由器。候选集包含与当前树相邻、尚未加入树的路由器，并记录当前已知的、从 R8 到它们的最低路径成本。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "第零步，把 R8 放入最短路径集合。原拓扑中，与 R8 直接相连的路由器是 R3、R5、R6 和 R7，因此它们首先进入候选集。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "候选集中成本最低的是 R7，于是将 R7 加入最短路径集合。此时，集合中有 R8 和 R7。由于 R7 已经处理完毕，它从候选集中移除，而通过 R7 新发现的 "
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "接下来，R4 和 R6 的成本同为 2。沿用前面的选择，先加入 R6。加入 R6 后没有发现新的候选路由器，随后继续选择 R4，再依次处理其余节点。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "阶段 | 已确定最短路径的路由器 | 候选集的变化或下一步选择"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "如果用 \\(d(v)\\) 表示当前已知的、从根节点到候选节点 \\(v\\) 的最低成本，那么每确定一个节点 \\(u\\)，就要检查通过 \\(u\\) 到达其邻居的路径"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "\\[ d(v)\\leftarrow \\min\\bigl(d(v),\\ d(u)+c(u,v)\\bigr) \\]"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "03:38",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"将根节点加入已确定集合\"] --> B[\"建立候选集并记录路径成本\"]\n    B --> C[\"选择候选集中路径成本最低的节点"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:04",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "每一步只确定一个新路由器。选中它时，它已经是候选集中成本最低的节点，其最短路径成本便可以确定下来。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "05:04",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "编者说明：这一性质以链路成本非负为前提，符合本讲使用的网络成本模型。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "05:04",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "迭代次数、拓扑变化与 OSPF"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:33",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "算法需要执行多少轮？讲师采用每轮将一个路由器加入已确定集合的计数方式。第 \\(k\\) 轮结束时，已经确定了 \\(k\\) 台路由器，因此一个包含 \\(n\\) 台路"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:33",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "前面的表格把根节点单独列为“初始化”，因而初始化之后还有 \\(n-1\\) 次加入操作。计数方式虽然不同，处理的节点总数相同。每轮还需要选择候选节点、更新路径成本"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:33",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "如果链路成本变化，或者路由器、链路出现故障，就需要更新计算所依据的拓扑。相关路由器把新的链路状态泛洪到网络中，各台路由器获得更新后，再运行 Dijkstra 算"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:01",
+      "file": "blocks/b036.json",
+      "annotation_count": 1,
+      "preview": "讲师强调，本讲描述的做法是在每次状态变化后，基于更新后的拓扑从头计算。因此，距离向量算法中“坏消息传播慢”的问题，在这里有了不同的处理方式。路由器通过链路状态更"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:01",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "实际应用中，各路由器虽然掌握同一网络的拓扑信息，但计算时选择的根节点各不相同。每台路由器都以自身为根，求出到网络内其他路由器的最短路径树。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:01",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "OSPF 就采用了这种链路状态路由思路，Dijkstra 算法是其路径计算的基础。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "06:01",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "用网球和绳线理解最短路径树"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:01",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "讲师最后介绍了一种从伯克利教授那里了解到的直观演示方法。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:01",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "用网球代表路由器，用绳线代表链路，并让每条绳线的长度对应链路成本。演示中，黄色网球代表中间的路由器，白球和粉球分别代表顶部的 A 与底部的 B。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:01",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "先把所有球平放在地面上，然后抓住 A 向上提。随着 A 升高，与它连接的绳线逐渐绷紧，再牵动其他球。每个球会沿着从 A 到它的最短连接关系被提起，绷紧的绳线呈现"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:01",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "原拓扑中的链路仍然保留。那些没有参与最低成本路径的绳线会松弛下来，演示图左下角的两条虚线就表示这样的链路。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:42",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "在这个例子里，从 A 到 B 的最低成本路径依次经过 R3 和 R5，总成本为 9。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "07:42",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"A\"] --> R3[\"R3\"]\n    R3 --> R5[\"R5\"]\n    R5 --> B[\"B\"]"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:42",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "上图只表示这条路径的经过顺序。继续向上提 A，通往各路由器的最短路径上的绳线会逐渐绷紧，最终 A、R3、R5 与 B 之间的连接也全部绷紧。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:42",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "这个物理演示把 Dijkstra 算法按累计成本向外扩展的过程变得可见。距离根节点较近的球先被牵动，更远的球随后被提起，整组绷紧的连接展示出以 A 为根的最短路"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:58+08:00"
+}

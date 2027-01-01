@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="散列冲突处理对比。左图从下标 1 引出链表 14、1、13。右图中下标 1 已存入 14，新元素 13 按探测规则另找空位，图中以下标 2 为例。">
+  <title>拉链法挂链表 vs 开放定址法另寻空位</title>
+  <desc>两张散列表的长度均为 13，下标从 0 到 12。假设关键字 14、1、13 的初始散列地址均为 1。</desc>
+  <defs>
+    <marker id="green-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="red-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#be123c"/>
+    </marker>
+    <rect id="slot" width="28" height="44" rx="4" fill="#fafcfa" stroke="#bbc9c0"/>
+    <g id="table">
+      <g fill="#53615b" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="13" text-anchor="middle">
+        <text x="14" y="-10">0</text><text x="45" y="-10">1</text><text x="76" y="-10">2</text>
+        <text x="107" y="-10">3</text><text x="138" y="-10">4</text><text x="169" y="-10">5</text>
+        <text x="200" y="-10">6</text><text x="231" y="-10">7</text><text x="262" y="-10">8</text>
+        <text x="293" y="-10">9</text><text x="324" y="-10">10</text><text x="355" y="-10">11</text>
+        <text x="386" y="-10">12</text>
+      </g>
+      <use href="#slot"/><use href="#slot" x="31"/><use href="#slot" x="62"/>
+      <use href="#slot" x="93"/><use href="#slot" x="124"/><use href="#slot" x="155"/>
+      <use href="#slot" x="186"/><use href="#slot" x="217"/><use href="#slot" x="248"/>
+      <use href="#slot" x="279"/><use href="#slot" x="310"/><use href="#slot" x="341"/>
+      <use href="#slot" x="372"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="32" y="41" font-size="22" font-weight="700">散列冲突：拉链法挂链表 vs 开放定址法另寻空位</text>
+    <text x="32" y="68" font-size="13" fill="#53615b">表长为 13。假设关键字 14、1、13 的初始散列地址都是 1，它们互为同义词。</text>
+
+    <g transform="translate(24 94)">
+      <rect width="448" height="347" rx="12" fill="#fff" stroke="#d2ddd5"/>
+      <text x="24" y="43" font-size="21" font-weight="700" fill="#1f6f54">拉链法<tspan font-size="16" font-weight="500">（链接法 / 链地址法）</tspan></text>
+      <path d="M24 61 H424" stroke="#d2ddd5"/>
+      <text x="24" y="88" font-size="13" fill="#53615b">散列表下标</text>
+      <use href="#table" x="24" y="124"/>
+      <rect x="55" y="124" width="28" height="44" rx="4" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+      <circle cx="69" cy="146" r="4" fill="#1f6f54"/>
+      <path d="M69 150 V228 Q69 242 83 242 H108" fill="none" stroke="#1f6f54" stroke-width="2.5" marker-end="url(#green-arrow)"/>
+      <text x="83" y="201" font-size="13" fill="#1f6f54">链头指针</text>
+
+      <g fill="#e4f1ea" stroke="#1f6f54" stroke-width="1.5">
+        <rect x="111" y="220" width="62" height="44" rx="7"/>
+        <rect x="218" y="220" width="62" height="44" rx="7"/>
+        <rect x="325" y="220" width="62" height="44" rx="7"/>
+      </g>
+      <g fill="#1f6f54" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="22" font-weight="700" text-anchor="middle">
+        <text x="142" y="250">14</text>
+        <text x="249" y="250">1</text>
+        <text x="356" y="250">13</text>
+      </g>
+      <g fill="none" stroke="#1f6f54" stroke-width="2.5" marker-end="url(#green-arrow)">
+        <path d="M174 242 H215"/>
+        <path d="M281 242 H322"/>
+      </g>
+      <rect x="24" y="286" width="400" height="44" rx="8" fill="#e4f1ea"/>
+      <text x="224" y="315" text-anchor="middle" font-size="18" font-weight="600" fill="#1f6f54">所有同义词挂在同一条链表上</text>
+    </g>
+
+    <g transform="translate(488 94)">
+      <rect width="448" height="347" rx="12" fill="#fff" stroke="#d2ddd5"/>
+      <text x="24" y="43" font-size="21" font-weight="700" fill="#225fa3">开放定址法</text>
+      <path d="M24 61 H424" stroke="#d2ddd5"/>
+      <text x="24" y="88" font-size="13" fill="#53615b">散列表下标</text>
+      <use href="#table" x="24" y="124"/>
+      <rect x="55" y="124" width="28" height="44" rx="4" fill="#e3eefb" stroke="#225fa3" stroke-width="2"/>
+      <text x="69" y="153" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="19" font-weight="700" fill="#225fa3">14</text>
+      <rect x="86" y="124" width="28" height="44" rx="4" fill="#fff5f6" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="100" y="152" text-anchor="middle" font-size="15" fill="#a71339">空</text>
+
+      <path d="M69 169 V184" stroke="#225fa3" stroke-width="1.5"/>
+      <text x="69" y="203" text-anchor="middle" font-size="14" fill="#225fa3">已占用</text>
+      <rect x="287" y="217" width="126" height="46" rx="8" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+      <text x="350" y="246" text-anchor="middle" font-size="16" fill="#a71339">新元素 <tspan font-family="'JetBrains Mono',ui-monospace,monospace" font-size="21" font-weight="700">13</tspan></text>
+      <path d="M286 240 H182 C132 240 100 214 100 171" fill="none" stroke="#be123c" stroke-width="2.8" marker-end="url(#red-arrow)"/>
+      <text x="162" y="218" font-size="16" font-weight="600" fill="#a71339">按什么规则找？</text>
+      <rect x="24" y="286" width="400" height="44" rx="8" fill="#e3eefb"/>
+      <text x="224" y="315" text-anchor="middle" font-size="18" font-weight="600" fill="#225fa3">另找一个空闲位置</text>
+    </g>
+
+    <rect x="24" y="462" width="912" height="56" rx="12" fill="#eff3f0" stroke="#d2ddd5"/>
+    <text x="480" y="498" text-anchor="middle" font-size="21" font-weight="700">两种思路：<tspan fill="#1f6f54">串成链表</tspan><tspan fill="#53615b" font-size="16"> vs </tspan><tspan fill="#225fa3">另寻空位</tspan></text>
+  </g>
+</svg>

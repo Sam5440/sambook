@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="P城修路案例带权图。七条可行道路中选五条连通六个地点。绿色最优方案总成本为15，两种灰色虚线方案总成本分别为16和19。">
+  <title>P城修路案例带权图与两种对比方案</title>
+  <desc>三个图中的地点位置相同。最优方案修建P城到学校、P城到矿场、矿场到渔村、P城到农场和农场到电站五条道路。对比方案一将P城到矿场换成学校到矿场，总成本增至16。对比方案二从最优方案出发，将P城到学校换成学校到矿场，总成本增至19。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .sub { font-size:13px; fill:#53615b }
+      .heading { font-size:18px; font-weight:700 }
+      .node { fill:#fff; stroke:#a6b8ac; stroke-width:1.4 }
+      .place { font-size:15px; font-weight:600; text-anchor:middle; dominant-baseline:central }
+      .road { fill:none; stroke-linecap:round; stroke-linejoin:round }
+      .chosen { stroke:#1f6f54; stroke-width:5 }
+      .compare { stroke:#59675f; stroke-width:3.6; stroke-dasharray:7 6 }
+      .weight { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:15px; font-weight:700; text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:#fff; stroke-width:8; stroke-linejoin:round }
+      .sum { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:17px }
+      .total { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:29px; font-weight:700 }
+    </style>
+    <path id="school-city" d="M88 96 L132 143"/>
+    <path id="city-mine" d="M158 143 L209 96"/>
+    <path id="school-mine" d="M103 80 H197"/>
+    <path id="mine-fish" d="M223 96 V211"/>
+    <path id="city-fish" d="M161 175 L207 211"/>
+    <path id="city-farm" d="M130 175 L98 211"/>
+    <path id="farm-power" d="M71 243 L51 266"/>
+    <g id="nodes">
+      <rect class="node" x="51" y="64" width="52" height="32" rx="12"/>
+      <rect class="node" x="197" y="64" width="52" height="32" rx="12"/>
+      <rect x="117" y="143" width="56" height="32" rx="12" fill="#e3eefb" stroke="#225fa3" stroke-width="1.6"/>
+      <rect class="node" x="197" y="211" width="52" height="32" rx="12"/>
+      <rect class="node" x="59" y="211" width="52" height="32" rx="12"/>
+      <rect class="node" x="11" y="266" width="52" height="32" rx="12"/>
+      <g class="place">
+        <text x="77" y="80">学校</text>
+        <text x="223" y="80">矿场</text>
+        <text x="145" y="159" style="fill:#225fa3">P城</text>
+        <text x="223" y="227">渔村</text>
+        <text x="85" y="227">农场</text>
+        <text x="37" y="282">电站</text>
+      </g>
+    </g>
+    <g id="common-roads">
+      <use href="#mine-fish"/>
+      <use href="#city-farm"/>
+      <use href="#farm-power"/>
+    </g>
+    <g id="common-costs" class="weight">
+      <text x="223" y="153">2</text>
+      <text x="114" y="193">5</text>
+      <text x="61" y="255">3</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="44" font-size="22" font-weight="700">P城修路案例带权图与两种对比方案</text>
+  <text x="29" y="72" class="sub">6.4.1　最小生成树　｜　边上的数字表示修建该路段的成本。</text>
+  <rect x="602" y="19" width="330" height="65" rx="12" fill="#e4f1ea"/>
+  <text x="618" y="44" font-size="15" font-weight="700" style="fill:#1f6f54">目标：所有顶点连通且总权值最小</text>
+  <path d="M619 65 h24" class="road chosen"/>
+  <text x="652" y="70" class="sub">最优方案</text>
+  <path d="M740 65 h26" class="road compare"/>
+  <text x="776" y="70" class="sub">对比方案</text>
+
+  <g transform="translate(28 104)">
+    <rect width="292" height="410" rx="12" fill="#fff" stroke="#81a991" stroke-width="1.6"/>
+    <text x="18" y="33" class="heading" style="fill:#1f6f54">最优方案</text>
+    <text x="274" y="32" text-anchor="end" class="sub">浅线为其余可行道路</text>
+    <g class="road" stroke="#b9c5bd" stroke-width="2">
+      <use href="#school-mine"/>
+      <use href="#city-fish"/>
+    </g>
+    <g class="road chosen">
+      <use href="#school-city"/>
+      <use href="#city-mine"/>
+      <use href="#common-roads"/>
+    </g>
+    <use href="#nodes"/>
+    <g class="weight">
+      <text x="110" y="120">1</text>
+      <text x="184" y="120">4</text>
+      <text x="150" y="80" style="fill:#53615b">5</text>
+      <text x="184" y="193" style="fill:#53615b">4</text>
+    </g>
+    <use href="#common-costs"/>
+    <rect x="12" y="322" width="268" height="76" rx="10" fill="#e4f1ea"/>
+    <text x="28" y="347" class="sub">五条路的总成本</text>
+    <text x="28" y="379" class="sum">1 + 4 + 2 + 5 + 3 =</text>
+    <text x="263" y="380" text-anchor="end" class="total" style="fill:#1f6f54">15</text>
+  </g>
+
+  <g transform="translate(334 104)">
+    <rect width="292" height="410" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="18" y="33" class="heading">对比方案一</text>
+    <text x="274" y="32" text-anchor="end" class="sub">经学校到矿场</text>
+    <g class="road compare">
+      <use href="#school-city"/>
+      <use href="#school-mine"/>
+      <use href="#common-roads"/>
+    </g>
+    <use href="#nodes"/>
+    <g class="weight">
+      <text x="110" y="120">1</text>
+      <text x="150" y="80">5</text>
+    </g>
+    <use href="#common-costs"/>
+    <rect x="12" y="322" width="268" height="76" rx="10" fill="#f1f4f2"/>
+    <text x="28" y="347" class="sub">比最优方案多花 1</text>
+    <text x="28" y="379" class="sum">1 + 5 + 2 + 5 + 3 =</text>
+    <text x="263" y="380" text-anchor="end" class="total">16</text>
+  </g>
+
+  <g transform="translate(640 104)">
+    <rect width="292" height="410" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="18" y="33" class="heading">对比方案二</text>
+    <text x="274" y="32" text-anchor="end" class="sub">经矿场到学校</text>
+    <g class="road compare">
+      <use href="#school-mine"/>
+      <use href="#city-mine"/>
+      <use href="#common-roads"/>
+    </g>
+    <use href="#nodes"/>
+    <g class="weight">
+      <text x="150" y="80">5</text>
+      <text x="184" y="120">4</text>
+    </g>
+    <use href="#common-costs"/>
+    <rect x="12" y="322" width="268" height="76" rx="10" fill="#f1f4f2"/>
+    <text x="28" y="347" class="sub">比最优方案多花 4</text>
+    <text x="28" y="379" class="sum">5 + 4 + 2 + 5 + 3 =</text>
+    <text x="263" y="380" text-anchor="end" class="total">19</text>
+  </g>
+</svg>

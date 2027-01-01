@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="堆排序稳定性反例：初始时带下划线的 2 在另一个 2 左侧。建堆时它与 1 交换，第 1 趟排序时两个 2 交换，第 2 趟排序时堆顶的 2 与 1 交换。排序后带下划线的 2 位于另一个 2 右侧。">
+  <title>相等关键字稳定性反例位置变化图</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#1f6f54" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <g id="cell">
+      <rect x="-57" width="114" height="54" rx="9" fill="#fff" stroke="#a8b9af" stroke-width="1.5"/>
+    </g>
+    <g id="mark">
+      <path d="M-12 43 H12" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .value,.index { font-family:'JetBrains Mono',ui-monospace,monospace; text-anchor:middle }
+      .value { font-size:32px; font-weight:600 }
+      .index { font-size:15px; fill:#53615b }
+      .stage { font-size:20px; font-weight:700 }
+      .step { font-size:16px; font-weight:700; fill:#1f6f54 }
+      .note { font-size:15px; fill:#53615b }
+      .swap { fill:none; stroke:#1f6f54; stroke-width:2.3; marker-start:url(#arrow); marker-end:url(#arrow) }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g transform="translate(42 0)">
+    <text y="44" font-size="22" font-weight="700">相等关键字稳定性反例位置变化图</text>
+    <text y="71" font-size="13" fill="#53615b">红色下划线始终标记同一个 2。沿三次交换，观察它与另一个 2 的左右次序。</text>
+  </g>
+  <path d="M42 88 H918" stroke="#d2ddd5"/>
+
+  <text x="210" y="114" class="note">下标</text>
+  <g class="index" y="114">
+    <text x="312" y="114">0</text>
+    <text x="446" y="114">1</text>
+    <text x="580" y="114">2</text>
+  </g>
+
+  <text x="54" y="161" class="stage">初始数组</text>
+  <g transform="translate(0 126)">
+    <use href="#cell" x="312"/>
+    <use href="#cell" x="446"/>
+    <use href="#cell" x="580"/>
+    <g class="value">
+      <text x="312" y="36">1</text>
+      <text x="446" y="36">2</text>
+      <text x="580" y="36">2</text>
+    </g>
+    <use href="#mark" x="446"/>
+  </g>
+
+  <path class="swap" d="M312 184 C312 220 446 220 446 184"/>
+  <text x="674" y="199" class="step">建堆　交换下标 0 与 1</text>
+  <text x="674" y="221" class="note">左右孩子相等，优先选左孩子。</text>
+
+  <text x="54" y="273" class="stage">建堆后</text>
+  <g transform="translate(0 238)">
+    <use href="#cell" x="312"/>
+    <use href="#cell" x="446"/>
+    <use href="#cell" x="580"/>
+    <g class="value">
+      <text x="312" y="36">2</text>
+      <text x="446" y="36">1</text>
+      <text x="580" y="36">2</text>
+    </g>
+    <use href="#mark" x="312"/>
+  </g>
+
+  <path class="swap" d="M312 296 C312 334 580 334 580 296"/>
+  <text x="674" y="314" class="step">第 1 趟　交换下标 0 与 2</text>
+  <text x="674" y="336" class="note">两个 2 互换，带线的 2 到达末尾。</text>
+
+  <path class="swap" d="M312 389 C312 353 446 353 446 389"/>
+  <text x="674" y="373" class="step">第 2 趟　交换下标 0 与 1</text>
+  <text x="674" y="395" class="note">剩余堆中，堆顶的 2 与 1 互换。</text>
+
+  <text x="54" y="433" class="stage">排序后</text>
+  <rect x="381" y="390" width="264" height="70" rx="13" fill="#fff5f6" stroke="#be123c" stroke-width="2" stroke-dasharray="7 5"/>
+  <g transform="translate(0 398)">
+    <use href="#cell" x="312"/>
+    <use href="#cell" x="446"/>
+    <use href="#cell" x="580"/>
+    <g class="value">
+      <text x="312" y="36">1</text>
+      <text x="446" y="36">2</text>
+      <text x="580" y="36">2</text>
+    </g>
+    <use href="#mark" x="580"/>
+  </g>
+
+  <rect x="42" y="478" width="876" height="46" rx="12" fill="#ffe4e6"/>
+  <text x="66" y="507" font-size="17">带下划线的 2 从另一个 2 的左侧移到了右侧。</text>
+  <path d="M562 490 V512" stroke="#ce9aa6"/>
+  <text x="590" y="508" font-size="19" font-weight="700" fill="#be123c">相对位置改变，故不稳定</text>
+</svg>

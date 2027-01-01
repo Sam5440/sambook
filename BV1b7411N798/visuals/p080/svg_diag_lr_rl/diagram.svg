@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="LR 与 RL 型两次旋转示意。叔节点为黑色时，LR 型先左旋父节点 P，再右旋爷节点 G；RL 型先右旋 P，再左旋 G。两种情况下，z 都升到原爷节点的位置，随后 z 染黑，G 染红。">
+  <title>LR 与 RL 型两次旋转示意</title>
+  <defs>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .title { font-size: 22px; font-weight: 700; }
+      .note { font-size: 13px; fill: #53615b; }
+      .type { font-size: 20px; font-weight: 700; }
+      .stage { font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .action { font-size: 13px; font-weight: 700; fill: #225fa3; text-anchor: middle; }
+      .letter { font-family: 'JetBrains Mono',ui-monospace,monospace; font-size: 18px; font-weight: 700; text-anchor: middle; fill: white; }
+      .edge { fill: none; stroke: #53615b; stroke-width: 2.5; }
+      .arrow { fill: none; stroke: #225fa3; stroke-width: 2; marker-end: url(#arrow); }
+      .success { font-size: 15px; font-weight: 650; fill: #1f6f54; }
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#225fa3"/>
+    </marker>
+    <g id="blackG"><circle r="16" fill="#1c2622"/><text class="letter" y="6">G</text></g>
+    <g id="redG"><circle r="16" fill="#be123c"/><text class="letter" y="6">G</text></g>
+    <g id="redP"><circle r="16" fill="#be123c"/><text class="letter" y="6">P</text></g>
+    <g id="redZ"><circle r="16" fill="#be123c"/><text class="letter" y="6">z</text></g>
+    <g id="blackZ"><circle r="16" fill="#1c2622"/><text class="letter" y="6">z</text></g>
+    <g id="panel">
+      <rect width="448" height="438" rx="12" fill="#fff" stroke="#d2ddd5"/>
+      <path d="M18 57 H430 M18 260 H430" stroke="#d2ddd5"/>
+      <text class="stage" x="65" y="89">初始</text>
+      <text class="stage" x="224" y="89">旋父后</text>
+      <text class="stage" x="375" y="89">旋爷后</text>
+      <path class="arrow" d="M115 172 H163"/>
+      <path class="arrow" d="M276 172 H321"/>
+      <rect x="18" y="276" width="412" height="94" rx="12" fill="#f4f7f5"/>
+      <text x="36" y="312" font-size="17" font-weight="700">染 z 与 G</text>
+      <text x="36" y="339" font-size="14" fill="#53615b">z 由红变黑，G 由黑变红</text>
+      <rect x="18" y="387" width="412" height="35" rx="10" fill="#e4f1ea"/>
+      <path d="M37 404 l5 5 10-12" fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="success" x="64" y="410">恢复不红红与黑路同</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text class="title" x="24" y="35">LR 与 RL 型两次旋转示意</text>
+  <text class="note" x="24" y="60">红黑树插入修复 · 父子同红、叔节点为黑（含 NIL）时，先旋父，再旋爷，最后染色。</text>
+  <text class="note" x="936" y="60" text-anchor="end">G 原爷节点　 P 原父节点　 z 当前节点</text>
+
+  <g transform="translate(24 80)">
+    <use href="#panel"/>
+    <text class="type" x="20" y="36">LR 型</text>
+    <text class="note" x="428" y="35" text-anchor="end">P 是 G 的左孩子，z 是 P 的右孩子</text>
+    <text class="action" x="140" y="157">左旋 P</text>
+    <text class="action" x="299" y="157">右旋 G</text>
+
+    <path class="edge" d="M82 122 L47 171 L74 220"/>
+    <use href="#blackG" x="82" y="122"/>
+    <use href="#redP" x="47" y="171"/>
+    <use href="#redZ" x="74" y="220"/>
+
+    <path class="edge" d="M253 122 L224 171 L195 220"/>
+    <use href="#blackG" x="253" y="122"/>
+    <use href="#redZ" x="224" y="171"/>
+    <use href="#redP" x="195" y="220"/>
+
+    <path class="edge" d="M344 171 L375 122 L406 171"/>
+    <use href="#redZ" x="375" y="122"/>
+    <use href="#redP" x="344" y="171"/>
+    <use href="#blackG" x="406" y="171"/>
+
+    <path class="edge" d="M331 346 L365 301 L399 346"/>
+    <use href="#blackZ" x="365" y="301"/>
+    <use href="#redP" x="331" y="346"/>
+    <use href="#redG" x="399" y="346"/>
+  </g>
+
+  <g transform="translate(488 80)">
+    <use href="#panel"/>
+    <text class="type" x="20" y="36">RL 型</text>
+    <text class="note" x="428" y="35" text-anchor="end">P 是 G 的右孩子，z 是 P 的左孩子</text>
+    <text class="action" x="140" y="157">右旋 P</text>
+    <text class="action" x="299" y="157">左旋 G</text>
+
+    <path class="edge" d="M48 122 L83 171 L56 220"/>
+    <use href="#blackG" x="48" y="122"/>
+    <use href="#redP" x="83" y="171"/>
+    <use href="#redZ" x="56" y="220"/>
+
+    <path class="edge" d="M195 122 L224 171 L253 220"/>
+    <use href="#blackG" x="195" y="122"/>
+    <use href="#redZ" x="224" y="171"/>
+    <use href="#redP" x="253" y="220"/>
+
+    <path class="edge" d="M344 171 L375 122 L406 171"/>
+    <use href="#redZ" x="375" y="122"/>
+    <use href="#blackG" x="344" y="171"/>
+    <use href="#redP" x="406" y="171"/>
+
+    <path class="edge" d="M331 346 L365 301 L399 346"/>
+    <use href="#blackZ" x="365" y="301"/>
+    <use href="#redG" x="331" y="346"/>
+    <use href="#redP" x="399" y="346"/>
+  </g>
+</svg>

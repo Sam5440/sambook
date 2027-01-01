@@ -1,0 +1,314 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p036",
+  "title": "2-10 可靠通信——TCP头部",
+  "source_sha256": "717fc1fcbc8256be61737616",
+  "block_count": 29,
+  "annotation_count": 26,
+  "level_counts": {
+    "2": 15,
+    "3": 7,
+    "4": 1,
+    "5": 3
+  },
+  "style_counts": {
+    "blue_bold": 7,
+    "bold": 15,
+    "wavy": 3,
+    "highlight": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2-10 可靠通信——TCP头部"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 5 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=36)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "TCP 首部的基本布局"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 4,
+      "preview": "TCP 的基本首部长度为 20 字节，结构图通常将它画成五行，每行 4 字节。首部还可以携带选项，因此实际首部长度可能超过 20 字节。本讲快速梳理各字段的作用"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "字段 | 长度 | 作用"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "例如，访问使用 80 端口的 Web 服务时，发往服务器的 TCP 段，其目的端口通常为 80。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "序列号与确认号怎样描述字节流"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:37",
+      "file": "blocks/b008.json",
+      "annotation_count": 4,
+      "preview": "序列号标识该 TCP 段数据部分第一个字节的编号。假设序列号为 4000，数据长度为 500 字节，这一段就携带编号为 4000～4499 的字节。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:37",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "确认号表示接收方接下来期望收到的字节编号。接收方连续收到上述数据后，返回的确认号为 4500，相当于确认此前的字节均已收到。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:37",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "TCP 支持双向通信，所以同一段可以同时携带两个方向的信息。例如，发送方以序列号 4000 发送数据，同时用确认号 5000 表示自己已连续收到对方编号至 49"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:37",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 发送方\n    participant B as 接收方\n    A->>B: SEQ"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:16",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "单向传输时，接收方可以发送不携带应用数据的纯 ACK 段来推进确认号。双向传输时，确认信息可以随反向发送的数据一起携带，这称为捎带确认。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "01:16",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "校验和与接收窗口"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:42",
+      "file": "blocks/b014.json",
+      "annotation_count": 2,
+      "preview": "TCP 校验和覆盖伪首部、TCP 首部以及 TCP 数据，采用反码求和方式计算。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "01:42",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "伪首部包含取自 IP 层的部分信息，例如源 IP 地址和目的 IP 地址。把这些信息纳入计算，可以增加对报文误投递等问题的检测能力。讲师将其描述为对 IP 地址"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "窗口字段用于流量控制，向对端通告本端还可接收多少数据。讲师用窗口为 20,000 字节的例子说明，发送方在该方向上保持的未确认字节数受到这一接收窗口的约束。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "窗口通告使发送方能够根据接收端的缓冲能力调整发送量，避免接收缓冲区被持续到来的数据耗尽。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "02:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "控制位与连接的建立、终止"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:20",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "本讲介绍六个传统 TCP 控制位。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "02:20",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "控制位 | 含义"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:20",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "讲师把 URG 和 PSH 的意图口语化地描述为“这部分数据很紧急”和“请把这些数据推送给接收应用”。URG 置位时，紧急指针用于标识紧急数据的边界。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:55",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "连接建立的第一个 SYN 段尚不知道对端的初始序列号，因此 ACK 位不置位。对端收到后，用 SYN 通告自己的初始序列号，并用 ACK 确认收到的 SYN。发"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "02:55",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 主动发起方\n    participant B as 对端\n    A->>B: SY"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "02:55",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "编者说明：SYN 本身占用一个序列号。因此，初始序列号为 x 时，首个数据字节的序列号为 x+1。FIN 也占用一个序列号。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:35",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "初始序列号的选择有实际意义。讲师指出，如果每次连接都从零开始，攻击者更容易猜测序列号并注入数据。大量短连接还可能在网络中留下延迟到达的旧报文，合适的序列号选择有"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:00",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "FIN 表示“我已经没有数据要发送了”。讲师给出的正常关闭流程是，一端发送 FIN，对端确认，随后对端发送自己的 FIN，最初的一端再确认。两个方向分别结束发送"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "04:00",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "数据偏移与选项"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:28",
+      "file": "blocks/b028.json",
+      "annotation_count": 3,
+      "preview": "TCP 首部可能携带选项，接收方需要根据数据偏移字段确定数据从哪里开始。该字段实际上给出 TCP 首部的长度，以 4 字节为单位。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:28",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "没有选项时，20 字节首部对应的数据偏移值为 5。携带选项时，首部长度相应增加，选项区域通过填充保持 4 字节对齐。接收方据此越过完整首部，定位后面的应用数据。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:50+08:00"
+}

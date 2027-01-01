@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：线性表按年龄递增排序的分步过程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #63736b;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --red: #b92e36;
+  --border: #dfe6df;
+  --stage: #f7f9f7;
+  --soft: #edf6f0;
+  --blue-soft: #edf4fc;
+  --amber-soft: #fff5df;
+  --red-soft: #fff0f0;
+  --slot: #eef2ee;
+  --shadow: 0 2px 4px rgba(28,38,34,.045);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211e;
+  --ink: #e7efea;
+  --muted: #a5b7ad;
+  --accent: #75d5aa;
+  --blue: #8bbcf5;
+  --amber: #f3bc60;
+  --red: #ff9298;
+  --border: #36483f;
+  --stage: #121b18;
+  --soft: #203b30;
+  --blue-soft: #20364c;
+  --amber-soft: #41331d;
+  --red-soft: #432628;
+  --slot: #202e28;
+  --shadow: 0 2px 4px rgba(0,0,0,.15);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.card {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 24px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(16px, 2.7vw, 21px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: .01em;
+}
+.badge {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.progress-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 14px;
+}
+#phase {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+}
+.dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 10px;
+  background: var(--border);
+  transition: width .25s, background .25s, transform .25s;
+}
+.dot.past::before { background: var(--accent); opacity: .5; }
+.dot.current::before { width: 21px; background: var(--accent); }
+.dot:hover::before { transform: scale(1.15); }
+.stage {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--stage);
+  padding: 15px 18px 16px;
+}
+.row-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.row-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.row-title::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--blue);
+}
+.result-heading .row-title::before { background: var(--accent); }
+.row-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.row-count b { color: var(--ink); font-weight: 650; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(5px, 1.4vw, 13px);
+}
+.cell {
+  position: relative;
+  min-width: 0;
+  height: 80px;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--slot);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .25s, background .25s;
+}
+.cell.occupied { border-color: transparent; background: transparent; }
+.cell.vacant { background: transparent; }
+.empty-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 12px;
+  gap: 2px;
+}
+.empty-label .dash { font-size: 20px; line-height: 1; opacity: .65; }
+.person {
+  position: absolute;
+  inset: -1.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  transition: background .2s, border-color .2s, box-shadow .2s, color .2s;
+}
+.name { font-size: 15px; font-weight: 600; }
+.age {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+}
+.age small {
+  font-size: 11px;
+  font-weight: 500;
+  margin-left: 3px;
+  color: var(--muted);
+}
+.person.sorted {
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: none;
+}
+.person.sorted .age, .person.sorted .age small { color: var(--accent); }
+.person.minimum {
+  background: var(--amber-soft);
+  border: 2px solid var(--amber);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 12%, transparent);
+}
+.person.minimum .age, .person.minimum .age small { color: var(--amber); }
+.person.tie {
+  border: 2px solid var(--red);
+  background: var(--red-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 10%, transparent);
+}
+.person.tie .age, .person.tie .age small { color: var(--red); }
+.person.first, .person.arrived {
+  border: 2px solid var(--accent);
+  background: var(--soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.person.first .age, .person.first .age small { color: var(--accent); }
+.person.second {
+  border: 2px solid var(--blue);
+  background: var(--blue-soft);
+}
+.tag {
+  position: absolute;
+  top: -9px;
+  right: 5px;
+  padding: 1px 6px;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--bg);
+}
+.minimum .tag { background: var(--amber); }
+.tie .tag { background: var(--red); }
+.second .tag { background: var(--blue); }
+.person.scanning {
+  border: 2px solid var(--blue);
+  background: var(--blue-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 15%, transparent);
+  transform: translateY(-3px);
+  transition: transform .1s;
+}
+.person.scanning::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 14%;
+  right: 14%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--blue);
+}
+.bridge {
+  min-height: 62px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 9px 0;
+}
+.notice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 15px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+  line-height: 1.5;
+}
+.notice svg { width: 17px; height: 17px; flex: none; }
+.notice.warn { background: var(--amber-soft); color: var(--amber); }
+.notice.good { background: var(--soft); color: var(--accent); }
+.notice.error {
+  color: var(--red);
+  background: var(--red-soft);
+  border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
+  animation: pop .3s ease-out both;
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(5px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.positions {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.positions .filled { color: var(--accent); font-weight: 600; }
+.positions .target { color: var(--amber); font-weight: 700; }
+.positions .uncertain { color: var(--red); font-weight: 700; }
+.cell.target { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+.cell.uncertain { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+.question { font-size: 26px; font-weight: 700; }
+.explanation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  margin-top: 12px;
+  padding: 12px 15px;
+  background: var(--soft);
+  border-radius: 10px;
+  line-height: 1.65;
+}
+.explanation .number {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+}
+.explanation p { margin: 0; font-size: 15px; }
+.explanation strong { color: var(--accent); font-weight: 750; }
+.explanation.alert { background: var(--red-soft); }
+.explanation.alert .number { background: var(--red); }
+.explanation.alert strong { color: var(--red); }
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr 1fr .86fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 43px;
+  padding: 9px 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s, border-color .2s, transform .15s;
+}
+.controls svg { width: 17px; height: 17px; flex: none; }
+.controls button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.controls button:active:not(:disabled) { transform: scale(.97); }
+.controls button:disabled { opacity: .38; cursor: default; }
+.controls #play {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.controls #play:hover { background: var(--accent); filter: brightness(1.08); }
+.controls #reset { color: var(--muted); }
+@media (max-width: 540px) {
+  .card { padding: 15px 12px 14px; border-radius: 12px; }
+  .heading { gap: 8px; align-items: flex-start; }
+  .badge { padding: 4px 8px; font-size: 12px; }
+  .progress-line { margin: 8px 0 11px; gap: 4px; }
+  .dot { width: 18px; }
+  .dot.current::before { width: 18px; }
+  .dots { gap: 2px; }
+  #phase { font-size: 12px; }
+  .stage { padding: 13px 10px; }
+  .cell { height: 71px; border-radius: 8px; }
+  .person { border-radius: 8px; }
+  .name { font-size: 14px; }
+  .age { font-size: 22px; }
+  .age small { font-size: 10px; margin-left: 1px; }
+  .tag { font-size: 10px; padding: 0 4px; right: 2px; }
+  .notice { font-size: 12px; padding: 7px 9px; gap: 5px; }
+  .bridge { min-height: 58px; }
+  .row-heading { margin-bottom: 10px; }
+  .row-title { font-size: 13px; }
+  .positions, .empty-label { font-size: 11px; }
+  .explanation { padding: 11px; gap: 9px; min-height: 68px; }
+  .explanation p { font-size: 14px; }
+  .explanation .number { width: 24px; height: 24px; font-size: 13px; }
+  .controls { gap: 6px; margin-top: 12px; }
+  .controls button { font-size: 13px; padding: 9px 3px; gap: 3px; }
+  .controls svg { width: 15px; height: 15px; }
+}
+@media (max-width: 350px) {
+  .card { padding: 12px 8px; }
+  .stage { padding-inline: 7px; }
+  .controls button { font-size: 12px; }
+  .controls svg { width: 13px; height: 13px; }
+  .dot { width: 15px; }
+  .dot.current::before { width: 15px; }
+  .row-count { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div class="heading">
+      <h1 id="title">动态演示：线性表按年龄递增排序的分步过程</h1>
+      <span class="badge" id="badge">步骤 1 / 7</span>
+    </div>
+    <div class="progress-line">
+      <span id="phase">初始状态</span>
+      <nav class="dots" id="dots" aria-label="选择演示步骤"></nav>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="按年龄递增排序演示">
+    <div class="row-heading">
+      <div class="row-title">原线性表</div>
+      <span class="row-count" id="remaining">待排序 <b>5</b> 人</span>
+    </div>
+    <div class="grid" id="source" role="list" aria-label="待排序元素"></div>
+
+    <div class="bridge">
+      <div class="notice" id="notice"></div>
+    </div>
+
+    <div class="row-heading result-heading">
+      <div class="row-title">结果区</div>
+      <span class="row-count" id="completed">已放入 <b>0 / 5</b> 人</span>
+    </div>
+    <div class="grid" id="result" role="list" aria-label="已排序元素"></div>
+    <div class="grid positions" id="positions" aria-hidden="true"></div>
+  </section>
+
+  <div class="explanation" id="explanation" aria-live="polite" aria-atomic="true">
+    <span class="number" id="number">1</span>
+    <p id="caption"></p>
+  </div>
+
+  <div class="controls" role="group" aria-label="动画播放控制">
+    <button id="prev" type="button" aria-label="上一步">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+      上一步
+    </button>
+    <button id="play" type="button" aria-label="播放">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.8a1 1 0 0 1 1.5-.87l13 7.2a1 1 0 0 1 0 1.74l-13 7.2A1 1 0 0 1 6 19.2Z"/></svg>
+      <span>播放</span>
+    </button>
+    <button id="next" type="button" aria-label="下一步">
+      下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button id="reset" type="button" aria-label="重置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7"/></svg>
+      重置
+    </button>
+  </div>
+</main>
+
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function () {
+  'use strict';
+
+  const people = [
+    { name: '贤予', age: 18 },
+    { name: '马', age: 49 },
+    { name: '丁', age: 49 },
+    { name: '王', age: 52 },
+    { name: '李', age: 40 }
+  ];
+  const order = [0, 4, 1, 2, 3];
+  const steps = [
+    {
+      phase: '初始状态',
+      count: 0,
+      notice: '每轮选出年龄最小的人，依次放入结果区',
+      tone: '',
+      icon: 'down',
+      caption: '原表中有 <strong>5 个人</strong>，结果区为空，目标是让年龄从小到大排列。'
+    },
+    {
+      phase: '第 1 轮 · 扫描 5 人',
+      count: 0,
+      scan: [0, 1, 2, 3, 4],
+      notice: '最小年龄为 18 岁',
+      tone: 'warn',
+      icon: 'search',
+      caption: '扫描全部 5 个元素，<strong>找到当前最小年龄</strong>，贤予 18 岁最小。'
+    },
+    {
+      phase: '第 1 轮 · 插入第 1 位',
+      count: 1,
+      notice: '贤予 18 岁 → 第 1 位',
+      tone: 'good',
+      icon: 'down',
+      caption: '把 <strong>贤予（18 岁）</strong>放入结果区第 1 位，下一轮只看剩下的 4 个人。'
+    },
+    {
+      phase: '第 2 轮 · 扫描 4 人',
+      count: 2,
+      scan: [1, 2, 3, 4],
+      notice: '李 40 岁 → 第 2 位',
+      tone: 'good',
+      icon: 'down',
+      caption: '剩下的 4 个人中，<strong>李（40 岁）</strong>年龄最小，把他放入第 2 位。'
+    },
+    {
+      phase: '第 3 轮 · 最小年龄并列',
+      count: 2,
+      scan: [1, 2, 3],
+      notice: '两个最小者并列，第3步描述有歧义',
+      tone: 'error',
+      icon: 'alert',
+      caption: '马和丁都是 <strong>49 岁</strong>，只说“选最小者”，第 3 位到底该放谁？'
+    },
+    {
+      phase: '补充规则 · 同龄保持原序',
+      count: 2,
+      notice: '年龄相同，原本在前者仍在前',
+      tone: 'good',
+      icon: 'check',
+      caption: '原表中马排在丁前面，所以同为 49 岁时，<strong>先选马，再选丁</strong>。'
+    },
+    {
+      phase: '完成排序 · 检查结果',
+      count: 5,
+      notice: '能排序不等于描述无歧义',
+      tone: 'good',
+      icon: 'check',
+      caption: '马、丁、王依次放入第 3～5 位，补充同龄规则后，<strong>每一步的选择都明确了</strong>。'
+    }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const source = $('source');
+  const result = $('result');
+  const positions = $('positions');
+  const dots = $('dots');
+  const play = $('play');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const icons = {
+    down: '<path d="M12 3v17m-6-6 6 6 6-6"/>',
+    search: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
+    alert: '<path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z"/><path d="M12 9v5m0 3v.1"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/>'
+  };
+  const playIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.8a1 1 0 0 1 1.5-.87l13 7.2a1 1 0 0 1 0 1.74l-13 7.2A1 1 0 0 1 6 19.2Z"/></svg>';
+  const pauseIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>';
+
+  let current = 0;
+  let playing = false;
+  let autoTimer = null;
+  let timers = [];
+  let animations = [];
+  let generation = 0;
+
+  steps.forEach((step, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dot';
+    button.title = `步骤 ${i + 1} · ${step.phase}`;
+    button.setAttribute('aria-label', button.title);
+    button.addEventListener('click', () => {
+      stopPlayback();
+      goTo(i);
+    });
+    dots.appendChild(button);
+  });
+
+  function later(fn, delay) {
+    const token = generation;
+    const timer = setTimeout(() => {
+      if (token === generation) fn();
+    }, delay);
+    timers.push(timer);
+  }
+
+  function cancelEffects() {
+    generation++;
+    timers.forEach(clearTimeout);
+    timers = [];
+    animations.forEach(animation => animation.cancel());
+    animations = [];
+    document.querySelectorAll('.moving-copy').forEach(node => node.remove());
+  }
+
+  function showNotice(text, tone, icon) {
+    const el = $('notice');
+    el.className = 'notice' + (tone ? ' ' + tone : '');
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      icons[icon] + '</svg><span></span>';
+    el.querySelector('span').textContent = text;
+    postHeight();
+  }
+
+  function createPerson(id, state, tag) {
+    const person = people[id];
+    const el = document.createElement('div');
+    el.className = 'person' + (state ? ' ' + state : '');
+    el.dataset.id = id;
+    el.innerHTML = `<span class="name">${person.name}</span>` +
+      `<span class="age">${person.age}<small>岁</small></span>` +
+      (tag ? `<span class="tag">${tag}</span>` : '');
+    return el;
+  }
+
+  function drawRows(count, mode) {
+    const sorted = order.slice(0, count);
+    source.replaceChildren();
+    result.replaceChildren();
+    positions.replaceChildren();
+
+    people.forEach((person, id) => {
+      const cell = document.createElement('div');
+      cell.setAttribute('role', 'listitem');
+      if (sorted.includes(id)) {
+        cell.className = 'cell vacant';
+        cell.innerHTML = '<span class="empty-label"><span class="dash">—</span>已移出</span>';
+        cell.setAttribute('aria-label', `原第${id + 1}位，${person.name}已移出`);
+      } else {
+        let state = '';
+        let tag = '';
+        if (mode === 'min18' && id === 0) {
+          state = 'minimum';
+          tag = '最小';
+        } else if (mode === 'min40' && id === 4) {
+          state = 'minimum';
+          tag = '最小';
+        } else if (mode === 'tie' && (id === 1 || id === 2)) {
+          state = 'tie';
+          tag = '并列最小';
+        } else if (mode === 'rule' && id === 1) {
+          state = 'first';
+          tag = '先选';
+        } else if (mode === 'rule' && id === 2) {
+          state = 'second';
+          tag = '后选';
+        } else if (mode === 'min49' && id === 2) {
+          state = 'minimum';
+          tag = '最小';
+        }
+        cell.className = 'cell occupied';
+        cell.appendChild(createPerson(id, state, tag));
+        cell.setAttribute('aria-label', `原第${id + 1}位，${person.name}${person.age}岁${tag ? '，' + tag : ''}`);
+      }
+      source.appendChild(cell);
+    });
+
+    for (let i = 0; i < 5; i++) {
+      const cell = document.createElement('div');
+      const position = document.createElement('span');
+      cell.setAttribute('role', 'listitem');
+      position.textContent = `第 ${i + 1} 位`;
+      if (i < count) {
+        const id = sorted[i];
+        const person = people[id];
+        const arrived = (mode === 'arrived' && i === count - 1);
+        const tied = mode === 'done' && (id === 1 || id === 2);
+        cell.className = 'cell occupied';
+        position.className = 'filled';
+        cell.appendChild(createPerson(id, 'sorted' + (arrived || tied ? ' arrived' : ''), ''));
+        cell.setAttribute('aria-label', `第${i + 1}位，${person.name}${person.age}岁`);
+      } else {
+        const target = i === count && ['min18', 'min40', 'rule', 'min49'].includes(mode);
+        const uncertain = i === 2 && mode === 'tie';
+        cell.className = 'cell' + (target ? ' target' : uncertain ? ' uncertain' : '');
+        position.className = target ? 'target' : uncertain ? 'uncertain' : '';
+        cell.innerHTML = uncertain
+          ? '<span class="question">?</span>'
+          : '<span class="empty-label"><span class="dash">—</span>空</span>';
+        cell.setAttribute('aria-label', `第${i + 1}位，${uncertain ? '待确定' : '空'}`);
+      }
+      result.appendChild(cell);
+      positions.appendChild(position);
+    }
+
+    $('remaining').innerHTML = count === 5 ? '全部移出' : `待排序 <b>${5 - count}</b> 人`;
+    $('completed').innerHTML = `已放入 <b>${count} / 5</b> 人`;
+  }
+
+  function movePerson(id, newCount, mode, duration) {
+    const startNode = source.querySelector(`[data-id="${id}"]`);
+    if (!startNode || reducedMotion.matches || !startNode.animate) {
+      drawRows(newCount, mode);
+      return;
+    }
+
+    const start = startNode.getBoundingClientRect();
+    const copy = createPerson(id, 'sorted arrived', '');
+    copy.classList.add('moving-copy');
+    copy.setAttribute('aria-hidden', 'true');
+    Object.assign(copy.style, {
+      position: 'fixed',
+      inset: 'auto',
+      left: start.left + 'px',
+      top: start.top + 'px',
+      width: start.width + 'px',
+      height: start.height + 'px',
+      zIndex: '10',
+      pointerEvents: 'none'
+    });
+
+    drawRows(newCount, mode);
+    const destination = result.querySelector(`[data-id="${id}"]`);
+    const end = destination.getBoundingClientRect();
+    destination.style.visibility = 'hidden';
+    document.body.appendChild(copy);
+
+    const dx = end.left - start.left;
+    const dy = end.top - start.top;
+    const animation = copy.animate([
+      { transform: 'translate(0,0) scale(1)', offset: 0 },
+      { transform: `translate(${dx * .48}px,${dy * .35}px) scale(1.04)`, offset: .48 },
+      { transform: `translate(${dx}px,${dy}px) scale(1)`, offset: 1 }
+    ], {
+      duration: duration,
+      easing: 'cubic-bezier(.25,.72,.35,1)',
+      fill: 'forwards'
+    });
+    animations.push(animation);
+    const token = generation;
+    animation.onfinish = () => {
+      if (token === generation) destination.style.visibility = '';
+      copy.remove();
+    };
+  }
+
+  function scan(ids, finish) {
+    if (reducedMotion.matches) {
+      finish();
+      return;
+    }
+    const interval = 125;
+    ids.forEach((id, i) => {
+      later(() => {
+        source.querySelectorAll('.scanning').forEach(el => el.classList.remove('scanning'));
+        const person = source.querySelector(`[data-id="${id}"]`);
+        if (person) person.classList.add('scanning');
+        showNotice(`正在扫描 · ${i + 1} / ${ids.length} 人`, '', 'search');
+      }, i * interval);
+    });
+    later(() => {
+      source.querySelectorAll('.scanning').forEach(el => el.classList.remove('scanning'));
+      finish();
+    }, ids.length * interval);
+  }
+
+  function renderFinal(i) {
+    const step = steps[i];
+    const modes = ['', 'min18', 'arrived', 'arrived', 'tie', 'rule', 'done'];
+    drawRows(step.count, modes[i]);
+    showNotice(step.notice, step.tone, step.icon);
+  }
+
+  function renderScene(i, animate) {
+    const step = steps[i];
+    if (!animate || reducedMotion.matches) {
+      renderFinal(i);
+      return;
+    }
+    switch (i) {
+      case 0:
+        renderFinal(0);
+        break;
+      case 1:
+        drawRows(0, '');
+        scan(step.scan, () => renderFinal(1));
+        break;
+      case 2:
+        drawRows(0, 'min18');
+        showNotice(step.notice, step.tone, step.icon);
+        later(() => movePerson(0, 1, 'arrived', 430), 80);
+        break;
+      case 3:
+        drawRows(1, '');
+        scan(step.scan, () => {
+          drawRows(1, 'min40');
+          showNotice('剩余 4 人中，李的年龄最小', 'warn', 'search');
+          later(() => {
+            movePerson(4, 2, 'arrived', 480);
+            showNotice(step.notice, step.tone, step.icon);
+          }, 300);
+        });
+        break;
+      case 4:
+        drawRows(2, '');
+        scan(step.scan, () => renderFinal(4));
+        break;
+      case 5:
+        renderFinal(5);
+        break;
+      case 6:
+        drawRows(2, 'rule');
+        showNotice('第 3 轮 · 先把马放入第 3 位', 'good', 'down');
+        later(() => movePerson(1, 3, 'min49', 320), 70);
+        later(() => {
+          showNotice('第 4 轮 · 丁 49 岁，小于王的 52 岁', 'good', 'down');
+          movePerson(2, 4, 'arrived', 320);
+        }, 520);
+        later(() => {
+          showNotice('最后剩下王，放入第 5 位', 'good', 'down');
+          movePerson(3, 5, 'done', 320);
+        }, 970);
+        later(() => {
+          showNotice(step.notice, step.tone, step.icon);
+          postHeight();
+        }, 1320);
+        break;
+    }
+  }
+
+  function updatePlayButton() {
+    play.innerHTML = (playing ? pauseIcon : playIcon) +
+      `<span>${playing ? '暂停' : '播放'}</span>`;
+    play.setAttribute('aria-label', playing ? '暂停' : current === 6 ? '从头播放' : '播放');
+    play.setAttribute('aria-pressed', String(playing));
+    play.title = playing ? '暂停自动播放' : current === 6 ? '从头播放' : '自动播放';
+  }
+
+  function stopPlayback() {
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    playing = false;
+    updatePlayButton();
+  }
+
+  function scheduleNext() {
+    clearTimeout(autoTimer);
+    if (!playing) return;
+    if (current >= steps.length - 1) {
+      stopPlayback();
+      return;
+    }
+    autoTimer = setTimeout(() => {
+      goTo(current + 1);
+    }, 1800);
+  }
+
+  function goTo(index, animate = true) {
+    cancelEffects();
+    current = Math.max(0, Math.min(steps.length - 1, index));
+    const step = steps[current];
+
+    $('badge').textContent = `步骤 ${current + 1} / ${steps.length}`;
+    $('phase').textContent = step.phase;
+    $('number').textContent = current + 1;
+    $('caption').innerHTML = step.caption;
+    $('explanation').classList.toggle('alert', current === 4);
+
+    Array.from(dots.children).forEach((dot, i) => {
+      dot.classList.toggle('past', i < current);
+      dot.classList.toggle('current', i === current);
+      if (i === current) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+
+    $('prev').disabled = current === 0;
+    $('next').disabled = current === steps.length - 1;
+    renderScene(current, animate);
+    updatePlayButton();
+    scheduleNext();
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  $('prev').addEventListener('click', () => {
+    stopPlayback();
+    goTo(current - 1, false);
+  });
+  $('next').addEventListener('click', () => {
+    stopPlayback();
+    goTo(current + 1);
+  });
+  $('reset').addEventListener('click', () => {
+    stopPlayback();
+    goTo(0, false);
+  });
+  play.addEventListener('click', () => {
+    if (playing) {
+      stopPlayback();
+      return;
+    }
+    playing = true;
+    if (current === steps.length - 1) {
+      goTo(0, false);
+    } else {
+      updatePlayButton();
+      scheduleNext();
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.key === 'ArrowLeft' && current > 0) {
+      event.preventDefault();
+      stopPlayback();
+      goTo(current - 1, false);
+    } else if (event.key === 'ArrowRight' && current < 6) {
+      event.preventDefault();
+      stopPlayback();
+      goTo(current + 1);
+    } else if (event.code === 'Space' && event.target.tagName !== 'BUTTON') {
+      event.preventDefault();
+      play.click();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) stopPlayback();
+  });
+
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(postHeight);
+    observer.observe(document.querySelector('.card'));
+  }
+
+  goTo(0, false);
+})();
+</script>
+</body>
+</html>

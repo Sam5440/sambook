@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="二叉树层次遍历的代码实现。左侧展示根结点入队、循环出队访问以及左右孩子依次入队的代码，右侧展示二叉树结点、链队列结点和队头队尾指针的定义。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#1f6f54"/>
+    </marker>
+    <style>
+      .code { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:15px; }
+      .type { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:14px; }
+      .label { font-size:14px; font-weight:700; }
+      .note { font-size:13px; fill:#53615b; }
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="28" y="38" font-size="22" font-weight="700">二叉树的层次遍历 · 代码实现</text>
+    <text x="28" y="62" class="note">辅助队列按先进先出的顺序保存待访问结点的指针。本例从非空树的根结点 T 开始。</text>
+
+    <rect x="28" y="84" width="504" height="428" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="48" y="115" font-size="17" font-weight="700">层序遍历函数</text>
+    <path d="M48 129 H512" stroke="#d2ddd5"/>
+    <rect x="90" y="253" width="210" height="24" rx="5" fill="#e4f1ea"/>
+    <rect x="144" y="341" width="180" height="21" rx="4" fill="#fef3c7"/>
+    <rect x="144" y="385" width="180" height="21" rx="4" fill="#fef3c7"/>
+    <path d="M89 443 C63 443 62 426 62 408 V294 Q62 266 86 266" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+    <g class="code">
+      <text x="48" y="158"><tspan fill="#225fa3" font-weight="700">void</tspan> LevelOrder(BiTree T) {</text>
+      <text x="96" y="180">LinkQueue Q;</text>
+      <text x="96" y="202">InitQueue(Q);</text>
+      <text x="96" y="224">BiTree p;</text>
+      <text x="96" y="246">EnQueue(Q, T);</text>
+      <text x="96" y="270" fill="#1f6f54" font-weight="700">while (!IsEmpty(Q)) {</text>
+      <text x="124" y="295">DeQueue(Q, p);</text>
+      <text x="124" y="317">visit(p);</text>
+      <text x="124" y="356">if (p-&gt;lchild != NULL)</text>
+      <text x="152" y="378">EnQueue(Q, p-&gt;lchild);</text>
+      <text x="124" y="400">if (p-&gt;rchild != NULL)</text>
+      <text x="152" y="422">EnQueue(Q, p-&gt;rchild);</text>
+      <text x="96" y="446">}</text>
+      <text x="48" y="470">}</text>
+    </g>
+    <g class="note">
+      <text x="357" y="202">初始化辅助队列</text>
+      <text x="357" y="246">根结点入队</text>
+      <text x="357" y="270" fill="#1f6f54">队列非空时继续</text>
+      <text x="357" y="295">取出队头，存入 p</text>
+      <text x="357" y="317">访问 p 指向的结点</text>
+      <text x="376" y="378" fill="#854009">左孩子入队</text>
+      <text x="376" y="422" fill="#854009">右孩子入队</text>
+    </g>
+
+    <rect x="548" y="84" width="384" height="428" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="568" y="115" font-size="17" font-weight="700">二叉树与辅助队列的链式存储</text>
+    <path d="M568 129 H912" stroke="#d2ddd5"/>
+    <text x="568" y="153" class="label" fill="#225fa3">二叉树结点</text>
+    <g class="type">
+      <text x="568" y="177">typedef struct BiTNode {</text>
+      <text x="588" y="197">char data;</text>
+      <text x="588" y="217">struct BiTNode *lchild, *rchild;</text>
+      <text x="568" y="237">} BiTNode, *BiTree;</text>
+    </g>
+    <path d="M568 253 H912" stroke="#d2ddd5"/>
+    <text x="568" y="277" class="label" fill="#1f6f54">链队列结点</text>
+    <rect x="581" y="306" width="144" height="23" rx="4" fill="#e0f7f5"/>
+    <g class="type">
+      <text x="568" y="301">typedef struct LinkNode {</text>
+      <text x="588" y="323" fill="#125d54" font-weight="700">BiTNode *data;</text>
+      <text x="588" y="345">struct LinkNode *next;</text>
+      <text x="568" y="365">} LinkNode;</text>
+    </g>
+    <text x="735" y="322" font-size="13" fill="#125d54">保存二叉树结点的指针</text>
+    <path d="M568 382 H912" stroke="#d2ddd5"/>
+    <text x="568" y="407" class="label" fill="#1f6f54">链队列</text>
+    <g class="type">
+      <text x="568" y="431">typedef struct {</text>
+      <text x="588" y="452">LinkNode *front, *rear;</text>
+      <text x="568" y="473">} LinkQueue;</text>
+    </g>
+    <text x="568" y="495" class="note">front 为队头指针，rear 为队尾指针。</text>
+  </g>
+</svg>

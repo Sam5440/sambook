@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Floyd 算法示意图：三顶点有向图、初始距离矩阵 A、初始中转矩阵 path，以及三轮更新的位置和计算过程">
+  <title>三顶点有向图与初始矩阵及更新位置示意图</title>
+  <desc>矩阵的行表示起点，列表示终点。依次允许 v0、v1、v2 中转后，从 v2 到 v1 的距离由无穷变为 11，从 v0 到 v2 的距离由 13 变为 10，从 v1 到 v0 的距离由 10 变为 9。
+  </desc>
+  <defs>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .panel{fill:#fff;stroke:#d2ddd5}
+      .heading{font-size:18px;font-weight:700}
+      .note{font-size:13px;fill:#53615b}
+      .axis{font-size:14px;fill:#53615b;text-anchor:middle}
+      .value{font-size:20px;text-anchor:middle}
+      .weight{font-size:17px;text-anchor:middle;font-weight:700;fill:#225fa3;paint-order:stroke;stroke:white;stroke-width:8px;stroke-linejoin:round}
+      .edge{fill:none;stroke:#53615b;stroke-width:2;marker-end:url(#arrow)}
+      .route{fill:none;stroke-width:2;stroke-linejoin:round}
+      .green{fill:#1f6f54}.blue{fill:#225fa3}.amber{fill:#984909}
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#53615b"/></marker>
+    <marker id="greenArrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1f6f54"/></marker>
+    <marker id="blueArrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#225fa3"/></marker>
+    <marker id="amberArrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#984909"/></marker>
+    <g id="grid">
+      <rect width="180" height="132" rx="6" fill="#f7faf8" stroke="#c6d4cb"/>
+      <path d="M60 0V132M120 0V132M0 44H180M0 88H180" fill="none" stroke="#c6d4cb"/>
+    </g>
+    <g id="axes" class="mono axis">
+      <text x="30" y="-10">0</text><text x="90" y="-10">1</text><text x="150" y="-10">2</text>
+      <text x="-18" y="27">0</text><text x="-18" y="71">1</text><text x="-18" y="115">2</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="26" y="37" font-size="22" font-weight="700">三顶点有向图与初始矩阵及更新位置示意图</text>
+  <text x="27" y="63" class="note">Floyd 算法逐轮允许顶点 vₖ 中转。若两段距离之和更小，就更新距离 A，并把 k 记入 path。</text>
+
+  <rect x="24" y="84" width="340" height="252" rx="12" class="panel"/>
+  <rect x="378" y="84" width="280" height="252" rx="12" class="panel"/>
+  <rect x="672" y="84" width="264" height="252" rx="12" class="panel"/>
+
+  <text x="44" y="114" class="heading">带权有向图</text>
+  <g class="edge">
+    <path d="M173 154Q103 162 83 234"/>
+    <path d="M96 239Q154 212 181 174"/>
+    <path d="M213 154Q282 163 305 234"/>
+    <path d="M291 239Q235 214 205 174"/>
+    <path d="M102 255H284"/>
+  </g>
+  <g class="mono weight">
+    <text x="115" y="184">6</text><text x="147" y="215">10</text>
+    <text x="271" y="184">13</text><text x="239" y="215">5</text>
+    <text x="193" y="261">4</text>
+  </g>
+  <g fill="#e4f1ea" stroke="#1f6f54" stroke-width="2">
+    <circle cx="193" cy="156" r="20"/><circle cx="80" cy="255" r="21"/><circle cx="307" cy="255" r="21"/>
+  </g>
+  <g class="mono green" font-size="18" font-weight="700" text-anchor="middle">
+    <text x="193" y="162">v0</text><text x="80" y="261">v1</text><text x="307" y="261">v2</text>
+  </g>
+  <text x="44" y="314" class="note">v2 → v1 无直接边，初始距离为 ∞。</text>
+
+  <text x="398" y="114" class="heading">初始距离矩阵 A</text>
+  <text x="398" y="137" class="note">行 i 为起点，列 j 为终点</text>
+  <g transform="translate(449 171)">
+    <use href="#grid"/><use href="#axes"/>
+    <rect x="61" y="89" width="58" height="42" rx="5" fill="#e4f1ea" stroke="#1f6f54"/>
+    <rect x="121" y="1" width="58" height="42" rx="5" fill="#e3eefb" stroke="#225fa3"/>
+    <rect x="1" y="45" width="58" height="42" rx="5" fill="#fef3c7" stroke="#984909"/>
+    <g class="mono value">
+      <text x="30" y="29">0</text><text x="90" y="29">6</text><text x="150" y="29" class="blue">13</text>
+      <text x="30" y="73" class="amber">10</text><text x="90" y="73">0</text><text x="150" y="73">4</text>
+      <text x="30" y="117">5</text><text x="90" y="117" class="green">∞</text><text x="150" y="117">0</text>
+    </g>
+  </g>
+
+  <text x="692" y="114" class="heading">初始中转矩阵 path</text>
+  <text x="692" y="137" class="note">−1 表示尚未记录中转顶点</text>
+  <g transform="translate(731 171)">
+    <use href="#grid"/><use href="#axes"/>
+    <g class="mono value">
+      <text x="30" y="29">−1</text><text x="90" y="29">−1</text><text x="150" y="29">−1</text>
+      <text x="30" y="73">−1</text><text x="90" y="73">−1</text><text x="150" y="73">−1</text>
+      <text x="30" y="117">−1</text><text x="90" y="117">−1</text><text x="150" y="117">−1</text>
+    </g>
+  </g>
+
+  <path class="route" d="M234 382V369Q234 363 240 363H531Q539 363 539 355V303" stroke="#1f6f54" marker-end="url(#greenArrow)"/>
+  <path class="route" d="M502 382V377Q502 371 508 371H636Q644 371 644 363V201Q644 193 636 193H629" stroke="#225fa3" marker-end="url(#blueArrow)"/>
+  <path class="route" d="M804 382V356Q804 349 797 349H456Q449 349 449 342V261Q449 253 454 250" stroke="white" stroke-width="6" style="stroke-width:6"/>
+  <path class="route" d="M804 382V356Q804 349 797 349H456Q449 349 449 342V261Q449 253 454 250" stroke="#984909" marker-end="url(#amberArrow)"/>
+
+  <rect x="24" y="382" width="292" height="138" rx="12" fill="#e4f1ea" stroke="#b4d2bf"/>
+  <rect x="334" y="382" width="292" height="138" rx="12" fill="#e3eefb" stroke="#b8cfe8"/>
+  <rect x="644" y="382" width="292" height="138" rx="12" fill="#fef3d7" stroke="#e2c992"/>
+
+  <g transform="translate(44 0)">
+    <text y="410" class="heading green">k = 0　经 v0 中转</text>
+    <text y="436" class="mono" font-size="15">v2 → v0 → v1</text>
+    <text y="466" class="mono green" font-size="21" font-weight="700">5 + 6 = 11 &lt; ∞</text>
+    <path d="M0 479H252" stroke="#b4d2bf"/>
+    <text y="504" class="mono" font-size="15">A[2][1]=11　path[2][1]=0</text>
+  </g>
+  <g transform="translate(354 0)">
+    <text y="410" class="heading blue">k = 1　经 v1 中转</text>
+    <text y="436" class="mono" font-size="15">v0 → v1 → v2</text>
+    <text y="466" class="mono blue" font-size="21" font-weight="700">6 + 4 = 10 &lt; 13</text>
+    <path d="M0 479H252" stroke="#b8cfe8"/>
+    <text y="504" class="mono" font-size="15">A[0][2]=10　path[0][2]=1</text>
+  </g>
+  <g transform="translate(664 0)">
+    <text y="410" class="heading amber">k = 2　经 v2 中转</text>
+    <text y="436" class="mono" font-size="15">v1 → v2 → v0</text>
+    <text y="466" class="mono amber" font-size="21" font-weight="700">4 + 5 = 9 &lt; 10</text>
+    <path d="M0 479H252" stroke="#e2c992"/>
+    <text y="504" class="mono" font-size="15">A[1][0]=9　 path[1][0]=2</text>
+  </g>
+</svg>

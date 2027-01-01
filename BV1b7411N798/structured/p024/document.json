@@ -1,0 +1,1295 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p024",
+  "title": "3.2.2 队列的顺序实现",
+  "source_sha256": "672bd6b8adbbb5fcbafda36a",
+  "block_count": 127,
+  "annotation_count": 201,
+  "level_counts": {
+    "2": 158,
+    "3": 17,
+    "4": 12,
+    "5": 14
+  },
+  "style_counts": {
+    "bold": 37,
+    "blue_bold": 117,
+    "highlight": 15,
+    "underline": 19,
+    "wavy": 13
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3.2.2 队列的顺序实现"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 17 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=24)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 19,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 顺序存储结构与初始化约定"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "队列是操作受限的线性表，用静态数组存元素、用两个指针标记队头队尾，就能完成顺序存储。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 为什么需要两个指针"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 8,
+      "preview": "队列本质上还是一种线性表，只是操作受限——只允许在队头删除、在队尾插入。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 6,
+      "preview": "存储数据：用静态数组 `data[MaxSize]` 存放数据元素，空间连续；"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "1.2 结构体定义与空间分配"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "#define MaxSize 10            // 队列的最大容量\ntypedef struct {\n    ElemType data[MaxS"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "声明 `SqQueue Q;` 这一句，系统就会在背后分配一整片连续空间，大小正好能放 10 个 `ElemType`。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "1.3 指针约定：rear 指向队尾元素的后一个位置"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "本讲统一采用如下约定："
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 3,
+      "preview": "`front` 指向队头元素；"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "顺序存储队列的指针约定示意图"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "按这个约定，图中队列有 5 个元素时 `front` = 0、`rear` = 5。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "1.4 初始化与判空"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 3,
+      "preview": "既然 `rear` 指向“下一个插入位置”，那么队列里一个元素都没有时，这个位置就是数组开头。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 2,
+      "preview": "初始化：令 `front = rear = 0`；"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "void InitQueue(SqQueue &Q) {\n    Q.front = Q.rear = 0;      // 初始化队头、队尾指针\n}\n\nboo"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：`rear` 指向“待插入的空位”，空队列时这个空位就是第一个格子，所以两个指针重合。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "2. 入队操作与循环队列的引入"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b025.json",
+      "annotation_count": 4,
+      "preview": "==入队 = 先判满，再把 x 写进 rear 位置，最后让 rear 后移一位并对 MaxSize 取模。=="
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "2.1 入队的两步核心动作"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b027.json",
+      "annotation_count": 4,
+      "preview": "由于数组容量有限，插入前必须先判断队列是否已满（判满方案下一节讨论）。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b028.json",
+      "annotation_count": 2,
+      "preview": "写入：把参数 `x` 放到 `rear` 所指的位置，即 `Q.data[Q.rear] = x`；"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.2 数组“用完了”怎么办"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "如果一直按 `rear++` 往后插，`rear` 会一路涨到 `MaxSize`，看起来像是满了。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b031.json",
+      "annotation_count": 5,
+      "preview": "但如果此时队头元素陆续出队，数组前面的区域就空出来了；"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "2.3 取模运算：让指针转圈"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "解决办法是取模。先补一下基础：`a % b` 就是 `a` 除以 `b` 的余数，也写作 `a mod b`。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b034.json",
+      "annotation_count": 2,
+      "preview": "例如 `23 % 7`：23 ÷ 7 = 3 余 2，结果是 2；"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b035.json",
+      "annotation_count": 3,
+      "preview": "因此取模运算的本质，是把无限的整数域映射到有限的整数集合上。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b036.json",
+      "annotation_count": 4,
+      "preview": "当 `rear` = 9（数组最后一格）时，`(9 + 1) % 10` = 0；"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "取模运算把线性数组映射为环状队列"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "动态演示：rear 指针在数组中循环移动"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b039.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：线性数组 + 取模 = 逻辑上的环，这种队列就叫循环队列。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "2.4 术语提醒"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "因为存储空间在逻辑上被看成一个环，这种实现方式被称为循环队列。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:48",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "选择题常考“循环队列”这一术语及其指针移动公式，看到 `(rear + 1) % MaxSize` 就要立刻反应过来。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:48",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3. 牺牲一个存储单元区分队满与队空"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b045.json",
+      "annotation_count": 2,
+      "preview": "把数组全部填满会让 frontrear 同时表示“空”和“满”，所以必须牺牲一个单元。=="
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "3.1 为什么不能把 10 格全填满"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b047.json",
+      "annotation_count": 1,
+      "preview": "假设把最后一个空位也填上，并让 `rear` 后移，此时 `rear` 与 `front` 会指向同一个位置。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b048.json",
+      "annotation_count": 3,
+      "preview": "而初始化时我们正是用 `front == rear` 判断队列是否为空的；"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "3.2 判满条件与实现"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b050.json",
+      "annotation_count": 3,
+      "preview": "因此规定：队尾指针的后一个位置如果就是队头指针，则认为队列已满，最后一个格子永远空着不用。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b051.json",
+      "annotation_count": 2,
+      "preview": "判满：`(Q.rear + 1) % MaxSize == Q.front`；"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "牺牲一个存储单元时的队满状态"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "bool EnQueue(SqQueue &Q, ElemType x) {\n    if ((Q.rear + 1) % MaxSize == Q.front"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"EnQueue(Q, x)\"]) --> B{\"(rear+1)%MaxSize == front ?\"}\n    B"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:05:37",
+      "file": "blocks/b055.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：牺牲的是队尾方向的那一格，不是随便哪一格；判满判断的是 `rear` 的后一个位置是否等于 `front`。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:37",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "4. 出队操作与读取队头元素"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b058.json",
+      "annotation_count": 1,
+      "preview": "出队只能从队头走：判空 → 取 front 元素 → front 后移取模；读取队头则只取不移。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "4.1 出队的三步"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b060.json",
+      "annotation_count": 5,
+      "preview": "判空：`Q.front == Q.rear` 时直接 `return false`，出队失败；"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "bool DeQueue(SqQueue &Q, ElemType &x) {\n    if (Q.front == Q.rear)              "
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.2 读取队头元素"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b063.json",
+      "annotation_count": 2,
+      "preview": "队列的“查”通常只查队头，实现极其简单：把 `front` 所指元素赋给 `x` 返回即可。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b064.json",
+      "annotation_count": 4,
+      "preview": "与出队的唯一区别：不移动 front 指针，相当于把出队代码的最后一句删掉。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "bool GetHead(SqQueue Q, ElemType &x) {\n    if (Q.front == Q.rear)   // 队空则报错\n   "
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "动态演示：出队时 front 指针的移动"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:06:51",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant 调用者\n    participant 队列Q\n    调用者->>队列Q: DeQueue(Q"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:51",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "5. 判空判满条件与队列长度计算"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:13",
+      "file": "blocks/b070.json",
+      "annotation_count": 1,
+      "preview": "牺牲单元方案下：rear 后一位置等于 front 为满，front 等于 rear 为空，长度用 (rear-front+MaxSize)%MaxSize。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:13",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "5.1 三个核心公式"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:08:13",
+      "file": "blocks/b072.json",
+      "annotation_count": 1,
+      "preview": "判断目标 | 条件表达式 | 说明"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:13",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "5.2 长度公式的验证"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:13",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "公式里加 `MaxSize` 再取模，是为了处理 `rear` 在 `front` 前面（绕了一圈）的情况。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:08:13",
+      "file": "blocks/b075.json",
+      "annotation_count": 3,
+      "preview": "例：`rear` = 2、`front` = 3、`MaxSize` = 10；"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:13",
+      "file": "blocks/b076.json",
+      "annotation_count": 1,
+      "preview": "该长度公式是选择题高频考点，建议多找几组 `front`/`rear` 取值代入验证，形成肌肉记忆。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:08:13",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "📌 408 速记口诀：长度 = (尾 - 头 + 容量) % 容量，加容量是为了把负数掰回正数。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:08:13",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "6. 不浪费空间的判满方案：size 与 tag"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b080.json",
+      "annotation_count": 1,
+      "preview": "不想牺牲存储单元，就在结构体里加一个辅助变量：size 记个数，或 tag 记最近一次操作。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "6.1 方案二：增加 size 变量"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b082.json",
+      "annotation_count": 3,
+      "preview": "在结构体中加一个 `size`，专门记录当前队列中的元素个数。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b083.json",
+      "annotation_count": 5,
+      "preview": "初始化：`size = 0`；"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "typedef struct {\n    ElemType data[MaxSize];\n    int front, rear;\n    int size; "
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b085.json",
+      "annotation_count": 1,
+      "preview": "这样即使 `front` 与 `rear` 重合，也能靠 `size` 分辨是 0（空）还是 `MaxSize`（满）。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "6.2 方案三：增加 tag 变量"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b087.json",
+      "annotation_count": 4,
+      "preview": "`tag` 记录最近一次执行的是插入还是删除："
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b088.json",
+      "annotation_count": 2,
+      "preview": "`tag = 0`：最近一次是删除操作；"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b089.json",
+      "annotation_count": 5,
+      "preview": "只有删除才可能让队列变空，只有插入才可能让队列变满，所以："
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "状态 | 指针关系 | tag 值 | 结论"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "front 与 rear 重合时用 size 或 tag 区分空满"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "animation",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "动态演示：size 与 tag 如何区分队空队满"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "6.3 三种方案横向对比"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b094.json",
+      "annotation_count": 3,
+      "preview": "方案 | 判空 | 判满 | 是否浪费空间 | 适用场景"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:09:24",
+      "file": "blocks/b095.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉：三种方案解决的是同一个矛盾——`front == rear` 这一个状态被“空”和“满”共用了，要么留一格不用，要么额外记一个信息。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:09:24",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "7. 变体实现：rear 直接指向队尾元素"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b098.json",
+      "annotation_count": 7,
+      "preview": "==若约定 rear 指向队尾元素，入队要“先移指针再写入”，初始化 rear = MaxSize-1，判空变为 (rear+1)%MaxSize front。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "7.1 入队顺序反过来"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b100.json",
+      "annotation_count": 3,
+      "preview": "在这种约定下，`rear` 指的就是最后一个元素本身，所以新元素不能直接写进去。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "ordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b101.json",
+      "annotation_count": 2,
+      "preview": "先移指针：`Q.rear = (Q.rear + 1) % MaxSize`；"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b102.json",
+      "annotation_count": 3,
+      "preview": "审题时务必看清题目说 rear 指向“队尾元素”还是“队尾元素的后一个位置”，两种约定的入队代码顺序正好相反。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "7.2 初始化：rear = MaxSize - 1"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b104.json",
+      "annotation_count": 5,
+      "preview": "因为入队总是“先移再写”，所以初始化时要把 `rear` 放在数组的最后一个位置。"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b105.json",
+      "annotation_count": 1,
+      "preview": "`front = 0`，`rear = MaxSize - 1`；"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "visual",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "rear 指向队尾元素时的初始化与入队"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b107.json",
+      "annotation_count": 0,
+      "preview": "7.3 判空与判满"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b108.json",
+      "annotation_count": 2,
+      "preview": "判空：`(Q.rear + 1) % MaxSize == Q.front`，即 `front` 在 `rear` 的后一个位置；"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "code",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b109.json",
+      "annotation_count": 0,
+      "preview": "// 判空\nbool QueueEmpty(SqQueue Q) {\n    return (Q.rear + 1) % MaxSize == Q.front;"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "mermaid",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b110.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    S[\"front 与 rear 的相对位置\"] --> Q1{\"(rear+1)%MaxSize == front ?\"}\n "
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b111.json",
+      "annotation_count": 1,
+      "preview": "同样也可以改用 `size` 或 `tag` 辅助变量，思路与第 6 节完全一致。"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b112.json",
+      "annotation_count": 0,
+      "preview": "7.4 两种约定对照表"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:12:44",
+      "file": "blocks/b113.json",
+      "annotation_count": 1,
+      "preview": "对比项 | rear 指向队尾元素后一位置 | rear 指向队尾元素"
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b114.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:12:44",
+      "file": "blocks/b115.json",
+      "annotation_count": 0,
+      "preview": "8. 本节总结与考试审题要点"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "paragraph",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b116.json",
+      "annotation_count": 1,
+      "preview": "顺序存储的队列必须靠取模复用静态数组空间；做题先看 rear 指向哪里，再看判空判满用哪种方案。"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b117.json",
+      "annotation_count": 0,
+      "preview": "8.1 两条必背结论"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b118.json",
+      "annotation_count": 4,
+      "preview": "必须取模：静态数组容量有限，只有取模才能让指针“转圈”，重复利用出队腾出的空位；"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b119.json",
+      "annotation_count": 0,
+      "preview": "8.2 选择题审题清单"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "ordered_list",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b120.json",
+      "annotation_count": 8,
+      "preview": "看 rear 指向：是队尾元素的后一个位置，还是队尾元素本身？"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b121.json",
+      "annotation_count": 0,
+      "preview": "8.3 课后思考题"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "paragraph",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b122.json",
+      "annotation_count": 7,
+      "preview": "请暂停并思考：若约定 `rear` 指向队尾元素，同时用 `size` 记录队列长度，那么初始化、入队、出队、判空、判满、求长度分别怎么写？"
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b123.json",
+      "annotation_count": 2,
+      "preview": "提示：入队是“先移再写”，`size++`；出队是“取 front 再移”，`size--`；"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "paragraph",
+      "section_id": "sec_08",
+      "timestamp": "00:15:07",
+      "file": "blocks/b124.json",
+      "annotation_count": 0,
+      "preview": "把这几种组合都想明白，本节的考题基本难不住你。"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "divider",
+      "section_id": "sec_08",
+      "timestamp": "",
+      "file": "blocks/b125.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "heading",
+      "section_id": "sec_09",
+      "timestamp": "00:15:07",
+      "file": "blocks/b126.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b127",
+      "order": 127,
+      "type": "unordered_list",
+      "section_id": "sec_09",
+      "timestamp": "00:15:07",
+      "file": "blocks/b127.json",
+      "annotation_count": 16,
+      "preview": "存储结构：静态数组 `data[MaxSize]` + `front`、`rear` 两个指针。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:44+08:00"
+}

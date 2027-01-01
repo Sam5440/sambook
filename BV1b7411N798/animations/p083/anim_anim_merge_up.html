@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：兄弟不够借时的合并与逐层上溢</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #1c2622;
+  --muted: #53665c;
+  --line: #dfe6df;
+  --branch: #93a59a;
+  --stage: #f7f9f6;
+  --accent: #1f6f54;
+  --green: #1f6f54;
+  --green-bg: #e3f3e9;
+  --blue: #225fa3;
+  --blue-bg: #e5effb;
+  --amber: #925800;
+  --amber-bg: #fff1c8;
+  --red: #a43338;
+  --red-bg: #fbe6e6;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #19221e;
+  --ink: #edf4ef;
+  --muted: #b4c5b9;
+  --line: #384a3e;
+  --branch: #748b7d;
+  --stage: #141d18;
+  --accent: #8dd8b1;
+  --green: #9de0ba;
+  --green-bg: #223e30;
+  --blue: #a8cfff;
+  --blue-bg: #22354a;
+  --amber: #f6cd77;
+  --amber-bg: #45361b;
+  --red: #ffaaaa;
+  --red-bg: #492b30;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  padding: clamp(12px, 2.5vw, 24px);
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+main { max-width: 940px; margin: auto }
+header, .progress, .controls { display: flex; align-items: center; gap: 12px }
+header { flex-wrap: wrap; justify-content: space-between }
+h1 { margin: 0; font-size: clamp(19px, 3vw, 26px); line-height: 1.35 }
+.badge {
+  border: 1px solid var(--line); border-radius: 20px;
+  padding: 3px 12px; color: var(--accent); font-size: 14px; font-weight: 700;
+}
+.progress { margin: 12px 0; gap: 6px }
+.dot { width: 9px; height: 7px; border-radius: 6px; background: var(--line); transition: width .2s }
+.dot.done { background: var(--branch) }
+.dot.current { width: 27px; background: var(--accent) }
+.stage { border: 1px solid var(--line); border-radius: 13px; background: var(--stage); overflow: hidden }
+.rule { padding: 10px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 14px }
+.rule b { color: var(--ink); margin-right: 10px }
+svg { display: block; width: 100%; height: clamp(205px, 35vw, 294px) }
+.edge { stroke: var(--branch); stroke-width: 2; fill: none }
+.node { --stroke: var(--branch); --fill: var(--paper); --text: var(--ink) }
+.red { --stroke: var(--red); --fill: var(--red-bg); --text: var(--red) }
+.amber { --stroke: var(--amber); --fill: var(--amber-bg); --text: var(--amber) }
+.green { --stroke: var(--green); --fill: var(--green-bg); --text: var(--green) }
+.blue { --stroke: var(--blue); --fill: var(--blue-bg); --text: var(--blue) }
+.node rect { fill: var(--fill); stroke: var(--stroke); stroke-width: 2; transition: fill .25s }
+.node line { stroke: var(--stroke); opacity: .65 }
+.node text, .moving text {
+  text-anchor: middle; fill: var(--text); font: 700 23px "IBM Plex Mono", monospace;
+}
+.node .label { font: 600 17px "Microsoft YaHei", sans-serif }
+.pulse rect { animation: pulse .75s ease-in-out 2 alternate }
+@keyframes pulse { to { stroke-width: 4; fill: var(--paper) } }
+.empty-root rect { stroke-dasharray: 6 4 }
+.moving rect { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 2 }
+.moving text { fill: var(--blue) }
+.explain { margin: 10px 0 14px; padding: 9px 13px; border-left: 4px solid var(--accent); line-height: 1.6 }
+.explain strong { color: var(--accent); margin-right: .6em }
+.controls { gap: 8px; flex-wrap: wrap }
+button {
+  background: var(--paper); border: 1px solid var(--branch); border-radius: 8px;
+  font: inherit; font-weight: 600; color: var(--ink); padding: 8px 17px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent) }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+button:disabled { opacity: .4; cursor: default }
+#play { background: var(--green-bg); color: var(--green); border-color: var(--green) }
+#reset { margin-left: auto }
+@media (max-width: 490px) {
+  .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px }
+  button { font-size: 14px; padding: 9px 2px }
+  #reset { margin: 0 }
+  .explain { min-height: 70px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>兄弟不够借时的合并与逐层向上修复</h1>
+    <span class="badge" id="badge"></span>
+  </header>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <section class="stage" aria-label="B 树删除演示">
+    <div class="rule"><b>3 阶 B 树</b>每个非根节点须有 1～2 个关键字</div>
+    <svg id="tree" viewBox="0 0 640 284" role="img" aria-labelledby="treeTitle treeDesc">
+      <title id="treeTitle">删除关键字 49 后的 B 树</title>
+      <desc id="treeDesc"></desc>
+      <g id="drawing"></g>
+    </svg>
+  </section>
+  <p class="explain" aria-live="polite" aria-atomic="true"><strong id="status"></strong><span id="caption"></span></p>
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+</main>
+<script>
+'use strict';
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const steps = [
+  ['叶节点下溢', '删掉唯一的关键字 49 后，叶节点剩下 0 个关键字，低于下限 1。'],
+  ['借不到', '右兄弟只有 60，借走它就会让右兄弟也下溢。'],
+  ['下拉分隔关键字', '把父节点的 55 拉下来，与空叶节点和右兄弟合并，得到有序的 [55, 60]。'],
+  ['父节点也可能下溢', '55 移走后，父节点从 1 个关键字减到 0 个，这次下溢传到了父节点。'],
+  ['继续向上合并', '同层右兄弟只有 90，于是下拉根中的 70，合成 [70, 90] 并接好三个孩子。'],
+  ['删除空根', '旧根剩下 0 个关键字，让它唯一的孩子 [70, 90] 成为新根，树高从 3 层降到 2 层。'],
+  ['合并完成', '中序检查得到 55 < 60 < 70 < 80 < 90 < 100，三个叶节点均在同一层。']
+];
+const byId = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+let index = 0;
+let timer = null;
+
+function node(x, y, keys, style = '', label = '') {
+  const values = keys.length ? keys : ['∅'];
+  const cell = 56, width = cell * values.length;
+  let contents = `<rect x="${-width / 2}" y="-20" width="${width}" height="40" rx="7"/>`;
+  values.forEach((key, i) => {
+    const left = -width / 2 + i * cell;
+    if (i) contents += `<line x1="${left}" x2="${left}" y1="-17" y2="17"/>`;
+    contents += `<text x="${left + cell / 2}" y="8">${key}</text>`;
+  });
+  if (label) contents += `<text class="label" y="44">${label}</text>`;
+  return `<g class="node ${style}" transform="translate(${x} ${y})">${contents}</g>`;
+}
+function edge(x, y, toX, toY) {
+  return `<path class="edge" d="M${x} ${y + 20} L${toX} ${toY - 20}"/>`;
+}
+function travel(key, x, y, toX, toY) {
+  if (reduced.matches) return '';
+  return `<g class="moving"><rect x="-26" y="-19" width="52" height="38" rx="7"/>
+    <text y="8">${key}</text>
+    <animateTransform attributeName="transform" type="translate" from="${x} ${y}" to="${toX} ${toY}" begin="indefinite" dur=".65s" fill="freeze"/>
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;.82;1" begin="indefinite" dur=".75s" fill="freeze"/></g>`;
+}
+function drawTree() {
+  const rootY = 34, parentY = 122, leafY = 222;
+  let branches = '', nodes = '', motion = '';
+  if (index < 4) {
+    branches += edge(303, rootY, 166, parentY) + edge(337, rootY, 474, parentY);
+    branches += edge(457, parentY, 400, leafY) + edge(491, parentY, 548, leafY);
+    nodes += node(320, rootY, [70]) + node(474, parentY, [90]);
+    nodes += node(400, leafY, [80]) + node(548, leafY, [100]);
+    if (index < 2) {
+      branches += edge(149, parentY, 92, leafY) + edge(183, parentY, 240, leafY);
+      nodes += node(166, parentY, [55], index === 1 ? 'blue' : '');
+      nodes += node(92, leafY, [], index === 0 ? 'red pulse' : 'red', index === 0 ? '删除 49 · 下溢' : '空叶节点');
+      nodes += node(240, leafY, [60], index === 1 ? 'amber' : '', index === 1 ? '借不到' : '');
+    } else {
+      branches += edge(166, parentY, 166, leafY);
+      nodes += node(166, parentY, [], index === 3 ? 'amber pulse' : '', index === 3 ? '1 → 0 · 下溢' : '');
+      nodes += node(166, leafY, [55, 60], index === 2 ? 'green' : '', index === 2 ? '关键字数恢复合法' : '');
+      if (index === 2) motion = travel(55, 166, parentY, 138, leafY);
+    }
+  } else {
+    const top = index === 4 ? parentY : 70;
+    const bottom = index === 4 ? leafY : 190;
+    if (index === 4) {
+      branches += edge(320, rootY, 320, top);
+      nodes += node(320, rootY, [], 'red empty-root');
+      motion = travel(70, 320, rootY, 292, top);
+    }
+    branches += edge(274, top, 146, bottom) + edge(320, top, 320, bottom) + edge(366, top, 494, bottom);
+    nodes += node(320, top, [70, 90], 'green', index === 5 ? '新根' : '');
+    const checked = index === 6;
+    nodes += node(146, bottom, [55, 60], checked ? 'green' : '', checked ? '均小于 70' : '');
+    nodes += node(320, bottom, [80], checked ? 'green' : '', checked ? '70 < 80 < 90' : '');
+    nodes += node(494, bottom, [100], checked ? 'green' : '', checked ? '大于 90' : '');
+  }
+  byId('drawing').innerHTML = branches + nodes + motion;
+  byId('drawing').querySelectorAll('animate, animateTransform').forEach(animation => animation.beginElement());
+}
+
+byId('progress').innerHTML = steps.map(() => '<span class="dot"></span>').join('');
+function render() {
+  const [status, caption] = steps[index];
+  byId('badge').textContent = `步骤 ${index + 1} / ${steps.length}`;
+  Array.from(byId('progress').children).forEach((point, n) => {
+    point.className = 'dot' + (n === index ? ' current' : n < index ? ' done' : '');
+  });
+  byId('status').textContent = status;
+  byId('caption').textContent = caption;
+  byId('treeDesc').textContent = caption;
+  byId('prev').disabled = index === 0;
+  byId('next').disabled = index === steps.length - 1;
+  drawTree();
+  postHeight();
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  byId('play').textContent = '▶ 播放';
+}
+function jump(target) {
+  pause();
+  index = target;
+  render();
+}
+byId('prev').onclick = () => jump(Math.max(0, index - 1));
+byId('next').onclick = () => jump(Math.min(steps.length - 1, index + 1));
+byId('reset').onclick = () => jump(0);
+byId('play').onclick = () => {
+  if (timer !== null) { pause(); return; }
+  if (index === steps.length - 1) jump(0);
+  byId('play').textContent = 'Ⅱ 暂停';
+  timer = setInterval(() => {
+    index++;
+    if (index === steps.length - 1) pause();
+    render();
+  }, 1800);
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1106 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p040",
+  "title": "4.2.3 KMP算法的进一步优化",
+  "source_sha256": "daf4d66e4a9b7b3857a93108",
+  "block_count": 108,
+  "annotation_count": 170,
+  "level_counts": {
+    "2": 121,
+    "3": 39,
+    "4": 10,
+    "5": 0
+  },
+  "style_counts": {
+    "bold": 60,
+    "blue_bold": 52,
+    "wavy": 16,
+    "italic": 7,
+    "highlight": 31,
+    "underline": 4
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4.2.3 KMP算法的进一步优化"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 21 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=40)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 14,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 复习：KMP 的两步流程与本节任务"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "(约 00:00:01–00:01:08)"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 5,
+      "preview": "KMP 先由模式串求 `next` 数组，再用 `next` 数组驱动匹配；本节只解决 `next` 的优化与 `nextval` 的求法。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "1.1 KMP 的两步流程"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 3,
+      "preview": "KMP算法 的预处理与匹配是分开的两步，先有模式串信息，才有回退依据。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A([\"模式串 T\"]) --> B[\"预处理：求 next 数组\"]\n    B --> C[\"匹配：主串 S 与 T 逐字"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 12,
+      "preview": "第一步：预处理：由 模式串 求出 `next` 数组，记录每个位置失配时的回退目标。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "1.2 本节任务与练习建议"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "上一小节已经讲过手算 `next` 数组，本节接着解决 `nextval` 数组。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 4,
+      "preview": "**先做 `next` 题**：王道书课后习题中，求 `next` 数组的题目可先用上一小节方法完成。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：`next` 数组解决“失配后往哪退”，`nextval` 解决“退过去也必败时，能不能直接跳过”。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "2. 失配时的冗余比较：`next[3]` 为何可改为 0"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "(约 00:01:08–00:04:38)"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 4,
+      "preview": "若 `next[j]` 指向的字符与第 `j` 个字符相同，那么回退到 `next[j]` 的比较注定失败，可直接跳过。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "2.1 场景：`abaabc` 在第 3 个字符失配"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "以模式串 `abaabc` 为例，它的 `next` 数组为 `0 1 1 2 2 3`。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 6,
+      "preview": "失配事实：主串 `i` 与模式串 `j=3` 比较失败，说明 `S[i]` 不等于 `T[3]`。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "模式串 abaabc 第 3 字符失配与回退路径示意图"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"j=3 失配：S[i] 不等于 T[3]='a'\"] --> B[\"按 next：j=next[3]=1\"]\n    B"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.2 优化后的跳转路径"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "既然 `j=1` 这一步必败，就没必要先退到 1，再退到 0。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 8,
+      "preview": "原路径：`j=3 → 1 → 0`，中间多一次 无效比较。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "动态演示：abaabc 第 3 字符失配的两条回退路径"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：失配只能确定 `S[i]` 不等于 `T[j]`，不能确定 `S[i]` 具体是什么；但若 `T[next[j]] = T[j]`，就能确定它也"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "3. 优化规则一般化：`nextval` 数组"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "(约 00:04:38–00:09:22)"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 4,
+      "preview": "若 `T[j] = T[next[j]]`，则 `nextval[j] = nextval[next[j]]`；否则 `nextval[j] = next[j]"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "3.1 第 5 个字符失配：`next[5]=2` 改为 1"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "模式串 `abaabc` 的第 5 个字符是 `'b'`，`next[5] = 2`。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b036.json",
+      "annotation_count": 7,
+      "preview": "回退目标：`j=2`，而 `T[2] = 'b'`，与 `T[5] = 'b'` 相同。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "3.2 第 6 个字符失配：不能优化"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "第 6 个字符是 `'c'`，`next[6] = 3`，而 `T[3] = 'a'`。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 5,
+      "preview": "失配事实：只能确定 `S[i]` 不是 `'c'`。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "失配位置 `j` | `T[j]` | `next[j]` | `T[next[j]]` | 是否相等 | `nextval[j]`"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "3.3 判定流程与统一规则"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "`nextval` 的判定只看两个字符：当前字符 `T[j]` 与回退目标字符 `T[next[j]]`。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"先求 next 数组\"]) --> B[\"nextval[1] = 0\"]\n    B --> C[\"从 j=2 到 "
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "nextval 判定规则与字符比较示意图"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "统一写成公式："
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "$$ nextval[j] = \\begin{cases} 0, & j=1 \\\\ nextval[next[j]], & T[j]=T[next[j]] \\\\"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 3,
+      "preview": "从前往后算：`nextval[j]` 可能依赖前面的 `nextval[next[j]]`，不能跳着算。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：`nextval[1]` 写 0；字符相同继承 `nextval`，字符不同照抄 `next`。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "4. 优化只改预处理，匹配逻辑不变"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "(约 00:09:22–00:10:27)"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 3,
+      "preview": "所谓优化 KMP，本质只是把 `next` 数组替换为 `nextval` 数组，匹配阶段代码结构不变。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "4.1 优化前后的流程对照"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 2,
+      "preview": "优化发生在预处理阶段，匹配阶段只换一个数组名。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "阶段 | 优化前 | 优化后"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 主串 S\n    participant T as 模式串 T\n    loop 逐字"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "4.2 匹配代码只换一个数组"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "匹配阶段仍然判断 `S[i]` 与 `T[j]`，失配时只回退 `j`。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "int Index_KMP(SString S, SString T, int nextval[]) {\n    int i = 1, j = 1;\n    w"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 6,
+      "preview": "唯一改动：失配语句由 `j = next[j]` 换成 `j = nextval[j]`。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉：`next` 和 `nextval` 是同一套匹配逻辑的两套“回退表”，换表不换引擎。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "5. 手算 `nextval`：`ababaa` 与 `aaaab`"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 1,
+      "preview": "(约 00:10:27–00:16:31)"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 7,
+      "preview": "手算 `nextval` 先求 `next`，再从左到右逐位比较 `T[j]` 与 `T[next[j]]`，相等则继承 `nextval[next[j]]`，"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "5.1 模式串 `ababaa`：`next = 0 1 1 2 3 4`"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "先按上一小节方法求出 `next`，再逐位求 `nextval`。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "`j` | `T[j]` | `next[j]` | `T[next[j]]` | 比较结果 | `nextval[j]` | 说明"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "最终得到 `nextval = 0 1 0 1 0 4`。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "ababaa 的 next 与 nextval 对照及继承箭头示意图"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 4,
+      "preview": "相等继承：`j=3`、`j=4`、`j=5` 都因字符相同而压缩跳转。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "5.2 模式串 `aaaab`：`next = 0 1 2 3 4`"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 1,
+      "preview": "连续相同字符会把跳转链逐级压缩，结果非常整齐。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "`j` | `T[j]` | `next[j]` | `T[next[j]]` | 比较结果 | `nextval[j]`"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "最终得到 `nextval = 0 0 0 0 4`。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 2,
+      "preview": "**连续 `'a'`**：`j=2、3、4` 都继承前一项的 `nextval`，全部变成 0。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "⚠️ 易错排雷：`nextval[1]` 固定写 0；相等时写 `nextval[next[j]]`，不要写成 `next[next[j]]`；必须从前往后算。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "6. `next` 与 `nextval` 跑 KMP：`aaaab` 对比"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 1,
+      "preview": "(约 00:16:31–00:18:52)"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 1,
+      "preview": "`nextval` 把连续相同字符的多次必败回退压缩成一次跳转，减少无效比较。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "6.1 使用 `next`：`4 → 3 → 2 → 1 → 0`"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 1,
+      "preview": "模式串 `aaaab` 的 `next = 0 1 2 3 4`，匹配到第 4 个字符时失配。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 5,
+      "preview": "第一次回退：`j = next[4] = 3`，比较 `T[3]='a'`，必败。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 2,
+      "preview": "路径 | 回退序列 | 无效比较"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "6.2 使用 `nextval`：`4 → 0`"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 1,
+      "preview": "`nextval = 0 0 0 0 4`，第 4 个字符失配后直接取 `nextval[4] = 0`。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 6,
+      "preview": "直接跳转：`j=0`，跳过中间对 `aaa` 的三次无效比较。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph P1[\"使用 next\"]\n        A[\"j=4 失配\"] --> B[\"j=3\"]\n       "
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "animation",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "动态演示：aaaab 用 next 与 nextval 跑 KMP 的回退对比"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：连续相同字符越多，`nextval` 压缩越明显；`aaaab` 的 `nextval` 是 `0 0 0 0 4`。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "7. 学习建议与 408 考纲定位"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b094.json",
+      "annotation_count": 1,
+      "preview": "(约 00:18:52–00:20:42)"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b095.json",
+      "annotation_count": 2,
+      "preview": "`next` 与 `nextval` 以掌握手算为主；串在 408 大纲中只是字符串模式匹配一个小考点，不宜投入过多时间。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "7.1 学习方法建议"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "KMP 第一次学感觉吃力是正常现象，不必焦虑。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b098.json",
+      "annotation_count": 6,
+      "preview": "主线：先掌握 `next` 手算，再掌握 `nextval` 手算规则。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "7.2 408 大纲中的串"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b100.json",
+      "annotation_count": 3,
+      "preview": "408 大纲并未把“串”单列成章，串的内容落在“字符串的模式匹配”。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "visual",
+      "section_id": "sec_07",
+      "timestamp": "00:19:39",
+      "file": "blocks/b101.json",
+      "annotation_count": 0,
+      "preview": "408考研大纲截图，串仅对应字符串模式匹配"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b102.json",
+      "annotation_count": 13,
+      "preview": "大纲章节：线性表、栈队列、图、二叉树和树、查找、排序，没有单列串。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b103.json",
+      "annotation_count": 1,
+      "preview": "视角 | 结论"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b104.json",
+      "annotation_count": 1,
+      "preview": "📌 408 速记口诀：串章不必死磕，`next`/`nextval` 会手算，课后小题练熟即可。"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b105.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "table",
+      "section_id": "sec_08",
+      "timestamp": "",
+      "file": "blocks/b107.json",
+      "annotation_count": 0,
+      "preview": "项目 | `next` 数组 | `nextval` 数组"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "",
+      "file": "blocks/b108.json",
+      "annotation_count": 8,
+      "preview": "优化本质：只优化预处理得到的回退表，匹配阶段 `i` 仍不回退。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:57+08:00"
+}

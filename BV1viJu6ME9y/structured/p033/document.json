@@ -1,0 +1,343 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p033",
+  "title": "2-7 停止等待协议",
+  "source_sha256": "c6cd99127b338a53097cba68",
+  "block_count": 32,
+  "annotation_count": 21,
+  "level_counts": {
+    "2": 15,
+    "3": 1,
+    "4": 1,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 15,
+    "wavy": 5,
+    "blue_bold": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2-7 停止等待协议"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 5 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=33)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "流量控制为何必要"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "流量控制是可靠、高效通信的基础。发送方的发送速度可能超过接收方的处理能力，因此需要根据接收方的反馈调整速率。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "讲师以两台主机为例。发送方 A 每秒能发送 50 万个分组，接收方 B 受处理器性能、网卡带宽等因素限制，每秒只能接收 20 万个分组。如果 A 全速发送，每秒"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 4,
+      "preview": "因此，发送方应把速率限制在接收方能够承受的范围内。接收方提供反馈，发送方据此加速或减速。本讲介绍最简单的实现方式——停止等待协议，也称停等协议。后续介绍的滑动窗"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "用有限状态机描述停等协议"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:08",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "FSM（有限状态机）通过状态和状态之间的转换描述协议行为。每条转换边包含触发事件，以及协议采取的动作。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:08",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "停等协议每次发送一个分组，然后等待接收方的 ACK（确认）。收到确认后，才能发送下一个新分组。如果等待超时，就重传当前分组。超时可能意味着数据分组被丢弃或损坏，"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:08",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "发送方有两个状态。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "01:08",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"等待应用数据\"] -->|\"应用调用 send / 发送分组并启动计时器\"| B[\"等待 ACK\"]\n    B -->|\"收到"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "在等待应用数据状态中，发送方已经准备好发送，等待应用提供数据。应用调用 `send` 后，协议把数据装入分组发送，随后进入等待 ACK状态。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "收到对应 ACK 后，发送方回到等待应用数据的状态。有更多数据就继续发送，否则等待下一次调用。若发生超时，则重传并继续等待确认。超时时间应设置得足够保守，以便给"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "接收方的基本状态机更简单，始终等待分组。收到分组后发送 ACK，如果识别为新数据，还要将其交付给应用。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "编者说明：停等协议将尚未确认的新分组数量限制为一个。超时重传可能使同一分组的多个副本同时存在于网络中。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "02:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "四种执行情况与确认歧义"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:52",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "讲师用四种情况检验协议行为。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "02:52",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "情况 | 执行过程"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:28",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "第四种情况揭示了基本协议的缺陷。假设第一个分组已经送达，但 ACK 因链路变慢或网络拥塞而延迟。发送方超时重传，随后收到原先迟到的 ACK，于是发送下一个分组。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:28",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "如果新分组恰好丢失，而第一个分组的重传副本到达接收方，接收方又会返回一个 ACK。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "03:28",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 发送方\n    participant R as 接收方\n    S->>R: 第一个"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:28",
+      "file": "blocks/b022.json",
+      "annotation_count": 3,
+      "preview": "如果 ACK 没有标明确认对象，发送方就可能把旧分组的确认误认为新分组的确认，从而认定尚未送达的数据已经送达。可靠协议因此必须解决重复检测与确认归属问题。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "03:28",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "用一位序列号区分新数据与重传"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:19",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "停等协议可以用一位序列号解决上述歧义。数据分组携带序列号，ACK 携带对应的确认编号。发送方按照以下顺序交替使用 0 和 1。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:19",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "发送数据 0 → 收到 ACK 0 → 发送数据 1 → 收到 ACK 1 → 再次发送数据 0。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:19",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "重传时保留原序列号。接收方据此判断收到的是新数据还是重复副本，重复副本仍需确认，但只将新数据交付给应用。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:19",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "在前面的例子中，第一个分组及其重传副本都使用序列号 0，下一个新分组使用序列号 1。发送方等待 ACK 1 时，即使收到迟到的 ACK 0，也能识别其归属。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "04:19",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "一位序列号的适用条件"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:39",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "一位序列号会很快循环使用。如果旧的数据 0 在网络中滞留了多个 RTT，直到接收方再次期待数据 0 时才到达，接收方仍可能把旧副本当作新数据。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:39",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "讲师指出，这个简化方案依赖两个假设。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "04:39",
+      "file": "blocks/b031.json",
+      "annotation_count": 2,
+      "preview": "网络不会自行复制分组。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:39",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "扩大序列号空间可以降低过早复用编号带来的歧义。在这些简化假设成立时，一位序列号就足以帮助停等协议区分相邻的新分组与重传副本。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:49+08:00"
+}

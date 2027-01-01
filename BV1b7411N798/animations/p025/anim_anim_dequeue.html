@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：带头结点链队列出队与末元素特判</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#64736b;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --warn:#b36b00;
+  --border:#dfe6df;
+  --stage:#f7faf8;
+  --green-bg:#e8f5ed;
+  --blue-bg:#eaf2fc;
+  --warn-bg:#fff3dc;
+  --line:#81938a;
+  --dot:#dce6df;
+  --button-ink:#fff;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17211d;
+  --ink:#e7f0eb;
+  --muted:#a7b9af;
+  --accent:#78d3ad;
+  --blue:#90bff7;
+  --warn:#ffc36b;
+  --border:#35483f;
+  --stage:#121c18;
+  --green-bg:#203d31;
+  --blue-bg:#20364d;
+  --warn-bg:#44351f;
+  --line:#8ba499;
+  --dot:#293b32;
+  --button-ink:#10271d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:1000px;margin:auto;padding:20px 24px 18px;border:1px solid var(--border);border-radius:18px;background:var(--bg)}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(16px,2.5vw,21px);line-height:1.45;letter-spacing:.01em;font-weight:750}
+.badge{flex:none;padding:4px 12px;border-radius:20px;background:var(--green-bg);color:var(--accent);font-size:13px;font-weight:750;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:6px;margin:12px 0 14px}
+.progress button{display:flex;align-items:center;justify-content:center;height:18px;flex:1;border:0;background:none;padding:0;border-radius:8px}
+.progress button::before{content:'';width:100%;height:5px;border-radius:6px;background:var(--border);transition:background .25s,height .25s}
+.progress button.done::before{background:var(--accent);opacity:.42}
+.progress button.current::before{background:var(--accent);height:8px}
+.progress button:hover::before{background:var(--blue)}
+.stage{background:var(--stage);border:1px solid var(--border);border-radius:13px;overflow:hidden}
+.status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 0}
+.phase{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--accent)}
+.phase::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.variables{display:flex;gap:8px;align-items:center}
+.var{padding:3px 10px;border:1px solid var(--border);background:var(--bg);border-radius:7px;font-size:13px;color:var(--muted);white-space:nowrap}
+.var b{font-family:ui-monospace,Consolas,monospace;color:var(--ink);font-size:15px}
+.var.read{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.var.read b{color:var(--blue)}
+.diagram{background-image:radial-gradient(var(--dot) .8px,transparent .8px);background-size:17px 17px;background-position:center;margin:5px 0 0}
+svg{display:block;width:100%;max-width:820px;height:auto;margin:auto;overflow:visible}
+svg text{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:var(--ink)}
+svg .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700}
+.node rect{fill:var(--bg);stroke:var(--line);stroke-width:2;transition:fill .3s,stroke .3s}
+.node .split{stroke:var(--line);stroke-width:1.6}
+.node .data{font-size:25px;font-weight:700}
+.node .small{font-size:19px;font-weight:700}
+.node .sub{font-size:13px;fill:var(--muted)}
+.node.head rect{fill:var(--green-bg);stroke:var(--accent)}
+.node.head .small{fill:var(--accent)}
+.node.focus rect{fill:var(--warn-bg);stroke:var(--warn);stroke-width:3}
+.node.focus .data{fill:var(--warn)}
+.node.read rect{fill:var(--blue-bg);stroke:var(--blue);stroke-width:3}
+.node.read .data{fill:var(--blue)}
+.node.detached rect{stroke-dasharray:6 4}
+.node,.pointer,.fade{transition:transform .56s cubic-bezier(.22,.75,.25,1),opacity .32s ease}
+.link{fill:none;stroke:var(--accent);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#greenArrow)}
+.old-link{stroke:var(--line);stroke-dasharray:5 5;marker-end:url(#grayArrow)}
+.pointer text{font-size:19px;font-weight:750}
+.pointer path{fill:none;stroke-width:2.6;stroke-linecap:round}
+.front text,.rear text{fill:var(--blue)}
+.front path,.rear path{stroke:var(--blue);marker-end:url(#blueArrow)}
+.temp text{fill:var(--warn)}
+.temp path{stroke:var(--warn);marker-end:url(#goldArrow)}
+.null{font-size:15px;fill:var(--muted);font-weight:700}
+.note{font-size:16px;fill:var(--warn);font-weight:700}
+.success{font-size:19px;fill:var(--accent);font-weight:750}
+.hidden{opacity:0;pointer-events:none}
+#rearPointer.branch text{fill:var(--warn)}
+#rearPointer.branch path{stroke:var(--warn);marker-end:url(#goldArrow)}
+#branchBox rect{fill:var(--warn-bg);stroke:var(--warn);stroke-width:1.4}
+#branchBox text{fill:var(--warn);font-size:16px;font-weight:700}
+.codebar{display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);min-height:56px;padding:10px 16px;background:var(--bg)}
+.code-label{flex:none;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.04em}
+code{font:600 14px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--accent)}
+code.warn{color:var(--warn)}
+.explain{display:flex;align-items:flex-start;gap:12px;margin:14px 0 16px;padding:13px 15px;min-height:64px;background:var(--green-bg);border-left:4px solid var(--accent);border-radius:5px 10px 10px 5px}
+.explain.special{background:var(--warn-bg);border-color:var(--warn)}
+.explain .num{flex:none;width:25px;height:25px;display:grid;place-items:center;background:var(--accent);color:var(--button-ink);border-radius:50%;font-size:13px;font-weight:750;margin-top:1px}
+.explain.special .num{background:var(--warn)}
+.explain p{margin:0;font-size:15px;line-height:1.8}
+.explain strong{color:var(--accent);font-weight:750}
+.explain.special strong{color:var(--warn)}
+.controls{display:grid;grid-template-columns:1fr 1.2fr 1fr .83fr;gap:10px}
+.controls button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;border:1px solid var(--border);background:var(--bg);border-radius:9px;color:var(--ink);font-size:14px;font-weight:650;transition:background .2s,border-color .2s,transform .15s}
+.controls button:hover:not(:disabled){border-color:var(--accent);background:var(--green-bg)}
+.controls button:active:not(:disabled){transform:translateY(1px)}
+.controls button:disabled{cursor:default;opacity:.36}
+.controls #play{background:var(--accent);color:var(--button-ink);border-color:var(--accent)}
+.controls #play:hover{background:var(--accent);filter:brightness(1.08)}
+.controls svg{width:17px;height:17px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){
+ .card{padding:15px 12px;border-radius:13px}
+ .heading{gap:7px;align-items:flex-start}
+ .badge{font-size:12px;padding:3px 8px}
+ .progress{margin:9px 0}
+ .status{padding:10px 9px 0;gap:5px}
+ .phase{font-size:12px;gap:5px}
+ .variables{gap:4px}
+ .var{font-size:11px;padding:3px 6px}
+ .var b{font-size:13px}
+ .diagram{padding:12px 0}
+ .codebar{padding:9px 10px;gap:7px;min-height:54px}
+ .code-label{font-size:11px}
+ code{font-size:12px}
+ .explain{padding:11px 10px;gap:9px;margin:12px 0}
+ .explain p{font-size:14px}
+ .controls{gap:6px}
+ .controls button{font-size:13px;gap:3px;padding:0 4px}
+ .controls svg{width:14px;height:14px}
+}
+@media(max-width:360px){.controls button:not(#play) svg{display:none}.phase::before{display:none}.code-label{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="链队列出队交互演示">
+  <header class="heading">
+    <h1>带头结点链队列出队与末元素特判</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="跳转到指定步骤"></nav>
+  <section class="stage" aria-label="链队列指针变化">
+    <div class="status">
+      <div class="phase" id="phase">定位队头元素</div>
+      <div class="variables">
+        <span class="var">队长 <b id="size">2</b></span>
+        <span class="var" id="valueBox">x = <b id="value">—</b></span>
+      </div>
+    </div>
+    <div class="diagram">
+      <svg id="diagram" viewBox="0 0 700 248" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">带头结点的链队列</title>
+        <desc id="svgDesc">front 指向头结点，头结点依次连接 a1 和 a2，rear 指向 a2，p 指向 a1。</desc>
+        <defs>
+          <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--accent)"/></marker>
+          <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--blue)"/></marker>
+          <marker id="goldArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--warn)"/></marker>
+          <marker id="grayArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--line)"/></marker>
+        </defs>
+        <g class="pointer front" transform="translate(101 0)">
+          <text class="mono" y="29">front</text>
+          <path d="M0 39V72"/>
+        </g>
+        <g class="node head" id="headNode" transform="translate(28 78)">
+          <rect width="158" height="65" rx="9"/>
+          <path class="split" d="M104 0V65"/>
+          <text class="small" x="52" y="39">头结点</text>
+          <text class="sub mono" x="131" y="19">next</text>
+          <circle id="headDot" class="fade" cx="131" cy="37" r="4.2" fill="var(--accent)"/>
+          <text id="headNull" class="mono null fade hidden" x="131" y="44">NULL</text>
+        </g>
+        <path id="headToFirst" class="link fade" d="M159 115H265"/>
+        <g id="directLink" class="fade hidden">
+          <path class="link" d="M159 115H495"/>
+          <text x="339" y="101" style="fill:var(--accent);font-size:15px;font-weight:700">直接连接 a2</text>
+        </g>
+        <g id="a1Node" class="node focus" style="transform:translate(271px,78px)">
+          <rect width="148" height="65" rx="9"/>
+          <path class="split" d="M94 0V65"/>
+          <text class="data mono" x="47" y="41">a1</text>
+          <text class="sub mono" x="121" y="19">next</text>
+          <circle cx="121" cy="37" r="4.2" fill="var(--accent)"/>
+        </g>
+        <path id="firstToLast" class="link fade" d="M392 115H495"/>
+        <path id="detachedLink" class="link old-link fade hidden" d="M392 181H449Q465 181 465 165V143Q465 129 481 129H495"/>
+        <g id="a2Node" class="node" style="transform:translate(501px,78px)">
+          <rect width="161" height="65" rx="9"/>
+          <path class="split" d="M99 0V65"/>
+          <text class="data mono" x="49" y="41">a2</text>
+          <text class="sub mono" x="130" y="19">next</text>
+          <text class="null mono" x="130" y="44">NULL</text>
+        </g>
+        <g id="pPointer" class="pointer temp" style="transform:translate(318px,0px)">
+          <text class="mono" y="29">p</text>
+          <path d="M0 39V72"/>
+        </g>
+        <g id="pDetached" class="pointer temp hidden">
+          <text class="mono" x="211" y="184">p</text>
+          <path d="M226 178H265"/>
+          <text class="note" x="345" y="234">已摘链，待释放</text>
+        </g>
+        <g id="rearPointer" class="pointer rear" style="transform:translate(550px,0px)">
+          <path d="M0 190V150"/>
+          <text class="mono" y="214">rear</text>
+        </g>
+        <g id="branchBox" class="fade hidden">
+          <rect x="220" y="77" width="244" height="67" rx="10"/>
+          <text x="342" y="103">判断时 p == rear</text>
+          <text class="mono" x="342" y="129">rear = front</text>
+        </g>
+        <g id="emptyBox" class="fade hidden">
+          <rect x="244" y="73" width="352" height="80" rx="12" fill="var(--green-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text class="success" x="420" y="104">队列已空</text>
+          <text class="mono" x="420" y="132" style="fill:var(--accent);font-size:19px">front == rear</text>
+        </g>
+        <g id="releasedA1" class="fade hidden">
+          <text x="341" y="186" style="fill:var(--muted);font-size:16px">a1 的存储空间已释放</text>
+        </g>
+        <g id="lastNote" class="fade hidden">
+          <text class="note" x="581" y="177">待释放</text>
+        </g>
+      </svg>
+    </div>
+    <div class="codebar">
+      <span class="code-label">当前操作</span>
+      <code id="code">p = Q.front-&gt;next;</code>
+    </div>
+  </section>
+  <div class="explain" id="explain" aria-live="polite" aria-atomic="true">
+    <span class="num" id="num">1</span>
+    <p id="caption">头结点不存数据，令 <strong>p 指向 a1</strong>，找到真正的队头元素。</p>
+  </div>
+  <div class="controls" aria-label="动画控制">
+    <button id="prev" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步
+    </button>
+    <button id="play" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4L20 12L7 20Z" fill="currentColor"/></svg><span id="playText">播放</span>
+    </button>
+    <button id="next" type="button">下一步
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button id="reset" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置
+    </button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const steps = [
+    {
+      title:'定位队头元素',size:2,x:'—',
+      code:'p = Q.front->next;',
+      caption:'头结点不存数据，令 <strong>p 指向 a1</strong>，找到真正的队头元素。',
+      desc:'front 指向头结点，头结点依次连接 a1 和 a2，rear 指向 a2，p 指向 a1。'
+    },
+    {
+      title:'读出队头数据',size:2,x:'a1',
+      code:'x = p->data;',
+      caption:'先把 a1 的数据保存到 <strong>x</strong> 中，此时链表的连接关系没有变化。',
+      desc:'读取 p 所指结点的数据，x 的值变为 a1，两个数据结点仍在队列中。'
+    },
+    {
+      title:'摘下 a1',size:1,x:'a1',
+      code:'Q.front->next = p->next;',
+      caption:'让头结点的 next <strong>直接指向 a2</strong>，a1 已脱离队列，但 p 仍指着它。',
+      desc:'头结点直接连接 a2，a1 移到链表下方，p 仍指向 a1，a1 的 next 仍指向 a2。'
+    },
+    {
+      title:'释放普通结点',size:1,x:'a1',
+      code:'// p != Q.rear\nfree(p);',
+      caption:'释放 a1，队列中还剩 a2，<strong>非末元素，rear 不用改</strong>。',
+      desc:'a1 已释放，头结点连接 a2，rear 仍指向 a2。'
+    },
+    {
+      title:'末元素特判',size:0,x:'a2',
+      code:'p = Q.front->next;  x = p->data;\nQ.front->next = p->next;\nif (p == Q.rear) Q.rear = Q.front;',
+      caption:'取出并摘下 a2，判断时 <strong>p == rear</strong> 成立，必须先让 <strong>rear 回到头结点</strong>。',
+      desc:'第二次出队，x 变为 a2，头结点的 next 变为 NULL，判断时 p 和 rear 都指向 a2，执行特判后 rear 回到头结点，p 仍指向待释放的 a2。'
+    },
+    {
+      title:'恢复空队列',size:0,x:'a2',
+      code:'free(p);\n// Q.front == Q.rear && Q.front->next == NULL',
+      caption:'释放 a2 后，<strong>front 与 rear 同指头结点</strong>，头结点的 next 为 NULL，队列恢复空态。',
+      desc:'a2 已释放，只保留头结点，front 和 rear 同时指向头结点，next 为 NULL。'
+    }
+  ];
+  let index = 0;
+  let playing = false;
+  let timer = null;
+  let branchTimer = null;
+  let branchPending = false;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const dots = steps.map((s,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.title='步骤 '+(i+1)+' · '+s.title;
+    b.setAttribute('aria-label',b.title);
+    b.addEventListener('click',()=>{pause();render(i);});
+    $('progress').appendChild(b);
+    return b;
+  });
+  function visible(id,on){$(id).classList.toggle('hidden',!on);}
+  function move(id,x,y){$(id).style.transform='translate('+x+'px,'+y+'px)';}
+  function setRear(atHead){
+    move('rearPointer',atHead?101:550,0);
+  }
+  function finishBranch(){
+    clearTimeout(branchTimer);
+    branchPending=false;
+    if(index!==4)return;
+    setRear(true);
+    $('rearPointer').classList.add('branch');
+    $('branchBox').querySelector('text:last-child').textContent='rear = front';
+    $('code').textContent=steps[4].code;
+    postHeight();
+  }
+  function render(nextIndex,animate=true){
+    const previous=index;
+    clearTimeout(branchTimer);
+    branchPending=false;
+    index=Math.max(0,Math.min(steps.length-1,nextIndex));
+    const s=steps[index];
+    const n=index+1;
+    $('badge').textContent='步骤 '+n+' / '+steps.length;
+    $('num').textContent=n;
+    $('phase').textContent=s.title;
+    $('size').textContent=s.size;
+    $('value').textContent=s.x;
+    $('valueBox').classList.toggle('read',n===2||n===5);
+    $('caption').innerHTML=s.caption;
+    $('code').textContent=s.code;
+    $('code').classList.toggle('warn',n===5);
+    $('explain').classList.toggle('special',n===5);
+    $('svgDesc').textContent=s.desc;
+    $('prev').disabled=index===0;
+    $('next').disabled=index===steps.length-1;
+    dots.forEach((dot,i)=>{
+      dot.classList.toggle('done',i<index);
+      dot.classList.toggle('current',i===index);
+      if(i===index)dot.setAttribute('aria-current','step');
+      else dot.removeAttribute('aria-current');
+    });
+    visible('headToFirst',n<=2);
+    visible('firstToLast',n<=2);
+    visible('directLink',n===3||n===4);
+    visible('detachedLink',n===3);
+    visible('headDot',n<5);
+    visible('headNull',n>=5);
+    visible('a1Node',n<=3);
+    move('a1Node',271,n>=3?144:78);
+    $('a1Node').classList.toggle('focus',n===1||n===3);
+    $('a1Node').classList.toggle('read',n===2);
+    $('a1Node').classList.toggle('detached',n===3);
+    visible('a2Node',n<=5);
+    $('a2Node').classList.toggle('focus',n===5);
+    $('a2Node').classList.toggle('detached',n===5);
+    visible('pPointer',n===1||n===2||n===5);
+    move('pPointer',n>=5?550:318,0);
+    visible('pDetached',n===3);
+    visible('releasedA1',n===4);
+    visible('lastNote',n===5);
+    visible('branchBox',n===5);
+    visible('emptyBox',n===6);
+    $('rearPointer').classList.toggle('branch',n===5);
+    $('branchBox').querySelector('text:last-child').textContent='rear = front';
+    if(n===5 && animate && previous<4 && !reduced.matches){
+      setRear(false);
+      branchPending=true;
+      $('branchBox').querySelector('text:last-child').textContent='条件成立';
+      $('code').textContent='p = Q.front->next;  x = p->data;\nQ.front->next = p->next;\nif (p == Q.rear)  // 条件成立';
+      branchTimer=setTimeout(finishBranch,650);
+    }else{
+      setRear(n>=5);
+    }
+    if(index===steps.length-1)pause();
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+  function updatePlayButton(){
+    $('playText').textContent=playing?'暂停':'播放';
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('play').setAttribute('aria-label',playing?'暂停自动播放':index===5?'从头播放':'自动播放');
+    $('playIcon').setAttribute('d',playing?'M6 5H10V19H6ZM14 5H18V19H14Z':'M7 4L20 12L7 20Z');
+  }
+  function pause(){
+    clearTimeout(timer);
+    timer=null;
+    playing=false;
+    updatePlayButton();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if(!playing)return;
+    timer=setTimeout(()=>{
+      if(!playing)return;
+      if(index<steps.length-1)render(index+1);
+      if(playing)schedule();
+    },index===4?2400:1800);
+  }
+  function togglePlay(){
+    if(playing){pause();return;}
+    if(index===steps.length-1)render(0,false);
+    playing=true;
+    updatePlayButton();
+    schedule();
+  }
+  $('play').addEventListener('click',togglePlay);
+  $('prev').addEventListener('click',()=>{pause();render(index-1);});
+  $('next').addEventListener('click',()=>{pause();render(index+1);});
+  $('reset').addEventListener('click',()=>{pause();render(0,false);updatePlayButton();});
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      pause();
+      render(index+(e.key==='ArrowRight'?1:-1));
+    }else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){
+      e.preventDefault();togglePlay();
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){pause();if(branchPending)finishBranch();}
+  });
+  if('ResizeObserver' in window){
+    const observer=new ResizeObserver(()=>postHeight());
+    observer.observe(document.querySelector('.card'));
+  }
+  render(0,false);
+  updatePlayButton();
+})();
+</script>
+</body>
+</html>

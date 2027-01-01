@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：LL 型右旋的指针切换</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --stage: #f7faf8;
+  --ink: #1c2622;
+  --muted: #53675e;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #a45f00;
+  --border: #dfe6df;
+  --wire: #83968c;
+  --tint: #e9f3ed;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #18231e;
+  --stage: #141e19;
+  --ink: #edf5ef;
+  --muted: #b2c3b8;
+  --accent: #86d9ad;
+  --blue: #91c3ff;
+  --warn: #ffbf65;
+  --border: #394c40;
+  --wire: #849c8c;
+  --tint: #23382b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+}
+main {
+  max-width: 880px;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+header, footer { padding: 16px 22px; }
+.heading, .meta, footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.heading { justify-content: space-between; }
+h1 { margin: 0; font-size: clamp(19px, 3vw, 25px); }
+#badge {
+  padding: 3px 10px;
+  border-radius: 16px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+.meta { margin-top: 8px; color: var(--muted); font-size: 13px; }
+#dots { display: flex; gap: 5px; }
+#dots i {
+  width: 9px; height: 6px; border-radius: 4px;
+  background: var(--border);
+  transition: width .25s, background .25s;
+}
+#dots .past { background: var(--wire); }
+#dots .active { width: 24px; background: var(--accent); }
+.stage {
+  background: var(--stage);
+  border-block: 1px solid var(--border);
+  padding: 10px 8px 3px;
+}
+svg { display: block; width: 100%; max-width: 660px; margin: auto; }
+svg text { text-anchor: middle; fill: var(--ink); }
+.node { transition: transform .65s cubic-bezier(.22,.68,.24,1); }
+.shape { fill: var(--paper); stroke: var(--wire); stroke-width: 2; }
+.name { font: bold 24px "IBM Plex Mono", Consolas, monospace; }
+.detail { fill: var(--muted); font-size: 15px; font-weight: 600; }
+.hot .shape { stroke: var(--warn); stroke-width: 4; }
+.hot .detail { fill: var(--warn); }
+.move .shape { stroke: var(--blue); stroke-width: 4; }
+.ok .shape { stroke: var(--accent); stroke-width: 4; }
+.ok .detail { fill: var(--accent); }
+.wire {
+  fill: none; stroke: var(--wire); stroke-width: 2.5;
+  transition: opacity .25s, d .65s cubic-bezier(.22,.68,.24,1);
+}
+.wire.changed { stroke: var(--blue); stroke-width: 4; }
+.wire.saved { stroke: var(--warn); stroke-width: 3.5; stroke-dasharray: 7 4; }
+#rootLabel { fill: var(--blue); font-weight: bold; font-size: 15px; }
+#operation {
+  margin: 0 auto 8px;
+  text-align: center; color: var(--accent);
+  font: 600 15px/1.5 "IBM Plex Mono", Consolas, monospace;
+}
+.explain { margin: 0; padding: 13px 22px; border-bottom: 1px solid var(--border); }
+.explain strong { color: var(--accent); }
+footer { gap: 8px; }
+button {
+  min-height: 40px; padding: 6px 16px; border-radius: 8px;
+  background: var(--paper); border: 1px solid var(--border);
+  color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover:enabled { border-color: var(--accent); background: var(--tint); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button:disabled { opacity: .4; cursor: default; }
+#play { background: var(--tint); color: var(--accent); border-color: var(--accent); }
+#reset { margin-left: auto; }
+@media(max-width: 480px) {
+  body { padding: 4px; }
+  header, footer, .explain { padding: 12px; }
+  footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  button { padding: 5px 2px; font-size: 14px; }
+  #reset { margin: 0; }
+}
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="heading">
+      <h1>动态演示：LL 型右旋的指针切换</h1>
+      <span id="badge"></span>
+    </div>
+    <div class="meta">
+      <span id="dots" aria-hidden="true"></span>
+      <span>BF = 左子树高度 − 右子树高度</span>
+    </div>
+  </header>
+  <div class="stage">
+    <svg viewBox="0 0 540 260" role="img" aria-labelledby="diagramTitle diagramDesc">
+      <title id="diagramTitle">LL 型右旋的局部树结构</title>
+      <desc id="diagramDesc"></desc>
+      <g id="edges"></g>
+      <text id="rootLabel" x="270" y="17">局部根</text>
+      <g id="nodes"></g>
+    </svg>
+    <div id="operation"></div>
+  </div>
+  <p class="explain" aria-live="polite" aria-atomic="true"><strong id="focus"></strong><span id="caption"></span></p>
+  <footer aria-label="动画控制">
+    <button type="button" id="prev">上一步</button>
+    <button type="button" id="play">播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" id="reset">重置</button>
+  </footer>
+</main>
+<script>
+"use strict";
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const get = id => document.getElementById(id);
+const initial = { a:[270,50], b:[156,132], bl:[74,211], br:[236,211], ar:[391,132] };
+const rotated = { b:[270,50], a:[384,132], bl:[149,132], br:[302,211], ar:[466,211] };
+const steps = [
+  ["定位失衡点", "a 的左侧高出 2 层，左孩子 b 又向左偏，需要一次右旋。", "root = a", ["ab","bbl","bbr","aar"]],
+  ["先保存内侧子树", "记住 b 的右孩子 br，稍后要把它接到 a 的左侧。", "temp = b.right", ["ab","bbl","bbr","aar"]],
+  ["提升 b", "松开 a 到 b 的左指针，让 b 向右上方移到原来 a 的根位。", "a.left = null   ·   root = b", ["bbl","bbr","aar"]],
+  ["接上旧根", "把 b 的右指针转向 a，刚才保存的 temp 仍指向 br。", "b.right = a", ["bbl","ba","aar"]],
+  ["重挂 br", "把 temp 接到 a 的左侧，br 就回到了树中。", "a.left = temp", ["bbl","ba","abr","aar"]],
+  ["核对中序与高度", "中序次序保持，a 的两侧都高 h，b 的两侧都高 h+1，两者的 BF 均为 0。", "bl < b < br < a < ar", ["bbl","ba","abr","aar"]]
+];
+const links = { ab:["a","b"], bbl:["b","bl"], bbr:["b","br"], aar:["a","ar"], ba:["b","a"], abr:["a","br"] };
+function svgElement(tag, attrs, parent) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  parent.appendChild(el);
+  return el;
+}
+const edgeElements = {};
+for (const key of Object.keys(links)) {
+  edgeElements[key] = svgElement("path", {class:"wire"}, get("edges"));
+}
+const nodeElements = {};
+for (const id of Object.keys(initial)) {
+  const group = svgElement("g", {class:"node"}, get("nodes"));
+  if (id.length === 1) {
+    svgElement("circle", {class:"shape",r:23}, group);
+  } else {
+    svgElement("path", {class:"shape",d:"M 0 -25 L 36 18 L -36 18 Z"}, group);
+  }
+  svgElement("text", {class:"name",y:id.length === 1 ? 8 : 12}, group).textContent = id;
+  const detail = svgElement("text", {class:"detail",y:39}, group);
+  nodeElements[id] = {group,detail};
+}
+for (const step of steps) get("dots").appendChild(document.createElement("i"));
+
+let index = 0;
+let timer = null;
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  get("play").textContent = "播放";
+}
+function render(target) {
+  index = target;
+  const [focus, caption, operation, visible] = steps[index];
+  const layout = index < 2 ? initial : rotated;
+  for (const [key, [parent, child]] of Object.entries(links)) {
+    const [x,y] = layout[parent];
+    const [cx,cy] = layout[child];
+    const edge = edgeElements[key];
+    edge.setAttribute("d", `M ${x} ${y} L ${cx} ${cy}`);
+    edge.style.opacity = visible.includes(key) ? 1 : 0;
+    const saved = key === "bbr" && (index === 1 || index === 2);
+    const changed = (key === "ba" && index === 3) || (key === "abr" && index === 4);
+    edge.setAttribute("class", "wire" + (saved ? " saved" : changed ? " changed" : ""));
+  }
+  for (const [id,{group,detail}] of Object.entries(nodeElements)) {
+    const [x,y] = layout[id];
+    group.style.transform = `translate(${x}px, ${y}px)`;
+    let style = "";
+    let label = id === "bl" ? "高 h+1" : id.length === 2 ? "高 h" : "";
+    if (id === "a" && index < 2) label = "BF = 2";
+    if (id === "b" && index < 2) label = "BF = 1";
+    if (id === "a" && index === 0) style = "hot";
+    if (id === "br" && index >= 1 && index <= 3) {
+      label = "temp → br";
+      if (index === 1 || index === 3) style = "hot";
+    }
+    if ((id === "b" && index === 2) || (id === "a" && index === 3) || (id === "br" && index === 4)) style = "move";
+    if (id.length === 1 && index === 5) {
+      style = "ok";
+      label = "BF = 0";
+    }
+    group.setAttribute("class","node " + style);
+    detail.textContent = label;
+    // Keep balance labels outside the branching area.
+    const offset = id === "a" ? 63 : -63;
+    detail.setAttribute("x",id.length === 1 ? offset : 0);
+    detail.setAttribute("y",id.length === 1 ? 5 : 38);
+  }
+  get("badge").textContent = `步骤 ${index+1} / ${steps.length}`;
+  Array.from(get("dots").children).forEach((dot,i) => {
+    dot.className = i === index ? "active" : i < index ? "past" : "";
+  });
+  get("focus").textContent = focus + "　";
+  get("caption").textContent = caption;
+  get("operation").textContent = operation;
+  get("diagramDesc").textContent = `${focus}。${caption} ${operation}`;
+  get("prev").disabled = index === 0;
+  get("next").disabled = index === steps.length - 1;
+  if (get("next").disabled) stop();
+  postHeight();
+}
+function manual(target) {
+  stop();
+  render(target);
+}
+get("prev").onclick = () => manual(Math.max(0,index-1));
+get("next").onclick = () => manual(Math.min(steps.length-1,index+1));
+get("reset").onclick = () => manual(0);
+get("play").onclick = () => {
+  if (timer !== null) {
+    stop();
+    return;
+  }
+  if (index === steps.length-1) render(0);
+  get("play").textContent = "暂停";
+  timer = setInterval(() => render(index+1),1800);
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stop();
+});
+render(0);
+</script>
+</body>
+</html>

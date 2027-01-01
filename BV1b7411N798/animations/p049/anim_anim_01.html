@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：用 pre/q 双指针查找中序前驱</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--muted:#63736b;--accent:#1f6f54;
+  --blue:#225fa3;--amber:#b36b00;--line:#dfe6df;--soft:#f5f8f5;
+  --green-soft:#e7f4ed;--blue-soft:#eaf2fc;--amber-soft:#fff5df;
+  --edge:#b9c9c0;--white:#fff;--node:#fff;--visited:#eaf1ec;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17201d;--ink:#e7eee9;--muted:#a0b4aa;--accent:#67d5a8;
+  --blue:#8dbfff;--amber:#f3ba60;--line:#364a40;--soft:#1d2a24;
+  --green-soft:#203e32;--blue-soft:#20374e;--amber-soft:#40331e;
+  --edge:#587166;--white:#10251c;--node:#23332b;--visited:#2b3d33;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+.card{max-width:960px;margin:0 auto;padding:18px 22px 16px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+.heading,.progress,.legend,.section-head,.controls,.status,.pointer,.tree-info{display:flex;align-items:center}
+.heading{justify-content:space-between;gap:12px}
+h1{font-size:clamp(16px,2.7vw,21px);line-height:1.4;margin:0;font-weight:750;letter-spacing:-.3px}
+.badge{flex:none;background:var(--green-soft);color:var(--accent);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{gap:5px;margin:9px 0 13px}
+.dot{flex:1;border:0;background:transparent;padding:6px 0;position:relative}
+.dot::before{content:'';display:block;height:5px;border-radius:9px;background:var(--line);transition:background .3s,transform .3s}
+.dot.done::before{background:var(--accent);opacity:.4}
+.dot.current::before{background:var(--accent);transform:scaleY(1.5)}
+.dot:hover::before{background:var(--accent)}
+.stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--soft)}
+.tree-area{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;padding:10px 20px 8px;gap:14px}
+.tree{width:100%;height:188px;display:block;overflow:visible}
+.tree .edge{stroke:var(--edge);stroke-width:2.2;stroke-linecap:round;fill:none}
+.tree .node circle{fill:var(--node);stroke:var(--edge);stroke-width:1.8;transition:fill .3s,stroke .3s,stroke-width .3s}
+.tree .node text{font:600 17px ui-monospace,SFMono-Regular,Consolas,monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.tree .node.seen circle{fill:var(--visited)}
+.tree .node.target circle{stroke:var(--amber);stroke-dasharray:4 3;fill:var(--amber-soft)}
+.tree .node.previous circle{fill:var(--blue-soft);stroke:var(--blue);stroke-width:2.6;stroke-dasharray:none}
+.tree .node.previous text{fill:var(--blue)}
+.tree .node.active circle{fill:var(--accent);stroke:var(--accent);stroke-width:3;stroke-dasharray:none}
+.tree .node.active text{fill:var(--white)}
+.tree .target-ring{fill:none;stroke:var(--amber);stroke-width:1.7;stroke-dasharray:4 3}
+.tree .target-caption{fill:var(--amber);font-size:12px;font-weight:700}
+.tree-info{align-items:stretch;flex-direction:column;gap:9px;max-width:300px;width:100%;justify-self:center}
+.eyebrow{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:.5px}
+.status{gap:10px;border-radius:10px;padding:10px 13px;background:var(--bg);border:1px solid var(--line)}
+.status.pre{color:var(--blue);background:var(--blue-soft);border-color:transparent}
+.status.q{color:var(--accent);background:var(--green-soft);border-color:transparent}
+.mono,.status strong,.cell,.pointer{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+.status strong{font-size:18px;line-height:1.4;white-space:nowrap}
+.status span{margin-left:auto;font-size:12px;white-space:nowrap}
+.goal{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+.goal b{color:var(--amber);font-size:15px}
+.target-icon{height:12px;width:12px;border:2px dashed var(--amber);border-radius:50%;flex:none}
+.sequence{background:var(--bg);padding:11px 18px 12px;border-top:1px solid var(--line)}
+.section-head{justify-content:space-between;gap:8px}
+.section-head strong{font-size:14px}
+.order{font-size:12px;color:var(--muted)}
+.track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:relative;padding-top:42px;align-items:center;margin-top:1px;isolation:isolate}
+.track::before{content:'';position:absolute;top:calc(50% + 21px);height:2px;left:18.75%;right:6.25%;background:var(--line);z-index:-1}
+.cell{position:relative;justify-self:center;display:grid;place-items:center;height:40px;width:min(80%,54px);background:var(--node);border:1.5px solid var(--line);border-radius:9px;font-size:19px;font-weight:650;transition:background .3s,border-color .3s,color .3s,transform .3s}
+.cell.null{font-size:12px;width:min(96%,60px);color:var(--muted);border-style:dashed}
+.cell.seen{background:var(--visited);color:var(--muted)}
+.cell.target{border:2px dashed var(--amber);background:var(--amber-soft);color:var(--amber)}
+.cell.previous{background:var(--blue-soft);border:2px solid var(--blue);color:var(--blue)}
+.cell.active{background:var(--accent);border:2px solid var(--accent);color:var(--white);transform:translateY(-1px)}
+.cell.target.active,.cell.target.previous{outline:2px solid var(--amber);outline-offset:3px}
+.pointer{position:absolute;top:0;left:0;width:12.5%;height:39px;justify-content:flex-start;flex-direction:column;font-size:15px;font-weight:750;line-height:18px;transition:transform .42s cubic-bezier(.22,.8,.25,1);pointer-events:none}
+.pointer svg{width:15px;height:20px;display:block;overflow:visible}
+.pointer.pre{color:var(--blue)}
+.pointer.q{color:var(--accent);transform:translateX(100%)}
+.explain{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:11px;background:var(--green-soft);min-height:68px;border-left:4px solid var(--accent)}
+.explain .number{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--white);font-weight:750}
+.explain p{margin:0;font-size:15px;line-height:1.65}
+.explain b{color:var(--accent)}
+.explain .blue{color:var(--blue)}
+.explain .answer{color:var(--amber);background:var(--amber-soft);border-radius:5px;padding:2px 5px;white-space:nowrap}
+.controls{gap:10px;margin-top:14px}
+.control{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:43px;padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:7px;flex:1;white-space:nowrap;font-size:14px;font-weight:600;transition:background .2s,border-color .2s,transform .2s}
+.control svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.control:hover:not(:disabled){background:var(--soft);border-color:var(--accent)}
+.control:active:not(:disabled){transform:scale(.97)}
+.control.primary{background:var(--accent);color:var(--white);border-color:var(--accent);flex:1.25}
+.control.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.control.reset{flex:.8;color:var(--muted)}
+.note{display:flex;justify-content:center;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:12px 0 0;text-align:center}
+.note strong{color:var(--ink);font-weight:650}
+.note svg{width:15px;height:15px;flex:none;stroke:var(--muted);fill:none;stroke-width:1.6}
+@media(max-width:560px){
+ .card{padding:13px 12px;border-radius:13px}
+ .heading{gap:7px}.badge{font-size:12px;padding:4px 8px}
+ .tree-area{grid-template-columns:1.12fr 1fr;padding:8px 9px;gap:8px}
+ .tree{height:164px}
+ .tree-info{gap:7px}.status{padding:8px;gap:3px;flex-direction:column;align-items:flex-start}
+ .status strong{font-size:15px}.status span{margin-left:0;font-size:11px}
+ .eyebrow,.goal{font-size:11px}.goal{gap:4px}.goal b{font-size:13px}
+ .sequence{padding:10px 8px 12px}.cell{height:35px;width:82%;font-size:17px;border-radius:7px}
+ .cell.null{font-size:10px}.pointer{font-size:13px}.order{font-size:11px}
+ .explain{padding:10px;gap:9px}.explain p{font-size:14px}.explain .number{width:24px;height:24px}
+ .controls{gap:6px}.control{font-size:13px;padding:8px 4px;gap:3px}.control svg{width:14px;height:14px}
+ .note{font-size:11px;align-items:flex-start}.note svg{margin-top:1px}
+}
+@media(max-width:360px){
+ .card{padding:11px 8px}.control svg{display:none}.tree-area{gap:4px;padding:6px}
+ .status strong{font-size:14px}.cell.null{font-size:9px}.goal{font-size:10px}
+ .heading{align-items:flex-start}.badge{margin-top:2px}.order{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div class="heading">
+      <h1 id="title">动态演示：用 pre/q 双指针查找中序前驱</h1>
+      <span class="badge" id="badge">步骤 1 / 7</span>
+    </div>
+    <nav class="progress" id="progress" aria-label="选择访问步骤"></nav>
+  </header>
+  <section class="stage" aria-label="普通二叉树与中序遍历序列">
+    <div class="tree-area">
+      <svg class="tree" viewBox="0 0 300 204" role="img" aria-label="普通二叉树示例。根为 a，左孩子为 b，右孩子为 c。b 的左右孩子为 d 和 e，d 的右孩子为 g，c 的左孩子为 f。">
+        <g class="edge">
+          <path d="M155 23L83 76M155 23L237 76M83 76L34 129M83 76L132 129M237 76L193 129M34 129L77 182"/>
+        </g>
+        <g id="treeNodes"></g>
+        <circle class="target-ring" cx="193" cy="129" r="22"/>
+        <path d="M218 129H231" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text class="target-caption" x="236" y="133">目标</text>
+      </svg>
+      <div class="tree-info">
+        <div class="eyebrow">普通二叉树 · 指针状态</div>
+        <div class="status pre"><strong id="preValue">pre = NULL</strong><span id="preRole">尚无前驱</span></div>
+        <div class="status q"><strong id="qValue">q = d</strong><span id="qRole">当前访问</span></div>
+        <div class="goal"><i class="target-icon" aria-hidden="true"></i><span id="goal">查找 <b class="mono">f</b> 的中序前驱</span></div>
+      </div>
+    </div>
+    <div class="sequence">
+      <div class="section-head"><strong>中序访问序列</strong><span class="order">左子树 → 根 → 右子树</span></div>
+      <div class="track" id="track" aria-label="中序序列 d、g、b、e、a、f、c">
+        <div class="pointer pre" id="prePointer" aria-hidden="true">pre<svg viewBox="0 0 16 21"><path d="M8 1V15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M2 12L8 20L14 12Z" fill="currentColor"/></svg></div>
+        <div class="pointer q" id="qPointer" aria-hidden="true">q<svg viewBox="0 0 16 21"><path d="M8 1V15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M2 12L8 20L14 12Z" fill="currentColor"/></svg></div>
+      </div>
+    </div>
+  </section>
+  <section class="explain" aria-live="polite" aria-atomic="true">
+    <span class="number" id="number" aria-hidden="true">1</span>
+    <p id="caption">第一个访问 <b>d</b>，它没有前驱，所以 <b class="blue">pre = NULL</b>，<b>q = d</b>。</p>
+  </section>
+  <div class="controls" role="group" aria-label="动画播放控制">
+    <button type="button" class="control" id="prev" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5V19M19 5L9 12L19 19Z"/></svg>上一步</button>
+    <button type="button" class="control primary" id="play" aria-label="播放" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 4L20 12L6 20Z" fill="currentColor" stroke="none"/></svg><span id="playText">播放</span></button>
+    <button type="button" class="control" id="next">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5V19M5 5L15 12L5 19Z"/></svg></button>
+    <button type="button" class="control reset" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5V11H9M4 11A8.5 8.5 0 1 1 6 18"/></svg>重置</button>
+  </div>
+  <p class="note"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9V14M10 5.5V7"/></svg><span>普通二叉树没有线索。仅有根指针和目标结点时，按此方法<strong>必须重新中序遍历才能找到前驱</strong>。</span></p>
+</main>
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const order = ['d','g','b','e','a','f','c'];
+  const positions = {a:[155,23],b:[83,76],c:[237,76],d:[34,129],e:[132,129],f:[193,129],g:[77,182]};
+  const captions = [
+    '第一个访问 <b>d</b>，它没有前驱，所以 <b class="blue">pre = NULL</b>，<b>q = d</b>。',
+    '先令 <b class="blue">pre = q</b> 记住 d，再让 <b>q 指向 g</b>，此时 d 是 g 的前驱。',
+    '访问 <b>b</b> 时，<b class="blue">pre 指向 g</b>，正好比 q 落后一个结点。',
+    '接着访问 <b>e</b>，把刚访问过的 b 交给 <b class="blue">pre</b>，再让 <b>q 指向 e</b>。',
+    '访问根结点 <b>a</b>，此时 <b class="blue">pre = e</b>，<b>q = a</b>，下一站就是目标 f。',
+    '<b>q 到达目标 f</b>，此时 <b class="blue">pre 指向 a</b>，所以 <b class="answer">a 是 f 的中序前驱</b>。',
+    '若要找后继，再走一步：<b class="blue">pre = f</b>，<b>q = c</b>，所以 <b class="answer">c 是 f 的中序后继</b>。'
+  ];
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const treeNodes = {};
+  const cells = [];
+  const dots = [];
+  let step = 0;
+  let timer = null;
+
+  Object.entries(positions).forEach(([name,xy]) => {
+    const group = document.createElementNS(svgNS,'g');
+    group.setAttribute('transform',`translate(${xy[0]} ${xy[1]})`);
+    group.setAttribute('class','node');
+    const circle = document.createElementNS(svgNS,'circle');
+    circle.setAttribute('r','16.5');
+    const text = document.createElementNS(svgNS,'text');
+    text.textContent = name;
+    group.append(circle,text);
+    $('treeNodes').appendChild(group);
+    treeNodes[name] = group;
+  });
+
+  ['NULL',...order].forEach((name,i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell' + (i === 0 ? ' null' : '');
+    cell.textContent = name;
+    $('track').appendChild(cell);
+    cells.push(cell);
+  });
+
+  order.forEach((name,i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    dot.setAttribute('aria-label',`第 ${i+1} 步，访问 ${name}`);
+    dot.title = `第 ${i+1} 步 · 访问 ${name}`;
+    dot.addEventListener('click',() => seek(i));
+    $('progress').appendChild(dot);
+    dots.push(dot);
+  });
+
+  function render(){
+    const pre = step === 0 ? 'NULL' : order[step-1];
+    const q = order[step];
+    $('badge').textContent = `步骤 ${step+1} / ${order.length}`;
+    $('number').textContent = step+1;
+    $('caption').innerHTML = captions[step];
+    $('preValue').textContent = `pre = ${pre}`;
+    $('qValue').textContent = `q = ${q}`;
+    $('preRole').textContent = step === 0 ? '尚无前驱' : step === 5 ? 'f 的前驱' : step === 6 ? '目标结点' : '上次访问';
+    $('qRole').textContent = step === 5 ? '目标结点' : step === 6 ? 'f 的后继' : '当前访问';
+    $('goal').innerHTML = step === 5 ? '已找到前驱 <b class="mono">a → f</b>' : step === 6 ? '已找到后继 <b class="mono">f → c</b>' : '查找 <b class="mono">f</b> 的中序前驱';
+    $('prePointer').style.transform = `translateX(${step*100}%)`;
+    $('qPointer').style.transform = `translateX(${(step+1)*100}%)`;
+    cells.forEach((cell,i) => {
+      cell.classList.toggle('seen',i > 0 && i < step);
+      cell.classList.toggle('previous',i === step);
+      cell.classList.toggle('active',i === step+1);
+      cell.classList.toggle('target',i === 6);
+    });
+    order.forEach((name,i) => {
+      const node = treeNodes[name];
+      node.classList.toggle('seen',i < step-1);
+      node.classList.toggle('target',name === 'f');
+      node.classList.toggle('previous',name === pre);
+      node.classList.toggle('active',name === q);
+      dots[i].classList.toggle('done',i < step);
+      dots[i].classList.toggle('current',i === step);
+      if(i === step) dots[i].setAttribute('aria-current','step');
+      else dots[i].removeAttribute('aria-current');
+    });
+    $('prev').disabled = step === 0;
+    $('next').disabled = step === order.length-1;
+    postHeight();
+  }
+
+  function syncPlay(){
+    const playing = timer !== null;
+    const label = playing ? '暂停' : '播放';
+    $('playText').textContent = label;
+    $('play').setAttribute('aria-label',label);
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('playIcon').setAttribute('d',playing ? 'M5 4H10V20H5ZM14 4H19V20H14Z' : 'M6 4L20 12L6 20Z');
+  }
+  function pause(){
+    if(timer !== null) window.clearInterval(timer);
+    timer = null;
+    syncPlay();
+  }
+  function seek(index){
+    pause();
+    step = Math.max(0,Math.min(order.length-1,index));
+    render();
+  }
+  function togglePlay(){
+    if(timer !== null){pause();return;}
+    if(step === order.length-1){step = 0;render();}
+    timer = window.setInterval(() => {
+      step++;
+      if(step === order.length-1) pause();
+      render();
+    },1800);
+    syncPlay();
+  }
+  $('prev').addEventListener('click',() => seek(step-1));
+  $('next').addEventListener('click',() => seek(step+1));
+  $('reset').addEventListener('click',() => seek(0));
+  $('play').addEventListener('click',togglePlay);
+  document.addEventListener('visibilitychange',() => {if(document.hidden) pause();});
+  document.addEventListener('keydown',e => {
+    if(e.altKey || e.ctrlKey || e.metaKey) return;
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+      e.preventDefault();
+      seek(step + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  render();
+})();
+</script>
+</body>
+</html>

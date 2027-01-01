@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：邻接矩阵中行与列的非零元素统计</title>
+<style>
+:root { color-scheme: light; --bg:#ffffff; --text:#1c2622; --accent:#1f6f54; --blue:#225fa3; --warn:#b36b00; --border:#dfe6df; --surface:#f5f8f5; --muted:#637169; --row:#e6f3ec; --column:#e9f1fc; }
+:root.dark { color-scheme:dark; --bg:#17201c; --text:#e8eee9; --accent:#79cda9; --blue:#91bfff; --warn:#ffc66d; --border:#3b4b42; --surface:#202d26; --muted:#a7b8ad; --row:#294536; --column:#253c54; }
+* { box-sizing:border-box; }
+body { margin:0; padding:16px; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+.card { max-width:860px; margin:auto; border:1px solid var(--border); border-radius:18px; overflow:hidden; }
+header { padding:19px 22px 13px; border-bottom:1px solid var(--border); }
+.heading { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+h1 { font-size:19px; line-height:1.5; margin:0; font-weight:750; }
+.badge { white-space:nowrap; font-size:13px; padding:6px 10px; background:var(--surface); border-radius:8px; color:var(--accent); font-weight:700; }
+.progress { display:flex; gap:7px; margin-top:13px; }
+.dot { width:23px; height:5px; background:var(--border); border-radius:8px; transition:background .25s,width .25s; }
+.dot.current { background:var(--accent); width:39px; }
+.dot.done { background:var(--accent); opacity:.45; }
+.stage { padding:15px 22px 10px; }
+.stage-label { display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--muted); margin-bottom:8px; }
+.stage-label strong { color:var(--accent); }
+.visuals { display:flex; justify-content:center; align-items:center; gap:36px; }
+.graph { width:250px; flex:0 1 250px; }
+svg { display:block; width:100%; height:auto; overflow:visible; }
+.edge { stroke:var(--border); stroke-width:2.5; fill:none; transition:stroke .25s,opacity .25s; }
+.edge.out { stroke:var(--accent); }
+.edge.in { stroke:var(--blue); }
+.node circle { fill:var(--bg); stroke:var(--border); stroke-width:2; transition:fill .25s,stroke .25s; }
+.node text { fill:var(--text); font-size:19px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
+.node.selected circle { fill:var(--row); stroke:var(--accent); stroke-width:3; }
+.node.selected text { fill:var(--accent); }
+.matrix-wrap { width:280px; flex:0 1 280px; }
+.matrix { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; }
+.cell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:7px; font-size:18px; font-variant-numeric:tabular-nums; transition:background .22s,color .22s,border-color .22s; }
+.cell.header { border-color:transparent; color:var(--muted); font-size:15px; font-weight:700; }
+.cell.selected-label { color:var(--accent); background:var(--row); }
+.cell.row { background:var(--row); border-color:var(--accent); }
+.cell.column { background:var(--column); border-color:var(--blue); }
+.cell.both { background:var(--row); border-color:var(--accent); }
+.cell.hit { font-weight:800; color:var(--accent); }
+.cell.column.hit { color:var(--blue); }
+.cell.scanning { outline:3px solid var(--warn); outline-offset:-3px; color:var(--warn); }
+.matrix-note { text-align:center; color:var(--muted); font-size:12px; margin:9px 0 0; }
+.result { display:flex; min-height:56px; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; padding:10px; background:var(--surface); border-radius:10px; font-size:16px; }
+.result strong { color:var(--accent); font-size:22px; font-variant-numeric:tabular-nums; }
+.result .blue { color:var(--blue); }
+.result small { font-size:13px; color:var(--muted); }
+.explanation { min-height:68px; display:flex; align-items:center; margin:0 22px; padding:13px 16px; background:var(--surface); border-left:4px solid var(--accent); border-radius:6px; line-height:1.65; font-size:15px; }
+.explanation strong { color:var(--accent); }
+footer { padding:16px 22px 18px; display:flex; gap:9px; }
+button { flex:1; min-height:42px; border:1px solid var(--border); border-radius:9px; background:var(--bg); color:var(--text); font:inherit; font-size:14px; cursor:pointer; transition:background .2s,opacity .2s; }
+button:hover:not(:disabled) { background:var(--surface); }
+button.primary { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:700; }
+button.primary:hover { filter:brightness(.94); background:var(--accent); }
+button:disabled { opacity:.38; cursor:default; }
+button:focus-visible { outline:3px solid var(--warn); outline-offset:3px; }
+@media(max-width:580px) {
+ body { padding:8px; }
+ header { padding:15px 13px 11px; }
+ h1 { font-size:16px; }
+ .badge { font-size:12px; padding:5px 7px; }
+ .stage { padding:13px 12px 10px; }
+ .visuals { gap:10px; }
+ .graph { flex-basis:42%; min-width:0; }
+ .matrix-wrap { flex-basis:58%; min-width:0; }
+ .matrix { gap:2px; }
+ .cell { border-radius:4px; font-size:15px; }
+ .cell.header { font-size:12px; }
+ .matrix-note { font-size:11px; }
+ .explanation { margin:0 12px; min-height:88px; font-size:14px; }
+ footer { padding:13px 12px; gap:6px; }
+ button { font-size:13px; }
+ .result { font-size:14px; gap:8px; min-height:66px; }
+ .result strong { font-size:20px; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
+</style>
+</head>
+<body>
+<main class="card" aria-label="邻接矩阵求顶点的度交互演示">
+<header>
+ <div class="heading"><h1>邻接矩阵中行与列的非零元素统计</h1><span class="badge" id="badge">步骤 1 / 6</span></div>
+ <div class="progress" id="progress" aria-label="共六个步骤"></div>
+</header>
+<section class="stage" aria-label="图与邻接矩阵演示舞台">
+ <div class="stage-label"><span id="graphType">有向图 · 指定顶点 a</span><strong id="focus">先认清行与列</strong></div>
+ <div class="visuals">
+  <div class="graph">
+   <svg viewBox="0 0 260 260" role="img" aria-labelledby="graphTitle">
+    <title id="graphTitle">有向图，选中顶点 a</title>
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+    <g id="edges"></g><g id="nodes"></g>
+   </svg>
+  </div>
+  <div class="matrix-wrap"><div class="matrix" id="matrix" role="table" aria-label="邻接矩阵，行表示起点，列表示终点"></div><p class="matrix-note">行 → 起点　列 → 终点</p></div>
+ </div>
+ <div class="result" id="result" aria-label="统计结果"></div>
+</section>
+<div class="explanation" id="explanation" aria-live="polite"></div>
+<footer aria-label="动画控制">
+ <button id="previous" type="button">上一步</button>
+ <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+ <button id="next" type="button">下一步</button>
+ <button id="reset" type="button">重置</button>
+</footer>
+</main>
+<script>
+'use strict';
+const labels = ['a', 'b', 'c', 'd', 'e'];
+// 简单无权图，无自环。A[i][j] = 1 表示从 i 到 j 有边。
+const directed = [
+ [0,1,0,1,1],
+ [0,0,1,0,0],
+ [1,0,0,0,0],
+ [1,0,1,0,0],
+ [0,0,0,1,0]
+];
+const undirected = [
+ [0,1,0,1,0],
+ [1,0,1,0,1],
+ [0,1,0,0,0],
+ [1,0,0,0,0],
+ [0,1,0,0,0]
+];
+const positions = [[130,35],[226,105],[190,220],[70,220],[34,105]];
+const explanations = [
+ '选定顶点 <strong>a</strong>，矩阵中的 1 表示有边，0 表示无边。',
+ '沿 <strong>a 行</strong>逐格扫描，遇到 1 就加一，<strong>出度＝行中 1 的个数</strong>。',
+ '沿 <strong>a 列</strong>逐格扫描，遇到 1 就加一，<strong>入度＝列中 1 的个数</strong>。',
+ '把两次计数相加，顶点 a 的<strong>度＝出度＋入度＝3＋2＝5</strong>。',
+ '换成无向图，<strong>b 行与 b 列各有 3 个 1</strong>，任选一行或一列统计，度就是 3。',
+ 'n 个顶点对应 n×n 矩阵，求一个顶点的度只需扫描一行或一列，有向图扫描两者，时间复杂度均为 <strong>O(n)</strong>。'
+];
+const focuses = ['先认清行与列','扫描 a 行 · 求出度','扫描 a 列 · 求入度','合并两次计数','无向图 · 矩阵对称','求单个顶点的度'];
+const matrixElement = document.getElementById('matrix');
+const result = document.getElementById('result');
+const playButton = document.getElementById('play');
+let step = 0;
+let cursor = -1;
+let ticks = 0;
+let playing = false;
+let scanning = false;
+const cells = [];
+const headers = [];
+const svgNS = 'http://www.w3.org/2000/svg';
+
+for (let row = -1; row < 5; row++) {
+ const rowElement = document.createElement('div');
+ rowElement.setAttribute('role', 'row');
+ rowElement.style.display = 'contents';
+ matrixElement.appendChild(rowElement);
+ for (let column = -1; column < 5; column++) {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  if (row === -1 || column === -1) {
+   cell.classList.add('header');
+   cell.textContent = row === -1 ? (labels[column] || '') : labels[row];
+   cell.setAttribute('role', row === -1 ? 'columnheader' : 'rowheader');
+   headers.push({cell, index:Math.max(row,column)});
+  } else {
+   cell.setAttribute('role','cell');
+   cells.push({cell,row,column});
+  }
+  rowElement.appendChild(cell);
+ }
+}
+for (let index = 0; index < 6; index++) {
+ const dot = document.createElement('span');
+ dot.className = 'dot';
+ document.getElementById('progress').appendChild(dot);
+}
+
+function drawGraph() {
+ const isUndirected = step === 4;
+ const data = isUndirected ? undirected : directed;
+ const selected = isUndirected ? 1 : 0;
+ const edges = document.getElementById('edges');
+ const nodes = document.getElementById('nodes');
+ edges.replaceChildren();
+ nodes.replaceChildren();
+ for (let from = 0; from < 5; from++) {
+  for (let to = 0; to < 5; to++) {
+   if (!data[from][to] || (isUndirected && to < from)) continue;
+   const [x1,y1] = positions[from];
+   const [x2,y2] = positions[to];
+   const dx = x2-x1;
+   const dy = y2-y1;
+   const length = Math.hypot(dx,dy);
+   const ux = dx/length;
+   const uy = dy/length;
+   const startX = x1+ux*22;
+   const startY = y1+uy*22;
+   const endX = x2-ux*25;
+   const endY = y2-uy*25;
+   const path = document.createElementNS(svgNS,'path');
+   const reciprocal = !isUndirected && data[to][from];
+   const bend = reciprocal ? 19 : 0;
+   const middleX = (startX+endX)/2-uy*bend;
+   const middleY = (startY+endY)/2+ux*bend;
+   path.setAttribute('d',`M ${startX} ${startY} Q ${middleX} ${middleY} ${endX} ${endY}`);
+   path.setAttribute('class','edge');
+   if (!isUndirected) path.setAttribute('marker-end','url(#arrow)');
+   if ((step === 1 || step === 3) && from === 0) path.classList.add('out');
+   if ((step === 2 || step === 3) && to === 0) path.classList.add('in');
+   if (isUndirected && (from === 1 || to === 1)) path.classList.add('out');
+   edges.appendChild(path);
+  }
+ }
+ positions.forEach(([x,y],index) => {
+  const group = document.createElementNS(svgNS,'g');
+  group.setAttribute('class','node' + (index === selected ? ' selected' : ''));
+  const circle = document.createElementNS(svgNS,'circle');
+  circle.setAttribute('cx',x);
+  circle.setAttribute('cy',y);
+  circle.setAttribute('r',20);
+  const text = document.createElementNS(svgNS,'text');
+  text.setAttribute('x',x);
+  text.setAttribute('y',y);
+  text.textContent = labels[index];
+  group.append(circle,text);
+  nodes.appendChild(group);
+ });
+ document.getElementById('graphTitle').textContent = isUndirected ? '无向图，顶点 b 与 a、c、e 相邻' : '有向图，a 的出边有三条，入边有两条';
+}
+
+function paintMatrix() {
+ const data = step === 4 ? undirected : directed;
+ const selected = step === 4 ? 1 : 0;
+ headers.forEach(({cell,index}) => cell.classList.toggle('selected-label',index === selected));
+ cells.forEach(({cell,row,column}) => {
+  cell.className = 'cell';
+  cell.textContent = data[row][column];
+  cell.setAttribute('aria-label',`${labels[row]} 行 ${labels[column]} 列，${data[row][column]}`);
+  const rowHighlight = (step === 1 && row === 0) || ((step === 3 || step === 5) && row === 0);
+  const columnHighlight = (step === 2 && column === 0) || ((step === 3 || step === 5) && column === 0);
+  if (rowHighlight) cell.classList.add('row');
+  if (columnHighlight) cell.classList.add('column');
+  if (step === 4 && (row === 1 || column === 1)) cell.classList.add('both');
+  const scanIndex = step === 1 ? column : row;
+  const inScan = (step === 1 && row === 0) || (step === 2 && column === 0);
+  if (inScan && scanIndex === cursor) cell.classList.add('scanning');
+  if (data[row][column] && ((inScan && scanIndex <= cursor) || (step >= 3 && (rowHighlight || columnHighlight || (step === 4 && (row === 1 || column === 1)))))) cell.classList.add('hit');
+ });
+ let count = 0;
+ if (step === 1 || step === 2) {
+  for (let index = 0; index <= cursor; index++) count += step === 1 ? directed[0][index] : directed[index][0];
+ }
+ const scanned = cursor+1;
+ const complete = scanned === 5;
+ const results = [
+  '<span>选中顶点 <strong>a</strong></span><small>从 a 出发看行，指向 a 看列</small>',
+  `<span>出度＝<strong>${count}</strong></span><small>${complete ? '扫描完成 · a → b、d、e' : `已检查 ${scanned} / 5 格`}</small>`,
+  `<span>入度＝<strong class="blue">${count}</strong></span><small>${complete ? '扫描完成 · c、d → a' : `已检查 ${scanned} / 5 格`}</small>`,
+  '<span>度＝<strong>3</strong>＋<strong class="blue">2</strong>＝<strong>5</strong></span>',
+  '<span>b 行计数 <strong>3</strong>＝b 列计数 <strong>3</strong></span><small>度(b)＝3 · 任选其一</small>',
+  '<span>有向图检查 2n 格 · 无向图检查 n 格</span><strong>O(n)</strong>'
+ ];
+ result.innerHTML = results[step];
+}
+
+function updateControls() {
+ playButton.textContent = playing ? '暂停' : '播放';
+ playButton.setAttribute('aria-pressed',String(playing));
+ document.getElementById('previous').disabled = step === 0;
+ document.getElementById('next').disabled = step === 5;
+}
+function showStep(index) {
+ step = index;
+ cursor = -1;
+ ticks = 0;
+ scanning = step === 1 || step === 2;
+ document.getElementById('badge').textContent = `步骤 ${step+1} / 6`;
+ document.getElementById('graphType').textContent = step === 4 ? '无向图 · 指定顶点 b' : '有向图 · 指定顶点 a';
+ document.getElementById('focus').textContent = focuses[step];
+ document.getElementById('explanation').innerHTML = explanations[step];
+ [...document.getElementById('progress').children].forEach((dot,index) => {
+  dot.className = 'dot' + (index === step ? ' current' : index < step ? ' done' : '');
+ });
+ drawGraph();
+ paintMatrix();
+ updateControls();
+ postHeight();
+}
+function manualStep(index) {
+ playing = false;
+ showStep(index);
+}
+document.getElementById('previous').addEventListener('click',() => manualStep(Math.max(0,step-1)));
+document.getElementById('next').addEventListener('click',() => manualStep(Math.min(5,step+1)));
+document.getElementById('reset').addEventListener('click',() => manualStep(0));
+playButton.addEventListener('click',() => {
+ if (playing) {
+  playing = false;
+  scanning = false;
+ } else {
+  if (step === 5) showStep(0);
+  playing = true;
+  scanning = (step === 1 || step === 2) && cursor < 4;
+ }
+ updateControls();
+});
+// 每 240ms 检查一格，每步约 1.92 秒。手动进入扫描步骤时也演示完整扫描。
+setInterval(() => {
+ if (document.hidden) return;
+ if (scanning && cursor < 4) {
+  cursor++;
+  paintMatrix();
+  if (cursor === 4) scanning = false;
+ }
+ if (!playing) return;
+ ticks++;
+ if (ticks < 8) return;
+ if (step < 5) showStep(step+1);
+ else {
+  playing = false;
+  updateControls();
+ }
+},240);
+
+function postHeight() {
+ if (window.parent && window.parent !== window) {
+  var h = Math.ceil(document.body.getBoundingClientRect().height);
+  window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+ }
+}
+window.addEventListener('message', (e) => {
+ if (e.data && e.data.type === 'vb-theme') {
+  document.documentElement.classList.toggle('dark', !!e.data.dark);
+  if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+ }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+if ('ResizeObserver' in window) new ResizeObserver(postHeight).observe(document.body);
+showStep(0);
+</script>
+</body>
+</html>

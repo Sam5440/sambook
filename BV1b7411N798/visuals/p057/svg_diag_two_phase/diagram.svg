@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="find 路径压缩的两阶段流程图：先从节点 A 经 B、C 找到根，再沿原路径把 A、B、C 的父指针依次设为根，最后返回 root。">
+  <title>find 路径压缩的两阶段流程图</title>
+  <desc>示例中 x 初始指向 A。第一阶段用 root 沿父指针查找，直到 s[root] 为负。第二阶段用 x 遍历原路径，每次先保存 parent = s[x]，再写入 s[x] = root，最后令 x = parent。灰色虚线表示旧父指针，蓝色实线表示写入后的父指针。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#53615b"/>
+    </marker>
+    <marker id="oldArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#78857e"/>
+    </marker>
+    <marker id="newArrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#225fa3"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono,.nodeLabel { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .nodeLabel { font-size:18px; font-weight:700; text-anchor:middle }
+      .section { font-size:19px; font-weight:700 }
+      .note { font-size:14px; fill:#53615b }
+      .node { fill:#f6f9f7; stroke:#a5b5ab; stroke-width:1.4 }
+      .root { fill:#e4f1ea; stroke:#1f6f54; stroke-width:2 }
+      .green { fill:#1f6f54 }
+      .blue { fill:#225fa3 }
+      .walk { fill:none; stroke:#53615b; stroke-width:2; marker-end:url(#arrow) }
+      .old { fill:none; stroke:#78857e; stroke-width:2; stroke-dasharray:6 5; marker-end:url(#oldArrow) }
+      .new { fill:none; stroke:#225fa3; stroke-width:4; stroke-linecap:round; marker-end:url(#newArrow) }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="36" font-size="22" font-weight="700">find 路径压缩的两阶段流程图</text>
+  <text x="32" y="59" font-size="13" fill="#53615b">一次 find，两次 while：先找到根，再沿原路径改写父指针。</text>
+
+  <rect x="24" y="76" width="912" height="161" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="46" y="107" class="section">第一阶段：找根</text>
+  <text x="245" y="106" class="note">从 <tspan class="mono">root = x</tspan> 开始，只要 <tspan class="mono">s[root] ≥ 0</tspan>，就令 <tspan class="mono">root = s[root]</tspan>。</text>
+
+  <rect x="47" y="188" width="46" height="28" rx="14" fill="#e0f7f5"/>
+  <text x="70" y="207" class="nodeLabel" fill="#155e59">x</text>
+  <path d="M93 202 H125" class="walk"/>
+  <rect x="126" y="184" width="70" height="36" rx="9" class="node"/>
+  <text x="161" y="208" class="nodeLabel">A</text>
+  <path d="M196 202 C242 202 268 184 312 184" class="walk"/>
+  <text x="250" y="177" class="mono note" text-anchor="middle">s[A]</text>
+  <rect x="313" y="166" width="70" height="36" rx="9" class="node"/>
+  <text x="348" y="190" class="nodeLabel">B</text>
+  <path d="M383 184 C429 184 455 166 499 166" class="walk"/>
+  <text x="437" y="159" class="mono note" text-anchor="middle">s[B]</text>
+  <rect x="500" y="148" width="70" height="36" rx="9" class="node"/>
+  <text x="535" y="172" class="nodeLabel">C</text>
+  <path d="M570 166 C616 166 642 148 686 148" class="walk"/>
+  <text x="625" y="141" class="mono note" text-anchor="middle">s[C]</text>
+  <rect x="687" y="130" width="92" height="36" rx="9" class="root"/>
+  <text x="733" y="154" class="nodeLabel green">root</text>
+  <text x="733" y="190" class="green" font-size="15" text-anchor="middle"><tspan class="mono">s[root]</tspan> 为负</text>
+
+  <rect x="24" y="249" width="912" height="273" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="46" y="281" class="section">第二阶段：压缩</text>
+  <text x="245" y="280" class="note">从起点 A 重新出发，按 A、B、C 的顺序处理。</text>
+  <path d="M659 275 H690" class="old"/>
+  <text x="698" y="280" class="note">旧父指针</text>
+  <path d="M784 275 H815" class="new"/>
+  <text x="823" y="280" class="note blue">新父指针</text>
+
+  <path d="M161 388 C161 303 495 303 680 350" class="new"/>
+  <path d="M348 388 C348 340 540 332 680 366" class="new"/>
+  <path d="M535 388 C535 365 607 363 680 382" class="new"/>
+
+  <rect x="47" y="393" width="46" height="28" rx="14" fill="#e0f7f5"/>
+  <text x="70" y="412" class="nodeLabel" fill="#155e59">x</text>
+  <path d="M93 407 H125" class="walk"/>
+  <rect x="126" y="388" width="70" height="38" rx="9" class="node"/>
+  <text x="161" y="413" class="nodeLabel">A</text>
+  <path d="M196 407 H312" class="old"/>
+  <rect x="313" y="388" width="70" height="38" rx="9" class="node"/>
+  <text x="348" y="413" class="nodeLabel">B</text>
+  <path d="M383 407 H499" class="old"/>
+  <rect x="500" y="388" width="70" height="38" rx="9" class="node"/>
+  <text x="535" y="413" class="nodeLabel">C</text>
+  <path d="M570 407 C614 407 638 410 680 400" class="old"/>
+  <rect x="681" y="333" width="98" height="80" rx="12" class="root"/>
+  <text x="730" y="379" class="nodeLabel green">root</text>
+  <path d="M779 373 H803" class="walk"/>
+  <text x="818" y="365" class="note">最终返回</text>
+  <text x="818" y="390" class="mono green" font-size="19" font-weight="700">root</text>
+
+  <g font-size="14" text-anchor="middle">
+    <text x="161" y="448">先存 <tspan class="mono">parent = B</tspan></text>
+    <text x="161" y="469" class="blue">再改 <tspan class="mono">s[x] = root</tspan></text>
+    <text x="348" y="448">先存 <tspan class="mono">parent = C</tspan></text>
+    <text x="348" y="469" class="blue">再改 <tspan class="mono">s[x] = root</tspan></text>
+    <text x="535" y="448">先存 <tspan class="mono">parent = root</tspan></text>
+    <text x="535" y="469" class="blue">再改 <tspan class="mono">s[x] = root</tspan></text>
+  </g>
+  <path d="M46 483 H914" stroke="#d2ddd5"/>
+  <text x="46" y="508" font-size="15">每次改写后，令 <tspan class="mono blue" font-weight="700">x = parent</tspan>，沿保存的旧父指针前进。当 <tspan class="mono">x == root</tspan> 时结束循环。</text>
+</svg>

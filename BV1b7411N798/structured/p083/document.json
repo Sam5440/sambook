@@ -1,0 +1,1096 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p083",
+  "title": "7.4.1 2 B树的插入删除",
+  "source_sha256": "a931376f4089a0a6b2f6381f",
+  "block_count": 107,
+  "annotation_count": 323,
+  "level_counts": {
+    "2": 284,
+    "3": 16,
+    "4": 23,
+    "5": 0
+  },
+  "style_counts": {
+    "bold": 32,
+    "blue_bold": 236,
+    "underline": 20,
+    "italic": 6,
+    "highlight": 18,
+    "wavy": 11
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.4.1 B树的插入与删除"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 20 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=83)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 22,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 五阶 B 树的插入规则与首次节点分裂"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "(约 00:00:00–00:02:43)"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "五阶 B 树插入先按查找规则落到终端节点，节点关键字数超过 4 就按第 3 个关键字分裂上移。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "1.1 五阶 B 树的关键字合法范围"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "五阶 B 树即 `$m=5$`，先明确每个节点能装多少关键字。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 4,
+      "preview": "节点类型 | 关键字下限 | 关键字上限 | 孩子指针数"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 13,
+      "preview": "下限来源：非根节点至少 $\\lceil m/2 \\rceil - 1 = 2$ 个关键字，否则 下溢。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：五阶 B 树，非根 2 到 4；根可 1 起步，超 4 就分裂。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "1.2 从空树插入 25、38、49、60、80"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "从空树开始，前四个关键字直接按序放进根节点。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 13,
+      "preview": "插入 25：根节点为 `[25]`。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "五阶 B 树插入 80 触发首次分裂"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "动态演示：插入 80 后按第 3 个关键字分裂"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 6,
+      "preview": "💡 核心直觉：分裂不是把 5 个关键字硬塞进两个节点，而是把中间关键字“抬”到父节点，左右各留 2 个。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:01:17",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "五阶B树插入80后节点分裂动画"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "1.3 插入 90：为什么必须落到终端节点"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 2,
+      "preview": "插入 90 时，不能因为根节点有空位就直接塞进去。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 7,
+      "preview": "先查找：从根节点出发，90 > 49，沿 49 右侧指针向下。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 7,
+      "preview": "⚠️ 易错排雷：新关键字必须插入最底层 终端节点，否则各 失败节点 不在同一层，直接破坏 所有失败节点同层 的 B 树特性。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2. 连续插入中的分裂与父节点有序上移"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "(约 00:02:43–00:05:22)"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "分裂上移的关键字要放在父节点中“指向被分裂节点的指针右侧”，才能保持父节点有序。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2.1 插入 99、88：第二次分裂"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 2,
+      "preview": "继续插入 99 和 88，右子节点再次超限。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 9,
+      "preview": "插入 99：节点变为 `[60,80,90,99]`，达到上限。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "2.2 插入 83、87、70：80 上移的位置规则"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 4,
+      "preview": "插入 83、87 后节点变 `[60,80,83,87]`；再插入 70，节点变 `[60,70,80,83,87]`，再次超限。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "取第 3 个关键字 80 上移。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"终端节点 [60,70,80,83,87]\"] --> B[\"取第 3 个关键字 80\"]\n    B --> C[\"左"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 6,
+      "preview": "📌 408 速记口诀：分裂关键字上移，放在“原节点指针”的右边；父节点仍有序，左小右大不翻车。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b036.json",
+      "annotation_count": 7,
+      "preview": "⚠️ 易错排雷：不能把 80 随手放到父节点末尾；父节点关键字必须保持 有序排列，否则后续查找会走错分支。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "3. 父节点上溢、根分裂与插入过程总结"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 1,
+      "preview": "(约 00:05:22–00:09:20)"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "父节点也会超限并继续分裂；根节点分裂时新建根，B 树高度加一。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "3.1 插入 92、93、94：93 上移到 88 右侧"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 3,
+      "preview": "在右子树继续插入 92、93、94，节点再次超限。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 5,
+      "preview": "插入 92、93、94 后，节点变为 `[90,92,93,94,99]`。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.2 插入 73 等：父节点超限与根分裂"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 4,
+      "preview": "继续在 49 与 80 之间的节点插入，节点分裂后 73 上移。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 10,
+      "preview": "73 应放在父节点 49 与 80 之间，父节点变为 `[49,73,80,88,93]`。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"父节点 [49,73,80,88,93] 超限\"] --> B[\"取第 3 个关键字 80\"]\n    B --> C["
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "3.3 插入过程总结"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "把插入流程压缩成一条检查链。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 20,
+      "preview": "定位：用查找规则找到终端节点。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "INSERT_BTREE(T, k):\n    若 T 为空：\n        新建根节点，插入 k，返回\n    从根开始按 B 树查找规则向下，定位到终端节"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：插入像“往满抽屉塞东西”：塞不下就把中间那件放到上一层，左右各留一半；上一层也满，就继续往上放。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：根节点分裂是 B 树长高的唯一方式；普通节点分裂只改变局部结构，不增加树高。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "4. 删除非终端关键字：前驱与后继替换"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 1,
+      "preview": "(约 00:09:20–00:12:12)"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 1,
+      "preview": "删除非终端关键字，先用直接前驱或直接后继替换，转化为终端节点删除。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "4.1 删除终端关键字 60：直接删除"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "先看最简单的情况。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 8,
+      "preview": "60 位于 终端节点。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：终端删除先看数，不低于下限直接删。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.2 删除根关键字 80：用直接前驱 77 替换"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 3,
+      "preview": "80 在非终端节点，不能直接删，否则根位置空掉。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 5,
+      "preview": "找 80 的 直接前驱：沿 80 左指针进入左子树，再一路向右，直到最右下关键字 77。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "删除 80 时用直接前驱 77 替换"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "4.3 删除 77：用直接后继 82 替换"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 2,
+      "preview": "如果改用后继，路径完全对称。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 5,
+      "preview": "77 的 直接后继：沿 77 右指针进入右子树，再一路向左，直到最左下关键字 82。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 2,
+      "preview": "替换方式 | 查找路径 | 示例 | 转化结果"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b070.json",
+      "annotation_count": 7,
+      "preview": "💡 核心直觉：B 树的前驱/后继查找与二叉排序树一致：前驱是“左子树最右”，后继是“右子树最左”。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 9,
+      "preview": "⚠️ 易错排雷：非终端删除不能直接“挖空”节点；必须先替换，再删除终端节点中的替换关键字，否则会破坏 左小右大。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "5. 终端节点删除下溢：兄弟够借的调整"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 1,
+      "preview": "(约 00:12:12–00:16:14)"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 1,
+      "preview": "终端删除后关键字数低于 2 就下溢；兄弟够借时，父关键字下拉、兄弟关键字上移，经父节点中转。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "5.1 删除 38：右兄弟够借"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 4,
+      "preview": "删除 38 后，当前节点关键字数低于下限 2，进入 下溢。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 12,
+      "preview": "右兄弟关键字数宽裕，可以借。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "动态演示：删除 38 后向右兄弟够借"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "5.2 删除 90：左兄弟够借"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 1,
+      "preview": "左兄弟宽裕时，操作方向相反。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 9,
+      "preview": "删除 90 后当前节点下溢，右兄弟不宽裕，左兄弟有富余。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "兄弟够借：右借与左借的父节点中转"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "借哪边 | 父关键字 | 兄弟关键字 | 操作顺序 | 示例"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：兄弟够借，父先下、兄弟再上；右借取最小，左借取最大。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：不能跳过父节点直接搬兄弟关键字；父节点是“中转站”，少了这一步就会破坏 有序性。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "6. 兄弟不够借时的合并与逐层下溢处理"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 1,
+      "preview": "(约 00:16:14–00:20:07)"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 1,
+      "preview": "兄弟不够借时，当前节点、父分隔关键字、兄弟三者合并；父节点可能连锁下溢，根空则删根。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "6.1 删除 49：当前节点与右兄弟合并"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 3,
+      "preview": "删除 49 后当前节点下溢，右兄弟也不宽裕，借不到。"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b093.json",
+      "annotation_count": 11,
+      "preview": "把当前节点、右兄弟、父节点中夹在二者之间的分隔关键字，三者 合并节点。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:16:33",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "兄弟不够借时节点与父关键字合并"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "兄弟不够借：三节点合并与逐层下溢"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "animation",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "动态演示：兄弟不够借时的合并与逐层上溢"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "6.2 逐层向上合并与删根"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b098.json",
+      "annotation_count": 1,
+      "preview": "合并的连锁反应可能一直传到根。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b099.json",
+      "annotation_count": 16,
+      "preview": "父节点关键字数减一后，若仍不低于下限 2，调整结束。"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"终端节点删除后下溢\"] --> B{\"兄弟够借 ?\"}\n    B -- \"是\" --> C[\"父关键字下拉 + 兄弟关"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b101.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：合并像“两个小抽屉并成一个大抽屉”，但必须把中间隔板（父分隔关键字）一起拿下来，否则关键字会丢。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b102.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：合并后不要忘记父节点少了一个关键字；父节点可能继续下溢，必须逐层向上检查，直到根。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b105.json",
+      "annotation_count": 16,
+      "preview": "操作 | 触发条件 | 核心动作 | 结果"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b106.json",
+      "annotation_count": 9,
+      "preview": "插入口诀：先落终端，超 4 分裂；中间上移，父右有序；连锁到根，树高加一。"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b107.json",
+      "annotation_count": 7,
+      "preview": "🎯 学完自检：能独立画出五阶 B 树插入 80 的分裂过程，能说清删除 38 为什么不能直接拿 70，能模拟删除 49 后的合并与删根。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:37+08:00"
+}

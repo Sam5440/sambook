@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>动态演示：删除指定节点的正常路径与尾节点报错</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--muted:#63736b;--soft:#f5f8f6;--greenBg:#e7f4ed;--blueBg:#eaf2fc;--warnBg:#fff4df;--red:#bf3636;--redBg:#fff0ef;--wire:#84978c;--grid:#e6ede8;--shadow:0 3px 12px #183b2710}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e5eee9;--accent:#73d4a8;--blue:#91bffc;--warn:#f2b95d;--line:#354840;--muted:#a3b8ae;--soft:#1d2c26;--greenBg:#203e32;--blueBg:#21364d;--warnBg:#3c3220;--red:#ff8585;--redBg:#432729;--wire:#8da79a;--grid:#283b33;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:980px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+header,.progress,.scene,.controls,.codebar,.legend{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.6vw,22px);line-height:1.45;letter-spacing:-.3px;margin:0;font-weight:750}
+.badge{white-space:nowrap;background:var(--greenBg);color:var(--accent);padding:4px 12px;border-radius:20px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{gap:5px;margin:10px 0 13px}
+.dot{position:relative;flex:1;border:0;background:transparent;padding:0;height:22px;display:grid;place-items:center}
+.dot:before{content:'';width:100%;height:4px;background:var(--line);border-radius:5px;transition:background .3s}
+.dot:after{content:'';position:absolute;width:9px;height:9px;border-radius:50%;background:var(--line);border:3px solid var(--bg);transition:all .25s}
+.dot.done:before,.dot.done:after,.dot.current:before,.dot.current:after{background:var(--accent)}
+.dot.current:after{width:12px;height:12px;box-shadow:0 0 0 2px var(--accent)}
+.dot:nth-child(5){margin-left:10px}
+.dot:nth-child(n+5).current:before,.dot:nth-child(n+5).current:after,.dot:nth-child(n+5).done:before,.dot:nth-child(n+5).done:after{background:var(--warn)}
+.dot:nth-child(n+5).current:after{box-shadow:0 0 0 2px var(--warn)}
+.dot:last-child.current:after,.dot:last-child.current:before{background:var(--red)}
+.dot:last-child.current:after{box-shadow:0 0 0 2px var(--red)}
+.stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--soft)}
+.scene{justify-content:space-between;padding:12px 16px 0;gap:8px;flex-wrap:wrap}
+.sceneName{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--accent)}
+.sceneName:before{content:'';width:8px;height:8px;background:currentColor;border-radius:50%}
+.tail .sceneName{color:var(--warn)}
+.error .sceneName{color:var(--red)}
+.legend{gap:12px;color:var(--muted);font-size:12px}
+.legend span{display:flex;gap:5px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;background:var(--greenBg);border:1.5px solid var(--accent)}
+.legend span+span i{background:var(--blueBg);border-color:var(--blue)}
+.canvas{background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:16px 16px;margin:6px 0 0}
+svg{display:block;width:100%;height:auto;max-height:245px;overflow:visible}
+svg text{font-family:inherit;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+svg .mono,code,.complexity{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+svg .name{font-size:19px;font-weight:700}
+svg .data{font-size:29px;font-weight:700}
+svg .small{font-size:15px;fill:var(--muted)}
+svg .label{font-size:16px;font-weight:650}
+svg .green{fill:var(--accent)}svg .blue{fill:var(--blue)}svg .red{fill:var(--red)}svg .amber{fill:var(--warn)}
+.nodeBox{fill:var(--bg);stroke:var(--wire);stroke-width:1.8;transition:fill .35s,stroke .35s}
+.pNode .nodeBox{fill:var(--greenBg);stroke:var(--accent);stroke-width:2.5}
+.qNode .nodeBox{fill:var(--blueBg);stroke:var(--blue);stroke-width:2.5}
+.divider{stroke:var(--wire);stroke-width:1.5}
+.link{fill:none;stroke:var(--wire);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+.link.active{stroke:var(--accent);stroke-width:3;marker-end:url(#arrowGreen)}
+.link.copy{stroke:var(--blue);stroke-width:2.5;stroke-dasharray:6 5;marker-end:url(#arrowBlue);animation:dash 1s linear 2}
+.link.danger{stroke:var(--red);marker-end:url(#arrowRed)}
+#qGroup,#qOut,#oldLink,#newLink,#normal,#tailScene,#copyGroup,#freeMark,#freed,#normalNote,#tailNote,#nullGroup,#errorMark,#searchPath{transition:opacity .32s ease,transform .5s cubic-bezier(.22,.8,.3,1)}
+#qGroup.down{transform:translateY(82px)}
+#qGroup.released{opacity:0;transform:translateY(82px) scale(.92);transform-origin:342px 100px}
+.hide{opacity:0;pointer-events:none}
+#newLink.draw{stroke-dasharray:420;animation:draw .65s ease-out both}
+#pValue.pop{animation:pop .65s ease-out;transform-origin:116px 99px}
+#errorMark.flash,#nullGroup.flash{animation:flash .52s ease-in-out 3}
+#searchPath.run{stroke-dasharray:6 6;animation:dash .8s linear 3}
+@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes dash{to{stroke-dashoffset:-44}}
+@keyframes pop{0%{transform:scale(.8);opacity:.3}55%{transform:scale(1.35)}100%{transform:scale(1);opacity:1}}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.32}}
+.codebar{margin:0 12px 12px;background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:51px;padding:10px 13px;gap:12px;box-shadow:var(--shadow);flex-wrap:wrap}
+.codeLabel{font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap}
+code{font-size:clamp(14px,2.5vw,18px);font-weight:650;color:var(--ink);line-height:1.5}
+code mark{border-radius:4px;padding:2px 3px;background:var(--greenBg);color:var(--accent)}
+.error code mark{color:var(--red);background:var(--redBg)}
+.error .codebar{border-color:var(--red)}
+.complexity{margin-left:auto;font-size:14px;font-weight:700;color:var(--accent);background:var(--greenBg);border-radius:6px;padding:3px 9px;white-space:nowrap}
+.error .complexity{background:var(--redBg);color:var(--red)}
+[hidden]{display:none!important}
+.caption{margin:12px 0 16px;padding:12px 15px;border-radius:0 9px 9px 0;border-left:4px solid var(--accent);background:var(--greenBg);display:flex;align-items:flex-start;gap:12px;min-height:76px}
+.caption strong{color:var(--accent)}
+.caption .action{font-size:13px;font-weight:750;color:var(--accent);white-space:nowrap;line-height:25px}
+.caption p{margin:0;line-height:1.7;font-size:15px}
+.tail .caption{border-color:var(--warn);background:var(--warnBg)}
+.tail .caption strong,.tail .caption .action{color:var(--warn)}
+.error .caption{border-color:var(--red);background:var(--redBg)}
+.error .caption strong,.error .caption .action{color:var(--red)}
+.controls{justify-content:center;gap:10px}
+.controls button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;min-width:100px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 18px;font-weight:600;font-size:14px;transition:background .2s,border-color .2s,transform .2s}
+.controls button:hover:not(:disabled){border-color:var(--accent);background:var(--greenBg)}
+.controls button:active:not(:disabled){transform:scale(.97)}
+.controls button:disabled{opacity:.38;cursor:default}
+.controls #play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:118px}
+.dark .controls #play{color:#10251c}
+.controls #play:hover{background:var(--accent);filter:brightness(1.08)}
+.controls #reset{min-width:84px;color:var(--muted)}
+.icon{font-size:16px;line-height:1;font-family:Arial,sans-serif}
+@media(max-width:570px){.card{padding:15px 12px;border-radius:12px}header{align-items:flex-start}.badge{padding:3px 8px;font-size:12px}h1{font-size:17px}.scene{padding:10px 10px 0}.legend{font-size:11px;gap:8px}.sceneName{font-size:13px}.codebar{margin:0 8px 8px;padding:8px;gap:6px}.codeLabel{display:none}.caption{display:block;padding:9px 12px;min-height:100px;margin:10px 0 13px}.caption p{font-size:14px}.controls{display:grid;grid-template-columns:1fr 1.12fr 1fr .84fr;gap:6px}.controls button,.controls #play,.controls #reset{min-width:0;padding:8px 3px;gap:4px;font-size:13px}.controls .icon{font-size:14px}.progress{margin:8px 0}.canvas{padding:10px 0}.complexity{font-size:12px;padding:3px 6px}}
+@media(max-width:355px){.controls .icon{display:none}.legend{display:none}code{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+<header>
+<h1>删除指定节点的正常路径与尾节点报错</h1>
+<span class="badge" id="badge">步骤 1 / 6</span>
+</header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<section class="stage" aria-label="单链表删除演示">
+<div class="scene">
+<div class="sceneName" id="sceneName">正常情况 · p 有后继</div>
+<div class="legend"><span><i></i>指定节点 p</span><span><i></i>后继节点 q</span></div>
+</div>
+<div class="canvas">
+<svg viewBox="0 0 720 250" role="img" aria-labelledby="diagramTitle diagramDesc">
+<title id="diagramTitle">单链表节点与指针变化</title>
+<desc id="diagramDesc">指定节点 p 中的数据是 x，后继 q 中的数据是 y，q 的后继为 r。</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--wire)"/></marker>
+<marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--accent)"/></marker>
+<marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--blue)"/></marker>
+<marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--red)"/></marker>
+</defs>
+<g id="normal">
+<g id="copyGroup" class="hide">
+<path class="link copy" d="M318 65 C318 5 116 5 116 65"/>
+<rect x="176" y="5" width="84" height="28" rx="14" fill="var(--blueBg)"/>
+<text x="218" y="20" class="label blue">复制 y</text>
+</g>
+<g class="pNode">
+<text x="140" y="51" class="name green mono" id="pLabel">p</text>
+<rect class="nodeBox" x="76" y="70" width="128" height="60" rx="10"/>
+<path class="divider" d="M156 70V130"/>
+<text x="116" y="101" class="data mono green" id="pValue">x</text>
+<circle cx="180" cy="100" r="4.5" fill="var(--accent)"/>
+<text x="116" y="151" class="small mono">data</text>
+<text x="180" y="151" class="small mono">next</text>
+</g>
+<path id="oldLink" class="link active" d="M180 100H274"/>
+<path id="newLink" class="link active hide" d="M180 100H482"/>
+<g id="qGroup" class="qNode">
+<text x="342" y="51" class="name blue mono" id="qLabel">q</text>
+<rect class="nodeBox" x="278" y="70" width="128" height="60" rx="10"/>
+<path class="divider" d="M358 70V130"/>
+<text x="318" y="101" class="data mono blue">y</text>
+<circle cx="382" cy="100" r="4.5" fill="var(--blue)"/>
+</g>
+<path id="qOut" class="link" d="M382 100H482"/>
+<path id="qDetachedOut" class="link hide" d="M382 182H440 Q454 182 454 168V143 Q454 117 484 117" stroke-dasharray="5 5"/>
+<g>
+<text x="550" y="51" class="name mono">r</text>
+<rect class="nodeBox" x="486" y="70" width="128" height="60" rx="10"/>
+<path class="divider" d="M566 70V130"/>
+<text x="526" y="101" class="data mono">z</text>
+<circle cx="590" cy="100" r="4.5" fill="var(--wire)"/>
+<path class="link" d="M590 100H644"/>
+<text x="677" y="101" class="label mono" style="fill:var(--muted)">NULL</text>
+</g>
+<g id="freeMark" class="hide">
+<rect x="270" y="144" width="144" height="76" rx="13" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<text x="342" y="237" class="label red">q 已脱链，待释放</text>
+</g>
+<g id="freed" class="hide">
+<rect x="278" y="152" width="128" height="60" rx="10" fill="var(--redBg)" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M290 162L394 202M394 162L290 202" stroke="var(--red)" opacity=".23" stroke-width="3"/>
+<text x="342" y="183" class="label red mono">free(q)</text>
+<text x="342" y="232" class="small">内存已释放</text>
+</g>
+<g id="normalNote">
+<rect x="187" y="184" width="346" height="41" rx="20" fill="var(--bg)" stroke="var(--line)"/>
+<text id="normalNoteText" x="360" y="205" class="label green">待删除的数据是 p 中的 x</text>
+</g>
+<g id="bypassNote" class="hide">
+<rect x="260" y="43" width="164" height="34" rx="17" fill="var(--greenBg)"/>
+<text id="bypassText" x="342" y="61" class="label green">p 直接指向 r</text>
+</g>
+</g>
+<g id="tailScene" class="hide">
+<g>
+<text x="83" y="53" class="name">表头</text>
+<rect x="31" y="74" width="104" height="56" rx="9" class="nodeBox"/>
+<path d="M91 74V130" class="divider"/>
+<text x="61" y="103" class="data mono">a</text>
+<circle cx="113" cy="102" r="4" fill="var(--wire)"/>
+<path class="link" d="M113 102H173"/>
+<text x="197" y="101" class="data">···</text>
+<path class="link" d="M220 102H253"/>
+</g>
+<g>
+<text x="310" y="53" class="name" id="prevLabel">前驱</text>
+<rect x="257" y="74" width="106" height="56" rx="9" class="nodeBox" id="prevBox"/>
+<path d="M319 74V130" class="divider"/>
+<text x="288" y="103" class="data mono">b</text>
+<circle cx="341" cy="102" r="4" fill="var(--wire)"/>
+<path class="link" d="M341 102H425"/>
+</g>
+<g class="pNode">
+<text x="484" y="53" class="name green">p · 尾节点</text>
+<rect x="429" y="74" width="110" height="56" rx="9" class="nodeBox"/>
+<path d="M495 74V130" class="divider"/>
+<text x="462" y="103" class="data mono green">x</text>
+<circle cx="517" cy="102" r="4" fill="var(--accent)"/>
+<path id="nullLink" d="M517 102H595" class="link active"/>
+</g>
+<g id="nullGroup">
+<text x="648" y="53" class="name blue mono" id="nullLabel">q</text>
+<rect id="nullBox" x="599" y="74" width="98" height="56" rx="9" fill="var(--warnBg)" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="648" y="103" id="nullText" class="name mono amber">NULL</text>
+</g>
+<g id="tailNote">
+<rect x="176" y="170" width="368" height="43" rx="21" fill="var(--warnBg)"/>
+<text x="360" y="192" class="label amber mono">q = p-&gt;next = NULL</text>
+</g>
+<g id="errorMark" class="hide">
+<path d="M648 137L655 151L672 146L669 163L684 172L669 180L671 197L655 192L648 207L640 192L624 197L627 180L612 172L627 163L624 146L640 151Z" fill="var(--red)"/>
+<text x="648" y="174" font-size="30" font-weight="800" style="fill:var(--bg)">!</text>
+<text x="648" y="225" class="label red">空指针错误</text>
+</g>
+<g id="remedy" class="hide">
+<path id="searchPath" class="link active" d="M83 143V166Q83 177 95 177H298Q310 177 310 165V141"/>
+<text x="197" y="204" class="label green">从表头遍历，找到 p 的前驱</text>
+<text x="197" y="228" class="small mono">prev-&gt;next = NULL</text>
+</g>
+</g>
+</svg>
+</div>
+<div class="codebar">
+<span class="codeLabel" id="codeLabel">当前语句</span>
+<code id="code">Node *q = p-&gt;next;</code>
+<span class="complexity" id="complexity" hidden></span>
+</div>
+</section>
+<section class="caption" aria-live="polite" aria-atomic="true">
+<span class="action" id="action">找到后继</span>
+<p id="explanation">要删除 p 中的 <strong>x</strong>，先找到它的后继 q，q 中存着 <strong>y</strong>。</p>
+</section>
+<div class="controls" aria-label="动画控制">
+<button type="button" id="prev" disabled><span class="icon" aria-hidden="true">‹</span>上一步</button>
+<button type="button" id="play"><span class="icon" id="playIcon" aria-hidden="true">▶</span><span id="playText">播放</span></button>
+<button type="button" id="next">下一步<span class="icon" aria-hidden="true">›</span></button>
+<button type="button" id="reset"><span class="icon" aria-hidden="true">↻</span>重置</button>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const steps=[
+{action:'找到后继',scene:'正常情况 · p 有后继',code:'Node *q = <mark>p-&gt;next</mark>;',text:'要删除 p 中的 <strong>x</strong>，先找到它的后继 q，q 中存着 <strong>y</strong>。',desc:'p 中是 x，后继 q 中是 y，q 指向存有 z 的 r。'},
+{action:'复制数据',scene:'正常情况 · 复制后继数据',code:'<mark>p-&gt;data</mark> = q-&gt;data;',text:'把 q 的数据 <strong>y 复制到 p</strong>，原来的 x 被覆盖，此时两个节点都存着 y。',desc:'把 q 中的 y 复制到 p，p 和 q 均存有 y，所有指针保持不变。'},
+{action:'修改指针',scene:'正常情况 · 跳过 q',code:'<mark>p-&gt;next</mark> = q-&gt;next;',text:'让 p 直接指向 <strong>q 的后继 r</strong>，q 已经脱离链表，但它的内存还没释放。',desc:'p 的 next 改为指向 r，q 移到链表下方，仍然指向 r，等待释放。'},
+{action:'删除成功',scene:'正常情况 · 删除完成',code:'<mark>free(q)</mark>;',cost:'O(1)',text:'释放 q 后，原来的 x 已删除，<strong>p 保留下来并存着 y</strong>，整个过程只需 O(1)。',desc:'q 的内存已经释放，p 中是 y，直接指向存有 z 的 r，删除耗时为常数级。'},
+{action:'检查边界',scene:'尾节点情况 · p 没有后继',code:'Node *q = <mark>p-&gt;next</mark>;',text:'换成尾节点 p，它的 next 是 <strong>NULL</strong>，所以 q 也为空，没有数据可以复制。',desc:'从表头经过若干节点到达 p 的前驱，p 是最后一个节点，p 的 next 和 q 都是 NULL。'},
+{action:'空指针错误',scene:'尾节点情况 · 访问失败',code:'p-&gt;data = <mark>q-&gt;data</mark>;',cost:'O(n)',text:'q 为空，读取 <strong>q-&gt;data</strong> 会引发未定义行为；应从表头遍历找到 p 的前驱，再断链并释放 p，耗时 <strong>O(n)</strong>。',desc:'访问空指针 q 的 data 字段出错，应在访问前判断 q 是否为空，从表头遍历找到前驱，令其 next 为空，再释放 p。'}
+];
+let index=0,timer=null;
+const dots=steps.map((step,i)=>{
+ const b=document.createElement('button');
+ b.type='button';b.className='dot';b.title='步骤 '+(i+1)+' · '+step.action;
+ b.setAttribute('aria-label',b.title);
+ b.addEventListener('click',()=>{pause();render(i)});
+ $('progress').appendChild(b);return b;
+});
+function show(id,visible){$(id).classList.toggle('hide',!visible)}
+function restart(id,cls,active){const el=$(id);el.classList.remove(cls);if(active){void el.getBoundingClientRect();el.classList.add(cls)}}
+function render(i){
+ index=Math.max(0,Math.min(steps.length-1,i));
+ const s=steps[index],tail=index>=4,error=index===5,detached=index===2||index===3;
+ $('card').classList.toggle('tail',tail);
+ $('card').classList.toggle('error',error);
+ $('badge').textContent='步骤 '+(index+1)+' / '+steps.length;
+ $('sceneName').textContent=s.scene;
+ $('action').textContent=s.action;
+ $('explanation').innerHTML=s.text;
+ $('code').innerHTML=s.code;
+ $('codeLabel').textContent=error?'错误语句':'当前语句';
+ $('complexity').hidden=!s.cost;
+ $('complexity').textContent=s.cost?(error?'补救 '+s.cost:s.cost):'';
+ $('diagramDesc').textContent=s.desc;
+ dots.forEach((dot,k)=>{
+ dot.classList.toggle('current',k===index);
+ dot.classList.toggle('done',k<index);
+ if(k===index)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');
+ });
+ show('normal',!tail);show('tailScene',tail);
+ $('normal').setAttribute('aria-hidden',String(tail));
+ $('tailScene').setAttribute('aria-hidden',String(!tail));
+ $('pValue').textContent=index===0?'x':'y';
+ $('pLabel').textContent=index===1?'':'p';
+ $('qLabel').textContent=index===1?'':index===2?'q':'q';
+ $('pLabel').setAttribute('x','140');
+ $('qLabel').setAttribute('x','342');
+ if(index===1){$('pLabel').textContent='p';$('pLabel').setAttribute('x','173');$('qLabel').textContent='q';$('qLabel').setAttribute('x','375')}
+ show('copyGroup',index===1);
+ restart('pValue','pop',index===1);
+ show('oldLink',!detached);show('qOut',!detached);
+ show('qDetachedOut',index===2);
+ show('newLink',detached);
+ restart('newLink','draw',index===2);
+ $('qGroup').classList.toggle('down',detached);
+ $('qGroup').classList.toggle('released',index===3);
+ show('freeMark',index===2);show('freed',index===3);
+ show('normalNote',index<2);show('bypassNote',detached);
+ $('normalNoteText').textContent=index===0?'待删除的数据是 p 中的 x':'p 和 q 现在都存着 y';
+ $('bypassText').textContent=index===3?'删除完成 · O(1)':'p 直接指向 r';
+ show('tailNote',index===4);show('errorMark',error);show('remedy',error);
+ $('nullBox').setAttribute('fill',error?'var(--redBg)':'var(--warnBg)');
+ $('nullBox').setAttribute('stroke',error?'var(--red)':'var(--warn)');
+ $('nullText').setAttribute('class','name mono '+(error?'red':'amber'));
+ $('nullLabel').setAttribute('class','name mono '+(error?'red':'blue'));
+ $('nullLink').setAttribute('class','link '+(error?'danger':'active'));
+ $('prevBox').style.stroke=error?'var(--accent)':'var(--wire)';
+ $('prevBox').style.fill=error?'var(--greenBg)':'var(--bg)';
+ $('prevLabel').setAttribute('class',error?'name green':'name');
+ restart('errorMark','flash',error);restart('nullGroup','flash',error);restart('searchPath','run',error);
+ $('prev').disabled=index===0;$('next').disabled=index===steps.length-1;
+ if(index===steps.length-1)pause();
+ postHeight();
+}
+function pause(){
+ if(timer!==null){clearInterval(timer);timer=null}
+ $('playText').textContent='播放';$('playIcon').textContent='▶';
+ $('play').setAttribute('aria-label',index===steps.length-1?'从头播放':'播放');
+ $('play').setAttribute('aria-pressed','false');
+}
+function play(){
+ if(timer!==null){pause();return}
+ if(index===steps.length-1)render(0);
+ $('playText').textContent='暂停';$('playIcon').textContent='Ⅱ';
+ $('play').setAttribute('aria-label','暂停');$('play').setAttribute('aria-pressed','true');
+ timer=setInterval(()=>render(index+1),1800);
+}
+$('prev').addEventListener('click',()=>{pause();render(index-1)});
+$('next').addEventListener('click',()=>{pause();render(index+1)});
+$('play').addEventListener('click',play);
+$('reset').addEventListener('click',()=>{pause();render(0)});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+ e.preventDefault();pause();render(index+(e.key==='ArrowLeft'?-1:1));
+ }else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){
+ e.preventDefault();play();
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+if('ResizeObserver' in window){new ResizeObserver(postHeight).observe(document.body)}
+render(0);pause();
+})();
+</script>
+</body>
+</html>

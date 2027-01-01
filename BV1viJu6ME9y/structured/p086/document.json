@@ -1,0 +1,403 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p086",
+  "title": "6-2 路由——Bellman-Ford 算法",
+  "source_sha256": "925c6861e57dbc0f233de981",
+  "block_count": 38,
+  "annotation_count": 15,
+  "level_counts": {
+    "2": 9,
+    "3": 2,
+    "4": 2,
+    "5": 2
+  },
+  "style_counts": {
+    "bold": 9,
+    "blue_bold": 2,
+    "wavy": 4
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6-2 路由——Bellman-Ford 算法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 11 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=86)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "距离矢量与分布式路由"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "在距离矢量协议中，每台路由器维护自己到其他目的路由器的距离估计，并与相邻路由器交换这些估计。路由器根据邻居提供的信息反复更新距离，逐渐找到到各目的地的最小代价路"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "讲师以通往路由器 R8 的路径为例。每台路由器选择一条到 R8 的最小代价路径，这些路径可以组成一棵以 R8 为目的地的最短路径树。这里讨论的是路由器之间的路径"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "编者说明：字幕中的「最小代价生成树」在本例中指以 R8 为目的地的最短路径树。它与使整棵树的边权总和最小的最小生成树是不同的概念。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "假设每台路由器都知道自己与各个邻居之间的链路代价。链路代价可以由延迟、价格或其他度量确定，算法使用的是这些度量对应的数值。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "对于目的地 R8，令路由器 Rᵢ 当前估计的最小代价为 Cᵢ。R1 到 R7 的估计值共同构成一个距离向量。初始时，R8 到自身的代价为 0，其他路由器到 R8"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "当 Rᵢ 收到邻居 Rⱼ 的通告时，它将到 Rⱼ 的链路代价与 Rⱼ 通告的到 R8 的代价相加，并与其他邻居提供的候选值比较。基本更新关系为"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "\\[ C_i=\\min_{j\\in\\text{邻居}(i)}\\bigl(c_{ij}+C_j\\bigr) \\]"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "其中，cᵢⱼ 是 Rᵢ 到相邻路由器 Rⱼ 的链路代价。路由器同时记住提供最小代价的邻居，作为通往 R8 的下一跳。对于其他目的路由器，也可以用同样的方法分别计"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[初始化目的地代价] --> B[向邻居通告当前代价]\n    B --> C[接收邻居通告]\n    C --> D[计算链路代价"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "最短路径信息如何逐轮传播"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:14",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "讲师使用一张带有链路代价的网络图，演示各路由器如何逐步学到通往 R8 的路径。初始时，除 R8 外，所有路由器都认为到 R8 的代价为无穷大。第一轮中，与 R8"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "02:14",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "路由器 | 到 R8 的直连代价"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:14",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "这些路由器将新代价通告给邻居，信息随后的传播使其他路由器发现两跳路径。例如，R4 比较经由 R7 和 R6 的候选路径，经 R7 的代价为 2，经 R6 的代价"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "此时，每台路由器虽然已有到 R8 的路径估计，传播仍会继续。下一轮通告带来三跳路径，R2 从 R4 处获知一条代价为 6 的路径，优于此前经 R5 的代价 7。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "再经过一轮，R1 根据 R2 此前通告的代价 6，得到经 R2 到 R8 的路径，总代价为 1 + 6 = 7。与此同时，R2 又发现一条经 R5 的更优路径，"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "这个过程体现了分布式计算的时间差。某台路由器已经发现更优路径，并不意味着网络中的其他路由器立即知道这一结果。只有在更新经过邻居逐步传播后，各处的估计才会一致。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "收敛与链路变化"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "在讲师的静态网络示例中，路由器从无穷大的初始值出发，只用更小的候选代价更新当前估计。随着信息传播，算法逐步考虑更长的路径。当相关的无环路径都已得到考虑，且没有路"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "在同步轮次的理想模型中，如果网络有 N 个路由器，简单路径最多包含 N − 1 条链路，因此最多需要考虑 N − 1 跳的路径。讲师强调，无环路径的长度是理解这"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "07:06",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "链路代价发生变化或路由器出现故障时，路由器必须重新调整估计。如果出现更低代价的路径，较小的值可以通过通告逐步传播。如果故障使一条路径消失，情况则更复杂，邻居可能"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "07:06",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "坏消息与计数到无穷"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:18",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "考虑四台排成一条线的路由器，相邻链路的代价均为 1。网络正常时，R3 到 R4 的代价为 1，R2 的代价为 2，R1 的代价为 3。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:18",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "graph LR\n    R1 ---|1| R2\n    R2 ---|1| R3\n    R3 ---|1| R4"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:18",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "当 R3 与 R4 之间的链路中断，R3 知道自己的直连路径已经失效。但 R2 仍通告旧代价 2。R3 只知道 R2 声称自己能以代价 2 到达 R4，于是错误"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:18",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "问题在于，R2 原先的路径恰好经过 R3。R3 所认为的新路径实际上把流量送回 R2，形成路由环路。与此同时，R1 仍可能从 R2 听到旧通告，认为经 R2 到"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:18",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "接下来，R3 向 R2 通告代价 3，R2 据此将经 R3 的代价改为 1 + 3 = 4。随后，R3 又可能根据 R2 的通告算出代价 5。错误的估计在邻居之"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:18",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant R2\n    participant R3\n    Note over R3: 到 R4 的直连"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:35",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "一种限制计数时间的方法是把无穷大设为一个较小的数。例如，当代价达到 16，就将目的地视为不可达。这样计数不会无限增长，但也限制了协议能够表示的路径代价范围。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:35",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "另一种方法是水平分割。如果 R2 的最低代价路径是从 R3 学到的，R2 就不向 R3 通告这条路径。这样，R3 不会因为 R2 回传了自己的旧信息，而误以为能"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:35",
+      "file": "blocks/b033.json",
+      "annotation_count": 2,
+      "preview": "带毒性反转的水平分割进一步规定，R2 对 R3 主动通告该目的地的代价为无穷大。这个通告明确表示，R3 不能把 R2 当作到达该目的地的下一跳。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "09:35",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "编者说明：水平分割及毒性反转能够处理示例中的两路由器相互误导，但较复杂的路由环路仍可能导致计数到无穷。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "09:35",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "RIP 与链路状态路由"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "Bellman-Ford 是距离矢量算法的一个例子。每台路由器维护到各目的地的距离估计，通过与邻居反复交换信息，逐步逼近最小代价。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b037.json",
+      "annotation_count": 2,
+      "preview": "早期 Internet 使用的路由信息协议（RIP）采用距离矢量方法。它曾得到广泛应用，原因之一是每台路由器只需处理邻居通告并进行相对简单的计算。实际协议还需要"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "另一类路由方法让路由器收集网络的链路状态，再由每台路由器根据获得的拓扑信息自行计算最短路径树。Dijkstra 最短路径优先算法就是这种计算中使用的算法。两类方"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:58+08:00"
+}

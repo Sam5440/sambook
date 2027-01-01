@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：单链表定位第 i 个节点必须从头遍历</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#66756e;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--stage:#f7f9f7;--green-soft:#e7f4ed;--blue-soft:#eaf2fc;--warn-soft:#fff3dc;--wire:#9baaa2;--button-ink:#fff}
+:root.dark{color-scheme:dark;--bg:#17211d;--ink:#e6eee9;--muted:#a5b7ae;--accent:#70d5aa;--blue:#8bbcff;--warn:#ffc46b;--line:#35483e;--stage:#111a16;--green-soft:#203e31;--blue-soft:#20354d;--warn-soft:#3f311e;--wire:#6c8276;--button-ink:#10231b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.card{max-width:900px;margin:0 auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+header,.progress,.status,.controls,.legend,.operation,.metric{display:flex;align-items:center}
+header{justify-content:space-between;gap:16px}
+h1{font-size:clamp(17px,2.7vw,21px);line-height:1.5;letter-spacing:.01em;margin:0;font-weight:750}
+.eyebrow{font-size:12px;color:var(--accent);font-weight:650;letter-spacing:.07em;margin-bottom:4px}
+.progress{flex-direction:column;flex-shrink:0;gap:8px}
+#badge{font-size:13px;font-weight:700;color:var(--accent);background:var(--green-soft);border-radius:20px;padding:5px 12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:7px;height:7px;background:var(--line);border-radius:5px;transition:width .3s,background .3s}
+.dot.done{background:var(--accent);opacity:.45}.dot.active{width:22px;background:var(--accent)}
+.stage{margin-top:16px;border:1px solid var(--line);border-radius:13px;background:var(--stage);overflow:hidden}
+.status{justify-content:space-between;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.metric{gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.metric b{font:700 16px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric:first-child b{color:var(--blue)}.metric:nth-child(2) b{color:var(--accent)}
+.diagram{padding:0 10px;position:relative}
+svg{display:block;width:100%;max-width:800px;margin:auto;overflow:visible}
+svg text{font-family:inherit;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+svg .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.node .box{fill:var(--bg);stroke:var(--wire);stroke-width:1.6;transition:fill .35s,stroke .35s}
+.node .split{stroke:var(--line);stroke-width:1.5}
+.node .field{fill:var(--muted);font-size:14px}
+.node .value{font-family:Georgia,'Times New Roman',serif;font-size:32px;font-style:italic;font-weight:bold}
+.node .index{font-size:15px;fill:var(--muted)}
+.node .halo{fill:none;stroke:var(--accent);stroke-width:6;opacity:0;transition:opacity .35s}
+.node.current .halo{opacity:.13}
+.node.current .box{fill:var(--green-soft);stroke:var(--accent);stroke-width:2.8}
+.node.current .value,.node.current .index,.node.passed .value{fill:var(--accent)}
+.node.current .index{font-weight:700}
+.node.passed .box{stroke:var(--accent);stroke-width:1.8}
+.node.hit .box{fill:var(--accent)}
+.node.hit .value,.node.hit .field{fill:var(--button-ink)}
+.node.hit .split{stroke:var(--button-ink);opacity:.5}
+.link{color:var(--wire);transition:color .35s}
+.link line,.link path{stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.link circle{fill:currentColor}
+.link.walked{color:var(--accent)}
+.link.walked line{stroke-width:3.6}
+.link .trace{stroke:var(--accent);stroke-width:4;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .45s ease}
+.link.walked .trace{stroke-dashoffset:0}
+#pointer{transition:transform .48s cubic-bezier(.22,.8,.25,1)}
+#pointer rect{fill:var(--accent)}
+#pointer text{fill:var(--button-ink);font-size:18px;font-weight:700}
+#pointer path{fill:var(--accent)}
+.head-label{fill:var(--blue);font-weight:700;font-size:17px}
+.head-arrow{stroke:var(--blue);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.target-label{fill:var(--blue);font-size:15px;font-weight:700}
+#null{fill:var(--muted);font-size:17px;font-weight:650}
+#arrival{opacity:0;transition:opacity .3s}
+#arrival.show{opacity:1}
+.operation{justify-content:space-between;gap:10px;padding:11px 16px;background:var(--bg);border-top:1px solid var(--line);min-height:57px}
+.code{display:flex;align-items:center;gap:9px;min-width:0}
+.code-label{font-size:12px;color:var(--muted);white-space:nowrap}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px;font-weight:600;color:var(--ink);line-height:1.6}
+#comparison{font-size:15px;font-weight:750;white-space:nowrap;background:var(--warn-soft);color:var(--warn);padding:6px 11px;border-radius:7px;font-variant-numeric:tabular-nums}
+#comparison.success{color:var(--accent);background:var(--green-soft)}
+.explanation{display:flex;align-items:flex-start;gap:12px;margin:14px 0 16px;min-height:72px;padding:13px 15px;border-left:4px solid var(--accent);border-radius:4px 10px 10px 4px;background:var(--green-soft)}
+.step-number{background:var(--accent);color:var(--button-ink);width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:700;margin-top:1px}
+#explain{font-size:15px;line-height:1.8;margin:0}
+#explain strong{color:var(--accent);font-weight:750}
+.controls{gap:10px;justify-content:center}
+button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:9px;height:43px;padding:0 20px;color:var(--ink);font:600 14px inherit;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s,border-color .2s,opacity .2s;touch-action:manipulation}
+button svg{width:17px;height:17px;margin:0;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button:hover:not(:disabled){background:var(--stage);border-color:var(--accent)}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+#play{min-width:116px;background:var(--accent);border-color:var(--accent);color:var(--button-ink)}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{color:var(--muted)}
+@media(max-width:600px){.card{padding:15px 13px;border-radius:12px}header{gap:9px}.eyebrow{font-size:11px}.stage{margin-top:13px}.status{padding:12px 10px;gap:5px}.metric{gap:4px;font-size:12px}.metric b{font-size:14px}.diagram{padding:0 2px}.operation{padding:10px;gap:6px}.code-label{display:none}code{font-size:12px}#comparison{font-size:13px;padding:5px 8px}.explanation{padding:11px 12px;gap:9px;margin:12px 0}#explain{font-size:14px}.controls{gap:7px}button{flex:1;padding:0 8px;gap:4px;font-size:13px}#play{min-width:0;flex:1.1}button svg{width:15px;height:15px}}
+@media(max-width:440px){.diagram{padding:8px 2px}.metric{flex-direction:column;gap:3px;flex:1}.metric+.metric{border-left:1px solid var(--line)}.operation{flex-wrap:wrap}.code{flex:1}code{font-size:11.5px}.controls{gap:5px}button{padding:0 4px}button svg{width:13px;height:13px}#reset svg{display:none}.node .field{font-size:17px}.node .index,.target-label{font-size:18px}.node .value{font-size:36px}.head-label,#pointer text{font-size:20px}#null{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+<header>
+  <div><div class="eyebrow">2.3.1　单链表的定义 · 动态演示</div><h1 id="title">单链表定位第 i 个节点必须从头遍历</h1></div>
+  <div class="progress"><span id="badge">步骤 1 / 4</span><div class="dots" aria-hidden="true"><i class="dot active"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+</header>
+<section class="stage" aria-label="单链表定位过程">
+  <div class="status">
+    <div class="metric">目标位序 <b>i = 3</b></div>
+    <div class="metric">当前位序 <b id="counter">j = 1</b></div>
+    <div class="metric">已走步数 <b id="moves">0 步</b></div>
+  </div>
+  <div class="diagram">
+    <svg viewBox="0 0 760 242" role="img" aria-labelledby="svgTitle svgDesc">
+      <title id="svgTitle">从头指针 L 出发，沿 next 查找第三个节点</title>
+      <desc id="svgDesc">头指针 L 和工作指针 p 都指向第一个节点 a1，当前位序为 1。</desc>
+      <defs>
+        <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="var(--wire)" opacity=".22"/></pattern>
+      </defs>
+      <rect width="760" height="242" fill="url(#grid)"/>
+      <g aria-hidden="true">
+        <text x="130" y="24" class="head-label">头指针 L</text>
+        <path class="head-arrow" d="M130 40V72 M124 65L130 72L136 65"/>
+        <rect x="505" y="10" width="114" height="29" rx="14.5" fill="var(--blue-soft)"/>
+        <text x="562" y="25" class="target-label">目标 i = 3</text>
+        <path d="M562 43V72" stroke="var(--blue)" stroke-width="1.8" stroke-dasharray="4 4"/>
+        <g id="node0" class="node current" transform="translate(58 80)">
+          <rect class="halo" x="-4" y="-4" width="152" height="84" rx="13"/>
+          <rect class="box" width="144" height="76" rx="10"/>
+          <path class="split" d="M82 0V76 M0 26H144"/>
+          <text class="field mono" x="41" y="14">data</text><text class="field mono" x="113" y="14">next</text>
+          <text class="value" x="41" y="52">a₁</text>
+          <text class="index" x="72" y="95">第 1 个节点</text>
+        </g>
+        <g id="node1" class="node" transform="translate(274 80)">
+          <rect class="halo" x="-4" y="-4" width="152" height="84" rx="13"/>
+          <rect class="box" width="144" height="76" rx="10"/>
+          <path class="split" d="M82 0V76 M0 26H144"/>
+          <text class="field mono" x="41" y="14">data</text><text class="field mono" x="113" y="14">next</text>
+          <text class="value" x="41" y="52">a₂</text>
+          <text class="index" x="72" y="95">第 2 个节点</text>
+        </g>
+        <g id="node2" class="node" transform="translate(490 80)">
+          <rect class="halo" x="-4" y="-4" width="152" height="84" rx="13"/>
+          <rect class="box" width="144" height="76" rx="10"/>
+          <path class="split" d="M82 0V76 M0 26H144"/>
+          <text class="field mono" x="41" y="14">data</text><text class="field mono" x="113" y="14">next</text>
+          <text class="value" x="41" y="52">a₃</text>
+          <text class="index" x="72" y="95">第 3 个节点</text>
+        </g>
+        <g id="link0" class="link">
+          <circle cx="171" cy="132" r="4.6"/><line x1="171" y1="132" x2="266" y2="132"/>
+          <path class="trace" d="M171 132H266"/><path d="M256 125L266 132L256 139"/>
+        </g>
+        <g id="link1" class="link">
+          <circle cx="387" cy="132" r="4.6"/><line x1="387" y1="132" x2="482" y2="132"/>
+          <path class="trace" d="M387 132H482"/><path d="M472 125L482 132L472 139"/>
+        </g>
+        <g class="link">
+          <circle cx="603" cy="132" r="4.6"/><line x1="603" y1="132" x2="681" y2="132"/><path d="M671 125L681 132L671 139"/>
+        </g>
+        <text id="null" class="mono" x="718" y="133">NULL</text>
+        <g id="arrival"><circle cx="628" cy="77" r="14" fill="var(--accent)" stroke="var(--stage)" stroke-width="3"/><path d="M622 77L626 81L634 72" fill="none" stroke="var(--button-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="pointer">
+          <path d="M130 185L123 195H128V201H132V195H137Z"/>
+          <rect x="80" y="200" width="100" height="32" rx="8"/>
+          <text id="pointerText" x="130" y="217" class="mono">p · j=1</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="operation">
+    <div class="code"><span class="code-label" id="action">初始化</span><code id="code">p = L; j = 1;</code></div>
+    <span id="comparison">j=1 ≠ 3</span>
+  </div>
+</section>
+<div class="explanation" role="status" aria-live="polite" aria-atomic="true">
+  <span class="step-number" id="stepNumber" aria-hidden="true">1</span>
+  <p id="explain">从头指针 L 出发，p 指向第一个节点 a₁，<strong>j=1 ≠ 3</strong>，还要继续往后找。</p>
+</div>
+<nav class="controls" aria-label="动画控制">
+  <button id="prev" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg>上一步</button>
+  <button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 4L20 12L6 20Z" fill="currentColor" stroke="none"/></svg><span id="playLabel">播放</span></button>
+  <button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+  <button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11A9 9 0 1 1 5 18M3 4V11H10"/></svg>重置</button>
+</nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const steps = [
+    {
+      pos:0,action:'初始化',code:'p = L; j = 1;',comparison:'j=1 ≠ 3',
+      text:'从头指针 L 出发，p 指向第一个节点 a₁，<strong>j=1 ≠ 3</strong>，还要继续往后找。',
+      desc:'头指针 L 和工作指针 p 都指向第一个节点 a1，当前位序为 1，尚未移动。'
+    },
+    {
+      pos:1,action:'沿指针前进',code:'p = p->next; j++;',comparison:'j=2 ≠ 3',
+      text:'沿 a₁ 的 next 走一步，p 到达 a₂，<strong>j 变为 2</strong>，还差一步。',
+      desc:'头指针 L 保持不动，工作指针 p 沿第一条链接到达 a2，当前位序为 2，已走 1 步。'
+    },
+    {
+      pos:2,action:'前进并返回',code:'p = p->next; j++; return p;',comparison:'j=3 命中',
+      text:'再沿 next 走一步，<strong>j=3，命中 a₃</strong>，返回指向这个节点的指针 p。',
+      desc:'两条走过的链接已高亮，工作指针 p 指向第三个节点 a3，目标命中，返回 p。'
+    },
+    {
+      pos:2,action:'遍历总结',code:'i − 1 = 3 − 1 = 2 步',comparison:'最坏 O(n)',
+      text:'定位第 i 个节点必须从头逐个走，共走 <strong>i−1 步</strong>，最坏时间开销为 <strong>O(n)</strong>，不支持随机存取。',
+      desc:'查找第三个节点共沿 next 移动两次。定位第 i 个节点需要移动 i 减 1 次，最坏时间复杂度为 O(n)。'
+    }
+  ];
+  let index = 0;
+  let timer = null;
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const nodes = [0,1,2].map(n => $('node'+n));
+  const links = [0,1].map(n => $('link'+n));
+
+  function updatePlay(){
+    const playing = timer !== null;
+    $('playLabel').textContent = playing ? '暂停' : index === steps.length-1 ? '重播' : '播放';
+    $('playIcon').setAttribute('d',playing ? 'M5 4H10V20H5ZM14 4H19V20H14Z' : 'M6 4L20 12L6 20Z');
+    $('play').setAttribute('aria-label',playing ? '暂停动画' : index === steps.length-1 ? '从头重播动画' : '播放动画');
+  }
+  function pause(){
+    if(timer !== null) window.clearInterval(timer);
+    timer = null;
+    updatePlay();
+  }
+  function render(){
+    const s = steps[index];
+    const j = s.pos+1;
+    $('badge').textContent = '步骤 '+(index+1)+' / '+steps.length;
+    $('stepNumber').textContent = index+1;
+    dots.forEach((dot,n) => {
+      dot.classList.toggle('active',n===index);
+      dot.classList.toggle('done',n<index);
+    });
+    $('counter').textContent = 'j = '+j;
+    $('moves').textContent = s.pos+' 步';
+    $('pointer').style.transform = 'translateX('+(s.pos*216)+'px)';
+    $('pointerText').textContent = 'p · j='+j;
+    nodes.forEach((node,n) => {
+      node.classList.toggle('current',n===s.pos);
+      node.classList.toggle('passed',n<s.pos);
+      node.classList.toggle('hit',n===2 && s.pos===2);
+    });
+    links.forEach((link,n) => link.classList.toggle('walked',n<s.pos));
+    $('arrival').classList.toggle('show',s.pos===2);
+    $('action').textContent = s.action;
+    $('code').textContent = s.code;
+    $('comparison').textContent = s.comparison;
+    $('comparison').classList.toggle('success',index>=2);
+    $('explain').innerHTML = s.text;
+    $('svgDesc').textContent = s.desc;
+    $('prev').disabled = index===0;
+    $('next').disabled = index===steps.length-1;
+    if(index===steps.length-1) pause();
+    updatePlay();
+    postHeight();
+  }
+  function goTo(n){
+    pause();
+    index = Math.max(0,Math.min(steps.length-1,n));
+    render();
+  }
+  function togglePlay(){
+    if(timer!==null){pause();return;}
+    if(index===steps.length-1){index=0;render();}
+    timer = window.setInterval(function(){
+      if(index<steps.length-1){index++;render();}
+      else pause();
+    },1800);
+    updatePlay();
+  }
+  $('prev').addEventListener('click',() => goTo(index-1));
+  $('next').addEventListener('click',() => goTo(index+1));
+  $('reset').addEventListener('click',() => goTo(0));
+  $('play').addEventListener('click',togglePlay);
+  document.addEventListener('visibilitychange',() => {if(document.hidden) pause();});
+  document.addEventListener('keydown',e => {
+    if(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if(e.key==='ArrowLeft'){e.preventDefault();goTo(index-1);}
+    else if(e.key==='ArrowRight'){e.preventDefault();goTo(index+1);}
+    else if(e.key===' ' && e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay();}
+  });
+  render();
+})();
+</script>
+</body>
+</html>

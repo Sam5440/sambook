@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：删除20后的逻辑删除与79查找</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #617068;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --panel: #f5f8f5;
+    --green-soft: #eaf5ee;
+    --blue-soft: #edf4fc;
+    --warning-soft: #fff4df;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #edf3ee;
+    --muted: #afbeb4;
+    --accent: #7bc8a4;
+    --blue: #8fbcf0;
+    --warning: #f2be67;
+    --border: #39483e;
+    --panel: #202c25;
+    --green-soft: #243e30;
+    --blue-soft: #253849;
+    --warning-soft: #413621;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+
+  button { font: inherit; }
+
+  .card {
+    max-width: 920px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  header { padding: 21px 24px 16px; }
+
+  .heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.8vw, 23px);
+    line-height: 1.45;
+  }
+
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--green-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .progress { display: flex; gap: 7px; margin-top: 14px; }
+
+  .dot {
+    height: 5px;
+    flex: 1;
+    background: var(--border);
+    border-radius: 5px;
+    transition: background .25s ease;
+  }
+
+  .dot.done { background: var(--accent); }
+
+  .stage {
+    margin: 0 24px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+
+  .stage-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 30px;
+    margin-bottom: 20px;
+  }
+
+  #operation { font-weight: 750; color: var(--blue); }
+
+  .counter { font-size: 13px; color: var(--muted); }
+
+  #count {
+    margin: 0 5px;
+    color: var(--text);
+    font-size: 25px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table {
+    display: grid;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .cell { min-width: 0; text-align: center; }
+
+  .address {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slot {
+    display: flex;
+    height: 55px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 13px;
+    transition: background .3s ease, border-color .3s ease, color .3s ease, transform .3s ease;
+  }
+
+  .cell.special .slot { color: var(--text); font-size: 20px; font-weight: 750; }
+  .cell.deleted .slot {
+    background: var(--warning-soft);
+    border: 2px dashed var(--warning);
+    color: var(--warning);
+    font-size: 12px;
+    font-weight: 750;
+  }
+  .cell.visited .slot {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .cell.focus .slot {
+    border: 3px solid var(--blue);
+    transform: translateY(-4px);
+  }
+  .cell.deleted.focus .slot { border: 3px dashed var(--warning); }
+  .cell.found .slot {
+    border: 3px solid var(--accent);
+    background: var(--green-soft);
+    color: var(--accent);
+    transform: translateY(-4px);
+  }
+  .cell.empty .slot { border-style: dashed; }
+  .cell.stop .slot {
+    border: 3px solid var(--accent);
+    background: var(--green-soft);
+    color: var(--accent);
+    font-weight: 750;
+    transform: translateY(-4px);
+  }
+
+  .path {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-height: 46px;
+    margin-top: 15px;
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .path .node {
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: var(--blue-soft);
+  }
+
+  .path .tombstone { color: var(--warning); background: var(--warning-soft); }
+  .path .finish { color: var(--accent); background: var(--green-soft); }
+  .arrow { color: var(--muted); font-weight: 400; }
+
+  .legend {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .explanation {
+    min-height: 74px;
+    margin: 16px 24px;
+    padding: 13px 15px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--green-soft);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .explanation strong { color: var(--accent); }
+  .explanation .warning { color: var(--warning); }
+
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0 24px 17px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .summary b { color: var(--text); font-weight: 650; }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  button {
+    min-height: 42px;
+    padding: 9px 17px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .2s ease, opacity .2s ease;
+  }
+
+  button:hover:not(:disabled) { background: var(--panel); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button:disabled { opacity: .38; cursor: default; }
+  #play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 104px; }
+  #play:hover { filter: brightness(.94); background: var(--accent); }
+  #reset { margin-left: auto; }
+
+  @media (max-width: 620px) {
+    body { padding: 8px; }
+    header { padding: 16px; }
+    .heading { flex-wrap: wrap; gap: 9px; }
+    .stage { margin: 0 16px; padding: 12px; }
+    .table { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px 5px; }
+    .slot { height: 44px; }
+    .stage-heading { margin-bottom: 12px; }
+    .explanation { margin: 12px 16px; font-size: 15px; }
+    .summary { margin: 0 16px 12px; }
+    .controls { padding: 12px 16px; gap: 6px; }
+    button { padding: 9px 10px; flex: 1; font-size: 13px; }
+    #play { min-width: 84px; }
+    #reset { margin-left: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div class="heading">
+      <h1 id="title">删除20后的逻辑删除与79查找</h1>
+      <span id="badge" class="badge">初始状态 · 0 / 7</span>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="散列表与线性探测路径">
+    <div class="stage-heading">
+      <span id="operation">最终散列表 · 尚未删除20</span>
+      <span class="counter">本次比较 <span id="count">0</span> 次</span>
+    </div>
+    <div id="table" class="table" role="list" aria-label="散列表地址1至13"></div>
+    <div id="path" class="path" aria-label="探测路径"></div>
+    <p class="legend">展示地址1—13；其余关键字未给出，以“占用”表示。比较次数按访问的单元数累计。</p>
+  </section>
+
+  <div id="explanation" class="explanation" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="summary">
+    <span>删除后元素数 <b id="elements">12</b></span>
+    <span>成功 ASL <b id="asl">30 / 12</b></span>
+    <span>失败分析仍按 <b>13 种初始地址</b></span>
+  </div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="previous" type="button" disabled>上一步</button>
+    <button id="play" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+</main>
+
+<script>
+  const states = [
+    {
+      operation: '最终散列表 · 尚未删除20',
+      count: 0,
+      path: [],
+      visited: [],
+      focus: 7,
+      explanation: '7号单元存放<strong>20</strong>；点击“下一步”，观察删除后查找路径的变化。'
+    },
+    {
+      operation: '删除20 · 保留探测链',
+      count: 0,
+      path: [],
+      visited: [],
+      focus: 7,
+      explanation: '删除20，把7号单元标记为<strong class="warning">逻辑删除</strong>，保留后续探测的通路。'
+    },
+    {
+      operation: '查找79 · 初始地址为1',
+      count: 0,
+      path: [],
+      visited: [],
+      focus: 1,
+      explanation: '计算79的散列地址，得到<strong>初始地址1</strong>，准备从1号单元开始查找。'
+    },
+    {
+      operation: '查找79 · 探测1—6号单元',
+      count: 6,
+      path: [1, 2, 3, 4, 5, 6],
+      visited: [1, 2, 3, 4, 5, 6],
+      focus: 6,
+      explanation: '依次检查1—6号单元，均与79不匹配，累计比较<strong>6次</strong>。'
+    },
+    {
+      operation: '查找79 · 遇到逻辑删除',
+      count: 7,
+      path: [1, 2, 3, 4, 5, 6, 7],
+      visited: [1, 2, 3, 4, 5, 6, 7],
+      focus: 7,
+      explanation: '第7次访问遇到<strong class="warning">逻辑删除</strong>，<strong class="warning">不能停，继续探测</strong>。'
+    },
+    {
+      operation: '查找79 · 探测8号单元',
+      count: 8,
+      path: [1, 2, 3, 4, 5, 6, 7, 8],
+      visited: [1, 2, 3, 4, 5, 6, 7, 8],
+      focus: 8,
+      explanation: '继续检查8号单元，仍与79不匹配，累计比较<strong>8次</strong>。'
+    },
+    {
+      operation: '查找79 · 在9号单元匹配',
+      count: 9,
+      path: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      visited: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      found: 9,
+      explanation: '9号单元匹配79，查找成功，累计比较<strong>9次</strong>，与删除20前相同。'
+    },
+    {
+      operation: '查找失败 · 另一关键字的初始地址为7',
+      count: 7,
+      path: [7, 8, 9, 10, 11, 12, 13],
+      visited: [7, 8, 9, 10, 11, 12, 13],
+      stop: 13,
+      explanation: '从7号出发，越过逻辑删除及后续不匹配单元，直到<strong>13号空单元</strong>才确认失败，共比较<strong>7次</strong>。'
+    }
+  ];
+
+  const table = document.getElementById('table');
+  const path = document.getElementById('path');
+  const previousButton = document.getElementById('previous');
+  const nextButton = document.getElementById('next');
+  const playButton = document.getElementById('play');
+  const cells = [];
+  let current = 0;
+  let timer = null;
+
+  for (let address = 1; address <= 13; address += 1) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.setAttribute('role', 'listitem');
+
+    const label = document.createElement('span');
+    label.className = 'address';
+    label.textContent = address;
+
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+
+    cell.append(label, slot);
+    table.appendChild(cell);
+    cells.push({ cell, slot, address });
+  }
+
+  function render() {
+    const state = states[current];
+    const deleted = current > 0;
+
+    document.getElementById('badge').textContent =
+      current === 0 ? '初始状态 · 0 / 7' : '步骤 ' + current + ' / 7';
+    document.getElementById('operation').textContent = state.operation;
+    document.getElementById('count').textContent = state.count;
+    document.getElementById('explanation').innerHTML = state.explanation;
+    document.getElementById('elements').textContent = deleted ? '11' : '12';
+    document.getElementById('asl').textContent = deleted ? '29 / 11' : '30 / 12';
+
+    document.querySelectorAll('.dot').forEach((dot, index) => {
+      dot.classList.toggle('done', index < current);
+    });
+
+    cells.forEach(({ cell, slot, address }) => {
+      let value = '占用';
+      if (address === 7) value = deleted ? '逻辑删除' : '20';
+      if (address === 9) value = '79';
+      if (address === 13) value = '空';
+
+      slot.textContent = value;
+      cell.className = 'cell';
+      cell.classList.toggle('special', address === 7 || address === 9);
+      cell.classList.toggle('visited', state.visited.includes(address));
+      cell.classList.toggle('deleted', address === 7 && deleted);
+      cell.classList.toggle('empty', address === 13);
+      cell.classList.toggle('focus', address === state.focus);
+      cell.classList.toggle('found', address === state.found);
+      cell.classList.toggle('stop', address === state.stop);
+      cell.setAttribute('aria-label', address + '号单元，' + value);
+    });
+
+    path.replaceChildren();
+    if (state.path.length === 0) {
+      const hint = document.createElement('span');
+      hint.textContent = current === 2 ? '起点 1 · 尚未比较' : '尚未开始查找';
+      hint.style.color = 'var(--muted)';
+      path.appendChild(hint);
+    }
+
+    state.path.forEach((address, index) => {
+      if (index > 0) {
+        const arrow = document.createElement('span');
+        arrow.className = 'arrow';
+        arrow.textContent = '→';
+        path.appendChild(arrow);
+      }
+
+      const node = document.createElement('span');
+      node.className = 'node';
+      node.textContent = address;
+      if (address === 7 && deleted) {
+        node.classList.add('tombstone');
+        node.textContent = '7（逻辑删除）';
+      }
+      if (address === state.found || address === state.stop) {
+        node.classList.add('finish');
+        node.textContent = address === state.stop ? '13（空）' : '9（79）';
+      }
+      path.appendChild(node);
+    });
+
+    previousButton.disabled = current === 0;
+    nextButton.disabled = current === states.length - 1;
+    requestAnimationFrame(postHeight);
+  }
+
+  function pause() {
+    window.clearInterval(timer);
+    timer = null;
+    playButton.textContent = '播放';
+    playButton.setAttribute('aria-pressed', 'false');
+  }
+
+  function moveTo(index) {
+    pause();
+    current = Math.max(0, Math.min(states.length - 1, index));
+    render();
+  }
+
+  previousButton.addEventListener('click', () => moveTo(current - 1));
+  nextButton.addEventListener('click', () => moveTo(current + 1));
+  document.getElementById('reset').addEventListener('click', () => moveTo(0));
+
+  playButton.addEventListener('click', () => {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+
+    if (current === states.length - 1) {
+      current = 0;
+      render();
+    }
+
+    playButton.textContent = '暂停';
+    playButton.setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(() => {
+      current += 1;
+      render();
+      if (current === states.length - 1) pause();
+    }, 1800);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+</script>
+</body>
+</html>

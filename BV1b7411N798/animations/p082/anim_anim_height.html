@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>动态演示：最小高度层节点数求和</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1c2622;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --muted: #64726a;
+      --surface: #f6f8f6;
+      --green-soft: #edf6f0;
+      --amber-soft: #fff5e5;
+      --node: #ffffff;
+    }
+
+    :root.dark {
+      --bg: #15201b;
+      --text: #edf3ee;
+      --accent: #7bd5ac;
+      --blue: #8abaf0;
+      --warning: #f4bb61;
+      --border: #35473c;
+      --muted: #a7b7ac;
+      --surface: #1c2a22;
+      --green-soft: #203b2d;
+      --amber-soft: #3b3020;
+      --node: #1c2a22;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+    }
+
+    body { margin: 0; }
+
+    button { font: inherit; }
+
+    .card {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 24px 18px;
+      background: var(--bg);
+    }
+
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.4;
+      letter-spacing: -.4px;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--accent);
+      background: var(--green-soft);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 9px 0 15px;
+    }
+
+    .meta p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .progress {
+      display: flex;
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background .25s, transform .25s;
+    }
+
+    .dot.done { background: var(--accent); }
+
+    .dot.current {
+      background: var(--accent);
+      transform: scale(1.35);
+      outline: 2px solid var(--green-soft);
+      outline-offset: 2px;
+    }
+
+    .stage {
+      padding: 12px 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .stage-head,
+    .diagram {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 182px;
+      column-gap: 10px;
+    }
+
+    .stage-head {
+      align-items: center;
+      min-height: 29px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stage-head > :last-child { padding-left: 12px; }
+
+    #heightLabel {
+      color: var(--accent);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .diagram { height: 262px; }
+
+    .layers,
+    .counts,
+    .tree {
+      display: grid;
+      grid-template-rows: 52px 64px 64px 28px 54px;
+      position: relative;
+    }
+
+    .layer,
+    .count,
+    .tree-row,
+    .ellipsis {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .4s, color .3s, background .3s;
+    }
+
+    .visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .layer {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .layer.focus {
+      color: var(--accent);
+      font-weight: 750;
+    }
+
+    .tree {
+      isolation: isolate;
+      transition: opacity .35s;
+    }
+
+    .tree svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 262px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .edges {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 1.7;
+      opacity: 0;
+      transition: opacity .4s, stroke .3s;
+    }
+
+    .edges.visible { opacity: 1; }
+
+    .edges.focus { stroke: var(--accent); }
+
+    .tree-row.branch,
+    .tree-row.leaves,
+    .tree-row.last {
+      display: grid;
+      place-items: center;
+    }
+
+    .branch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .leaves,
+    .last { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+
+    .node {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 58px;
+      max-width: 86%;
+      height: 28px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      background: var(--node);
+      transition: border-color .3s, background .3s, box-shadow .3s;
+    }
+
+    .branch .node { width: 48px; }
+
+    .leaves .node,
+    .last .node {
+      width: 31px;
+      height: 23px;
+      gap: 3px;
+      border-radius: 4px;
+    }
+
+    .node i {
+      display: block;
+      width: 6px;
+      max-width: 22%;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--muted);
+      opacity: .65;
+      transition: background .3s, opacity .3s;
+    }
+
+    .tree-row.focus .node {
+      border-color: var(--accent);
+      background: var(--green-soft);
+      box-shadow: 0 0 0 2px var(--green-soft);
+    }
+
+    .tree-row.focus .node i {
+      background: var(--accent);
+      opacity: 1;
+    }
+
+    .ellipsis {
+      font-size: 20px;
+      line-height: 1;
+      color: var(--muted);
+    }
+
+    .last .more {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .count {
+      justify-content: flex-start;
+      align-self: center;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      white-space: nowrap;
+    }
+
+    .count.focus {
+      color: var(--accent);
+      background: var(--green-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+      font-weight: 700;
+    }
+
+    .count.summing {
+      color: var(--warning);
+      background: var(--amber-soft);
+      box-shadow: inset 3px 0 0 var(--warning);
+      font-weight: 700;
+    }
+
+    .counts .ellipsis { justify-content: flex-start; padding-left: 42px; }
+
+    .formula {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 79px;
+      padding: 10px 4px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .math {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+    }
+
+    .formula-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .result {
+      display: inline-block;
+      padding: 1px 12px;
+      border-radius: 6px;
+      background: var(--green-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .sum-formula { color: var(--warning); }
+
+    sup, sub { font-size: .72em; line-height: 0; }
+
+    .explanation {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 61px;
+      margin: 0;
+      padding: 11px 3px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .explanation::before {
+      content: "";
+      width: 4px;
+      height: 29px;
+      flex-shrink: 0;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    .explanation strong { color: var(--accent); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr .8fr;
+      gap: 9px;
+    }
+
+    button {
+      min-height: 41px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      touch-action: manipulation;
+      transition: background .2s, opacity .2s;
+    }
+
+    button:hover:not(:disabled) { background: var(--surface); }
+
+    button:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      opacity: .38;
+      cursor: default;
+    }
+
+    #play {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+
+    #play:hover { filter: brightness(.94); }
+
+    @media (max-width: 560px) {
+      .card { padding: 16px 12px; }
+      h1 { font-size: 17px; letter-spacing: 0; }
+      .badge { padding: 5px 7px; font-size: 12px; }
+      .meta { align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+      .meta p { max-width: 240px; font-size: 11px; }
+      .progress { padding-top: 5px; gap: 5px; }
+      .dot { width: 6px; height: 6px; }
+      .stage { padding: 9px 7px 0; }
+      .stage-head,
+      .diagram {
+        grid-template-columns: 35px minmax(0, 1fr) 108px;
+        column-gap: 4px;
+      }
+      .stage-head { font-size: 10px; }
+      .stage-head > :last-child { padding-left: 6px; }
+      .layer { font-size: 11px; }
+      .count { padding: 5px 6px; font-size: 15px; min-height: 36px; }
+      .counts .ellipsis { padding-left: 26px; }
+      .node { gap: 4px; }
+      .leaves .node,
+      .last .node { gap: 2px; height: 20px; }
+      .node i { width: 4px; height: 8px; }
+      .formula { min-height: 85px; }
+      .math { font-size: 18px; }
+      .sum-formula { font-size: 16px; }
+      .formula-note { font-size: 11px; }
+      .explanation { min-height: 71px; font-size: 13px; }
+      .controls { gap: 6px; }
+      button { padding: 8px 3px; font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="title">
+    <header>
+      <div class="heading">
+        <h1 id="title">最小高度层节点数求和</h1>
+        <span class="badge" id="stepBadge">步骤 1 / 6</span>
+      </div>
+      <div class="meta">
+        <p>m 阶 B 树 · 分叉图示取 m = 3 · 高度不含失败节点层</p>
+        <div class="progress" role="img" aria-label="当前步骤 1，共 6 步" id="progress">
+          <span class="dot current"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="满容量 B 树各层关键字数示意">
+      <div class="stage-head">
+        <span>层数</span>
+        <span id="heightLabel">h = 1</span>
+        <span>该层关键字上限</span>
+      </div>
+
+      <div class="diagram">
+        <div class="layers" aria-hidden="true">
+          <div class="layer visible focus" data-level="1">第 1 层</div>
+          <div class="layer" data-level="2">第 2 层</div>
+          <div class="layer" data-level="3">第 3 层</div>
+          <div class="ellipsis" data-general>⋮</div>
+          <div class="layer" data-level="4">第 h 层</div>
+        </div>
+
+        <div class="tree" id="tree" aria-hidden="true">
+          <svg viewBox="0 0 420 262" preserveAspectRatio="none">
+            <g class="edges" id="edges2">
+              <path d="M210 40 L70 70 M210 40 L210 70 M210 40 L350 70"/>
+            </g>
+            <g class="edges" id="edges3">
+              <path d="M70 98 L23.333 136 M70 98 L70 136 M70 98 L116.667 136
+                       M210 98 L163.333 136 M210 98 L210 136 M210 98 L256.667 136
+                       M350 98 L303.333 136 M350 98 L350 136 M350 98 L396.667 136"/>
+            </g>
+            <g class="edges" id="edgesH" stroke-dasharray="3 5">
+              <path d="M23.333 161 L23.333 222 M396.667 161 L396.667 222"/>
+            </g>
+          </svg>
+
+          <div class="tree-row visible focus" data-level="1">
+            <span class="node"><i></i><i></i></span>
+          </div>
+
+          <div class="tree-row branch" data-level="2">
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+          </div>
+
+          <div class="tree-row leaves" data-level="3">
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+          </div>
+
+          <div class="ellipsis" data-general>⋮</div>
+
+          <div class="tree-row last" data-level="4">
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+            <span class="more">⋯</span>
+            <span class="node"><i></i><i></i></span>
+            <span class="more">⋯</span>
+            <span class="node"><i></i><i></i></span>
+            <span class="more">⋯</span>
+            <span class="node"><i></i><i></i></span>
+            <span class="node"><i></i><i></i></span>
+          </div>
+        </div>
+
+        <div class="counts">
+          <div class="count visible focus" data-level="1">
+            <span>1 × (m − 1)</span>
+          </div>
+          <div class="count" data-level="2">
+            <span>m × (m − 1)</span>
+          </div>
+          <div class="count" data-level="3">
+            <span>m<sup>2</sup> × (m − 1)</span>
+          </div>
+          <div class="ellipsis" data-general>⋮</div>
+          <div class="count" data-level="4">
+            <span>m<sup>h−1</sup> × (m − 1)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="formula" id="formula" aria-label="当前步骤公式">
+        <div class="math">n ≤ m − 1</div>
+        <div class="formula-note">1 个根节点，每个节点最多 m − 1 个关键字</div>
+      </div>
+    </section>
+
+    <p class="explanation" aria-live="polite" aria-atomic="true">
+      <span id="explanation">高度为 <strong>h = 1</strong> 时，只有根节点，最多装 <strong>m − 1</strong> 个关键字。</span>
+    </p>
+
+    <nav class="controls" aria-label="动画控制">
+      <button type="button" id="prev" disabled>上一步</button>
+      <button type="button" id="play" aria-pressed="false">播放</button>
+      <button type="button" id="next">下一步</button>
+      <button type="button" id="reset">重置</button>
+    </nav>
+  </main>
+
+  <script>
+    const steps = [
+      {
+        height: 'h = 1',
+        formula: '<div class="math">n ≤ m − 1</div><div class="formula-note">1 个根节点，每个节点最多 m − 1 个关键字</div>',
+        explanation: '高度为 <strong>h = 1</strong> 时，只有根节点，最多装 <strong>m − 1</strong> 个关键字。'
+      },
+      {
+        height: 'h = 2',
+        formula: '<div class="math">第 2 层 ≤ m(m − 1)</div><div class="formula-note">m 个节点 × 每节点最多 m − 1 个关键字</div>',
+        explanation: '根节点最多分出 <strong>m 个孩子</strong>，第 2 层就有至多 <strong>m 个节点</strong>。'
+      },
+      {
+        height: 'h = 3',
+        formula: '<div class="math">第 3 层 ≤ m<sup>2</sup>(m − 1)</div><div class="formula-note">m × m = m² 个节点，每个节点最多 m − 1 个关键字</div>',
+        explanation: '每个节点再分出 m 个孩子，第 3 层的节点数上限变成 <strong>m × m = m²</strong>。'
+      },
+      {
+        height: '推广到高度 h',
+        formula: '<div class="math">第 h 层 ≤ m<sup>h−1</sup>(m − 1)</div><div class="formula-note">从第 1 层到第 h 层，节点数上限共乘了 h − 1 次 m</div>',
+        explanation: '每向下一层，节点数上限乘 m，所以第 h 层至多有 <strong>m<sup>h−1</sup> 个节点</strong>。'
+      },
+      {
+        height: '把第 1～h 层相加',
+        formula: '<div class="math sum-formula">n ≤ (m − 1)(1 + m + m<sup>2</sup> + ⋯ + m<sup>h−1</sup>)</div><div class="formula-note">括号里相加的是各层节点数上限</div>',
+        explanation: '把各层都装满，再把关键字数相加，就得到<strong>高度为 h 时的总容量上限</strong>。'
+      },
+      {
+        height: '由容量反推高度',
+        formula: '<div class="formula-note">等比求和 n ≤ m<sup>h</sup> − 1，因此 n + 1 ≤ m<sup>h</sup></div><div class="math result">h ≥ log<sub>m</sub>(n + 1)</div>',
+        explanation: '要容纳 n 个关键字，至少需要 <strong>⌈log<sub>m</sub>(n + 1)⌉ 层</strong>，高度取整数时向上取整。'
+      }
+    ];
+
+    const badge = document.getElementById('stepBadge');
+    const progress = document.getElementById('progress');
+    const dots = Array.from(progress.children);
+    const heightLabel = document.getElementById('heightLabel');
+    const formula = document.getElementById('formula');
+    const explanation = document.getElementById('explanation');
+    const previousButton = document.getElementById('prev');
+    const nextButton = document.getElementById('next');
+    const playButton = document.getElementById('play');
+    const tree = document.getElementById('tree');
+    const levelElements = document.querySelectorAll('[data-level]');
+    const generalElements = document.querySelectorAll('[data-general]');
+
+    let currentStep = 0;
+    let timer = null;
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+      playButton.textContent = '播放';
+      playButton.setAttribute('aria-pressed', 'false');
+    }
+
+    function render() {
+      const step = steps[currentStep];
+      const shownLevels = Math.min(currentStep + 1, 4);
+
+      badge.textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+      progress.setAttribute('aria-label', `当前步骤 ${currentStep + 1}，共 ${steps.length} 步`);
+
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('done', index < currentStep);
+        dot.classList.toggle('current', index === currentStep);
+      });
+
+      levelElements.forEach((element) => {
+        const level = Number(element.dataset.level);
+        element.classList.toggle('visible', level <= shownLevels);
+        element.classList.toggle('focus', currentStep < 4 && level === shownLevels);
+        element.classList.toggle(
+          'summing',
+          currentStep === 4 && element.classList.contains('count')
+        );
+      });
+
+      generalElements.forEach((element) => {
+        element.classList.toggle('visible', currentStep >= 3);
+      });
+
+      [
+        ['edges2', 1],
+        ['edges3', 2],
+        ['edgesH', 3]
+      ].forEach(([id, firstStep]) => {
+        const edges = document.getElementById(id);
+        edges.classList.toggle('visible', currentStep >= firstStep);
+        edges.classList.toggle('focus', currentStep === firstStep);
+      });
+
+      tree.style.opacity = currentStep === 5 ? '.55' : '1';
+      heightLabel.textContent = step.height;
+      formula.innerHTML = step.formula;
+      explanation.innerHTML = step.explanation;
+      previousButton.disabled = currentStep === 0;
+      nextButton.disabled = currentStep === steps.length - 1;
+
+      if (currentStep === steps.length - 1) {
+        pause();
+      }
+
+      postHeight();
+    }
+
+    previousButton.addEventListener('click', () => {
+      pause();
+      currentStep = Math.max(0, currentStep - 1);
+      render();
+    });
+
+    nextButton.addEventListener('click', () => {
+      pause();
+      currentStep = Math.min(steps.length - 1, currentStep + 1);
+      render();
+    });
+
+    playButton.addEventListener('click', () => {
+      if (timer !== null) {
+        pause();
+        return;
+      }
+
+      if (currentStep === steps.length - 1) {
+        currentStep = 0;
+        render();
+      }
+
+      playButton.textContent = '暂停';
+      playButton.setAttribute('aria-pressed', 'true');
+      timer = setInterval(() => {
+        currentStep = Math.min(steps.length - 1, currentStep + 1);
+        render();
+      }, 1800);
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      pause();
+      currentStep = 0;
+      render();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause();
+    });
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连续学号映射到0~29的示例</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #f7f9f7;
+    --text: #1c2622;
+    --muted: #607068;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warn: #b36b00;
+    --danger: #b83c35;
+    --border: #dfe6df;
+    --cell: #ffffff;
+    --inactive: #e6e9e6;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #18211d;
+    --surface: #202b26;
+    --text: #edf3ef;
+    --muted: #adbbb2;
+    --accent: #65c99d;
+    --blue: #83b7f0;
+    --warn: #f0b65e;
+    --danger: #ff8178;
+    --border: #3b4a42;
+    --cell: #25322c;
+    --inactive: #3a423d;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  body { padding: 16px; }
+
+  .card {
+    width: min(100%, 920px);
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px 20px 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 23px);
+    line-height: 1.25;
+    letter-spacing: -.02em;
+  }
+
+  .step-badge {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding: 7px 11px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 11%, var(--bg));
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .progress {
+    display: flex;
+    gap: 7px;
+    padding: 12px 20px 0;
+  }
+
+  .progress span {
+    height: 5px;
+    flex: 1;
+    border-radius: 9px;
+    background: var(--border);
+    transition: background .25s ease;
+  }
+
+  .progress span.active { background: var(--accent); }
+
+  .stage-wrap { padding: 10px 12px 0; }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .cell {
+    fill: var(--cell);
+    stroke: var(--border);
+    stroke-width: 1;
+    transition: fill .3s ease, stroke .3s ease, opacity .3s ease;
+  }
+
+  .cell-label {
+    fill: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    font-size: 8.2px;
+    transition: fill .3s ease, opacity .3s ease;
+  }
+
+  .row-label {
+    fill: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .cell.focus .cell {
+    fill: color-mix(in srgb, var(--warn) 18%, var(--bg));
+    stroke: var(--warn);
+    stroke-width: 2;
+  }
+
+  .cell.focus .cell-label { fill: var(--text); font-weight: 800; }
+
+  .cell.mapped .cell {
+    fill: color-mix(in srgb, var(--accent) 13%, var(--bg));
+    stroke: var(--accent);
+  }
+
+  .cell.mapped .cell-label { fill: var(--accent); font-weight: 700; }
+
+  .cell.empty .cell {
+    fill: var(--inactive);
+    stroke: var(--muted);
+    stroke-dasharray: 2 2;
+  }
+
+  .cell.empty .cell-label { fill: var(--muted); opacity: .65; }
+
+  .arrow {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    opacity: 0;
+    stroke-dasharray: 4 3;
+    transition: opacity .45s ease;
+  }
+
+  .arrow.visible { opacity: .72; }
+  .arrow.single { stroke: var(--blue); stroke-width: 2.4; opacity: 1; }
+
+  .stage-note {
+    fill: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  .stage-note.visible { opacity: 1; }
+
+  .formula {
+    fill: var(--blue);
+    font-size: 16px;
+    font-weight: 800;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  .formula.visible { opacity: 1; }
+
+  .dropout-note {
+    fill: var(--danger);
+    font-size: 13px;
+    font-weight: 800;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  .dropout-note.visible { opacity: 1; }
+
+  .explanation {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    margin: 0 16px;
+    padding: 11px 14px;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .explanation strong { color: var(--accent); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 14px 16px 16px;
+  }
+
+  button {
+    min-height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    color: var(--text);
+    background: var(--bg);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s ease, background .2s ease, border-color .2s ease;
+  }
+
+  button:hover { border-color: var(--accent); background: var(--surface); }
+  button:active { transform: scale(.97); }
+  button:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent); outline-offset: 2px; }
+
+  #playButton {
+    min-width: 124px;
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  #playButton:hover { filter: brightness(1.08); }
+
+  @media (max-width: 560px) {
+    body { padding: 8px; }
+    .header { padding: 14px 13px 11px; }
+    .progress { padding-right: 13px; padding-left: 13px; }
+    .stage-wrap { padding-right: 4px; padding-left: 4px; }
+    .explanation { margin-right: 10px; margin-left: 10px; font-size: 14px; }
+    button { padding: 8px 11px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="散列函数构造交互演示">
+  <header class="header">
+    <h1>连续学号映射到 0~29 的示例</h1>
+    <div class="step-badge" id="stepBadge" aria-live="polite">步骤 1 / 4</div>
+  </header>
+
+  <div class="progress" id="progress" aria-label="演示进度">
+    <span class="active"></span><span></span><span></span><span></span>
+  </div>
+
+  <section class="stage-wrap" aria-label="散列映射舞台">
+    <svg id="stage" viewBox="0 0 800 320" role="img" aria-labelledby="svgTitle svgDesc">
+      <title id="svgTitle">连续学号映射到散列地址</title>
+      <desc id="svgDesc">上方为学号，下方为散列地址，展示线性函数映射与退学后的空位。</desc>
+      <defs>
+        <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"></path>
+        </marker>
+        <marker id="blueHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--blue)"></path>
+        </marker>
+      </defs>
+
+      <text class="row-label" x="18" y="35">学号</text>
+      <text class="row-label" x="18" y="252">散列地址</text>
+      <text id="formula" class="formula" x="400" y="166" text-anchor="middle">H(key) = key − 2018001</text>
+      <text id="allNote" class="stage-note" x="400" y="300" text-anchor="middle">连续映射：一一对应，无冲突</text>
+      <text id="dropoutNote" class="dropout-note" x="400" y="300" text-anchor="middle">关键字不连续 → 散列表出现空洞</text>
+
+      <g id="arrows"></g>
+      <g id="topCells"></g>
+      <g id="bottomCells"></g>
+    </svg>
+  </section>
+
+  <div class="explanation" id="explanation" aria-live="polite"></div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button type="button" id="prevButton">上一步</button>
+    <button type="button" id="playButton" aria-pressed="false">播放</button>
+    <button type="button" id="nextButton">下一步</button>
+    <button type="button" id="resetButton">重置</button>
+  </nav>
+</main>
+
+<script>
+  const totalSteps = 4;
+  const topCells = document.getElementById('topCells');
+  const bottomCells = document.getElementById('bottomCells');
+  const arrows = document.getElementById('arrows');
+  const stepBadge = document.getElementById('stepBadge');
+  const explanation = document.getElementById('explanation');
+  const progressDots = [...document.querySelectorAll('#progress span')];
+  const formula = document.getElementById('formula');
+  const allNote = document.getElementById('allNote');
+  const dropoutNote = document.getElementById('dropoutNote');
+  const playButton = document.getElementById('playButton');
+
+  const startX = 78;
+  const cellWidth = 21;
+  const cellHeight = 30;
+  const gap = 2;
+  const topY = 70;
+  const bottomY = 218;
+
+  for (let i = 0; i < 30; i += 1) {
+    const x = startX + i * (cellWidth + gap);
+
+    const topGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    topGroup.setAttribute('class', 'cell');
+    topGroup.setAttribute('id', `top-${i}`);
+    topGroup.innerHTML = `<rect class="cell" x="${x}" y="${topY}" width="${cellWidth}" height="${cellHeight}" rx="4"></rect><text class="cell-label" x="${x + cellWidth / 2}" y="${topY + cellHeight / 2}">${2018001 + i}</text>`;
+    topCells.appendChild(topGroup);
+
+    const bottomGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    bottomGroup.setAttribute('class', 'cell');
+    bottomGroup.setAttribute('id', `bottom-${i}`);
+    bottomGroup.innerHTML = `<rect class="cell" x="${x}" y="${bottomY}" width="${cellWidth}" height="${cellHeight}" rx="4"></rect><text class="cell-label" x="${x + cellWidth / 2}" y="${bottomY + cellHeight / 2}">${i}</text>`;
+    bottomCells.appendChild(bottomGroup);
+
+    const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    arrow.setAttribute('id', `arrow-${i}`);
+    arrow.setAttribute('class', 'arrow');
+    arrow.setAttribute('d', `M ${x + cellWidth / 2} ${topY + cellHeight + 4} L ${x + cellWidth / 2} ${bottomY - 5}`);
+    arrow.setAttribute('marker-end', 'url(#arrowHead)');
+    arrows.appendChild(arrow);
+  }
+
+  let currentStep = 0;
+  let timer = null;
+
+  const stepCopy = [
+    '选第一个学号 <strong>2018001</strong> 作为基准，后面的地址都从它开始编号。',
+    '基准学号减去自身，<strong>2018001 − 2018001 = 0</strong>，所以它映射到地址 0。',
+    '每个学号减去基准值，依次得到地址 0~29，<strong>一一对应、无冲突</strong>。',
+    '退学后有些关键字缺失，对应位置空着，<strong>关键字不连续会造成空间浪费</strong>。'
+  ];
+
+  function renderStep() {
+    stepBadge.textContent = `步骤 ${currentStep + 1} / ${totalSteps}`;
+    explanation.innerHTML = stepCopy[currentStep];
+    progressDots.forEach((dot, index) => dot.classList.toggle('active', index <= currentStep));
+
+    document.querySelectorAll('.cell').forEach(cell => cell.classList.remove('focus', 'mapped', 'empty'));
+    document.querySelectorAll('.arrow').forEach(arrow => arrow.classList.remove('visible', 'single'));
+    formula.classList.remove('visible');
+    allNote.classList.remove('visible');
+    dropoutNote.classList.remove('visible');
+
+    if (currentStep === 0) {
+      document.getElementById('top-0').classList.add('focus');
+    } else if (currentStep === 1) {
+      document.getElementById('top-0').classList.add('focus');
+      document.getElementById('bottom-0').classList.add('mapped');
+      document.getElementById('arrow-0').classList.add('single');
+      formula.classList.add('visible');
+    } else if (currentStep === 2) {
+      document.querySelectorAll('#topCells .cell, #bottomCells .cell').forEach(cell => cell.classList.add('mapped'));
+      document.querySelectorAll('.arrow').forEach(arrow => arrow.classList.add('visible'));
+      allNote.classList.add('visible');
+    } else {
+      document.querySelectorAll('#topCells .cell, #bottomCells .cell').forEach(cell => cell.classList.add('mapped'));
+      document.querySelectorAll('.arrow').forEach(arrow => arrow.classList.add('visible'));
+      [16, 17, 19].forEach(index => {
+        document.getElementById(`top-${index}`).classList.add('empty');
+        document.getElementById(`bottom-${index}`).classList.add('empty');
+        document.getElementById(`arrow-${index}`).classList.remove('visible');
+      });
+      dropoutNote.classList.add('visible');
+    }
+
+    postHeight();
+  }
+
+  function stopPlayback() {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+    playButton.textContent = '播放';
+    playButton.setAttribute('aria-pressed', 'false');
+  }
+
+  function goToStep(step) {
+    currentStep = Math.max(0, Math.min(totalSteps - 1, step));
+    renderStep();
+  }
+
+  document.getElementById('prevButton').addEventListener('click', () => {
+    stopPlayback();
+    goToStep(currentStep - 1);
+  });
+
+  document.getElementById('nextButton').addEventListener('click', () => {
+    stopPlayback();
+    goToStep(currentStep === totalSteps - 1 ? 0 : currentStep + 1);
+  });
+
+  document.getElementById('resetButton').addEventListener('click', () => {
+    stopPlayback();
+    goToStep(0);
+  });
+
+  playButton.addEventListener('click', () => {
+    if (timer !== null) {
+      stopPlayback();
+      return;
+    }
+
+    if (currentStep === totalSteps - 1) goToStep(0);
+    playButton.textContent = '暂停';
+    playButton.setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(() => {
+      if (currentStep >= totalSteps - 1) {
+        stopPlayback();
+        return;
+      }
+      goToStep(currentStep + 1);
+    }, 1800);
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  renderStep();
+</script>
+</body>
+</html>

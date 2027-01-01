@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="两种栈顶指针设计方案对比。方案 A 的 top 指向栈顶元素 c，初值为负一，入栈先加一，出栈后减一。方案 B 的 top 指向下一个空位，初值为零，入栈后加一，出栈先减一。">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 10 10">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#b45309"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .muted{fill:#53615b}
+      .green{fill:#1f6f54}
+      .blue{fill:#225fa3}
+      .orange{fill:#b45309}
+      .bold{font-weight:700}
+      .center{text-anchor:middle}
+      .index{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;fill:#53615b;text-anchor:middle}
+      .value{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:23px;font-weight:600;text-anchor:middle}
+      .code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:16px}
+      .cell{fill:#f7faf8;stroke:#c5d4ca;stroke-width:1.4}
+      .rule{stroke:#d2ddd5;stroke-width:1}
+    </style>
+    <g id="array">
+      <g class="index">
+        <text x="27" y="0">0</text>
+        <text x="85" y="0">1</text>
+        <text x="143" y="0" class="green bold">2</text>
+        <text x="201" y="0" class="blue bold">3</text>
+        <text x="259" y="0">4</text>
+        <text x="363" y="0" font-size="11.5">MaxSize−1</text>
+      </g>
+      <rect x="0" y="10" width="54" height="54" rx="7" class="cell"/>
+      <rect x="58" y="10" width="54" height="54" rx="7" class="cell"/>
+      <rect x="116" y="10" width="54" height="54" rx="7" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2.2"/>
+      <rect x="174" y="10" width="54" height="54" rx="7" fill="#e3eefb" stroke="#225fa3" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="232" y="10" width="54" height="54" rx="7" class="cell"/>
+      <rect x="336" y="10" width="54" height="54" rx="7" class="cell"/>
+      <g class="value">
+        <text x="27" y="45">a</text>
+        <text x="85" y="45">b</text>
+        <text x="143" y="45" class="green bold">c</text>
+        <text x="311" y="43" class="muted" font-size="21">…</text>
+      </g>
+      <text x="201" y="42" class="blue center" font-size="14" font-weight="600">空</text>
+      <text x="27" y="85" class="muted center" font-size="12">栈底</text>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <rect x="28" y="23" width="5" height="45" rx="2.5" fill="#1f6f54"/>
+  <text x="45" y="40" font-size="22" font-weight="700">两种栈顶指针设计方案</text>
+  <text x="45" y="63" font-size="13" class="muted">同样依次压入 a、b、c，观察 top 指向的位置与自增、自减的执行顺序。</text>
+  <g font-size="13">
+    <rect x="622" y="32" width="16" height="16" rx="4" fill="#e4f1ea" stroke="#1f6f54" stroke-width="1.6"/>
+    <text x="645" y="45" class="green">栈顶元素</text>
+    <rect x="721" y="32" width="16" height="16" rx="4" fill="#e3eefb" stroke="#225fa3" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text x="744" y="45" class="blue">下一个空位</text>
+    <path d="M837 40 H861" fill="none" stroke="#b45309" stroke-width="2.4" marker-end="url(#arrow)"/>
+    <text x="873" y="45" class="mono orange bold">top</text>
+  </g>
+  <g transform="translate(24 85)">
+    <rect width="446" height="374" rx="12" fill="#ffffff" stroke="#d2ddd5" stroke-width="1.3"/>
+    <path d="M12 0 H434 Q446 0 446 12 V57 H0 V12 Q0 0 12 0Z" fill="#e4f1ea"/>
+    <rect x="18" y="14" width="64" height="29" rx="7" fill="#1f6f54"/>
+    <text x="50" y="34" class="center bold" font-size="14" style="fill:#ffffff">方案 A</text>
+    <text x="95" y="35" font-size="18" class="green bold">指向栈顶元素</text>
+    <rect x="321" y="14" width="107" height="29" rx="14.5" fill="#ffffff"/>
+    <text x="374.5" y="33.5" class="center green" font-size="13">初值 <tspan class="mono bold">−1</tspan></text>
+    <text x="28" y="82" class="mono muted" font-size="13">data[0..MaxSize-1]</text>
+    <text x="418" y="82" text-anchor="end" font-size="13" class="muted">已存 3 个元素</text>
+    <use href="#array" x="28" y="108"/>
+    <path d="M171 207 V175" fill="none" stroke="#b45309" stroke-width="2.6" marker-end="url(#arrow)"/>
+    <rect x="125" y="207" width="92" height="30" rx="15" fill="#fef3c7" stroke="#e9c17a"/>
+    <text x="171" y="227" class="mono orange center bold" font-size="15">top = 2</text>
+    <text x="231" y="226" font-size="13" class="green bold">指向 data[2]，即 c</text>
+    <line x1="18" y1="252" x2="428" y2="252" class="rule"/>
+    <rect x="18" y="264" width="410" height="43" rx="8" fill="#f3f7f4"/>
+    <text x="32" y="291" font-size="15" class="bold">入栈</text>
+    <text x="86" y="291" class="code">data[<tspan class="orange bold">++top</tspan>] = x</text>
+    <text x="410" y="291" font-size="14" text-anchor="end" class="green bold">先加一，再存入</text>
+    <rect x="18" y="315" width="410" height="43" rx="8" fill="#f3f7f4"/>
+    <text x="32" y="342" font-size="15" class="bold">出栈</text>
+    <text x="86" y="342" class="code">x = data[<tspan class="orange bold">top--</tspan>]</text>
+    <text x="410" y="342" font-size="14" text-anchor="end" class="green bold">先取出，再减一</text>
+  </g>
+  <g transform="translate(490 85)">
+    <rect width="446" height="374" rx="12" fill="#ffffff" stroke="#d2ddd5" stroke-width="1.3"/>
+    <path d="M12 0 H434 Q446 0 446 12 V57 H0 V12 Q0 0 12 0Z" fill="#e3eefb"/>
+    <rect x="18" y="14" width="64" height="29" rx="7" fill="#225fa3"/>
+    <text x="50" y="34" class="center bold" font-size="14" style="fill:#ffffff">方案 B</text>
+    <text x="95" y="35" font-size="18" class="blue bold">指向下一个空位</text>
+    <rect x="321" y="14" width="107" height="29" rx="14.5" fill="#ffffff"/>
+    <text x="374.5" y="33.5" class="center blue" font-size="13">初值 <tspan class="mono bold">0</tspan></text>
+    <text x="28" y="82" class="mono muted" font-size="13">data[0..MaxSize-1]</text>
+    <text x="418" y="82" text-anchor="end" font-size="13" class="muted">已存 3 个元素</text>
+    <use href="#array" x="28" y="108"/>
+    <path d="M229 207 V175" fill="none" stroke="#b45309" stroke-width="2.6" marker-end="url(#arrow)"/>
+    <rect x="183" y="207" width="92" height="30" rx="15" fill="#fef3c7" stroke="#e9c17a"/>
+    <text x="229" y="227" class="mono orange center bold" font-size="15">top = 3</text>
+    <text x="289" y="226" font-size="13" class="blue bold">指向 data[3] 空位</text>
+    <line x1="18" y1="252" x2="428" y2="252" class="rule"/>
+    <rect x="18" y="264" width="410" height="43" rx="8" fill="#f2f6fc"/>
+    <text x="32" y="291" font-size="15" class="bold">入栈</text>
+    <text x="86" y="291" class="code">data[<tspan class="orange bold">top++</tspan>] = x</text>
+    <text x="410" y="291" font-size="14" text-anchor="end" class="blue bold">先存入，再加一</text>
+    <rect x="18" y="315" width="410" height="43" rx="8" fill="#f2f6fc"/>
+    <text x="32" y="342" font-size="15" class="bold">出栈</text>
+    <text x="86" y="342" class="code">x = data[<tspan class="orange bold">--top</tspan>]</text>
+    <text x="410" y="342" font-size="14" text-anchor="end" class="blue bold">先减一，再取出</text>
+  </g>
+  <rect x="24" y="474" width="912" height="48" rx="10" fill="#fff7e4" stroke="#ecd6a9"/>
+  <circle cx="50" cy="498" r="11" fill="#b45309"/>
+  <text x="50" y="503" class="center bold" font-size="15" style="fill:#ffffff">!</text>
+  <text x="71" y="503" font-size="15" class="orange bold">易错点</text>
+  <line x1="133" y1="486" x2="133" y2="510" stroke="#dec494"/>
+  <text x="151" y="503" font-size="14">先看 <tspan class="mono bold">top</tspan> 指向哪里。两种方案的自增、自减时机恰好相反，<tspan class="orange bold">代码不能混用。</tspan></text>
+  <text x="912" y="503" text-anchor="end" font-size="14" class="muted">同一栈状态下，<tspan class="mono bold">top_B = top_A + 1</tspan></text>
+</svg>

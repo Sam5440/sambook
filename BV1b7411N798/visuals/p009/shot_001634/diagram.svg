@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="顺序表的动态分配代码。视频依次指向声明顺序表、调用初始化函数和申请初始空间，下方列出扩容函数的完整步骤。">
+<title>顺序表的实现——动态分配</title>
+<desc>左栏为结构体定义与主函数，右栏为初始化与扩容函数。三个彩色箭头按视频顺序标示执行位置。</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker>
+  <style>.head{font-size:17px;font-weight:700}.code{font:14px 'JetBrains Mono',ui-monospace,monospace;white-space:pre}.note{font-size:13px;fill:#53615b}.card{fill:#fff;stroke:#d2ddd5}</style>
+</defs>
+<rect width="960" height="540" rx="16" fill="#fafcfa"/>
+<g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+  <text x="28" y="36" font-size="22" font-weight="700">顺序表的实现——动态分配</text>
+  <text x="28" y="61" class="note">跟随画面中的三个箭头，从 main 中声明 L，读到 InitList 为 L.data 申请连续空间。</text>
+  <rect x="24" y="79" width="350" height="225" rx="12" class="card"/>
+  <text x="44" y="109" class="head">SeqList 的三个字段</text>
+  <g class="code"><text x="44" y="138" fill="#6c48a8">#include &lt;stdlib.h&gt;</text><text x="44" y="160" fill="#6c48a8">#define InitSize 10</text><text x="44" y="186">typedef struct {</text><text x="64" y="209">int *data;</text><text x="64" y="232">int MaxSize;</text><text x="64" y="255">int length;</text><text x="44" y="278">} SeqList;</text></g>
+  <g class="note"><text x="203" y="138">声明 malloc、free</text><text x="225" y="160">初始容量</text><text x="203" y="209">指向数组首元素</text><text x="203" y="232">数组可容纳的元素数</text><text x="203" y="255">表中已有的元素数</text></g>
+  <rect x="24" y="316" width="350" height="207" rx="12" class="card"/>
+  <text x="44" y="346" class="head">main 的调用顺序</text>
+  <g class="code"><text x="44" y="372">int main() {</text><text x="77" y="394" fill="#1f6f54">SeqList L;</text><text x="77" y="416" fill="#225fa3">InitList(L);</text><text x="77" y="439" class="note">// 在顺序表中插入若干元素……</text><text x="77" y="461">IncreaseSize(L, 5);</text><text x="77" y="483">return 0;</text><text x="44" y="505">}</text></g>
+  <g fill="none" stroke-width="2.5" marker-end="url(#arrow)"><path d="M44 389h23" stroke="#1f6f54"/><path d="M44 411h23" stroke="#225fa3"/></g>
+  <rect x="390" y="79" width="546" height="186" rx="12" class="card"/>
+  <text x="410" y="109" class="head">InitList</text><text x="489" y="109" class="note">申请初始空间，建立空表</text>
+  <rect x="406" y="150" width="514" height="27" rx="5" fill="#fef3c7"/>
+  <path d="M413 163h18" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <g class="code"><text x="410" y="140">void InitList(SeqList &amp;L) {</text><text x="443" y="169">L.data = (int *)malloc(InitSize * sizeof(int));</text><text x="443" y="193">L.length = 0;</text><text x="443" y="216">L.MaxSize = InitSize;</text><text x="410" y="241">}</text></g>
+  <rect x="390" y="277" width="546" height="246" rx="12" class="card"/>
+  <text x="410" y="307" class="head">IncreaseSize</text><text x="542" y="307" class="note">本次调用传入 len = 5，容量由 10 增至 15</text>
+  <g class="code"><text x="410" y="337">void IncreaseSize(SeqList &amp;L, int len) {</text><text x="432" y="359" fill="#1f6f54">int *p = L.data;</text><text x="432" y="381">L.data = (int *)malloc((L.MaxSize + len) * sizeof(int));</text><text x="432" y="403">for (int i = 0; i &lt; L.length; i++) {</text><text x="454" y="425" fill="#225fa3">L.data[i] = p[i];</text><text x="432" y="447">}</text><text x="432" y="469">L.MaxSize = L.MaxSize + len;</text><text x="432" y="491" fill="#be123c">free(p);</text><text x="410" y="513">}</text></g>
+  <g class="note"><text x="740" y="359">保存旧区首地址</text><text x="740" y="425">按下标复制已有元素</text><text x="740" y="469">更新容量</text><text x="740" y="491">释放旧区</text></g>
+</g>
+</svg>

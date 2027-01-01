@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：三叉链表下后序后继四分支</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--border:#dfe6df;--soft:#f5f8f5;--muted:#59675f;--active:#edf6f0;--warm:#fff5df}
+:root.dark{color-scheme:dark;--bg:#17211d;--text:#e8f0eb;--accent:#80c9a5;--blue:#8ebcff;--warn:#f0bc62;--border:#3a4b41;--soft:#202e26;--muted:#b1c2b7;--active:#263e31;--warm:#3d3321}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+.card{max-width:900px;margin:auto;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg)}
+header{padding:18px 22px 12px;border-bottom:1px solid var(--border)}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:19px;line-height:1.5;margin:0;font-weight:750}
+.badge{white-space:nowrap;font-size:13px;padding:5px 10px;border-radius:20px;background:var(--active);color:var(--accent);font-weight:700}
+.progress{display:flex;gap:7px;margin-top:12px}
+.dot{height:5px;flex:1;background:var(--border);border-radius:8px;transition:background .25s}
+.dot.past{background:var(--accent);opacity:.45}.dot.current{background:var(--accent)}
+.stage{padding:12px 18px 0}
+.status{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;min-height:28px}
+.status strong{color:var(--accent)}
+.status span{font-size:12px;color:var(--muted)}
+.visual{height:290px}
+svg{display:block;width:100%;height:100%;overflow:visible}
+.edge{stroke:var(--border);stroke-width:3;fill:none;transition:stroke .25s,stroke-width .25s}
+.edge.route{stroke:var(--warn);stroke-width:5}
+.node circle{fill:var(--bg);stroke:var(--border);stroke-width:2.5;transition:fill .25s,stroke .25s,stroke-width .25s}
+.node text{fill:var(--text);font-size:19px;font-weight:650;text-anchor:middle;dominant-baseline:middle}
+.node.p circle{stroke:var(--blue);stroke-width:4;fill:var(--soft)}
+.node.result circle{fill:var(--active);stroke:var(--accent);stroke-width:5}
+.node.visiting circle{fill:var(--warm);stroke:var(--warn);stroke-width:4}
+.node .tag{font-size:14px;fill:var(--blue);font-weight:750}
+.node .result-tag{fill:var(--accent)}
+.parent-line{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:6 5}
+.parent-label{fill:var(--blue);font-size:14px;font-weight:650}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;font-size:12px;color:var(--muted);padding:0 0 11px}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:2px solid var(--blue)}
+.key.result{border-color:var(--accent);background:var(--active)}.key.path{border-color:var(--warn);background:var(--warm)}
+.caption{margin:0 18px;padding:12px 15px;min-height:70px;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;font-size:16px;line-height:1.65;display:flex;align-items:center}
+.caption strong{color:var(--accent)}
+.controls{display:flex;justify-content:center;gap:10px;padding:16px 18px}
+button{font:inherit;font-size:14px;border:1px solid var(--border);color:var(--text);background:var(--bg);padding:10px 17px;min-height:42px;border-radius:8px;cursor:pointer;transition:background .2s,opacity .2s}
+button:hover:not(:disabled){background:var(--soft)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+#play{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:94px;font-weight:700}
+#play:hover{filter:brightness(.95)}
+.summary{height:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 0}
+.summary article{padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--soft);display:flex;flex-direction:column;justify-content:center;gap:7px}
+.summary h2{font-size:15px;margin:0}.summary p{font-size:14px;line-height:1.5;margin:0;color:var(--accent);font-weight:650}
+[hidden]{display:none!important}
+@media(max-width:520px){body{padding:8px}header{padding:14px}.heading{align-items:flex-start}h1{font-size:16px}.badge{font-size:12px}.stage{padding:10px 10px 0}.status{flex-wrap:wrap;gap:3px}.visual{height:265px}.caption{margin:0 10px;font-size:14px;min-height:85px}.controls{gap:6px;padding:14px 10px}button{padding:9px 10px;font-size:13px}#play{min-width:86px}.summary{gap:8px}.summary article{padding:10px}.summary h2,.summary p{font-size:13px}.legend{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="后序后继交互演示">
+<header>
+<div class="heading"><h1>三叉链表下后序后继四分支</h1><span class="badge" id="badge">步骤 1 / 6</span></div>
+<div class="progress" id="progress" aria-label="共六个步骤"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+</header>
+<section class="stage">
+<div class="status"><strong id="caseTitle">认识三叉链表</strong><span id="detail">每个节点含 lchild、rchild、parent</span></div>
+<div class="visual">
+<svg id="tree" viewBox="0 0 800 300" role="img" aria-labelledby="treeTitle treeDesc">
+<title id="treeTitle">通过父指针查找后序后继</title>
+<desc id="treeDesc">A 的左、右孩子为 B、C。B 只有左孩子 D。C 的左、右孩子为 E、F。E 只有右孩子 G。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" style="fill:var(--blue)"></path></marker></defs>
+<g id="edges"></g><g id="nodes"></g>
+<path id="parentLine" class="parent-line" marker-end="url(#arrow)"></path>
+<text id="parentLabel" class="parent-label"></text>
+</svg>
+<div id="summary" class="summary" hidden>
+<article><h2>① p 是右孩子</h2><p>返回 parent</p></article>
+<article><h2>② p 是左孩子，右兄弟为空</h2><p>返回 parent</p></article>
+<article><h2>③ p 是左孩子，右兄弟非空</h2><p>进入右兄弟子树<br>能左就左，否则向右，直到叶子</p></article>
+<article><h2>④ p 是根节点</h2><p>parent 为空，无后序后继</p></article>
+</div>
+</div>
+<div class="legend" id="legend"><span><i class="key"></i>当前节点 p</span><span><i class="key path"></i>查找路径</span><span><i class="key result"></i>后序后继</span></div>
+</section>
+<div class="caption" role="status" aria-live="polite" aria-atomic="true"><span id="caption"></span></div>
+<nav class="controls" aria-label="动画控制">
+<button id="prev" type="button">上一步</button><button id="play" type="button">播放</button><button id="next" type="button">下一步</button><button id="reset" type="button">重置</button>
+</nav>
+</main>
+<script>
+(function () {
+  'use strict';
+  const positions = {
+    A: [400, 35], B: [220, 110], C: [570, 110],
+    D: [135, 192], E: [480, 192], F: [680, 192], G: [545, 270]
+  };
+  const links = [['A','B'], ['A','C'], ['B','D'], ['C','E'], ['C','F'], ['E','G']];
+  const steps = [
+    {title:'认识三叉链表', detail:'每个节点含 lchild、rchild、parent', p:'B', parent:'A', result:null, caption:'从 <strong>p = B</strong> 出发，沿 parent 指针就能找到父节点 A。'},
+    {title:'分支① · p 是右孩子', detail:'p = C，parent = A', p:'C', parent:'A', result:'A', caption:'C 是 A 的右孩子，C 的子树访问完后，接着访问 <strong>父节点 A</strong>。'},
+    {title:'分支② · 左孩子，右兄弟为空', detail:'p = D，B 的右孩子为空', p:'D', parent:'B', result:'B', caption:'D 是左孩子，右边没有兄弟子树，后序后继就是 <strong>父节点 B</strong>。'},
+    {title:'分支③ · 左孩子，右兄弟非空', detail:'进入 C 子树，寻找后序第一个节点', p:'B', parent:'A', result:null, caption:'B 的右兄弟 C 存在，先进入 <strong>C 子树</strong>，寻找它后序遍历的第一个节点。'},
+    {title:'分支④ · p 是根节点', detail:'p = A，parent = NULL', p:'A', parent:null, result:null, caption:'根节点 A 已是后序遍历的最后一个节点，<strong>没有后序后继</strong>。'},
+    {title:'四种分支，一次看清', detail:'后序遍历顺序为 左 → 右 → 根', p:null, parent:null, result:null, caption:'先看 <strong>parent 是否为空</strong>，再判断 p 在哪一侧，以及右兄弟是否存在。'}
+  ];
+  const get = id => document.getElementById(id);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const nodeElements = {};
+  const edgeElements = {};
+  let index = 0;
+  let playTimer = null;
+  let routeTimers = [];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  links.forEach(([from, to]) => {
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', positions[from][0]);
+    line.setAttribute('y1', positions[from][1]);
+    line.setAttribute('x2', positions[to][0]);
+    line.setAttribute('y2', positions[to][1]);
+    line.setAttribute('class', 'edge');
+    get('edges').appendChild(line);
+    edgeElements[from + to] = line;
+  });
+  Object.entries(positions).forEach(([name, position]) => {
+    const group = document.createElementNS(svgNS, 'g');
+    group.setAttribute('class', 'node');
+    group.setAttribute('transform', 'translate(' + position.join(',') + ')');
+    group.innerHTML = '<circle r="22"></circle><text>' + name + '</text><text class="tag" x="0" y="-32"></text>';
+    get('nodes').appendChild(group);
+    nodeElements[name] = group;
+  });
+
+  function clearRouteTimers() {
+    routeTimers.forEach(clearTimeout);
+    routeTimers = [];
+  }
+  function stopPlayback() {
+    clearInterval(playTimer);
+    playTimer = null;
+    get('play').textContent = '播放';
+    get('play').setAttribute('aria-label', '播放动画');
+  }
+  function setCaption(text) {
+    get('caption').innerHTML = text;
+    postHeight();
+  }
+  function showRoute(phase) {
+    ['C', 'E', 'G'].forEach((name, order) => {
+      nodeElements[name].classList.toggle('visiting', order <= phase);
+    });
+    ['AC', 'CE', 'EG'].forEach((name, order) => {
+      edgeElements[name].classList.toggle('route', order <= phase);
+    });
+    const descriptions = [
+      '先进入右兄弟 <strong>C</strong> 的子树，开始寻找后序第一个节点。',
+      'C 有左孩子，优先向左走到 <strong>E</strong>。',
+      'E 没有左孩子，向右走到叶子 <strong>G</strong>，它就是 B 的后序后继。'
+    ];
+    if (phase === 2) {
+      nodeElements.G.classList.remove('visiting');
+      nodeElements.G.classList.add('result');
+      const tag = nodeElements.G.querySelector('.tag');
+      tag.textContent = '后继';
+      tag.classList.add('result-tag');
+      get('detail').textContent = '查找路径 C → E → G，返回 G';
+    }
+    setCaption(descriptions[phase]);
+  }
+  function render() {
+    clearRouteTimers();
+    const step = steps[index];
+    get('badge').textContent = '步骤 ' + (index + 1) + ' / 6';
+    get('caseTitle').textContent = step.title;
+    get('detail').textContent = step.detail;
+    get('prev').disabled = index === 0;
+    get('next').disabled = index === steps.length - 1;
+    document.querySelectorAll('.dot').forEach((dot, number) => {
+      dot.classList.toggle('past', number < index);
+      dot.classList.toggle('current', number === index);
+    });
+    get('tree').hidden = index === 5;
+    get('summary').hidden = index !== 5;
+    get('legend').style.visibility = index === 5 ? 'hidden' : 'visible';
+    Object.entries(nodeElements).forEach(([name, group]) => {
+      group.setAttribute('class', 'node');
+      group.classList.toggle('p', name === step.p);
+      group.classList.toggle('result', name === step.result);
+      const tag = group.querySelector('.tag');
+      tag.setAttribute('class', 'tag');
+      tag.textContent = name === step.p ? 'p' : '';
+      if (name === step.result) {
+        tag.textContent = '后继';
+        tag.classList.add('result-tag');
+      }
+    });
+    Object.values(edgeElements).forEach(line => line.classList.remove('route'));
+    get('parentLine').hidden = !step.parent;
+    get('parentLabel').hidden = !step.p;
+    if (step.parent) {
+      const start = positions[step.p];
+      const end = positions[step.parent];
+      const labelX = (start[0] + end[0]) / 2 + 58;
+      const labelY = (start[1] + end[1]) / 2 + 9;
+      get('parentLine').setAttribute('d', 'M ' + (start[0] + 24) + ' ' + start[1] + ' Q ' + labelX + ' ' + (labelY + 24) + ' ' + (end[0] + 26) + ' ' + (end[1] + 4));
+      get('parentLabel').setAttribute('x', labelX);
+      get('parentLabel').setAttribute('y', labelY);
+      get('parentLabel').textContent = 'parent';
+    } else if (step.p) {
+      get('parentLabel').setAttribute('x', '460');
+      get('parentLabel').setAttribute('y', '40');
+      get('parentLabel').textContent = 'parent = NULL';
+    }
+    setCaption(step.caption);
+    if (index === 3) {
+      showRoute(0);
+      if (reducedMotion.matches) {
+        showRoute(2);
+      } else {
+        routeTimers.push(setTimeout(() => showRoute(1), 450));
+        routeTimers.push(setTimeout(() => showRoute(2), 950));
+      }
+    }
+    if (index === steps.length - 1) stopPlayback();
+    postHeight();
+  }
+  get('prev').addEventListener('click', () => {
+    stopPlayback();
+    index = Math.max(0, index - 1);
+    render();
+  });
+  get('next').addEventListener('click', () => {
+    stopPlayback();
+    index = Math.min(steps.length - 1, index + 1);
+    render();
+  });
+  get('reset').addEventListener('click', () => {
+    stopPlayback();
+    index = 0;
+    render();
+  });
+  get('play').addEventListener('click', () => {
+    if (playTimer !== null) {
+      stopPlayback();
+      clearRouteTimers();
+      return;
+    }
+    if (index === steps.length - 1) index = 0;
+    render();
+    get('play').textContent = '暂停';
+    get('play').setAttribute('aria-label', '暂停动画');
+    playTimer = setInterval(() => {
+      index += 1;
+      render();
+    }, 1800);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopPlayback();
+      clearRouteTimers();
+    }
+  });
+  render();
+})();
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+</script>
+</body>
+</html>

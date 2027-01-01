@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：中序线索二叉树找后继与 O(1) 遍历</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#64736c;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--soft:#f5f8f6;--greenbg:#e5f3eb;--bluebg:#eaf2fc;--amberbg:#fff3dc;--edge:#82978c;--thread:#7898bd;--white:#fff}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e6eee9;--muted:#a6b8af;--accent:#72d5ad;--blue:#8bbcff;--warn:#ffbf60;--line:#34473f;--soft:#1e2c26;--greenbg:#203e32;--bluebg:#20354e;--amberbg:#413321;--edge:#8da59a;--thread:#7198c5;--white:#12231c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card{max-width:980px;margin:auto;padding:17px 20px 16px}
+header,.progress,.legend,.controls,.row,.sequence,.stage,.heading{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px}
+h1{font-size:clamp(16px,2.5vw,21px);line-height:1.4;margin:0;letter-spacing:-.3px}
+.badge{flex:none;background:var(--greenbg);color:var(--accent);font-size:13px;font-weight:700;padding:5px 11px;border-radius:20px;font-variant-numeric:tabular-nums}
+.progress{gap:6px;margin:12px 0 14px}
+.dot{position:relative;flex:1;height:6px;border:0;border-radius:6px;padding:0;background:var(--line);transition:background .25s}
+.dot:after{content:'';position:absolute;inset:-7px 0}
+.dot.past{background:var(--accent);opacity:.4}.dot.now{background:var(--accent)}
+.board{border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.heading{justify-content:space-between;gap:8px;padding:11px 15px 0;flex-wrap:wrap}
+#stepTitle{font-size:15px;font-weight:750;color:var(--accent)}
+.legend{gap:14px;color:var(--muted);font-size:12px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:21px;border-top:2px solid var(--edge)}
+.legend .dash{border-top:2px dashed var(--blue)}
+.stage{padding:0 14px 6px;gap:15px;min-height:255px}
+.tree{display:block;flex:1;min-width:0;width:60%;max-height:278px;overflow:visible}
+.child,.thread{fill:none;stroke:var(--edge);stroke-width:2.2;stroke-linecap:round;transition:stroke .25s,opacity .25s,stroke-width .25s}
+.thread{stroke:var(--thread);stroke-width:1.9;stroke-dasharray:5 5;marker-end:url(#arrow);opacity:.77}
+.child.active,.thread.active{stroke:var(--accent);stroke-width:3.8;opacity:1;marker-end:url(#activeArrow)}
+.thread.active{stroke:var(--blue);marker-end:url(#blueArrow);stroke-dasharray:7 5;animation:flow .85s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.dim .thread:not(.active){opacity:.22}.dim .child:not(.active){opacity:.55}
+.node circle{fill:var(--bg);stroke:var(--edge);stroke-width:2;transition:fill .22s,stroke .22s,stroke-width .22s}
+.node text{font-size:19px;font-weight:750;fill:var(--ink);text-anchor:middle;dominant-baseline:central;transition:fill .2s}
+.node.seen circle{fill:var(--greenbg);stroke:var(--accent)}.node.seen text{fill:var(--accent)}
+.node.source circle{fill:var(--amberbg);stroke:var(--warn);stroke-width:3}.node.source text{fill:var(--warn)}
+.node.current circle{fill:var(--accent);stroke:var(--accent);stroke-width:3}.node.current text{fill:var(--white)}
+.node .halo{fill:none;stroke:var(--accent);stroke-width:2;opacity:0}.node.current .halo{opacity:.35;fill:none;stroke-width:2}
+.null{font-size:13px;fill:var(--muted);font-family:monospace}.null.end{fill:var(--accent);font-weight:bold}
+#pointer{transition:transform .32s ease;pointer-events:none}
+#pointer rect{fill:var(--amberbg);stroke:var(--warn);stroke-width:1.2}
+#pointer text{fill:var(--warn);font-size:14px;font-weight:800;text-anchor:middle}
+.panel{flex:0 0 36%;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-width:220px}
+.eyebrow{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+#state{font-size:17px;font-weight:750;margin:4px 0 10px;color:var(--ink)}
+.code{font:600 13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--blue);padding:9px 10px;border-radius:8px;background:var(--bluebg);min-height:62px}
+#detail{margin-top:10px;color:var(--muted);font-size:13px;min-height:39px}
+#detail b{color:var(--accent)}
+.sequence{padding:10px 15px;gap:9px;border-top:1px solid var(--line);background:var(--soft)}
+.sequence>span{white-space:nowrap;font-size:12px;color:var(--muted);font-weight:600}
+#slots{display:flex;align-items:center;gap:6px;flex:1}
+.slot{display:grid;place-items:center;border:1px solid var(--line);background:var(--bg);color:var(--muted);height:31px;max-width:43px;flex:1;border-radius:7px;font:700 15px/1 monospace;transition:background .2s,color .2s,transform .2s}
+.slot.filled{background:var(--greenbg);border-color:var(--accent);color:var(--accent)}
+.slot.latest{background:var(--accent);color:var(--white);transform:translateY(-2px)}
+#count{margin-left:auto;color:var(--accent);font-variant-numeric:tabular-nums}
+.caption{display:flex;gap:10px;align-items:flex-start;margin:12px 0 14px;background:var(--greenbg);border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.7;min-height:48px}
+.caption strong{color:var(--accent)}
+.index{background:var(--accent);color:var(--white);font-size:12px;display:grid;place-items:center;flex:0 0 22px;height:22px;border-radius:50%;font-weight:700;margin-top:1px}
+.controls{gap:9px;justify-content:center}
+.controls button{height:40px;flex:1;max-width:155px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-weight:600;transition:background .2s,transform .15s}
+.controls button:hover:not(:disabled){background:var(--soft)}.controls button:active:not(:disabled){transform:scale(.97)}
+.controls #play{background:var(--accent);color:var(--white);border-color:var(--accent)}
+.controls #play:hover{filter:brightness(1.08)}
+.controls button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.controls svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:620px){.card{padding:13px 11px}.stage{display:block;padding:0 10px 10px;min-height:0}.tree{width:100%;height:225px;max-height:none}.panel{padding:10px 12px;min-width:0;display:grid;grid-template-columns:1fr 1.2fr;column-gap:10px;align-items:center}.eyebrow{font-size:11px}#state{font-size:15px;margin:2px 0}.code{grid-column:2;grid-row:1/3;font-size:12px;min-height:0;padding:6px 8px}#detail{grid-column:1/3;min-height:0;margin-top:6px;font-size:12px}.heading{padding:9px 11px 0}.legend{gap:9px;font-size:11px}.legend i{width:16px}.sequence{padding:9px 10px;gap:7px}#slots{gap:4px}.controls{gap:6px}.controls button{font-size:13px;gap:3px;padding:0 4px}.caption{margin:10px 0;font-size:13px;padding:10px}.badge{font-size:12px;padding:4px 8px}.progress{margin:11px 0 12px}}
+@media(max-width:370px){.controls svg{display:none}.tree{height:205px}.legend{width:100%}.slot{height:27px}.sequence>span{font-size:11px}.panel{grid-template-columns:1fr 1.15fr}.code{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+<header><h1>中序线索二叉树找后继与 O(1) 遍历</h1><span class="badge" id="badge">步骤 1 / 6</span></header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<section class="board" aria-label="中序线索二叉树演示舞台">
+<div class="heading"><div id="stepTitle"></div><div class="legend"><span><i></i>孩子指针</span><span><i class="dash"></i>线索</span></div></div>
+<div class="stage">
+<svg class="tree" id="tree" viewBox="0 0 450 282" role="img" aria-labelledby="treeTitle treeDesc">
+<title id="treeTitle">中序线索二叉树</title>
+<desc id="treeDesc">根节点 A 的左右孩子是 B、C，B 的左孩子是 D，C 的左孩子是 E，E 的左孩子是 F。虚线箭头表示前驱或后继线索。</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--thread)"/></marker>
+<marker id="activeArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--accent)"/></marker>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--blue)"/></marker>
+</defs>
+<g id="edges">
+<path id="AB" class="child" d="M204 45L132 89"/>
+<path id="AC" class="child" d="M240 45L325 89"/>
+<path id="BD" class="child" d="M101 117L70 154"/>
+<path id="CE" class="child" d="M330 117L294 154"/>
+<path id="EF" class="child" d="M265 184L229 225"/>
+<path id="DB" class="thread" d="M79 171Q139 177 119 122"/>
+<path id="BA" class="thread" d="M135 103Q224 117 222 56"/>
+<path id="FA" class="thread" d="M194 236C145 212 145 147 188 109Q208 91 214 54"/>
+<path id="FE" class="thread" d="M235 245Q308 253 286 190"/>
+<path id="EC" class="thread" d="M301 171Q369 176 349 122"/>
+<path id="DN" class="thread" d="M43 184Q22 197 26 221"/>
+<path id="CN" class="thread" d="M364 103Q408 106 408 144"/>
+</g>
+<text class="null" x="10" y="238">NULL</text><text class="null" id="endNull" x="390" y="161">NULL</text>
+<g id="nodes"></g>
+<g id="pointer" visibility="hidden"><rect x="-15" y="-11" width="30" height="22" rx="6"/><text id="pointerText" y="5">p</text></g>
+</svg>
+<aside class="panel" aria-label="当前算法状态">
+<div class="eyebrow" id="eyebrow"></div>
+<div id="state"></div>
+<div class="code" id="code"></div>
+<div id="detail"></div>
+</aside>
+</div>
+<div class="sequence"><span>访问序列</span><div id="slots" aria-label="已访问节点"></div><span id="count">0 / 6</span></div>
+</section>
+<div class="caption" aria-live="polite" aria-atomic="true"><span class="index" id="index">1</span><div id="caption"></div></div>
+<div class="controls">
+<button id="prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg>上一步</button>
+<button id="play" type="button" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4L20 12L7 20Z" fill="currentColor" stroke="none"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $=id=>document.getElementById(id);
+const points={A:[222,34],B:[114,101],C:[343,101],D:[57,170],E:[280,170],F:[214,242]};
+const pointerPos={A:[263,27],B:[76,88],C:[383,83],D:[28,142],E:[244,158],F:[176,256]};
+const tree={
+ A:{l:'B',r:'C',ltag:0,rtag:0},
+ B:{l:'D',r:'A',ltag:0,rtag:1},
+ C:{l:'E',r:null,ltag:0,rtag:1},
+ D:{l:null,r:'B',ltag:1,rtag:1},
+ E:{l:'F',r:'C',ltag:0,rtag:1},
+ F:{l:'A',r:'E',ltag:1,rtag:1}
+};
+function FirstNode(p){while(p&&tree[p].ltag===0)p=tree[p].l;return p}
+function InorderNext(p){return tree[p].rtag===1?tree[p].r:FirstNode(tree[p].r)}
+const order=[];
+for(let p=FirstNode('A');p!==null;p=InorderNext(p))order.push(p);
+const titles=['认识孩子指针与线索','右线索直接指向后继','进入右子树，再向左走','从根找到第一个节点','访问当前节点，继续找后继','遍历结束，计算复杂度'];
+const captions=[
+ '实线连着孩子，虚线利用原来的空指针，记录中序<strong>前驱或后继</strong>。',
+ 'B 的 <strong>rtag = 1</strong>，沿右线索直接到 A，所以 A 是 B 的中序后继。',
+ 'A 的 <strong>rtag = 0</strong>，先向右到 C，再沿左孩子走到 F，F 就是 A 的后继。',
+ '从根 A 调用 <strong>FirstNode(T)</strong>，沿左孩子走到 D，遍历从这里开始。',
+ '每次先 <strong>visit(p)</strong>，再用 <strong>InorderNext(p)</strong> 找后继，直到 p 为空。',
+ '利用已有线索，只需常数个指针，无需递归栈，额外空间 <strong>O(1)</strong>，总时间 <strong>O(n)</strong>。'
+];
+$('nodes').innerHTML=Object.entries(points).map(([n,[x,y]])=>`<g class="node" id="node${n}" transform="translate(${x} ${y})"><circle class="halo" r="26"/><circle r="20"/><text y="0">${n}</text></g>`).join('');
+$('progress').innerHTML=titles.map((t,i)=>`<button class="dot" type="button" aria-label="步骤 ${i+1}，${t}" title="${t}"></button>`).join('');
+$('slots').innerHTML=order.map((_,i)=>`<div class="slot" id="slot${i}">·</div>`).join('');
+const dots=[...document.querySelectorAll('.dot')];
+const edges=[...document.querySelectorAll('#edges path')];
+let step=0,frame=0,playing=false,timer=null,paused=false,remaining=0,due=0;
+const durations=[ [1800], [650,1250], [500,500,500,1000], [550,550,1000], [650,650,550,420,420,650,650,650,950], [1800] ];
+function panel(label,state,code,detail){
+ $('eyebrow').textContent=label;$('state').textContent=state;$('code').textContent=code;$('detail').innerHTML=detail;
+}
+function draw({source='',current='',pointer='',path=[],seen=[],visited=0,end=false,latest=false,label='p'}={}){
+ $('tree').classList.toggle('dim',step!==0&&step!==5);
+ edges.forEach(e=>e.classList.toggle('active',path.includes(e.id)));
+ Object.keys(points).forEach(n=>{
+  const g=$('node'+n);
+  g.classList.toggle('seen',seen.includes(n)||order.slice(0,visited).includes(n));
+  g.classList.toggle('source',n===source);
+  g.classList.toggle('current',n===current);
+ });
+ $('pointer').setAttribute('visibility',pointer?'visible':'hidden');
+ if(pointer){const [x,y]=pointerPos[pointer];$('pointer').style.transform=`translate(${x}px,${y}px)`;$('pointerText').textContent=label}
+ $('endNull').classList.toggle('end',end);
+ order.forEach((n,i)=>{
+  const slot=$('slot'+i);slot.textContent=i<visited?n:'·';
+  slot.className='slot'+(i<visited?' filled':'')+(latest&&i===visited-1?' latest':'');
+ });
+ $('slots').setAttribute('aria-label','已访问 '+(order.slice(0,visited).join('、')||'无'));
+ $('count').textContent=visited+' / '+order.length;
+}
+function render(){
+ $('badge').textContent=`步骤 ${step+1} / 6`;$('index').textContent=step+1;
+ $('stepTitle').textContent=titles[step];$('caption').innerHTML=captions[step];
+ dots.forEach((d,i)=>{d.className='dot'+(i<step?' past':i===step?' now':'');if(i===step)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});
+ $('prev').disabled=step===0;$('next').disabled=step===5;
+ if(step===0){
+  draw({current:'A',pointer:'A',label:'T'});
+  panel('树的结构','根节点 T = A','rtag = 0  右孩子\nrtag = 1  右线索','左指针同理由 <b>ltag</b> 区分。首节点的前驱和末节点的后继均为 NULL。');
+ }else if(step===1){
+  draw({source:'B',current:frame?'A':'',pointer:'B',path:frame?['BA']:[]});
+  panel('情况一 · 右指针是线索','p = B，rtag = 1',frame?'InorderNext(B)\n→ A':'检查 B.rtag\n→ 1',frame?'沿蓝色虚线一步到达 <b>A</b>。':'B 没有右孩子，右指针存放后继。');
+ }else if(step===2){
+  const route=['A','C','E','F'];const q=route[frame];
+  draw({source:'A',current:frame?q:'',pointer:'A',path:['AC','CE','EF'].slice(0,frame),seen:route.slice(1,frame)});
+  panel('情况二 · 右指针是孩子','p = A，rtag = 0',['检查 A.rtag\n→ 0','q = A.rchild\n→ C','q = C.lchild\n→ E','q = E.lchild\n→ F'][frame],[ 'A 有右子树，先进入右子树。','C 的 ltag = 0，继续走向左孩子。','E 的 ltag = 0，再向左走一步。','F 的 ltag = 1，没有左孩子，后继是 <b>F</b>。'][frame]);
+ }else if(step===3){
+  const route=['A','B','D'];const q=route[frame];
+  draw({current:q,pointer:q,path:['AB','BD'].slice(0,frame),seen:route.slice(0,frame)});
+  panel('初始化 · FirstNode(T)','当前指针 p = '+q,['p = T\n→ A','p = A.lchild\n→ B','p = B.lchild\n→ D'][frame],['从整棵树的根 A 出发。','B 有左孩子，继续向左。','D 的左指针是线索，停止下降，<b>返回 D</b>。'][frame]);
+ }else if(step===4){
+  const frames=[
+   ['D',1,[],'visit(D)','D 的右线索指向 B。'],
+   ['B',2,['DB'],'visit(B)','B 的右线索指向 A。'],
+   ['A',3,['BA'],'visit(A)','A 有右孩子，进入右子树找后继。'],
+   ['C',3,['AC'],'q = A.rchild','经过 C，先找最左下节点，暂不访问 C。'],
+   ['E',3,['AC','CE'],'q = C.lchild','经过 E，继续沿左孩子下降。'],
+   ['F',4,['AC','CE','EF'],'visit(F)','找到 A 的后继 F，接着沿右线索到 E。'],
+   ['E',5,['FE'],'visit(E)','E 的右线索指向 C。'],
+   ['C',6,['EC'],'visit(C)','C 是最后一个节点，右线索为空。'],
+   ['',6,['CN'],'p = NULL','所有节点都已访问，循环结束。']
+  ];
+  const [n,v,path,action,detail]=frames[frame];const searching=frame===3||frame===4;
+  draw({current:n,pointer:n,label:searching?'q':'p',path,visited:v,end:frame===8,latest:!searching&&frame!==8});
+  panel('循环 · '+v+' / 6 已访问',searching?'查找 A 的后继':n?'当前指针 p = '+n:'p = NULL',searching?'InorderNext(A)\n'+action:frame===8?'InorderNext(C)\n→ NULL':action+'\np = InorderNext(p)',detail);
+ }else{
+  draw({visited:6,end:true});
+  panel('复杂度 · 已完成遍历','额外空间 O(1)','辅助指针  常数个\n总时间    O(n)','每个节点访问一次，沿孩子指针和线索推进，<b>无需递归栈</b>。');
+ }
+ updateControls();postHeight();
+}
+function updateControls(){
+ const active=playing||(!paused&&timer!==null);
+ $('playText').textContent=active?'暂停':'播放';
+ $('play').setAttribute('aria-label',active?'暂停':'播放');
+ $('playIcon').setAttribute('d',active?'M6 4H10V20H6ZM14 4H18V20H14Z':'M7 4L20 12L7 20Z');
+}
+function clear(){if(timer!==null)clearTimeout(timer);timer=null}
+function schedule(delay){
+ clear();
+ if(paused){updateControls();return}
+ const more=frame<durations[step].length-1;
+ if(!more&&(!playing||step===5)){playing=false;updateControls();return}
+ const ms=delay===undefined?durations[step][frame]:delay;
+ due=performance.now()+ms;
+ timer=setTimeout(()=>{
+  timer=null;
+  if(more)frame++;else if(playing&&step<5){step++;frame=0}
+  render();schedule();
+ },ms);
+ updateControls();
+}
+function go(i){
+ clear();playing=false;paused=false;remaining=0;step=Math.max(0,Math.min(5,i));frame=0;
+ render();schedule();
+}
+$('prev').onclick=()=>go(step-1);
+$('next').onclick=()=>go(step+1);
+$('reset').onclick=()=>go(0);
+dots.forEach((d,i)=>d.onclick=()=>go(i));
+$('play').onclick=()=>{
+ if(playing||timer!==null){
+  remaining=Math.max(30,due-performance.now());clear();playing=false;paused=true;updateControls();return;
+ }
+ if(step===5){step=0;frame=0;paused=false;render()}
+ const resume=paused;playing=true;paused=false;schedule(resume?remaining:undefined);
+};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&timer!==null){remaining=Math.max(30,due-performance.now());clear();playing=false;paused=true;updateControls()}
+});
+render();
+</script>
+</body>
+</html>

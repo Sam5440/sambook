@@ -1,0 +1,162 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p114",
+  "title": "8-2a MAC 地址溢出攻击",
+  "source_sha256": "2ab61fd2f56cb768829632ce",
+  "block_count": 14,
+  "annotation_count": 6,
+  "level_counts": {
+    "2": 4,
+    "3": 0,
+    "4": 2,
+    "5": 0
+  },
+  "style_counts": {
+    "bold": 4,
+    "wavy": 2
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8-2a MAC 地址溢出攻击"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 1 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=114)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "攻击思路与演示环境"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 3,
+      "preview": "本讲演示 MAC 地址溢出攻击。攻击者 Eve 试图窃听 Alice 发往 Bob 的流量，尽管 Alice 和 Eve 没有连接到同一台交换机。Eve 发送大"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "演示运行在 Mininet 网络仿真系统中，可以在个人电脑上安全地复现。讲师指出，相同代码也可以应用于真实网络。该演示由斯坦福大学博士生制作。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "正常情况下的流量转发"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:27",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "演示界面中的三个窗口分别代表 Alice、Bob 和 Eve。Alice 向 Bob 发送 ping 包，Eve 则在自己的机器上运行 `tcpdump`，监听"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:27",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "正常条件下，`tcpdump` 没有捕获到这些包，Eve 也没有收到它们。这表明交换机的地址学习机制正常工作，相关流量没有被泛洪到 Eve 所在的端口。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:27",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "填满转发表并窃听流量"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:55",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "Eve 随后使用大量随机生成的以太网地址向网络发送帧。交换机忙于学习这些新地址，转发表最终被填满，Alice 的地址表项被挤出。Alice 继续发送 ping "
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:55",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "Eve 并非始终能看到所有包。交换机偶尔会重新学到 Alice 的地址，但 Eve 持续发送带有新地址的帧，使该表项很快又被驱逐。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:55",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[Eve 发送大量带随机源 MAC 地址的帧] --> B[交换机不断学习新地址]\n    B --> C[转发表填满，已有表项被挤"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:55",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "停止攻击后的恢复"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "01:26",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "Eve 停止生成新地址后，交换机重新学到 Alice 的地址，相关流量不再被泛洪，Eve 也就无法继续以这种方式窃听。讲师提到，可以下载演示脚本，在本地运行并复"
+    }
+  ],
+  "updated_at": "2026-12-31T16:57:03+08:00"
+}

@@ -1,0 +1,324 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p117",
+  "title": "8-3 第三层攻击",
+  "source_sha256": "79cb2faccdbc6a07482e614a",
+  "block_count": 30,
+  "annotation_count": 33,
+  "level_counts": {
+    "2": 10,
+    "3": 15,
+    "4": 4,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 10,
+    "blue_bold": 14,
+    "wavy": 8,
+    "underline": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8-3 第三层攻击"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 6 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=117)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "ICMP 重定向攻击"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 3,
+      "preview": "第三层攻击发生在 IP 网络层。本讲先讨论三类常见攻击，其中一类利用 ICMP，也就是 Internet Control Message Protocol。IC"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "ICMP 还支持“重定向”消息，用来告诉源主机，后续发往某个目标前缀的数据包应交给另一台路由器转发。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "假设 Alice 连接到公司网络，公司网络通过路由器接入公网。Alice 将路由器一设置为默认网关，因此发往其他子网的数据包都会先交给路由器一。Alice 想给"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "路由器一收到数据包后发现，这个数据包最终仍然要从它接收数据包的接口转发出去。这说明 Alice 选择了并非最优的下一跳。于是，路由器一把数据包转发给路由器二，同"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as Alice\n    participant R1 as 路由器一\n    partic"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 3,
+      "preview": "攻击者可以伪造这类 ICMP Redirect 消息，告诉 Alice，发往某个前缀的数据包应交给攻击者的计算机。之后，Alice 发往 Bob 的数据包会先到"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "BGP 劫持与虚假路由"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b011.json",
+      "annotation_count": 3,
+      "preview": "另一类攻击针对 BGP。BGP 路由器通常通过 TCP 会话交换路由通告和撤销消息。相邻 自治系统（AS） 之间依赖彼此提供路径信息，默认对邻居通告的真实性和正"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b012.json",
+      "annotation_count": 3,
+      "preview": "如果某个 ISP 行为不当，或者攻击者入侵了 ISP 的 BGP 路由器，就可以发布不属于自己的 IP 前缀。其他网络收到通告后，可能把通往该前缀的流量交给攻击"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "攻击者还可以发布一条无效路径，把流量吸引到一个不存在或不会继续转发数据包的目的地。流量进入这种路径后就会被丢弃，形成黑洞。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[源 AS] -->|正常路由| B[合法 ISP]\n    B --> C[目标前缀]\n    A -->|接受虚假 BGP 通告"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "BGP 攻击通常要求攻击者先控制一个 AS，再利用 AS 之间的信任关系注入虚假路由。由于 BGP 对等关系通常预先配置为只与特定邻居建立会话，攻击者较难直接冒"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "与之密切相关的一种攻击是发布更具体的前缀。例如，合法路由器通告一个较大的前缀，攻击者则通告其中一个更小的子前缀。由于路由选择倾向于更具体的路由，只有部分地址空间"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:39",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "BGP 的信任缺陷"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:13",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "BGP 的核心问题之一在于，一个 AS 可以通告自己并不拥有的 IP 地址。其他 AS 很难仅凭路由通告判断该地址是否真的属于发布者，因此攻击者能够制造虚假路由"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:13",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "此外，BGP 路由器也难以验证 AS 路径是否真实。路由器可以看到一串声称通往目标前缀的 AS 序列，却无法确认这些 AS 是否真的依次连接，也无法确认最后一个"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:13",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "因此，几乎任何 ISP 都可能因为错误或恶意的路由通告影响互联网。相关事件有时是有意攻击，有时只是配置错误，但结果都可能非常严重。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:13",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "2008 年，巴基斯坦电信试图在本国屏蔽 YouTube。由于没有只在本地修改路由，错误的 BGP 通告被传播到全球路由系统。几分钟内，数千条路由条目被注入互联"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:13",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "其他案例同样说明了这种风险。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "03:13",
+      "file": "blocks/b023.json",
+      "annotation_count": 2,
+      "preview": "时间 | 事件 | 影响"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "03:13",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "前缀劫持的实际路径"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "设 Alice 位于 AS1，Bob 位于右侧的 AS3，并且 Bob 使用前缀 A。AS1 的邻居 AS2 正常发布路由，说明通往 AS3 的最佳路径应经过 "
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "攻击者控制了一个名为 AS Evil 的自治系统，并接管了 AS Evil 与 AS2 之间的 BGP 会话。随后，攻击者发布虚假通告，声称某个前缀，例如 `1"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "如果 AS2 相信这条通告，就可能把来自 AS1 的流量转交给 AS Evil。攻击者可以丢弃全部数据包，使 Alice 无法与 Bob 通信，也可以先读取或修"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "graph LR\n    Alice[AS1 中的 Alice] --> AS2[AS2]\n    AS2 --> AS3[AS3 中的 Bob]\n    Ev"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "攻击者无需接管整个较大的前缀。假设合法通告覆盖一个 16 位前缀，攻击者只需注入其中一个 24 位前缀，就能吸引该子前缀对应的部分流量。攻击范围更小，异常也更难"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "上述 BGP 攻击通常依赖攻击者先攻陷某个 AS，再利用 AS 之间的信任发布虚假路由。若攻击者能够在 BGP 对等体并不知情的情况下插入数据包，便可以偷偷注入"
+    }
+  ],
+  "updated_at": "2026-12-31T16:57:03+08:00"
+}

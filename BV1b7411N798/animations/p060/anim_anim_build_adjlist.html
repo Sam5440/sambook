@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：逐步构建邻接表</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #1c2622;
+  --muted: #596961;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --line: #dfe6df;
+  --stage: #f7f9f6;
+  --vertex: #edf4fc;
+  --edge: #edf7f1;
+  --focus: #fff3d6;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #19231f;
+  --ink: #edf4ee;
+  --muted: #adbbb2;
+  --accent: #83d6af;
+  --blue: #99c7ff;
+  --amber: #ffca70;
+  --line: #3c4c43;
+  --stage: #15201b;
+  --vertex: #203449;
+  --edge: #223c2e;
+  --focus: #47371e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.45 "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+main {
+  max-width: 900px;
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+header, footer { padding: 16px 22px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lesson, .legend { font-size: 13px; color: var(--muted); }
+h1 { margin: 3px 0 0; font-size: clamp(20px, 3vw, 28px); letter-spacing: -.03em; }
+.progress { display: grid; justify-items: end; gap: 8px; }
+#badge { background: var(--edge); color: var(--accent); padding: 3px 10px; border-radius: 20px; font-weight: 700; }
+#dots { display: flex; gap: 4px; }
+#dots i { width: 8px; height: 5px; border-radius: 5px; background: var(--line); transition: width .22s, background .22s; }
+#dots .past, #dots .current { background: var(--accent); }
+#dots .current { width: 22px; }
+.stage { background: var(--stage); border-block: 1px solid var(--line); padding: 14px 22px; }
+.stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+h2 { margin: 0; font-size: 18px; }
+.viewport { overflow-x: auto; margin-top: 10px; }
+.board { min-width: max-content; padding: 3px 4px 5px; }
+.headings, .row { display: flex; align-items: center; }
+.headings { margin-bottom: 7px; font-size: 13px; font-weight: 700; color: var(--accent); }
+.headings span:first-child { width: 162px; color: var(--blue); }
+.row { height: 53px; }
+.index { width: 25px; font: 13px ui-monospace, monospace; color: var(--muted); }
+.record { display: inline-flex; align-items: stretch; height: 43px; border: 1px solid; border-radius: 6px; }
+.vertex { color: var(--blue); background: var(--vertex); }
+.node { color: var(--accent); background: var(--edge); }
+.field { min-width: 40px; display: grid; align-content: center; justify-items: center; padding: 0 5px; }
+.field + .field { border-left: 1px solid currentColor; }
+.field small { font: 11px/1.2 "IBM Plex Mono", ui-monospace, monospace; }
+.field b { font: 700 17px/1.2 ui-monospace, monospace; }
+.vertex .field { min-width: 47px; }
+.arrow { width: 43px; height: 2px; background: currentColor; color: var(--blue); position: relative; }
+.arrow::after { content: ""; position: absolute; right: 0; top: -3px; border-block: 4px solid transparent; border-left: 7px solid currentColor; }
+.link { width: 25px; color: var(--accent); }
+.hot, .weight { color: var(--amber); background: var(--focus); }
+.hot { outline: 2px solid var(--amber); outline-offset: 1px; }
+.node.hot { animation: arrive .32s ease-out both; }
+@keyframes arrive { from { opacity: .3; transform: translateY(-7px); } }
+.legend { margin-top: 7px; }
+.explain { margin: 14px 22px 0; padding: 10px 13px; background: var(--edge); border-left: 3px solid var(--accent); border-radius: 4px; }
+.explain strong { color: var(--accent); }
+footer { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+  padding: 8px 15px; border: 1px solid var(--line); border-radius: 7px;
+  color: var(--ink); background: var(--paper); font: inherit; font-weight: 650; cursor: pointer;
+}
+button:hover:enabled, button:focus-visible { border-color: var(--accent); }
+button:focus-visible, .viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .44; cursor: default; }
+#play { color: var(--paper); background: var(--accent); border-color: var(--accent); min-width: 86px; }
+#reset { margin-left: auto; }
+@media (max-width: 540px) {
+  body { padding: 5px; }
+  header, footer, .stage { padding: 12px; }
+  .explain { margin-inline: 12px; }
+  button { padding: 8px 10px; }
+  .progress { justify-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="lesson">数据结构 · 6.2.2 邻接表法</div>
+      <h1>动态演示：逐步构建邻接表</h1>
+    </div>
+    <div class="progress">
+      <span id="badge"></span>
+      <div id="dots" aria-hidden="true"></div>
+    </div>
+  </header>
+  <section class="stage" aria-labelledby="action">
+    <div class="stage-head">
+      <h2 id="action"></h2>
+      <span class="legend" id="count"></span>
+    </div>
+    <div class="viewport" tabindex="0" role="region" aria-label="顶点表和各顶点的边链表，可横向滚动">
+      <div class="board">
+        <div class="headings"><span>顶点表数组</span><span>边表链表</span></div>
+        <div id="rows"></div>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <p class="explain" id="explain" aria-live="polite" aria-atomic="true"></p>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const get = id => document.getElementById(id);
+const vertices = ['A', 'B', 'C', 'D'];
+const steps = [
+  { title: '初始化顶点表', insert: [],
+    note: '把 A、B、C、D 依次写入下标 0～3 的格子，四个 <strong>first 都是 ∧</strong>，表示链表为空。' },
+  { title: '将 B 插到 A 的链表头', insert: [[0, 1]],
+    note: 'B 的下标是 1，所以让 <strong>A.first 指向 adjvex = 1 的新结点</strong>，它的 next 为 ∧。' },
+  { title: '将 C 插到 A 的链表头', insert: [[0, 2]],
+    note: '新结点 2 的 <strong>next 接到原首结点 1</strong>，再让 A.first 指向 2。' },
+  { title: '将 D 插到 A 的链表头', insert: [[0, 3]],
+    note: '让新结点 3 接到结点 2，再更新 A.first，沿指针就能依次读到 <strong>3 → 2 → 1</strong>。' },
+  { title: '在 B 的链表中记下 A', insert: [[1, 0]],
+    note: '沿着同一条无向边从 B 看向 A，<strong>B.first 指向值为 0 的结点</strong>，因为 A 的下标是 0。' },
+  { title: '补齐 C 和 D 的链表', insert: [[2, 0], [3, 0]],
+    note: 'C 和 D 都与 A 相连，所以它们的 first <strong>各指向一个 adjvex = 0 的结点</strong>。' },
+  { title: '无向图每条边被存了两次', insert: [],
+    note: '3 条无向边对应 <strong>6 个边结点</strong>，加上 weight 域后，同一条边在两端记录相同的权值。' }
+];
+const weights = [0, 5, 8, 2];
+const last = steps.length - 1;
+let step = 0;
+let timer = null;
+
+function field(name, value, extra = '') {
+  return `<span class="field ${extra}"><small>${name}</small><b>${value}</b></span>`;
+}
+function render() {
+  const lists = vertices.map(() => []);
+  for (let i = 0; i <= step; i++) {
+    for (const [source, target] of steps[i].insert) {
+      lists[source].unshift({ target, added: i });
+    }
+  }
+  const weighted = step === last;
+  get('rows').innerHTML = lists.map((list, source) => {
+    const changed = step === 0 || list.some(node => node.added === step);
+    const first = field('first', list.length ? '•' : '∧', changed ? 'hot' : '');
+    let cells = `<span class="index">${source}</span>
+      <span class="record vertex">${field('data', vertices[source])}${first}</span>`;
+    list.forEach(({ target, added }, position) => {
+      const weight = weighted ? field('weight', weights[source || target], 'weight') : '';
+      const next = position + 1 < list.length ? '•' : '∧';
+      cells += `<span class="arrow ${position ? 'link' : ''}" aria-hidden="true"></span>
+        <span class="record node ${added === step ? 'hot' : ''}">
+          ${field('adjvex', target)}${weight}${field('next', next)}
+        </span>`;
+    });
+    return `<div class="row">${cells}</div>`;
+  }).join('');
+  const total = lists.reduce((sum, list) => sum + list.length, 0);
+  get('count').textContent = `4 个顶点 · ${total} 个边结点`;
+  get('badge').textContent = `步骤 ${step + 1} / ${steps.length}`;
+  get('dots').innerHTML = steps.map((_, i) =>
+    `<i class="${i === step ? 'current' : i < step ? 'past' : ''}"></i>`).join('');
+  get('action').textContent = steps[step].title;
+  get('legend').textContent = weighted
+    ? '示例权值　A—B 为 5，A—C 为 8，A—D 为 2'
+    : 'adjvex 存邻接顶点的下标　·　∧ 表示空指针';
+  get('explain').innerHTML = steps[step].note;
+  get('prev').disabled = step === 0;
+  get('next').disabled = weighted;
+  get('play').textContent = timer === null ? '▶ 播放' : 'Ⅱ 暂停';
+  postHeight();
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+}
+function move(destination) {
+  stop();
+  step = destination;
+  render();
+}
+get('prev').onclick = () => move(Math.max(0, step - 1));
+get('next').onclick = () => move(Math.min(last, step + 1));
+get('reset').onclick = () => {
+  document.querySelector('.viewport').scrollLeft = 0;
+  move(0);
+};
+get('play').onclick = () => {
+  if (timer !== null) {
+    stop();
+  } else {
+    if (step === last) step = 0;
+    timer = setInterval(() => {
+      step++;
+      if (step === last) stop();
+      render();
+    }, 1800);
+  }
+  render();
+};
+render();
+</script>
+</body>
+</html>

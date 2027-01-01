@@ -1,0 +1,605 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p060",
+  "title": "4-5a 拥塞控制——TCP Tahoe",
+  "source_sha256": "c24386c0f6f785c74a2a7f6b",
+  "block_count": 58,
+  "annotation_count": 63,
+  "level_counts": {
+    "2": 11,
+    "3": 41,
+    "4": 4,
+    "5": 7
+  },
+  "style_counts": {
+    "bold": 11,
+    "blue_bold": 30,
+    "wavy": 9,
+    "underline": 12,
+    "highlight": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4-5a 拥塞控制——TCP Tahoe"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 14 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=60)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "为什么需要拥塞控制"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 3,
+      "preview": "流量控制解决的是接收端能接收多少数据。发送方通过 TCP 首部中的接收窗口，知道像波士顿这样的接收端还能容纳多少数据。然而，接收端的处理能力并不等于网络路径的承"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "可以设想这样一个场景。波士顿节点的缓冲区每个 RTT 能接收 100 个数据包，但从旧金山到波士顿的路径上存在一条瓶颈链路，它每个 RTT 只能传输约 5 个数"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "于是，网络可能出现一种低效状态。链路被大量数据包占满，但其中许多是重复数据包或确认包，应用层真正获得的有效数据却很少。拥塞控制的目标，就是让端点主动限制发送速率"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[发送方按照流量控制窗口发送] --> B{发送速率是否超过路径容量}\n    B -->|否| C[数据顺利传输]\n    B -"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "1986 年前后，互联网曾因链路饱和出现严重的拥塞崩溃。链路虽然已经跑满，但传输的有效数据非常少，网络资源大多消耗在重传和确认上。Van Jacobson 在开"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 3,
+      "preview": "TCP Tahoe 和 TCP Reno 的名称来自运行这些 TCP 实现的 Berkeley Unix 发行版本。此后还出现了 New Reno、Vegas、"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "TCP 在拥塞控制出现之前的发送方式"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "一个可靠的传输层协议需要回答三个基本问题。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "什么时候发送此前从未传输过的新数据。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b013.json",
+      "annotation_count": 3,
+      "preview": "TCP 中的数据和确认通常可以携带在同一个报文中。为了便于分析，课程将数据传输和确认分别讨论。即使接收端没有数据要发送，也必须发送确认信息，否则发送端无法判断数"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "在 TCP 拥塞控制出现之前，发送方主要依据 TCP 首部中的流量控制窗口进行发送。假设接收窗口为 30 KB，发送方会尝试一次性发送窗口允许的全部数据，并为每"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "这种做法满足了接收端的容量限制，却没有考虑网络路径本身的容量。如果接收窗口远大于瓶颈链路能够承载的数据量，发送方就会在短时间内向网络注入大量数据。链路无法瞬间吸"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "在图表中，横轴表示时间，纵轴表示 TCP 已发送字节的序号。连接建立后，发送方立即发出一整块数据，随后继续发送能够填入窗口的数据。一旦某个数据包丢失，发送方到达"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "这种发送方式呈现出明显的锯齿状波动。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "短时间内发送大量数据包，形成突发流量。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:33",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "如果 TCP 能够以接近线路速率持续发送，序号随时间应当接近一条直线增长。原有机制却因为突发、丢包和重传，使有效数据的增长斜率明显降低。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "拥塞窗口与两种工作状态"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "Van Jacobson 的改进包含三个重要方向。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "引入拥塞窗口。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "本讲重点讨论拥塞窗口。流量控制窗口只描述接收端能够接收多少数据，拥塞窗口则用于估算网络路径能够承载多少数据。发送方真正允许使用的发送窗口，取流量控制窗口和拥塞窗"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\text{发送窗口} = \\min(\\text{流量控制窗口},\\ \\text{拥塞窗口}) \\]"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "即使接收端拥有很大的缓冲区，如果路径上的瓶颈链路无法承载更多数据，继续提高发送速率也没有意义。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "TCP Tahoe 将发送过程划分为两个状态。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b027.json",
+      "annotation_count": 3,
+      "preview": "状态 | 窗口增长方式 | 主要目的"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b028.json",
+      "annotation_count": 2,
+      "preview": "其中，MSS 是最大报文段长度。TCP Tahoe 的初始拥塞窗口通常从一个较小的窗口开始，早期实现甚至从 1 个 MSS 开始。如今的初始窗口可能取 2 个或"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "慢启动这个名称容易造成误解。它使用指数增长，窗口扩张其实非常快。之所以称为“慢启动”，是因为它相对于一开始就发送整个流量控制窗口的数据而言更加渐进。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "05:43",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "慢启动与拥塞避免"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "慢启动阶段，每收到一个确认，拥塞窗口就增加一个 MSS。假设初始拥塞窗口为 1 个 MSS，且每个数据包都能及时收到确认，窗口变化如下。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "RTT | 本轮可发送的数据包数量 | 拥塞窗口"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "如果把每个 ACK 对拥塞窗口的增加量写成公式，慢启动阶段为："
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\text{cwnd} \\leftarrow \\text{cwnd} + \\text{MSS} \\]"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b035.json",
+      "annotation_count": 3,
+      "preview": "由于一个 RTT 内可能收到多个 ACK，整个窗口大约每经过一个 RTT 翻倍。因此，TCP 可以用对数级的时间快速探测网络能够承载的数据量。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b036.json",
+      "annotation_count": 2,
+      "preview": "当拥塞窗口达到慢启动阈值 `ssthresh` 后，TCP 进入拥塞避免阶段。此时，每收到一个 ACK，拥塞窗口增加："
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\Delta\\text{cwnd} = \\frac{\\text{MSS}^2}{\\text{cwnd}} \\]"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b038.json",
+      "annotation_count": 3,
+      "preview": "一个 RTT 内累计收到大约 `cwnd / MSS` 个 ACK，因此每个 RTT 的总增长量约为一个 MSS。窗口由此从指数增长转为线性增长。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[连接建立或发生拥塞] --> B[慢启动]\n    B -->|每个 ACK 增加 1 MSS| B\n    B -->|cwnd"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:40",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "这两个阶段共同实现了一个目标。TCP 先通过慢启动快速接近网络容量，再通过拥塞避免在容量附近进行细致探测。只要确认持续到达，发送方就可以适当提高速率。一旦出现重"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "06:40",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "TCP Tahoe 如何响应丢包"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:42",
+      "file": "blocks/b042.json",
+      "annotation_count": 2,
+      "preview": "TCP Tahoe 主要关注三类信号。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "08:42",
+      "file": "blocks/b043.json",
+      "annotation_count": 3,
+      "preview": "正常确认持续到达，说明数据传输顺利，可以适当增加拥塞窗口。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:42",
+      "file": "blocks/b044.json",
+      "annotation_count": 3,
+      "preview": "建立连接后，TCP Tahoe 从慢启动开始，初始拥塞窗口为一个较小的 MSS。每收到一个确认，拥塞窗口就增加一个 MSS。当窗口达到 `ssthresh` 时"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:42",
+      "file": "blocks/b045.json",
+      "annotation_count": 2,
+      "preview": "如果在拥塞避免阶段继续线性增大，最终仍可能超过网络容量。此时可能出现超时或三次重复 ACK。TCP Tahoe 对这两种拥塞信号采取相同的核心处理方式。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "08:42",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "将 `ssthresh` 设置为发生拥塞前拥塞窗口的一半。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:42",
+      "file": "blocks/b047.json",
+      "annotation_count": 3,
+      "preview": "因此，TCP Tahoe 的窗口变化表现为“指数增长、线性增长、发生丢包后骤降，再次指数增长”的周期性过程。它先从新的较小窗口快速恢复，达到原拥塞窗口的一半后，"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "08:42",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "一个 TCP Tahoe 示例"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "假设 `ssthresh = 4 MSS`，TCP 连接刚建立时，拥塞窗口为 1 个 MSS。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b050.json",
+      "annotation_count": 1,
+      "preview": "发送方发送第一个数据段。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "假设发送方继续发送数据包，其中编号为 8 的数据包在网络中丢失。编号 9、10、11、12 的数据包可能已经到达接收方，但接收方仍然缺少编号 8。由于 TCP "
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b052.json",
+      "annotation_count": 2,
+      "preview": "当发送方收到三个重复 ACK 时，它可以判断中间存在丢包。TCP Tahoe 会将新的慢启动阈值设置为当前拥塞窗口的一半。假设当前 `cwnd = 5 MSS`"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\text{ssthresh} = \\frac{5}{2}\\text{ MSS} \\]"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b054.json",
+      "annotation_count": 3,
+      "preview": "随后，TCP Tahoe 将 `cwnd` 重置为 1 MSS，并重新进入慢启动。对于三次重复 ACK，发送方可以立即进行快速重传。若没有收到足够的重复 ACK"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "新的拥塞窗口从 1 MSS 开始增长。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b056.json",
+      "annotation_count": 2,
+      "preview": "第一次确认到达后，`cwnd` 增加到 2 MSS。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as TCP 发送方\n    participant N as 网络\n    partici"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:39",
+      "file": "blocks/b058.json",
+      "annotation_count": 3,
+      "preview": "TCP Tahoe 的基本机制可以概括为一个有限状态机。连接建立后从慢启动开始，窗口达到 `ssthresh` 后进入拥塞避免。检测到超时或三次重复 ACK 后"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:54+08:00"
+}

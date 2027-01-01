@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="合并重复子树前后的结构对比。上图圈出表达式二叉树中重复的子树和叶子，下图用箭头表示多个运算符共享同一个操作数结点。">
+  <title>合并重复子树前后的结构对比</title>
+  <defs>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .head{font-size:17px;font-weight:700}.note{font-size:13px;fill:#53615b}
+      .node{fill:white;stroke:#879b90;stroke-width:1.3}.op{fill:#e4f1ea;stroke:#46755e}
+      .glyph{font:600 16px 'JetBrains Mono',ui-monospace,monospace;text-anchor:middle;dominant-baseline:central}
+      .tree,.edge,.shared{fill:none;stroke:#74877d;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+      .edge{marker-end:url(#arrow)}.shared{stroke:#225fa3;stroke-width:2.6;marker-end:url(#blueArrow)}
+      .repeat{stroke-width:1.5;stroke-dasharray:5 4}.rose{stroke:#be123c;fill:#fff7f8}.green{stroke:#1f6f54;fill:#eff8f1}.blue{stroke:#225fa3;fill:#eef5ff}
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7.5" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#74877d"/></marker>
+    <marker id="blueArrow" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="7.5" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#225fa3"/></marker>
+    <g id="times"><circle class="node op" r="11"/><text class="glyph">×</text></g>
+    <g id="plus"><circle class="node op" r="11"/><text class="glyph">+</text></g>
+    <g id="leaf"><circle class="node" r="11"/></g>
+    <g id="a"><use href="#leaf"/><text class="glyph">a</text></g><g id="b"><use href="#leaf"/><text class="glyph">b</text></g>
+    <g id="c"><use href="#leaf"/><text class="glyph">c</text></g><g id="d"><use href="#leaf"/><text class="glyph">d</text></g><g id="e"><use href="#leaf"/><text class="glyph">e</text></g>
+    <g id="sumTree"><rect class="repeat green" x="-44" y="-16" width="88" height="64" rx="9"/><path class="tree" d="M0 0 -25 31 M0 0 25 31"/><use href="#plus"/><use href="#c" x="-25" y="31"/><use href="#d" x="25" y="31"/></g>
+    <g id="prodTree"><rect class="repeat rose" x="-98" y="-17" width="174" height="108" rx="12"/><path class="tree" d="M0 0 -42 34 M0 0 45 34"/><use href="#sumTree" x="-42" y="34"/><use href="#e" x="45" y="34"/><use href="#times"/></g>
+    <g id="boxedB"><rect class="repeat blue" x="-17" y="-16" width="34" height="32" rx="8"/><use href="#b"/></g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="26" y="32" font-size="22" font-weight="700">合并重复子树前后的结构对比</text>
+  <text x="27" y="54" class="note">相同的子表达式只保留一份，使用它的运算符都指向同一个结点。</text>
+  <rect x="18" y="68" width="924" height="247" rx="12" fill="white" stroke="#d2ddd5"/>
+  <text class="head" x="36" y="98">原始表达式二叉树</text>
+  <g font-size="13"><text x="36" y="134" style="fill:#a41338">重复①　(c+d)×e</text><text x="36" y="158" style="fill:#1f6f54">重复②　c+d</text><text x="36" y="182" style="fill:#225fa3">重复③　b</text></g>
+  <path class="tree" d="M595 94 405 127 M595 94 811 138 M405 127 290 162 M405 127 579 166 M290 162 212 199 M290 162 360 199 M212 199 175 238 M212 199 244 238 M360 199 314 239 M360 199 411 247"/>
+  <use href="#times" x="595" y="94"/><use href="#plus" x="405" y="127"/><use href="#times" x="290" y="162"/>
+  <use href="#plus" x="212" y="199"/><use href="#times" x="360" y="199"/><use href="#a" x="175" y="238"/><use href="#boxedB" x="244" y="238"/><use href="#boxedB" x="314" y="239"/>
+  <use href="#sumTree" x="411" y="247"/><use href="#prodTree" x="579" y="166"/><use href="#prodTree" x="811" y="138"/>
+  <rect x="18" y="325" width="924" height="200" rx="12" fill="white" stroke="#d2ddd5"/>
+  <text class="head" x="36" y="354">合并后的 DAG</text><text class="note" x="176" y="354">从左向右读：运算符 → 操作数</text>
+  <rect x="704" y="337" width="215" height="29" rx="14" fill="#e3eefb"/><text x="811" y="357" text-anchor="middle" font-size="14" font-weight="700" style="fill:#225fa3">多前驱、无环 → DAG</text>
+  <g class="edge"><path d="M82 429 207 408"/><path d="M232 403 355 392"/><path d="M380 389 504 380"/><path d="M380 394 504 424"/><path d="M530 378 679 377"/><path d="M529 383 679 405"/><path d="M530 424 679 409"/><path d="M529 430 679 453"/><path d="M381 485 679 458"/><path d="M381 488 679 499"/><path d="M704 452 855 426"/><path d="M704 459 855 481"/></g>
+  <path class="shared" d="M79 438 Q166 495 354 488"/><path class="shared" d="M228 413 356 480"/>
+  <use href="#times" x="70" y="431"/><use href="#plus" x="220" y="405"/><use href="#times" x="368" y="391"/>
+  <circle cx="368" cy="487" r="12" fill="#e3eefb" stroke="#225fa3" stroke-width="2"/><text class="glyph" x="368" y="487">×</text>
+  <text x="368" y="517" text-anchor="middle" font-size="13" style="fill:#225fa3">共享 (c+d)×e</text>
+  <use href="#plus" x="517" y="379"/><use href="#times" x="517" y="426"/>
+  <use href="#a" x="692" y="377"/><use href="#b" x="692" y="407"/><use href="#plus" x="692" y="456"/><use href="#e" x="692" y="500"/>
+  <use href="#c" x="868" y="424"/><use href="#d" x="868" y="483"/>
+</svg>

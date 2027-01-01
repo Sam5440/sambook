@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：扫描剩余元素并依次选出最小者</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#62736b;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--line:#dfe6df;--soft:#f5f8f6;--green-bg:#e9f5ee;--blue-bg:#edf5ff;--amber-bg:#fff4dc;--slot:#b9c9bf;--shadow:0 3px 8px #173c2910}
+:root.dark{color-scheme:dark;--bg:#18211e;--ink:#e7f0eb;--muted:#a5b8ae;--accent:#76d4ac;--blue:#90c3ff;--amber:#ffc165;--line:#35483e;--soft:#202d27;--green-bg:#203e32;--blue-bg:#20364c;--amber-bg:#43351e;--slot:#526c5e;--shadow:0 3px 8px #0002}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
+main{max-width:900px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+header,.row,.controls,.progress,.legend,.caption{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:10px}
+h1{font-size:clamp(17px,2.6vw,22px);line-height:1.45;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{flex:none;background:var(--green-bg);color:var(--accent);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{gap:7px;margin:13px 0 17px}
+.dot{height:5px;flex:1;border-radius:5px;background:var(--line);transition:background .25s,opacity .25s}
+.dot.past{background:var(--accent);opacity:.43}.dot.current{background:var(--accent)}
+.stage{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px}
+.zone{padding:10px 12px 12px;border:1px solid var(--line);background:var(--bg);border-radius:11px;transition:border-color .3s,background .3s}
+.zone.active{border-color:var(--blue);background:var(--blue-bg)}
+.zone.complete{border-color:var(--accent);background:var(--green-bg)}
+.row{font-size:13px;margin-bottom:10px}
+.row strong{font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px}
+#remaining strong{color:var(--blue)}#sorted strong{color:var(--accent)}
+.count{font-size:12px;border-radius:6px;background:var(--bg);padding:1px 7px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:12px}
+.track{position:relative;height:65px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.6vw,14px)}
+.cell{display:flex;align-items:center;justify-content:center;border-radius:9px;position:relative;min-width:0;font-variant-numeric:tabular-nums}
+.empty{border:1.5px dashed var(--slot);color:var(--muted);font-size:13px}
+.empty:after{content:'·';font-size:22px;opacity:.65}
+.card{background:var(--bg);border:1.5px solid var(--line);box-shadow:var(--shadow);gap:4px;font-size:clamp(23px,4vw,31px);font-weight:720;line-height:1;transition:background .16s,border-color .16s,color .16s,transform .16s,box-shadow .16s}
+.card small{font-size:12px;font-weight:500;color:var(--muted);align-self:center;margin-top:8px}
+.card.scan{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);color:var(--blue);transform:translateY(-3px)}
+.card.scan:before{content:'';position:absolute;bottom:4px;width:24%;height:3px;background:var(--blue);border-radius:3px}
+.card.minimum{color:var(--amber);background:var(--amber-bg);border-color:var(--amber);box-shadow:0 0 0 1px var(--amber);transform:translateY(-3px)}
+.card.minimum small,.card.done small{color:inherit}
+.card.done{color:var(--accent);background:var(--green-bg);border-color:var(--accent);box-shadow:none}
+.card.fresh{box-shadow:0 0 0 2px var(--accent)}
+.card.tied{animation:pulse .72s ease-in-out 3}
+@keyframes pulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 32%,transparent);transform:translateY(-5px)}}
+.bridge{height:50px;display:flex;align-items:center;justify-content:center;gap:9px;color:var(--accent);font-weight:650;font-size:14px;text-align:center}
+.bridge svg{flex:none;width:20px;height:23px}
+.bridge.warn{color:var(--amber)}
+.bridge.warn span{background:var(--amber-bg);border:1px solid var(--amber);border-radius:7px;padding:3px 11px;animation:signal .8s ease-in-out 3}
+@keyframes signal{50%{opacity:.55}}
+.legend{justify-content:center;gap:18px;margin-top:11px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.key{width:10px;height:10px;border:1.5px solid currentColor;border-radius:3px;display:inline-block}
+.key.blue{color:var(--blue);background:var(--blue-bg)}.key.amber{color:var(--amber);background:var(--amber-bg)}.key.green{color:var(--accent);background:var(--green-bg)}
+.caption{margin:12px 0 15px;gap:12px;padding:11px 14px;background:var(--green-bg);border-left:4px solid var(--accent);border-radius:4px 9px 9px 4px;min-height:67px;font-size:15px;line-height:1.65}
+.caption strong{color:var(--accent)}.caption.warning{border-color:var(--amber);background:var(--amber-bg)}.caption.warning strong{color:var(--amber)}
+.caption .phase{font-weight:750;white-space:nowrap;color:var(--accent);font-size:13px;padding-right:12px;border-right:1px solid currentColor}
+.caption.warning .phase{color:var(--amber)}
+.controls{gap:10px;justify-content:center}
+button{font:inherit;font-size:14px;font-weight:650;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:43px;flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background .18s,transform .18s,border-color .18s;touch-action:manipulation}
+button svg{width:17px;height:17px;flex:none}
+button:hover:not(:disabled){background:var(--soft);border-color:var(--accent)}button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.38;cursor:default}
+#play{background:var(--accent);color:#fff;border-color:var(--accent);flex:1.2}#play:hover{background:var(--accent);filter:brightness(1.08)}.dark #play{color:#10271e}
+#reset{flex:.75;color:var(--muted)}
+.flying{position:absolute;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center;border-radius:9px;margin:0;transition:none;transform:none!important}
+.vanish{visibility:hidden}
+@media(max-width:540px){main{padding:14px 12px;border-radius:12px}.stage{padding:10px 8px}.zone{padding:8px}.track{height:57px;gap:6px}.row{margin-bottom:9px}.row strong{font-size:14px}.card{gap:2px}.card small{font-size:10px;margin-top:6px}.caption{font-size:14px;padding:10px;gap:9px}.caption .phase{padding-right:9px}.controls{gap:6px}button{font-size:13px;gap:3px;padding:0 5px}button svg{width:15px;height:15px}.legend{gap:12px}.badge{padding:4px 8px;font-size:12px}.bridge{font-size:13px;height:46px}.hint{font-size:11px}}
+@media(max-width:360px){.card small{display:none}.controls button svg{display:none}.caption{display:block}.caption .phase{border:0;padding-right:6px}.legend{font-size:11px;gap:8px}.hint{font-size:10px}.row{gap:4px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main aria-label="按年龄递增排序的交互演示">
+<header><h1>扫描剩余元素并依次选出最小者</h1><div id="badge" class="badge">步骤 1 / 6</div></header>
+<div class="progress" id="progress" role="progressbar" aria-label="演示进度" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"></div>
+<section class="stage" id="stage" aria-label="排序过程">
+<div class="zone active" id="remaining">
+<div class="row"><strong>剩余集合 <span class="count" id="leftCount">5 人</span></strong><span class="hint" id="leftHint">待扫描 · 单位为岁</span></div>
+<div class="track" id="upper" aria-label="剩余年龄"></div>
+</div>
+<div class="bridge" id="bridge">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v16m-6-6 6 6 6-6"/></svg>
+<span id="action">每轮找出最小年龄</span>
+</div>
+<div class="zone" id="sorted">
+<div class="row"><strong>已排序区 <span class="count" id="doneCount">0 人</span></strong><span class="hint" id="doneHint">空 · 从左向右填入</span></div>
+<div class="track" id="lower" aria-label="已排序年龄"></div>
+</div>
+<div class="legend" aria-label="颜色图例"><span><i class="key blue"></i>正在扫描</span><span><i class="key amber"></i>最小年龄</span><span><i class="key green"></i>已经归位</span></div>
+</section>
+<div class="caption" id="caption" role="status" aria-live="polite" aria-atomic="true"><span class="phase" id="phase">初始状态</span><span id="explain"></span></div>
+<nav class="controls" aria-label="动画控制">
+<button id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7"/></svg>上一步</button>
+<button id="play" type="button"><svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>重置</button>
+</nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const initial=[56,49,18,49,40];
+const result=[18,40,49,49,56];
+// 这里只记录年龄的多重集合，不给同龄者指定身份或先后顺序。
+const remaining=[initial,[56,49,49,40],[56,49,49],[56,49],[56],[]];
+const descriptions=[
+ ['初始状态','5 个元素都在<strong>剩余集合</strong>里，已排序区为空。'],
+ ['第 1 轮','扫完 5 个年龄，最小的是 <strong>18 岁</strong>，把它放在已排序区的第一位。'],
+ ['第 2 轮','再扫剩下的 4 个年龄，把最小的 <strong>40 岁</strong>接在 18 岁之后。'],
+ ['第 3 轮','两个 <strong>49 岁</strong>并列最小，只能确定下一项的年龄，无法确定谁先入列。'],
+ ['第 4 轮','剩余的最小年龄仍是 <strong>49 岁</strong>，两个同龄者的先后顺序仍未指定。'],
+ ['排序完成','最后的 56 岁自动归位。<strong>并列时需补充无歧义规则，才能满足确定性。</strong>']
+];
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+let step=0,playing=false,frame=0,elapsed=0,lastTime=0,phaseIndex=-1,active=false,paused=false,flight=null;
+const dots=descriptions.map(()=>{const d=document.createElement('span');d.className='dot';$('progress').appendChild(d);return d;});
+function makeCell(value,done){
+ const el=document.createElement('div');
+ if(value===undefined){el.className='cell empty';el.setAttribute('aria-hidden','true');return el;}
+ el.className='cell card'+(done?' done':'');
+ el.innerHTML='<span>'+value+'</span><small>岁</small>';
+ el.setAttribute('aria-label',value+' 岁');return el;
+}
+function renderRows(n){
+ const upper=$('upper'),lower=$('lower');
+ upper.replaceChildren();lower.replaceChildren();
+ for(let i=0;i<5;i++){
+  upper.appendChild(makeCell(remaining[n][i],false));
+  lower.appendChild(makeCell(i<n?result[i]:undefined,true));
+ }
+ $('leftCount').textContent=(5-n)+' 人';$('doneCount').textContent=n+' 人';
+ $('remaining').classList.toggle('active',n<5);
+ $('sorted').classList.toggle('complete',n===5);
+ $('leftHint').textContent=n===5?'全部归位':n===0?'待扫描 · 单位为岁':n===4?'只剩 1 人':'下一轮只扫这里';
+ $('doneHint').textContent=n===0?'空 · 从左向右填入':n===5?'年龄递增 · 允许相等':'从小到大排列';
+ upper.setAttribute('aria-label','剩余年龄 '+(remaining[n].join('、')||'空'));
+ lower.setAttribute('aria-label','已排序年龄 '+(result.slice(0,n).join('、')||'空'));
+}
+function message(text,warn=false){
+ $('action').textContent=text;$('bridge').classList.toggle('warn',warn);
+}
+function controls(){
+ $('prev').disabled=step===0;$('next').disabled=step===5;
+ $('playText').textContent=playing?'暂停':'播放';
+ $('playIcon').innerHTML=playing?'<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>':'<path d="M6 4l14 8-14 8z"/>';
+ $('play').setAttribute('aria-label',playing?'暂停播放':step===5&&!active?'重新播放':'播放');
+}
+function header(){
+ $('badge').textContent='步骤 '+(step+1)+' / 6';
+ $('progress').setAttribute('aria-valuenow',step+1);
+ dots.forEach((d,i)=>d.className='dot'+(i<step?' past':i===step?' current':''));
+ $('phase').textContent=descriptions[step][0];$('explain').innerHTML=descriptions[step][1];
+ $('caption').classList.toggle('warning',step===3||step===5);
+ controls();postHeight();
+}
+function clearFlight(){if(flight){flight.remove();flight=null;}}
+function settled(n){
+ clearFlight();renderRows(n);
+ if(n>0)$('lower').children[n-1].classList.add('fresh');
+ if(n===0)message('每轮找出最小年龄');
+ else if(n===3){message('并列，规则待补充',true);$('doneHint').textContent='仅确定年龄，未指定人选';$('leftHint').textContent='仍有 1 个 49 岁';}
+ else if(n===4){message('两个 49 岁的先后仍待确定');$('doneHint').textContent='仅展示年龄顺序';}
+ else if(n===5){message('18 ≤ 40 ≤ 49 ≤ 49 ≤ 56');$('doneHint').textContent='年龄递增 · 允许相等';}
+ else message(result[n-1]+' 岁已移到末尾');
+ postHeight();
+}
+function beginFlight(indices){
+ const source=$('upper').children,target=$('lower').children[step-1];
+ const stageRect=$('stage').getBoundingClientRect();
+ const a=source[indices[0]].getBoundingClientRect();
+ const b=source[indices[indices.length-1]].getBoundingClientRect();
+ const to=target.getBoundingClientRect();
+ flight=makeCell(result[step-1],false);flight.classList.add('flying','minimum');
+ flight.setAttribute('aria-hidden','true');
+ const x=(a.left+b.left)/2-stageRect.left-$('stage').clientLeft;
+ const y=a.top-stageRect.top-$('stage').clientTop;
+ Object.assign(flight.style,{left:x+'px',top:y+'px',width:a.width+'px',height:a.height+'px'});
+ flight.dx=to.left-(a.left+b.left)/2;flight.dy=to.top-a.top;
+ $('stage').appendChild(flight);
+ if(indices.length===1){source[indices[0]].classList.add('vanish');}
+ else{
+  // 并列时从两者的中点移出一个年龄值，避免暗示选中了左边或右边的人。
+  indices.forEach(i=>{source[i].style.opacity='.32';source[i].classList.remove('tied');});
+  $('leftHint').textContent='两人并列，身份未定';
+ }
+}
+function paint(t){
+ if(step===0)return;
+ const arr=remaining[step-1],min=Math.min(...arr);
+ const indices=arr.map((v,i)=>v===min?i:-1).filter(i=>i>=0);
+ const tie=indices.length>1;
+ const scanEnd=step===5?180:650;
+ const moveStart=tie?1350:step===5?470:1010;
+ const moveEnd=moveStart+(reduced.matches?1:420);
+ const cells=$('upper').children;
+ if(t<scanEnd){
+  const i=Math.min(arr.length-1,Math.floor(t/scanEnd*arr.length));
+  if(phaseIndex!==i){
+   phaseIndex=i;
+   Array.from(cells).forEach((el,j)=>el.classList.toggle('scan',j===i));
+   $('leftHint').textContent='扫描 '+(i+1)+' / '+arr.length;
+   message(step===5?'只剩最后一个元素':'当前看到的最小年龄为 '+Math.min(...arr.slice(0,i+1))+' 岁');
+  }
+ }else if(t<moveStart){
+  if(phaseIndex!==10){
+   phaseIndex=10;
+   Array.from(cells).forEach(el=>el.classList.remove('scan'));
+   indices.forEach(i=>{cells[i].classList.add('minimum');if(tie)cells[i].classList.add('tied');});
+   $('leftHint').textContent=tie?'两个最小值':step===5?'无需比较':'已扫完 '+arr.length+' 人';
+   message(tie?'并列，规则待补充':step===5?'56 岁自动归位':'最小年龄为 '+min+' 岁',tie);
+  }
+ }else if(t<moveEnd){
+  if(phaseIndex!==11){
+   phaseIndex=11;
+   Array.from(cells).forEach(el=>el.classList.remove('scan'));
+   beginFlight(indices);
+   message(tie?'并列，规则待补充':step===5?'最后一个元素自动归位':'将 '+min+' 岁移到末尾',tie);
+  }
+  const q=Math.max(0,Math.min(1,(t-moveStart)/(moveEnd-moveStart)));
+  const ease=q*q*(3-2*q);
+  if(flight){flight.style.translate=(flight.dx*ease)+'px '+(flight.dy*ease)+'px';flight.style.opacity=tie?String(Math.min(1,q*4)): '1';}
+ }else if(phaseIndex!==12){phaseIndex=12;settled(step);}
+}
+function schedule(){cancelAnimationFrame(frame);lastTime=performance.now();frame=requestAnimationFrame(tick);}
+function tick(now){
+ if(paused)return;
+ elapsed+=Math.min(100,Math.max(0,now-lastTime));lastTime=now;
+ if(active)paint(elapsed);
+ const length=step===3?2500:step===0?1050:1850;
+ if(elapsed>=length){
+  active=false;
+  if(playing&&step<5){go(step+1,true);return;}
+  playing=false;controls();return;
+ }
+ if(active||playing)frame=requestAnimationFrame(tick);
+}
+function go(n,animate){
+ cancelAnimationFrame(frame);clearFlight();step=Math.max(0,Math.min(5,n));
+ elapsed=0;phaseIndex=-1;paused=false;active=animate&&step>0;
+ if(active){renderRows(step-1);paint(0);}else settled(step);
+ header();
+ if(active||playing)schedule();
+}
+function manual(n){playing=false;go(n,n>0);}
+$('prev').addEventListener('click',()=>manual(step-1));
+$('next').addEventListener('click',()=>manual(step+1));
+$('reset').addEventListener('click',()=>manual(0));
+$('play').addEventListener('click',()=>{
+ if(playing){playing=false;paused=true;cancelAnimationFrame(frame);controls();return;}
+ playing=true;
+ if(paused){paused=false;controls();schedule();return;}
+ if(active){controls();schedule();return;}
+ if(step===5){go(0,false);return;}
+ go(step+1,true);
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ if(e.key==='ArrowLeft'&&step>0){e.preventDefault();manual(step-1);}
+ if(e.key==='ArrowRight'&&step<5){e.preventDefault();manual(step+1);}
+ if(e.key==='Home'){e.preventDefault();manual(0);}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
+});
+window.addEventListener('resize',()=>{
+ if(flight){clearFlight();phaseIndex=-1;renderRows(step-1);paint(elapsed);}
+});
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.querySelector('main'));
+go(0,false);
+})();
+</script>
+</body>
+</html>

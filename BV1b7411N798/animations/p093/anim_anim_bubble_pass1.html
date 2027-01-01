@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：第一趟冒泡的 7 次相邻比较</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #1c2622;
+      --muted: #58665f;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --blue-tint: #eaf3ff;
+      --amber: #b36b00;
+      --amber-tint: #fff5df;
+      --green: #1f6f54;
+      --green-tint: #e6f6ed;
+      --line: #dfe6df;
+      --stage: #f6f8f5;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #19211e;
+      --ink: #eef6f0;
+      --muted: #b5c4bb;
+      --accent: #87dbb8;
+      --blue: #93c3ff;
+      --blue-tint: #203449;
+      --amber: #f3ba60;
+      --amber-tint: #3c3020;
+      --green: #87dbb8;
+      --green-tint: #203b30;
+      --line: #425149;
+      --stage: #202a25;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(8px, 2vw, 20px);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main {
+      max-width: 900px;
+      margin: auto;
+      padding: clamp(14px, 3vw, 30px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+    }
+    header, .stage-head, footer, .progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header, .stage-head { justify-content: space-between; }
+    .course { color: var(--accent); font-size: 14px; font-weight: 650; }
+    h1 { font-size: clamp(21px, 3vw, 30px); line-height: 1.35; margin: 6px 0 0; }
+    .progress { flex-direction: column; align-items: flex-start; gap: 7px; }
+    #badge { font-weight: 700; color: var(--accent); font-size: 14px; }
+    #dots { display: flex; gap: 5px; }
+    #dots i { width: 9px; height: 6px; border-radius: 4px; background: var(--line); }
+    #dots .done { background: var(--accent); }
+    #dots .current { width: 18px; }
+    .stage {
+      margin-top: 22px;
+      padding: clamp(10px, 2.6vw, 24px);
+      border: 1px solid var(--line);
+      border-radius: 14px 14px 0 0;
+      background: var(--stage);
+    }
+    .stage-head, .index-title, .indices { color: var(--muted); font-size: 13px; }
+    #count { font-variant-numeric: tabular-nums; }
+    .index-title { margin-top: 22px; font-size: 12px; }
+    .indices { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; margin: 3px 0 6px; }
+    #array { position: relative; height: clamp(42px, 7vw, 66px); }
+    .tile {
+      position: absolute;
+      width: 12.5%;
+      height: 100%;
+      padding: 0 clamp(1px, .45vw, 5px);
+      transition: transform .65s cubic-bezier(.35,0,.18,1);
+    }
+    .face {
+      display: grid;
+      height: 100%;
+      place-items: center;
+      border: 2px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      font: 700 clamp(16px, 3.3vw, 31px)/1 "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .pair .face { border-color: var(--amber); background: var(--amber-tint); }
+    .moving { z-index: 2; }
+    .moving .face { border-color: var(--blue); background: var(--blue-tint); color: var(--blue); }
+    .moving.pulse .face { animation: hop .65s ease-in-out; }
+    @keyframes hop {
+      50% { transform: translateY(-8px); box-shadow: 0 0 0 3px var(--blue); }
+    }
+    .locked .face { border: 4px double var(--green); color: var(--green); background: var(--green-tint); }
+    .comparison {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    #formula { color: var(--ink); font: 700 19px/1.4 ui-monospace, monospace; }
+    #action { color: var(--accent); font-weight: 700; }
+    #caption {
+      margin: 0;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 0 12px 12px;
+      font-size: clamp(16px, 2.2vw, 20px);
+      line-height: 1.55;
+    }
+    footer { margin-top: 18px; }
+    button {
+      padding: 9px 16px;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 650 15px/1.3 inherit;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover:enabled, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button:disabled { opacity: .45; cursor: default; }
+    #play { background: var(--green); color: var(--paper); border-color: var(--green); min-width: 86px; }
+    #reset { margin-left: auto; }
+    @media (max-width: 480px) {
+      .progress { flex-direction: row; align-items: center; }
+      footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+      button { padding: 8px 2px; font-size: 14px; }
+      #play { min-width: 0; }
+      #reset { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tile { transition: none; }
+      .moving.pulse .face { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="course">王道计算机考研 · 数据结构 / 8.3.1 冒泡排序</div>
+        <h1>第一趟冒泡的 7 次相邻比较</h1>
+      </div>
+      <div class="progress">
+        <span id="badge">步骤 0 / 7</span>
+        <span id="dots" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="第一趟冒泡排序演示">
+      <div class="stage-head">
+        <strong>← 从后往前比较</strong>
+        <span id="count">累计交换 0 次</span>
+      </div>
+      <div class="index-title" aria-hidden="true">下标</div>
+      <div class="indices" aria-hidden="true">
+        <span>0</span><span>1</span><span>2</span><span>3</span>
+        <span>4</span><span>5</span><span>6</span><span>7</span>
+      </div>
+      <div id="array" role="img" aria-label="初始数组"></div>
+      <div class="comparison">
+        <span id="pairLabel"></span>
+        <strong id="formula"></strong>
+        <span id="action"></span>
+      </div>
+    </section>
+    <p id="caption" role="status" aria-live="polite" aria-atomic="true"></p>
+    <footer aria-label="动画控制">
+      <button id="prev" type="button">上一步</button>
+      <button id="play" type="button">▶ 播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const byId = id => document.getElementById(id);
+    const values = [49, 38, 65, 97, 76, 13, 27, 49];
+    // 以初始下标标识元素，让两个 49 各自沿正确的轨迹移动。
+    const order = values.map((value, index) => index);
+    const frames = [{ order: order.slice(), left: 6, count: 0 }];
+    let swaps = 0;
+    for (let right = order.length - 1; right > 0; right--) {
+      const left = right - 1;
+      const a = values[order[left]];
+      const b = values[order[right]];
+      const swapped = a > b;
+      if (swapped) {
+        [order[left], order[right]] = [order[right], order[left]];
+        swaps++;
+      }
+      frames.push({ order: order.slice(), left, a, b, swapped, count: swaps });
+    }
+
+    const array = byId('array');
+    const tiles = values.map(value => {
+      const tile = document.createElement('div');
+      const face = document.createElement('span');
+      tile.className = 'tile';
+      face.className = 'face';
+      face.textContent = value;
+      tile.append(face);
+      array.append(tile);
+      return tile;
+    });
+    const dots = frames.slice(1).map(() => {
+      const dot = document.createElement('i');
+      byId('dots').append(dot);
+      return dot;
+    });
+    const last = frames.length - 1;
+    let step = 0;
+    let timer = null;
+
+    function render(target, animate = false) {
+      step = target;
+      const frame = frames[step];
+      frame.order.forEach((id, position) => {
+        const tile = tiles[id];
+        tile.className = 'tile';
+        if (position === frame.left || position === frame.left + 1) tile.classList.add('pair');
+        if (frame.swapped && position === frame.left) {
+          tile.classList.add('moving');
+          if (animate) {
+            void tile.offsetWidth;
+            tile.classList.add('pulse');
+          }
+        }
+        if (step === last && position === 0) tile.classList.add('locked');
+        tile.style.transform = `translateX(${position * 100}%)`;
+      });
+      array.setAttribute('aria-label', '当前数组：' + frame.order.map(id => values[id]).join('、'));
+      byId('badge').textContent = `步骤 ${step} / ${last}`;
+      byId('count').textContent = `累计交换 ${frame.count} 次`;
+      byId('pairLabel').textContent = `比较下标 ${frame.left}、${frame.left + 1}`;
+      byId('formula').textContent = step ? `${frame.a} ${frame.swapped ? '>' : '<'} ${frame.b}` : '27 与 49';
+      byId('action').textContent = step ? (frame.swapped ? '交换' : '不交换') : '待比较';
+      const captions = [
+        '从最右边开始，先看下标 6 的 27 和下标 7 的 49。',
+        '顺序正确，泡泡不动。',
+        '13 小于 27，两个数都留在原位。'
+      ];
+      let caption = captions[step] || `${frame.a} 大于 13，交换后 13 左移到下标 ${frame.left}。`;
+      if (step === last) caption = '第一趟完成：最小值 13 已就位，共交换 5 次';
+      byId('caption').textContent = caption;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('done', i < step);
+        dot.classList.toggle('current', i + 1 === step);
+      });
+      byId('prev').disabled = step === 0;
+      byId('next').disabled = step === last;
+      postHeight();
+    }
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+      byId('play').textContent = '▶ 播放';
+    }
+    function advance() {
+      render(step + 1, true);
+      if (step === last) pause();
+    }
+    byId('play').addEventListener('click', () => {
+      if (timer !== null) {
+        pause();
+        return;
+      }
+      if (step === last) render(0);
+      byId('play').textContent = 'Ⅱ 暂停';
+      timer = setInterval(advance, 1800);
+      advance();
+    });
+    byId('prev').addEventListener('click', () => {
+      pause();
+      render(step - 1);
+    });
+    byId('next').addEventListener('click', () => {
+      pause();
+      advance();
+    });
+    byId('reset').addEventListener('click', () => {
+      pause();
+      render(0);
+    });
+    render(0);
+  </script>
+</body>
+</html>

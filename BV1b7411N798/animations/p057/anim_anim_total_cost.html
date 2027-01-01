@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：n 个元素 n−1 次 union 的累计开销对比</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c2622;--muted:#566760;--accent:#1f6f54;--blue:#225fa3;--amber:#a46100;--border:#dfe6df;--soft:#f4f7f4;--focus:#fff2d5}
+:root.dark{color-scheme:dark;--bg:#17221e;--ink:#edf4ef;--muted:#adc0b5;--accent:#80d7ae;--blue:#86baff;--amber:#ffbf63;--border:#42564b;--soft:#202f28;--focus:#493822}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:20px clamp(12px,3vw,30px)}
+header,.bar,.controls,.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(19px,2.5vw,26px);line-height:1.35;margin:0}
+.badge{white-space:nowrap;color:var(--accent);background:var(--soft);border:1px solid var(--border);padding:4px 10px;border-radius:20px;font-weight:700}
+nav{display:flex;gap:5px;margin:10px 0}
+nav button{width:28px;height:24px;padding:0;border:0;background:none;display:grid;place-items:center}
+nav button:after{content:"";width:18px;height:5px;border-radius:4px;background:var(--border)}
+nav button[aria-current="step"]:after{background:var(--accent)}
+.stage{border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.bar{padding:10px 14px;background:var(--soft);flex-wrap:wrap}
+label{font-size:14px;display:flex;align-items:center;gap:5px}
+input{accent-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1.3fr 1fr}
+section{min-width:0;padding:12px}
+section+section{border-left:1px solid var(--border)}
+.panelhead{font-size:14px;color:var(--muted)}
+.panelhead strong{color:var(--ink)}
+svg{width:100%;display:block;overflow:visible}
+svg text{font:14px system-ui,sans-serif;fill:var(--muted)}
+.node text{font: bold 16px system-ui;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.node{transition:transform .35s ease}
+.note,.trace{font-size:13px;color:var(--muted);margin:5px 0 0}
+.trace{font-family:"IBM Plex Mono",monospace;min-height:2.8em}
+.explain{padding:11px 14px;border-left:4px solid var(--accent);background:var(--soft);margin:12px 0;font-size:16px;font-weight:600}
+.controls{justify-content:flex-start;flex-wrap:wrap}
+button{font:inherit;color:var(--ink);cursor:pointer;background:var(--bg);border:1px solid var(--border);padding:7px 15px;border-radius:7px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#play{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+#reset{margin-left:auto}
+#scrub{width:95px;vertical-align:middle}
+.results{display:grid;grid-template-columns:repeat(3,1fr)}
+.results section{padding:10px}
+.formula{font:bold clamp(17px,2vw,23px) Georgia,serif}
+[hidden]{display:none!important}
+@media(max-width:620px){main{padding:12px}.grid{grid-template-columns:1fr}.grid section+section{border-left:0;border-top:1px solid var(--border)}.grid svg{max-height:165px}.results{grid-template-columns:1fr}.results section{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;border:0;border-top:1px solid var(--border)}.results svg{grid-column:2;grid-row:1/4}.controls button{padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){.node{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>n 个元素 n−1 次 union 的累计开销对比</h1><span class="badge" id="badge"></span></header>
+<nav id="dots" aria-label="选择教学步骤"></nav>
+<div class="stage">
+<div class="bar"><strong id="heading"></strong><label id="option"><input id="compress" type="checkbox">路径压缩</label></div>
+<div class="grid" id="detail">
+<section>
+<div class="panelhead"><strong>集合森林</strong><span id="height"></span></div>
+<svg id="forest" viewBox="0 0 480 188" role="img" aria-label="上层节点为父节点，绿色边框标记根"></svg>
+<p class="trace" id="trace"></p>
+</section>
+<section>
+<div class="panelhead"><strong>累计开销</strong><span id="cost"></span></div>
+<svg id="chart" viewBox="0 0 320 158" role="img" aria-label="累计开销随合并次数变化"></svg>
+<label id="sliderLabel">合并次数 <input id="scrub" type="range" min="0" max="7" value="0"><output id="count"></output></label>
+</section>
+</div>
+<div class="results" id="results" hidden></div>
+</div>
+<p class="note">开销按两次 find 走过的父边数，加一次根链接计数。路径压缩的指针改写另行显示。</p>
+<p class="explain" id="explain" aria-live="polite"></p>
+<div class="controls"><button id="prev">上一步</button><button id="play">▶ 播放</button><button id="next">下一步</button><button id="reset">重置</button></div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const operations = [[1,2],[3,4],[1,3],[1,5],[1,6],[1,7],[1,8]];
+const names = ["无优化","按大小合并","按大小合并 + 路径压缩"];
+const colors = ["var(--amber)","var(--blue)","var(--accent)"];
+const bounds = ["O(n²)","O(n log₂ n)","O(n α(n))"];
+function simulate(mode){
+  const parent = Array.from({length:9},(_,i)=>i);
+  const size = Array(9).fill(1);
+  const states = [{parent:parent.slice(),total:0,paths:[],delta:0,writes:0}];
+  let total=0;
+  for(const [a,b] of operations){
+    let writes=0;
+    function find(x){
+      const path=[x];
+      while(parent[x]!==x){x=parent[x];path.push(x)}
+      if(mode===2) for(const v of path){
+        if(parent[v]!==x){parent[v]=x;writes++}
+      }
+      return path;
+    }
+    const paths=[find(a),find(b)];
+    let child=paths[0].at(-1),root=paths[1].at(-1);
+    if(mode && size[child]>size[root]) [child,root]=[root,child];
+    parent[child]=root;
+    size[root]+=size[child];
+    const delta=paths[0].length+paths[1].length-1;
+    total+=delta;
+    states.push({parent:parent.slice(),total,delta,paths,child,root,writes});
+  }
+  return states;
+}
+const runs=[0,1,2].map(simulate);
+const limit=Math.ceil(runs[0][7].total/5)*5;
+function plot(mode,k){
+  const x=i=>30+i*38, y=v=>124-v*100/limit;
+  let svg="";
+  for(const v of [0,limit/2,limit]){
+    svg+=`<path d="M30 ${y(v)} H296" stroke="var(--border)"/><text x="24" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  }
+  for(let i=0;i<=7;i++) svg+=`<text x="${x(i)}" y="145" text-anchor="middle">${i}</text>`;
+  const points=runs[mode].slice(0,k+1).map((s,i)=>`${x(i)},${y(s.total)}`);
+  return svg+`<polyline points="${points.join(" ")}" fill="none" stroke="${colors[mode]}" stroke-width="3.5" stroke-linejoin="round"/>`+
+    points.map((p,i)=>`<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="${i===k?5:2.5}" fill="${colors[mode]}"/>`).join("");
+}
+const nodes=Array.from({length:8},(_,i)=>i+1);
+const forest=$("forest");
+forest.innerHTML='<g id="edges"></g>'+nodes.map(i=>`<g class="node" id="node${i}"><circle r="15" stroke-width="2.5"/><text>${i}</text></g>`).join("");
+function drawForest(s){
+  const p=s.parent, roots=nodes.filter(i=>p[i]===i);
+  const children=i=>nodes.filter(v=>v!==i&&p[v]===i);
+  const depth=i=>p[i]===i?0:depth(p[i])+1;
+  const h=Math.max(...nodes.map(depth));
+  const pos={};
+  let leaf=0;
+  function place(i){
+    const kids=children(i);
+    const xs=kids.map(place);
+    const slot=xs.length?(xs[0]+xs.at(-1))/2:leaf++;
+    pos[i]=[slot,depth(i)];
+    return slot;
+  }
+  roots.forEach(place);
+  for(const i of nodes){
+    let [slot,d]=pos[i];
+    // 深链沿对角线铺开，保留相邻层的可读距离。
+    pos[i]=[leaf===1?240:24+slot*432/(leaf-1),h?24+d*140/h:90];
+    if(h>=4) pos[i][0]+= (d-h/2)*18;
+  }
+  $("edges").innerHTML=nodes.filter(i=>i!==p[i]).map(i=>{
+    const fresh=i===s.child;
+    return `<path d="M${pos[i].join(" ")} L${pos[p[i]].join(" ")}" stroke="${fresh?'var(--amber)':'var(--muted)'}" stroke-width="${fresh?3:1.6}"/>`;
+  }).join("");
+  for(const i of nodes){
+    const g=$("node"+i);
+    g.style.transform=`translate(${pos[i][0]}px,${pos[i][1]}px)`;
+    g.firstChild.setAttribute("fill",i===s.child?"var(--focus)":"var(--bg)");
+    g.firstChild.setAttribute("stroke",p[i]===i?"var(--accent)":i===s.child?"var(--amber)":"var(--border)");
+  }
+  $("height").textContent=`${roots.length} 棵树 · 最大高度 ${h}`;
+}
+let step=0,k=0,timer=null;
+const titles=["八个独立集合","第一次合并","固定把左根挂到右根","切换到按大小合并","再启用路径压缩","三种策略的总开销"];
+const messages=[
+  "每个元素的父节点都是自己，八棵树的高度都是 0。",
+  "find(1) 和 find(2) 直接找到根，只需把根 1 连到根 2，累计开销 +1。",
+  "反复从 1 出发找根，链每加长一层，下次合并就多走一条父边。",
+  "把小树挂到大树下，节点每加深一层，所在集合至少翻倍，因此树高至多 ⌊log₂ n⌋。",
+  "find 沿路径找到根后，把沿途节点直接连到根，下一次从同一节点出发就能少走几步。",
+  "同样的七次合并得到三条实测曲线；推广到 n−1 次合并，按大小合并与路径压缩合用时总开销为 O(n α(n))。"
+];
+$("dots").innerHTML=titles.map((t,i)=>`<button aria-label="步骤 ${i+1}，${t}" title="${t}"></button>`).join("");
+$("results").innerHTML=names.map((name,i)=>`<section><strong style="color:${colors[i]}">${name}</strong><svg viewBox="0 0 320 158" role="img" aria-label="${name}的七次合并累计曲线">${plot(i,7)}</svg><div class="formula">${bounds[i]}</div><div class="note">本例累计 ${runs[i][7].total}</div></section>`).join("");
+function render(){
+  const mode=step===4?2:step===3?1:0;
+  const s=runs[mode][k];
+  $("badge").textContent=`步骤 ${step+1} / 6`;
+  [...$("dots").children].forEach((b,i)=>b.setAttribute("aria-current",i===step?"step":"false"));
+  $("heading").textContent=titles[step];
+  $("option").hidden=step!==3&&step!==4;
+  $("compress").checked=step===4;
+  $("detail").hidden=step===5;
+  $("results").hidden=step!==5;
+  $("sliderLabel").hidden=step<2;
+  $("scrub").value=k;
+  $("count").textContent=`${k} / 7`;
+  $("cost").textContent=`本次 +${s.delta} · 累计 ${s.total}`;
+  drawForest(s);
+  $("chart").innerHTML=plot(mode,k);
+  $("trace").textContent=k?`find 路径 ${s.paths.map(path=>path.join(" → ")).join("　|　")}　·　链接 ${s.child} → ${s.root}`+(mode===2?`　·　压缩改写 ${s.writes} 条边`:""):"根节点 1、2、3、4、5、6、7、8";
+  $("explain").textContent=messages[step];
+  $("prev").disabled=step===0;
+  $("next").disabled=step===5;
+  $("play").textContent=timer?"Ⅱ 暂停":"▶ 播放";
+  postHeight();
+}
+function stop(){clearTimeout(timer);timer=null}
+function enter(i){
+  step=i;
+  k=[0,1,7,7,4,7][i];
+  render();
+}
+function jump(i){stop();enter(i)}
+$("prev").onclick=()=>jump(step-1);
+$("next").onclick=()=>jump(step+1);
+$("reset").onclick=()=>jump(0);
+$("dots").onclick=e=>{
+  const i=[...$("dots").children].indexOf(e.target);
+  if(i>=0) jump(i);
+};
+$("compress").onchange=()=>{stop();step=$("compress").checked?4:3;render()};
+$("scrub").oninput=()=>{stop();k=Number($("scrub").value);render()};
+function schedule(){
+  timer=setTimeout(()=>{
+    if(step>=2&&step<=4&&k<7) k++;
+    else{
+      step++;
+      k=step===1?1:step===2?2:step===3?3:step===4?4:7;
+    }
+    if(step===5) stop();
+    else schedule();
+    render();
+  },step>=2&&step<=4&&k<7?750:1800);
+}
+$("play").onclick=()=>{
+  if(timer) stop();
+  else{
+    if(step===5) enter(0);
+    schedule();
+  }
+  render();
+};
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+render();
+</script>
+</body>
+</html>

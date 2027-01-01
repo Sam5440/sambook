@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：确定性歧义与无歧义规则</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #63716a;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #a96300;
+  --red: #bb3535;
+  --green: #1f6f54;
+  --line: #dfe6df;
+  --surface: #f6f8f6;
+  --blue-bg: #eaf2fc;
+  --amber-bg: #fff4df;
+  --red-bg: #fff0ef;
+  --green-bg: #e8f5ed;
+  --shadow: 0 2px 5px rgba(28,38,34,.05);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211d;
+  --ink: #e7efe9;
+  --muted: #a4b6ab;
+  --accent: #78d4ae;
+  --blue: #91c0ff;
+  --amber: #f0bd67;
+  --red: #ff9494;
+  --green: #81dcb0;
+  --line: #364a40;
+  --surface: #1e2b25;
+  --blue-bg: #213952;
+  --amber-bg: #3c3020;
+  --red-bg: #432729;
+  --green-bg: #203d30;
+  --shadow: 0 2px 5px rgba(0,0,0,.15);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.card {
+  width: min(100%, 920px);
+  margin: 0 auto;
+  padding: 20px 24px 18px;
+}
+.header-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(17px, 2.8vw, 22px);
+  line-height: 1.4;
+  letter-spacing: -.4px;
+  font-weight: 750;
+}
+.badge {
+  flex: none;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 20px;
+  padding: 5px 12px;
+  background: var(--green-bg);
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0 13px;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  width: 19px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  transition: width .25s ease;
+}
+.dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 10px;
+  background: var(--line);
+  transition: width .25s, background .25s;
+}
+.dot.done::before { background: var(--accent); opacity: .5; }
+.dot.current { width: 32px; }
+.dot.current::before {
+  width: 30px;
+  background: var(--accent);
+}
+.phase {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: auto;
+  font-weight: 500;
+  letter-spacing: .3px;
+}
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  padding: 17px 20px 15px;
+}
+.input-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 56px;
+}
+.input-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--blue);
+  font-weight: 650;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.input-label svg { width: 18px; height: 18px; }
+.records {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+}
+.person {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  min-width: 86px;
+  height: 44px;
+  border-radius: 9px;
+  padding: 5px 10px;
+  box-shadow: var(--shadow);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.person .name {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 750;
+}
+.ma .name { background: var(--blue-bg); color: var(--blue); }
+.ding .name { background: var(--amber-bg); color: var(--amber); }
+.input-row .person {
+  height: 48px;
+  min-width: 92px;
+}
+.stage[data-step="1"] .input-row .person {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-bg);
+}
+.equal-age {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--amber);
+  background: var(--amber-bg);
+  border-radius: 6px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.rule {
+  margin: 13px auto 0;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 42px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px dashed var(--amber);
+  border-radius: 9px;
+  padding: 9px 16px;
+  font-size: 14px;
+  text-align: left;
+  transition: border-color .3s, background .3s;
+}
+.rule-label {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rule-label svg { width: 17px; height: 17px; flex: none; }
+.rule-text { font-weight: 600; }
+.rule.fixed {
+  border: 1px solid var(--green);
+  background: var(--green-bg);
+}
+.rule.fixed .rule-label { color: var(--green); }
+.branch {
+  width: 100%;
+  height: 27px;
+  display: block;
+  overflow: visible;
+}
+.branch path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: .55;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.branch .active-path {
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: trace .45s ease both;
+}
+.stage[data-step="3"] .branch .active-path { stroke: var(--red); }
+.outputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.output {
+  position: relative;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px 13px;
+  min-height: 101px;
+  transition: border-color .3s, background .3s, box-shadow .3s;
+}
+.output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  gap: 5px;
+}
+.run-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  font-size: 13px;
+}
+.run-number {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.run-status {
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.output.pending {
+  background: transparent;
+  border-style: dashed;
+}
+.pending .run-label { color: var(--muted); }
+.output.focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-bg);
+}
+.focus .run-status { color: var(--blue); }
+.output.error {
+  border-color: var(--red);
+  background: var(--red-bg);
+}
+.error .run-status, .error .run-number { color: var(--red); }
+.output.success {
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+.success .run-status, .success .run-number { color: var(--green); }
+.slot {
+  width: 86px;
+  height: 44px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 17px;
+}
+.result {
+  display: flex;
+  flex-direction: row;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.result.enter .person {
+  animation: arrive .42s cubic-bezier(.2,.8,.2,1) both;
+}
+.result.enter .person:nth-child(2) { animation-delay: .1s; }
+.result.swap .person:first-child {
+  animation: fromRight .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.result.swap .person:nth-child(2) {
+  animation: fromLeft .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.verdict-space {
+  min-height: 51px;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.verdict {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  min-height: 36px;
+  padding: 7px 15px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+  max-width: 100%;
+  color: var(--muted);
+}
+.verdict svg { width: 19px; height: 19px; flex: none; }
+.verdict.warn { color: var(--amber); background: var(--amber-bg); }
+.verdict.bad { color: var(--red); background: var(--red-bg); }
+.verdict.good { color: var(--green); background: var(--green-bg); }
+.verdict.pop {
+  font-size: 17px;
+  border: 1px solid currentColor;
+  padding: 7px 20px;
+  animation: pop .38s cubic-bezier(.2,.85,.3,1.3) both;
+}
+.verdict.flash { animation: flash .68s ease-in-out 3; }
+.explanation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 73px;
+  padding: 13px 3px;
+}
+.explain-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--green-bg);
+  flex: none;
+}
+.explain-icon svg { width: 19px; height: 19px; }
+.explanation p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.explanation strong { color: var(--accent); font-weight: 750; }
+.explanation.danger strong { color: var(--red); }
+.explanation.danger .explain-icon {
+  color: var(--red);
+  background: var(--red-bg);
+}
+.controls {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr .85fr;
+  gap: 10px;
+  padding-top: 15px;
+}
+.control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .18s, transform .18s, border-color .18s;
+  padding: 9px 12px;
+}
+.control svg { width: 17px; height: 17px; flex: none; }
+.control:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+.control:active:not(:disabled) { transform: scale(.97); }
+.control:disabled {
+  opacity: .36;
+  cursor: default;
+}
+.control.play {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  overflow: hidden;
+}
+:root.dark .control.play { color: #10251d; }
+.control.play:hover { background: var(--accent); filter: brightness(1.07); }
+.control.play.running::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: currentColor;
+  opacity: .55;
+  transform-origin: left;
+  animation: timer 1.8s linear both;
+}
+.reset { color: var(--muted); }
+@keyframes timer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fromRight {
+  0% { transform: translateX(calc(100% + 9px)); opacity: .35; }
+  45% { transform: translate(45%,-9px); opacity: 1; }
+  100% { transform: translate(0,0); opacity: 1; }
+}
+@keyframes fromLeft {
+  0% { transform: translateX(calc(-100% - 9px)); opacity: .35; }
+  45% { transform: translate(-45%,9px); opacity: 1; }
+  100% { transform: translate(0,0); opacity: 1; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px) scale(.88); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes flash {
+  0%,100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 3px var(--red); }
+}
+@media (max-width: 580px) {
+  .card { padding: 15px 13px; }
+  .header-line { gap: 8px; }
+  h1 { font-size: 17px; }
+  .badge { font-size: 12px; padding: 4px 9px; }
+  .stage { padding: 14px 10px 12px; }
+  .input-row { gap: 9px; }
+  .input-label { font-size: 13px; }
+  .input-label svg { display: none; }
+  .input-row .person { min-width: 72px; height: 43px; }
+  .equal-age { font-size: 12px; padding: 4px 6px; }
+  .person { min-width: 0; gap: 3px; padding: 4px 6px; font-size: 15px; }
+  .person .name { width: 23px; height: 25px; font-size: 14px; }
+  .records, .result { gap: 5px; }
+  .rule { margin-top: 9px; padding: 9px 10px; gap: 7px; font-size: 13px; }
+  .rule-label { font-size: 12px; }
+  .rule-label svg { display: none; }
+  .outputs { gap: 9px; }
+  .output { padding: 9px 6px 11px; min-height: 95px; }
+  .output-head { gap: 3px; }
+  .run-label { font-size: 12px; gap: 4px; }
+  .run-number { display: none; }
+  .run-status { font-size: 11px; }
+  .result .person, .slot { width: 70px; height: 40px; }
+  .result { min-height: 40px; }
+  .verdict { font-size: 13px; padding: 7px 9px; }
+  .verdict.pop { font-size: 15px; padding: 7px 10px; }
+  .explanation { gap: 8px; min-height: 78px; }
+  .explanation p { font-size: 14px; }
+  .explain-icon { width: 27px; height: 27px; }
+  .controls { gap: 6px; padding-top: 12px; }
+  .control { gap: 4px; font-size: 13px; padding: 9px 5px; }
+  .control svg { width: 15px; height: 15px; }
+}
+@media (max-width: 375px) {
+  .card { padding: 13px 9px; }
+  h1 { font-size: 16px; }
+  .input-row { gap: 7px; }
+  .input-row .person { min-width: 65px; }
+  .person { padding: 4px; font-size: 14px; }
+  .person .name { width: 21px; height: 23px; font-size: 13px; }
+  .result { gap: 3px; }
+  .result .person, .slot { width: 59px; }
+  .output { padding-inline: 4px; }
+  .run-status { font-size: 10px; }
+  .controls .control { gap: 2px; }
+  .reset svg { display: none; }
+  .phase { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div class="header-line">
+      <h1 id="title">动态演示：确定性歧义与无歧义规则</h1>
+      <span class="badge" id="badge">步骤 1 / 7</span>
+    </div>
+    <nav class="progress" id="progress" aria-label="选择演示步骤">
+      <span class="phase" id="phase">观察相同输入</span>
+    </nav>
+  </header>
+
+  <section class="stage" id="stage" data-step="1" aria-label="相同输入下的两次排序结果对比">
+    <div class="input-row">
+      <div class="input-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 4h16v16H4zM8 9h8M8 15h8"/>
+        </svg>
+        相同输入
+      </div>
+      <div class="records" aria-label="马49、丁49">
+        <span class="person ma"><span class="name">马</span><span>49</span></span>
+        <span class="person ding"><span class="name">丁</span><span>49</span></span>
+      </div>
+      <span class="equal-age">年龄相同</span>
+    </div>
+
+    <div class="rule" id="rule">
+      <span class="rule-label" id="ruleLabel"></span>
+      <span class="rule-text" id="ruleText"></span>
+    </div>
+
+    <svg class="branch" viewBox="0 0 600 27" preserveAspectRatio="none" aria-hidden="true">
+      <path id="leftPath" pathLength="1" d="M300 0V6Q300 11 294 11H154Q146 11 146 18V24M141 20L146 25L151 20"/>
+      <path id="rightPath" pathLength="1" d="M300 0V6Q300 11 306 11H446Q454 11 454 18V24M449 20L454 25L459 20"/>
+    </svg>
+
+    <div class="outputs">
+      <article class="output pending" id="first">
+        <div class="output-head">
+          <span class="run-label"><span class="run-number">1</span>第一次运行</span>
+          <span class="run-status" id="firstStatus"></span>
+        </div>
+        <div class="result" id="firstResult"></div>
+      </article>
+      <article class="output pending" id="second">
+        <div class="output-head">
+          <span class="run-label"><span class="run-number">2</span>第二次运行</span>
+          <span class="run-status" id="secondStatus"></span>
+        </div>
+        <div class="result" id="secondResult"></div>
+      </article>
+    </div>
+
+    <div class="verdict-space">
+      <div class="verdict" id="verdict"></div>
+    </div>
+  </section>
+
+  <section class="explanation" id="explanation" aria-live="polite" aria-atomic="true">
+    <div class="explain-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18h6M10 22h4M8.5 15.5C8 13 5 12 5 8.5a7 7 0 0 1 14 0c0 3.5-3 4.5-3.5 7"/>
+      </svg>
+    </div>
+    <p id="caption"></p>
+  </section>
+
+  <footer class="controls" aria-label="动画播放控制">
+    <button type="button" class="control" id="prev">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7"/>
+      </svg>
+      上一步
+    </button>
+    <button type="button" class="control play" id="play" aria-label="播放动画">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M6 4.5a1 1 0 0 1 1.5-.86l13 7.5a1 1 0 0 1 0 1.72l-13 7.5A1 1 0 0 1 6 19.5z"/>
+      </svg>
+      <span id="playText">播放</span>
+    </button>
+    <button type="button" class="control" id="next">
+      下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+    <button type="button" class="control reset" id="reset">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/>
+      </svg>
+      重置
+    </button>
+  </footer>
+</main>
+
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const interval = 1800;
+  let step = 0;
+  let playing = false;
+  let timer = null;
+
+  const icons = {
+    question: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.4 12.2 12 12.7 12 14M12 17h.01"/>',
+    alert: '<path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v5M12 17h.01"/>',
+    cross: '<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M7.5 12l3 3 6-6"/>',
+    repeat: '<path d="M4 10V8a3 3 0 0 1 3-3h13l-3-3M20 14v2a3 3 0 0 1-3 3H4l3 3M20 5l-3 3M4 19l3-3"/>',
+    rule: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    arrow: '<path d="M4 12h16M14 6l6 6-6 6"/>'
+  };
+
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      icons[name] + '</svg>';
+  }
+
+  const steps = [
+    {
+      phase: '观察相同输入',
+      first: null,
+      second: null,
+      verdict: '两人都是 49 岁，先选谁？',
+      tone: 'warn',
+      icon: 'question',
+      caption: '马和丁都是 49 岁，输入顺序是<strong>马在前、丁在后</strong>。'
+    },
+    {
+      phase: '第一次运行',
+      first: 'normal',
+      second: null,
+      verdict: '第一次先选了马',
+      tone: '',
+      icon: 'arrow',
+      caption: '第一次运行先选马，输出为<strong>马49、丁49</strong>。'
+    },
+    {
+      phase: '第二次运行',
+      first: 'normal',
+      second: 'reverse',
+      verdict: '同一输入得到不同输出',
+      tone: 'bad flash',
+      icon: 'alert',
+      caption: '第二次也可以先选丁，于是<strong>两次输出的顺序不同</strong>。'
+    },
+    {
+      phase: '发现规则歧义',
+      first: 'normal',
+      second: 'reverse',
+      verdict: '不具备确定性',
+      tone: 'bad pop',
+      icon: 'cross',
+      caption: '“选年龄最小的人”没说并列时选谁，这一步<strong>缺少唯一明确的指令</strong>。'
+    },
+    {
+      phase: '补充并列处理规则',
+      first: null,
+      second: null,
+      verdict: '同龄时，保留原来的先后顺序',
+      tone: 'good',
+      icon: 'rule',
+      caption: '补上<strong>稳定排序规则</strong>，年龄相同的两个人保持原来的相对顺序。'
+    },
+    {
+      phase: '按新规则再次运行',
+      first: 'normal',
+      second: 'normal',
+      verdict: '两次都先选马，输出顺序固定',
+      tone: 'good',
+      icon: 'repeat',
+      caption: '马原本在丁前面，所以两次运行都输出<strong>马49、丁49</strong>。'
+    },
+    {
+      phase: '验证确定性',
+      first: 'normal',
+      second: 'normal',
+      verdict: '相同输入得到相同输出，满足确定性',
+      tone: 'good pop',
+      icon: 'check',
+      caption: '并列时先选谁已有明确规定，这一步的选择<strong>唯一确定</strong>。'
+    }
+  ];
+
+  const people = {
+    ma: '<span class="person ma"><span class="name">马</span><span>49</span></span>',
+    ding: '<span class="person ding"><span class="name">丁</span><span>49</span></span>'
+  };
+
+  const dots = steps.map((item, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dot';
+    button.setAttribute('aria-label', '步骤 ' + (index + 1) + '，' + item.phase);
+    button.title = item.phase;
+    button.addEventListener('click', () => goTo(index));
+    $('progress').insertBefore(button, $('phase'));
+    return button;
+  });
+
+  function renderResult(id, value, animate) {
+    const panel = $(id);
+    const result = $(id + 'Result');
+    const status = $(id + 'Status');
+    const fixed = step >= 4;
+    const first = id === 'first';
+
+    panel.className = 'output';
+    result.className = 'result';
+
+    if (!value) {
+      panel.classList.add('pending');
+      status.textContent = '等待运行';
+      result.innerHTML = '<span class="slot" aria-hidden="true">—</span><span class="slot" aria-hidden="true">—</span>';
+      result.setAttribute('aria-label', '尚未输出');
+      return;
+    }
+
+    if (fixed) {
+      panel.classList.add('success');
+      status.textContent = '马在前';
+    } else if (value === 'reverse') {
+      panel.classList.add('error');
+      status.textContent = '丁在前';
+    } else {
+      if (step === 1 && first) panel.classList.add('focus');
+      status.textContent = '马在前';
+    }
+
+    result.innerHTML = value === 'reverse'
+      ? people.ding + people.ma
+      : people.ma + people.ding;
+
+    result.setAttribute('aria-label',
+      value === 'reverse' ? '输出丁49、马49' : '输出马49、丁49');
+
+    if (animate) {
+      result.classList.add(value === 'reverse' ? 'swap' : 'enter');
+      if (fixed && !first) {
+        Array.from(result.children).forEach((child, index) => {
+          child.style.animationDelay = (0.24 + index * 0.1) + 's';
+        });
+      }
+    }
+  }
+
+  function render() {
+    const data = steps[step];
+    const fixed = step >= 4;
+    $('stage').dataset.step = String(step + 1);
+    $('badge').textContent = '步骤 ' + (step + 1) + ' / ' + steps.length;
+    $('phase').textContent = data.phase;
+
+    dots.forEach((dot, index) => {
+      dot.className = 'dot' + (index === step ? ' current' : index < step ? ' done' : '');
+      if (index === step) {
+        dot.setAttribute('aria-current', 'step');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+
+    $('rule').className = 'rule' + (fixed ? ' fixed' : '');
+    $('ruleLabel').innerHTML = fixed
+      ? icon('check') + '补充规则'
+      : icon('question') + '原规则';
+    $('ruleText').textContent = fixed
+      ? '年龄相同，原本在前者仍在前'
+      : '找到年龄最小的一个元素';
+
+    $('rule').style.animation = 'none';
+    if (step === 4) {
+      void $('rule').offsetWidth;
+      $('rule').style.animation = 'pop .4s ease both';
+    }
+
+    $('leftPath').setAttribute('class', step === 1 || step === 5 ? 'active-path' : '');
+    $('rightPath').setAttribute('class', step === 2 || step === 5 ? 'active-path' : '');
+
+    renderResult('first', data.first, step === 1 || step === 5);
+    renderResult('second', data.second, step === 2 || step === 5);
+
+    const verdict = $('verdict');
+    verdict.className = 'verdict';
+    verdict.innerHTML = icon(data.icon) + '<span>' + data.verdict + '</span>';
+    void verdict.offsetWidth;
+    verdict.className = 'verdict ' + data.tone;
+
+    $('explanation').classList.toggle('danger', step === 2 || step === 3);
+    $('caption').innerHTML = data.caption;
+
+    $('prev').disabled = step === 0;
+    $('next').disabled = step === steps.length - 1;
+
+    updatePlayButton();
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function updatePlayButton() {
+    const button = $('play');
+    button.classList.remove('running');
+
+    $('playText').textContent = playing ? '暂停' : '播放';
+    button.setAttribute('aria-label',
+      playing ? '暂停动画' : step === steps.length - 1 ? '从头播放动画' : '播放动画');
+    button.setAttribute('aria-pressed', String(playing));
+
+    $('playIcon').innerHTML = playing
+      ? '<rect x="5" y="4" width="5" height="16" rx="1.3"/><rect x="14" y="4" width="5" height="16" rx="1.3"/>'
+      : '<path d="M6 4.5a1 1 0 0 1 1.5-.86l13 7.5a1 1 0 0 1 0 1.72l-13 7.5A1 1 0 0 1 6 19.5z"/>';
+
+    if (playing) {
+      void button.offsetWidth;
+      button.classList.add('running');
+    }
+  }
+
+  function pause() {
+    playing = false;
+    clearTimeout(timer);
+    timer = null;
+    updatePlayButton();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(() => {
+      if (!playing) return;
+      if (step < steps.length - 1) step++;
+      if (step === steps.length - 1) {
+        playing = false;
+        timer = null;
+      }
+      render();
+      if (playing) schedule();
+    }, interval);
+  }
+
+  function togglePlay() {
+    if (playing) {
+      pause();
+      return;
+    }
+    if (step === steps.length - 1) {
+      step = 0;
+      render();
+    }
+    playing = true;
+    updatePlayButton();
+    schedule();
+  }
+
+  function goTo(index) {
+    pause();
+    step = Math.max(0, Math.min(steps.length - 1, index));
+    render();
+  }
+
+  $('prev').addEventListener('click', () => goTo(step - 1));
+  $('next').addEventListener('click', () => goTo(step + 1));
+  $('play').addEventListener('click', togglePlay);
+  $('reset').addEventListener('click', () => goTo(0));
+
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      goTo(step - 1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      goTo(step + 1);
+    } else if (event.code === 'Space' && event.target.tagName !== 'BUTTON') {
+      event.preventDefault();
+      togglePlay();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) pause();
+  });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

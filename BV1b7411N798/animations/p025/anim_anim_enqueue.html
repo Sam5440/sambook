@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：带头结点链队列入队的指针变化</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#63736b;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --amber:#b36b00;
+  --border:#dfe6df;
+  --surface:#f6f9f7;
+  --green-soft:#e8f5ee;
+  --blue-soft:#eaf2fd;
+  --amber-soft:#fff3d9;
+  --grid:#dce6df;
+  --node:#ffffff;
+  --line:#82968b;
+  --button-ink:#ffffff;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#171e1b;
+  --ink:#e7eee9;
+  --muted:#a5b6ac;
+  --accent:#71d6ac;
+  --blue:#8bbcff;
+  --amber:#f3b854;
+  --border:#35463d;
+  --surface:#1d2822;
+  --green-soft:#203e32;
+  --blue-soft:#20364f;
+  --amber-soft:#43351e;
+  --grid:#304138;
+  --node:#243129;
+  --line:#80998b;
+  --button-ink:#10251c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:950px;margin:0 auto;padding:18px 20px 16px;border:1px solid var(--border);border-radius:16px;background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(16px,2.5vw,21px);line-height:1.45;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{flex:none;background:var(--green-soft);color:var(--accent);font-size:13px;font-weight:750;padding:6px 11px;border-radius:8px;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:5px;margin:13px 0 14px}
+.step{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:3px 0;font-size:12px;color:var(--muted);white-space:nowrap}
+.step:before{content:"";height:3px;background:var(--border);position:absolute;top:8px;left:-5px;right:-5px}
+.step:first-child:before{left:50%}
+.step:last-child:before{right:50%}
+.dot{position:relative;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--border);transition:background .25s,border .25s,box-shadow .25s}
+.step.done .dot{background:var(--accent);border-color:var(--accent)}
+.step.done:before{background:var(--accent)}
+.step.current{color:var(--accent);font-weight:750}
+.step.current .dot{background:var(--accent);border-color:var(--bg);box-shadow:0 0 0 2px var(--accent)}
+.step.current:before{background:linear-gradient(to right,var(--accent) 50%,var(--border) 50%)}
+.step:first-child.current:before{background:var(--border)}
+.step:last-child.current:before{background:var(--accent)}
+.stage{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px 15px 0;font-size:12px}
+#round{color:var(--accent);font-weight:750}
+.legend{display:flex;gap:14px;align-items:center;color:var(--muted)}
+.legend span{display:flex;gap:5px;align-items:center}
+.legend i{height:8px;width:8px;display:inline-block;border-radius:2px}
+.canvas{background-image:radial-gradient(var(--grid) .8px,transparent .8px);background-size:17px 17px;background-position:center}
+svg{display:block;width:100%;max-height:256px;overflow:visible}
+svg text{font-family:inherit;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+svg .mono,code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+svg .blue{fill:var(--blue)}
+svg .green{fill:var(--accent)}
+svg .amber{fill:var(--amber)}
+svg .muted{fill:var(--muted)}
+.pointer{stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.node{opacity:1;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.node.hidden{opacity:0;transform:translateY(13px);pointer-events:none}
+.node-box{fill:var(--node);stroke:var(--line);stroke-width:2;transition:stroke .25s,fill .25s}
+.divider{stroke:var(--line);stroke-width:1.5}
+.node.fresh .node-box{stroke:var(--amber);stroke-width:3;fill:var(--amber-soft);stroke-dasharray:7 4}
+.node.attached .node-box{stroke:var(--accent);stroke-width:2.5;fill:var(--green-soft)}
+.field-glow{fill:var(--amber-soft);stroke:var(--amber);stroke-width:2.5;opacity:0;transition:opacity .25s}
+.field-glow.on{opacity:1}
+.link{color:var(--accent);opacity:0;transition:opacity .2s}
+.link.visible{opacity:1}
+.link.new{color:var(--amber)}
+.link .shaft{stroke:currentColor;stroke-width:3.5;stroke-linecap:round;fill:none;stroke-dasharray:130;stroke-dashoffset:130;transition:stroke-dashoffset .45s ease-out}
+.link.visible .shaft{stroke-dashoffset:0}
+.link .tip{fill:currentColor;opacity:0;transition:opacity .15s .28s}
+.link.visible .tip{opacity:1}
+#rear{transition:transform .55s cubic-bezier(.2,.8,.25,1)}
+#rear .rear-bg{fill:var(--green-soft);stroke:var(--accent);stroke-width:1.5}
+#rear.moving .rear-bg{fill:var(--amber-soft);stroke:var(--amber);stroke-width:2.5}
+#rear.moving text{fill:var(--amber)}
+#rear.moving .pointer{stroke:var(--amber)}
+#rear.moving .head{fill:var(--amber)}
+#sPointer{transition:opacity .25s}
+#emptyNote{transition:opacity .2s}
+.codebar{background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 15px}
+.code-tag{flex:none;font-size:12px;color:var(--muted);font-weight:650;border-right:1px solid var(--border);padding-right:12px}
+#code{font-size:clamp(12px,2vw,15px);font-weight:650;line-height:1.6;color:var(--accent);overflow-wrap:anywhere}
+#code mark{background:var(--amber-soft);color:var(--amber);border-radius:4px;padding:2px 3px}
+.explanation{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:10px;background:var(--green-soft);margin:12px 0;min-height:62px}
+.explanation .index{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--button-ink);font-size:14px;font-weight:750}
+#explain{font-size:15px;line-height:1.65;margin:0}
+#explain strong{color:var(--accent);font-weight:750}
+#explain code{font-size:.94em;font-weight:700;color:var(--accent)}
+.repeat{display:none;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.repeat.show{display:flex}
+.same{font-size:12px;color:var(--accent);font-weight:700;margin-right:auto}
+.substeps{display:flex;gap:5px}
+.substep{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 9px;color:var(--muted);font-size:12px}
+.substep.past{color:var(--accent);background:var(--green-soft)}
+.substep.active{color:var(--amber);border-color:var(--amber);background:var(--amber-soft);font-weight:700}
+.controls{display:grid;grid-template-columns:1fr 1.15fr 1fr .85fr;gap:9px}
+.control{display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;border:1px solid var(--border);border-radius:9px;background:var(--bg);font-size:14px;font-weight:650;transition:background .15s,transform .15s;white-space:nowrap}
+.control:hover:not(:disabled){background:var(--surface)}
+.control:active:not(:disabled){transform:scale(.98)}
+.control:disabled{opacity:.36;cursor:default}
+.control.primary{background:var(--accent);border-color:var(--accent);color:var(--button-ink)}
+.control.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(max-width:540px){
+ .card{padding:13px 11px;border-radius:12px}
+ header{align-items:flex-start;gap:6px}
+ h1{font-size:16px}
+ .badge{font-size:11px;padding:5px 7px}
+ .progress{margin:11px 0}
+ .step{font-size:11px}
+ .stage-head{padding:9px 9px 3px;font-size:11px}
+ .legend{gap:9px}
+ .canvas{padding:10px 0}
+ .codebar{gap:8px;padding:9px;min-height:56px}
+ .code-tag{font-size:11px;padding-right:8px}
+ #code{font-size:12px}
+ .explanation{padding:10px;gap:9px}
+ #explain{font-size:14px}
+ .control{font-size:13px;gap:4px;padding:0 4px}
+ .controls{gap:6px}
+ .icon{width:15px;height:15px}
+ .same{width:100%}
+ .substeps{width:100%}
+ .substep{flex:1;padding:6px 3px}
+}
+@media(max-width:350px){.control .icon{display:none}.step{font-size:10px}.legend{gap:6px}.stage-head{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="链队列入队交互演示">
+  <header>
+    <h1>带头结点链队列入队的指针变化</h1>
+    <span class="badge" id="badge">初始状态</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="演示步骤"></nav>
+  <section class="stage" aria-label="链队列内存示意图">
+    <div class="stage-head">
+      <span id="round">空队列 · 0 个元素</span>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>队头</span>
+        <span><i style="background:var(--accent)"></i>队尾 / 链接</span>
+        <span><i style="background:var(--amber)"></i>当前操作</span>
+      </div>
+    </div>
+    <div class="canvas">
+      <svg viewBox="0 0 760 258" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">带头结点的链队列</title>
+        <desc id="svgDesc">队头和队尾指针同时指向头结点。</desc>
+        <g id="front">
+          <rect x="46" y="13" width="120" height="35" rx="9" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.5"/>
+          <text class="mono blue" x="106" y="31" font-size="19" font-weight="700">Q.front</text>
+          <path d="M106 48 V91" class="pointer" stroke="var(--blue)"/>
+          <path d="M99 84 L106 97 L113 84Z" fill="var(--blue)"/>
+        </g>
+        <g id="emptyNote">
+          <rect x="272" y="83" width="414" height="90" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-dasharray="5 5" stroke-width="1.5"/>
+          <text x="479" y="112" class="mono green" font-size="21" font-weight="700">Q.front == Q.rear</text>
+          <text x="479" y="146" class="muted" font-size="17">头结点不存放队列元素</text>
+        </g>
+        <g id="nodes"></g>
+        <g id="links"></g>
+        <g id="sPointer" opacity="0">
+          <rect x="-27" y="13" width="54" height="35" rx="9" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
+          <text x="0" y="31" class="mono amber" font-size="22" font-weight="750">s</text>
+          <path d="M0 48 V91" class="pointer" stroke="var(--amber)"/>
+          <path d="M-7 84 L0 97 L7 84Z" fill="var(--amber)"/>
+        </g>
+        <g id="rear">
+          <path d="M106 207 V170" class="pointer" stroke="var(--accent)"/>
+          <path class="head" d="M99 176 L106 163 L113 176Z" fill="var(--accent)"/>
+          <rect class="rear-bg" x="49" y="207" width="114" height="36" rx="9"/>
+          <text class="mono green" x="106" y="226" font-size="19" font-weight="700">Q.rear</text>
+        </g>
+        <g id="annotation" opacity="0">
+          <text id="note" x="380" y="222" font-size="18" font-weight="700" class="amber"></text>
+        </g>
+      </svg>
+    </div>
+    <div class="codebar">
+      <span class="code-tag" id="codeTag">初始条件</span>
+      <code id="code"></code>
+    </div>
+  </section>
+  <div class="explanation" aria-live="polite" aria-atomic="true">
+    <span class="index" id="index">0</span>
+    <p id="explain"></p>
+  </div>
+  <div class="repeat" id="repeat">
+    <span class="same">首元素与后续元素用同一套代码</span>
+    <div class="substeps" id="substeps" aria-label="第二次入队的四个操作"></div>
+  </div>
+  <div class="controls" role="group" aria-label="动画控制">
+    <button class="control" id="prev" type="button" aria-label="上一步">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步
+    </button>
+    <button class="control primary" id="play" type="button" aria-label="播放">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4L20 12L7 20Z" fill="currentColor" stroke="none"/></svg>
+      <span id="playLabel">播放</span>
+    </button>
+    <button class="control" id="next" type="button" aria-label="下一步">下一步
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="control" id="reset" type="button" aria-label="重置">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.7 6.4M3 5v7h7"/></svg>重置
+    </button>
+  </div>
+</main>
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const NS='http://www.w3.org/2000/svg';
+  const labels=['初始','申请结点','置空','挂链','挪尾','再次入队'];
+  const ops=['申请结点','置空','挂链','挪尾'];
+  const centers=[106,380,654];
+  let frame=0;
+  let timer=null;
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  function svgEl(name,attrs,parent){
+    const el=document.createElementNS(NS,name);
+    Object.keys(attrs).forEach(k=>el.setAttribute(k,attrs[k]));
+    parent.appendChild(el);
+    return el;
+  }
+  function text(parent,x,y,value,size,cls,weight){
+    const el=svgEl('text',{x,y,'font-size':size,'class':cls||'','font-weight':weight||500},parent);
+    el.textContent=value;
+    return el;
+  }
+  const nodes=centers.map((cx,i)=>{
+    const g=svgEl('g',{'class':i?'node hidden':'node'},$('nodes'));
+    svgEl('rect',{x:cx-87,y:98,width:174,height:64,rx:10,'class':'node-box'},g);
+    const field=svgEl('rect',{x:cx+1,y:100,width:84,height:60,rx:8,'class':'field-glow'},g);
+    svgEl('line',{x1:cx,y1:98,x2:cx,y2:162,'class':'divider'},g);
+    text(g,cx-43,131,i===0?'头结点':String(i*10),i===0?18:25,i===0?'':'mono',700);
+    text(g,cx+43,113,'next',14,'mono muted',500);
+    const next=text(g,cx+43,140,'NULL',20,'mono muted',700);
+    return {g,field,next};
+  });
+  const links=[0,1].map(i=>{
+    const g=svgEl('g',{'class':'link'},$('links'));
+    const x=centers[i]+43;
+    const end=centers[i+1]-90;
+    svgEl('circle',{cx:x,cy:140,r:5,fill:'currentColor'},g);
+    svgEl('path',{d:`M${x} 140 H${end-8}`,'class':'shaft'},g);
+    svgEl('path',{d:`M${end-12} 132 L${end+1} 140 L${end-12} 148Z`,'class':'tip'},g);
+    return g;
+  });
+  labels.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='step';
+    b.innerHTML='<span class="dot"></span><span>'+label+'</span>';
+    b.setAttribute('aria-label',i===0?'初始状态':'步骤 '+i+'，'+label);
+    b.addEventListener('click',()=>go(i));
+    $('progress').appendChild(b);
+  });
+  ops.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='substep';
+    b.textContent=(i+1)+' '+label;
+    b.addEventListener('click',()=>go(i+5));
+    $('substeps').appendChild(b);
+  });
+  const descriptions=[
+    '空队列只有头结点，<code>front</code> 和 <code>rear</code> 都指向它，<code>next</code> 为空。',
+    '申请新结点 <code>s</code>，写入 <strong>x = 10</strong>，此时它还在链外。',
+    '把 <code>s-&gt;next</code> 置为 <strong>NULL</strong>，它将成为新的表尾。',
+    '<strong>尾指针还没挪，先接链。</strong>头结点的 <code>next</code> 现在指向 <code>s</code>。',
+    '让 <code>rear</code> 指向新表尾，元素 10 入队完成，<strong>front 全程一动不动</strong>。',
+    '再入队 <strong>x = 20</strong>，仍然先申请结点 <code>s</code> 并写入数据。',
+    '和第一次一样，把 <code>s-&gt;next</code> 置为 <strong>NULL</strong>，为成为表尾做好准备。',
+    '<strong>先接链。</strong>让结点 10 的 <code>next</code> 指向结点 20，<code>rear</code> 暂时留在 10。',
+    '<strong>再挪尾。</strong><code>rear</code> 移到 20，<code>front</code> 仍指向头结点，两次入队的代码完全相同。'
+  ];
+  const codes=[
+    'Q.front == Q.rear &amp;&amp; Q.rear-&gt;next == NULL',
+    '<mark>s = (LinkNode *)malloc(sizeof(LinkNode));</mark> s-&gt;data = x;',
+    's-&gt;next = <mark>NULL</mark>;',
+    '<mark>Q.rear-&gt;next</mark> = s;',
+    '<mark>Q.rear</mark> = s;'
+  ];
+  function render(){
+    const main=Math.min(frame,5);
+    const second=frame>=5;
+    const op=frame===0?0:((frame-1)%4)+1;
+    const target=second?2:1;
+    const tail=frame===8?2:frame>=4?1:0;
+    const linked=frame>=7?2:frame>=3?1:0;
+    $('badge').textContent=frame===0?'初始状态':'步骤 '+main+' / 5';
+    Array.from($('progress').children).forEach((b,i)=>{
+      b.classList.toggle('current',i===main);
+      b.classList.toggle('done',i<main);
+      if(i===main)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+    });
+    $('round').textContent=frame===0?'空队列 · 0 个元素':second?'第二次入队 · x = 20 · '+op+'/4':'第一次入队 · x = 10';
+    $('emptyNote').setAttribute('opacity',frame===0?'1':'0');
+    nodes.forEach((n,i)=>{
+      const visible=i===0||(i===1&&frame>=1)||(i===2&&frame>=5);
+      const isNew=i===target&&frame>0;
+      n.g.classList.toggle('hidden',!visible);
+      n.g.classList.toggle('fresh',isNew&&op<=2);
+      n.g.classList.toggle('attached',isNew&&op>=3);
+      n.field.classList.toggle('on',(isNew&&op===2)||(i===target-1&&op===3));
+      n.next.textContent=i<linked?'':isNew&&op===1?'?':'NULL';
+      n.next.setAttribute('class','mono '+(isNew&&op<=2?'amber':'muted'));
+    });
+    links.forEach((g,i)=>{
+      g.classList.toggle('visible',i<linked);
+      g.classList.toggle('new',op===3&&i===target-1);
+    });
+    $('rear').style.transform='translateX('+(centers[tail]-centers[0])+'px)';
+    $('rear').classList.toggle('moving',op===4);
+    $('sPointer').setAttribute('transform','translate('+centers[target]+' 0)');
+    $('sPointer').setAttribute('opacity',frame>0?'1':'0');
+    $('annotation').setAttribute('opacity',frame>0?'1':'0');
+    const note=$('note');
+    const noteText=['','尚在链外','将成为新表尾','已挂链','入队完成'];
+    note.textContent=noteText[op];
+    note.setAttribute('x',op===4?centers[target-1]:centers[target]);
+    note.setAttribute('class',op===4?'green':'amber');
+    $('index').textContent=main;
+    $('explain').innerHTML=descriptions[frame];
+    $('svgDesc').textContent=$('explain').textContent;
+    $('code').innerHTML=codes[op];
+    $('codeTag').textContent=op===0?'初始条件':ops[op-1];
+    $('repeat').classList.toggle('show',second);
+    Array.from($('substeps').children).forEach((b,i)=>{
+      b.classList.toggle('active',i===op-1);
+      b.classList.toggle('past',i<op-1);
+      if(second&&i===op-1)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+    });
+    $('prev').disabled=frame===0;
+    $('next').disabled=frame===8;
+    updatePlay();
+    postHeight();
+  }
+  function updatePlay(){
+    const playing=timer!==null;
+    const label=playing?'暂停':frame===8?'重播':'播放';
+    $('playLabel').textContent=label;
+    $('play').setAttribute('aria-label',label);
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('playIcon').setAttribute('d',playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M7 4L20 12L7 20Z');
+  }
+  function stop(){
+    if(timer!==null)window.clearInterval(timer);
+    timer=null;
+    updatePlay();
+  }
+  function go(n){
+    stop();
+    frame=Math.max(0,Math.min(8,n));
+    render();
+  }
+  function togglePlay(){
+    if(timer!==null){stop();return;}
+    if(frame===8){frame=0;render();}
+    timer=window.setInterval(()=>{
+      frame++;
+      if(frame>=8)stop();
+      render();
+    },1800);
+    updatePlay();
+  }
+  $('prev').addEventListener('click',()=>go(frame-1));
+  $('next').addEventListener('click',()=>go(frame+1));
+  $('reset').addEventListener('click',()=>go(0));
+  $('play').addEventListener('click',togglePlay);
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.key==='ArrowRight'){e.preventDefault();go(frame+1);}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(frame-1);}
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay();}
+    if(e.key==='Home'){e.preventDefault();go(0);}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  render();
+})();
+</script>
+</body>
+</html>

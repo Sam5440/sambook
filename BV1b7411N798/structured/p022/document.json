@@ -1,0 +1,735 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p022",
+  "title": "3.1.3 栈的链式存储实现",
+  "source_sha256": "751da49f916887e4e16a24ea",
+  "block_count": 71,
+  "annotation_count": 209,
+  "level_counts": {
+    "2": 179,
+    "3": 11,
+    "4": 13,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 29,
+    "blue_bold": 108,
+    "underline": 53,
+    "highlight": 9,
+    "wavy": 10
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3.1.3 栈的链式存储实现"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 4 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=22)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 19,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "1. 从单链表头插法到链栈"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "链栈不是新结构，而是把单链表的插入和删除都限制在表头一端，并把链头约定为栈顶。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "1.1 回顾头插法：新结点总插在表头"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 6,
+      "preview": "在 单链表 的 头插 建表里，每次插入都发生在 头结点 之后，也就是链表表头一端。这个位置固定不变，是理解链栈的起点。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph HEAD[\"表头端 = 栈顶\"]\n        H[\"头结点 H\"]\n        S[\"新结点 s\"]"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 7,
+      "preview": "插入位置固定：新结点 `s` 总是成为 头结点 后的第一个结点。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "1.2 受限插入=进栈，受限删除=出栈"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 6,
+      "preview": "如果规定单链表只能在表头一端插入，这个受限动作就是 进栈；若删除也只能在表头一端进行，就是 出栈。两者都只碰链头，天然满足 后进先出。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "链栈结构与栈顶操作端示意图"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 12,
+      "preview": "进栈：把新结点接到 `top` 之前，等价于单链表的 头插。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "1.3 链栈的本质与术语映射"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 9,
+      "preview": "所以 链栈 本质上仍是 单链表，只是把“表头”改叫 栈顶，把“表头插入/删除”改叫 进栈/出栈。定义几乎不变，变的是操作限制和术语。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "单链表术语 | 链栈术语 | 对应动作"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "动态演示：链栈进栈与出栈的指针变化"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 7,
+      "preview": "💡 核心直觉：链栈的“栈顶”不是新发明的指针，它就是单链表的表头；进栈 是头插，出栈 是删头。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "2. 链栈的两种设计：带头结点 vs 不带头结点"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "两种设计只在“是否多一个头结点”和“栈空判断”上不同，进栈/出栈都复用单链表表头插入与删除。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "2.1 带头结点版本：top 指向头结点"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b022.json",
+      "annotation_count": 4,
+      "preview": "带头结点时，`top` 指向 头结点，真正的栈顶元素是 `top->next`。因此 栈空 的条件是 `top->next  ==NULL==`，而不是 `=="
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "typedef struct LinkNode {\n    ElemType data;\n    struct LinkNode *next;\n} LinkNo"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b024.json",
+      "annotation_count": 9,
+      "preview": "栈空判断：`top->next == NULL`，头结点始终存在。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.2 不带头结点版本：top 直接指向栈顶"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b026.json",
+      "annotation_count": 3,
+      "preview": "不带头结点时，`top` 直接指向 栈顶 元素，栈空 的条件变成 `top == NULL`。进栈要修改 `top` 本身，所以函数参数必须传 `LinkSta"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "// 不带头结点：top 直接指向栈顶元素\nbool Push(LinkStack *top, ElemType x) {\n    LinkNode *s = "
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b028.json",
+      "annotation_count": 8,
+      "preview": "栈空判断：`top == NULL`，没有头结点可判。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.3 两种版本对比与栈空判断"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b030.json",
+      "annotation_count": 4,
+      "preview": "把两种设计并排看，差异集中在 头结点 和 栈空 判断；相同点是 进栈、出栈 都发生在表头。下面用图和表一次对齐。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    subgraph A[\"带头结点版本\"]\n        T1[\"top\"] --> H[\"头结点 H\"]\n        H"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "对比项 | 带头结点 | 不带头结点"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "带头结点与不带头结点链栈对比图"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "动态演示：两种链栈的栈空判断切换"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "2.4 指针操作复用单链表结论"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b036.json",
+      "annotation_count": 7,
+      "preview": "链栈的 进栈 就是单链表表头插入，出栈 就是删除首结点；具体指针顺序在单链表小节已经讲透。这里不再逐行演示，但结论必须能独立写出。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b037.json",
+      "annotation_count": 16,
+      "preview": "进栈防断链：先让新结点接住原栈顶，再改 `top` 或头结点 `next`。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "$$T_{\\text{Push}}(n)=T_{\\text{Pop}}(n)=O(1)$$"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:20",
+      "file": "blocks/b039.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：不带头结点时，`top` 本身会被修改；若函数只接收 `LinkStack top`，调用者的 `top` 不会更新，这是 只传一级指针 的典型"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:20",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3. 课本推荐实现与编码要求"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "课本推荐不带头结点的链栈，但带头结点与不带头结点两种版本都必须会写。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3.1 推荐版本与掌握要求"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b043.json",
+      "annotation_count": 3,
+      "preview": "课本在实现 链栈 时推荐不带头结点，因为少一个 头结点，结构更直接。但考试不会只考推荐版本，两种设计都要能独立写出。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "版本 | 课本推荐 | 考试要求 | 关键差异"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.2 为什么课上一笔带过"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b046.json",
+      "annotation_count": 4,
+      "preview": "讲师坦言“确实想偷懒”，但更关键的原因是：单链表 小节已把表头插入、删除讲透，这里只是换术语、加限制。因此课上不逐行演示，要求结合旧知识自行实现。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b047.json",
+      "annotation_count": 8,
+      "preview": "不是省略考点：课上不演示 ≠ 考试不要求，两种版本都要会。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "3.3 自测编码清单与学习路径"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "合上书写一遍，是检验是否真正掌握 链栈 的最快方式。下面这份清单覆盖两种版本的核心操作，建议逐项手写。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b050.json",
+      "annotation_count": 3,
+      "preview": "定义 `LinkNode` 结构体，包含 `data` 与 `next` 两个域。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:02:16",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"单链表表头插入/删除\"]) --> B[\"链栈 Push/Pop\"]\n    B --> C{\"带头结点?\"}\n   "
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:02:16",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "4. 知识输入与输出：为什么必须动手写"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b053.json",
+      "annotation_count": 1,
+      "preview": "听懂看懂只是知识输入，考试考的是知识输出；只有动手写、做题、讲给别人听，才能把输入变成输出能力。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "4.1 输入与输出：两种不同的学习动作"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b055.json",
+      "annotation_count": 4,
+      "preview": "看书、听课、看视频，本质都是 知识输入；写代码、做题、把别人讲明白，才是 知识输出。讲师强调：听懂看懂只能证明输入做得还可以，不能证明你能输出。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "学习动作 | 本质 | 效果 | 风险"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A([\"看书/听课\"]) --> B[\"知识输入\"]\n    B --> C[\"大脑理解\"]\n    C --> D[\"写代码"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "4.2 输出训练的三种方式"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b059.json",
+      "annotation_count": 1,
+      "preview": "输出不是“再看一遍”，而是主动把知识取出来用。讲师给出三种可操作的方式，每一种都比被动听讲更费力，也更接近考试。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b060.json",
+      "annotation_count": 12,
+      "preview": "动手写代码：把 链栈 的 `Push`、`Pop`、`StackEmpty` 亲手写一遍，独立编码。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "4.3 把链栈写一遍=复习单链表"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b062.json",
+      "annotation_count": 7,
+      "preview": "链栈的 进栈 是单链表头插，出栈 是删首结点；写一遍链栈，相当于把 单链表 最核心的表头操作又练了一遍。讲师用“有百利而无一害”来形容这笔时间投入。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "知识输入到输出能力的闭环示意图"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b064.json",
+      "annotation_count": 7,
+      "preview": "📌 408 速记口诀：链栈看表头，进栈是头插，出栈是删头；带头判后继，不带头判空指针。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "4.4 行动清单"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b066.json",
+      "annotation_count": 2,
+      "preview": "如果只听课不做练习，学习过程就会停在 只看不练 的状态。把下面四步做完，再回到链栈代码，会明显感到指针顺序不再模糊。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:02:27",
+      "file": "blocks/b067.json",
+      "annotation_count": 8,
+      "preview": "合上书写出不带头结点 `Push`/`Pop`，并画出每一步指针。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:02:27",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:03:43",
+      "file": "blocks/b069.json",
+      "annotation_count": 5,
+      "preview": "==链栈=只能在表头插入和删除的单链表；两种版本都要会写，写一遍等于复习单链表。=="
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:03:43",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "速记清单"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:03:43",
+      "file": "blocks/b071.json",
+      "annotation_count": 20,
+      "preview": "本质：链栈 是受限 单链表，链头一端就是 栈顶。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:43+08:00"
+}

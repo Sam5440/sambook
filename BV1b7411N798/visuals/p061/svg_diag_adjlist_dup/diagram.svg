@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="邻接表存储无向图的两份冗余边。顶点 a 的链表存 b，顶点 b 的链表存 a。删除边要同时删除两个边节点，删除顶点 a 还要追删 b 链表中的边节点 a。">
+  <title>邻接表存储无向图的两份冗余边</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#1f6f54"/>
+    </marker>
+    <g id="delete-mark">
+      <circle r="12" fill="#be123c"/>
+      <path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .note { font-size:14px; fill:#53615b }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace; font-weight:700 }
+      .vertex { fill:#e4f1ea; stroke:#1f6f54; stroke-width:1.6 }
+      .node { fill:#e3eefb; stroke:#225fa3; stroke-width:1.6 }
+      .link { fill:none; stroke:#1f6f54; stroke-width:2.4; marker-end:url(#arrow) }
+      .removed { fill:#fff4f5; stroke:#be123c; stroke-width:1.5 }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="40" font-size="22" font-weight="700">邻接表存储无向图的两份冗余边</text>
+  <text x="32" y="66" font-size="13" fill="#53615b">每个顶点的链表都用一个边节点记录对方。</text>
+
+  <rect x="32" y="86" width="896" height="228" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="480" y="118" text-anchor="middle" font-size="17" font-weight="700">同一物理边，两份冗余数据</text>
+
+  <g stroke="#1f6f54" stroke-width="3">
+    <path d="M411 158 H549"/>
+    <circle cx="390" cy="158" r="21" fill="#e4f1ea"/>
+    <circle cx="570" cy="158" r="21" fill="#e4f1ea"/>
+  </g>
+  <g class="mono" text-anchor="middle" font-size="20">
+    <text x="390" y="165">a</text>
+    <text x="570" y="165">b</text>
+  </g>
+
+  <g fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round">
+    <path d="M296 233 C296 193 446 207 480 158"/>
+    <path d="M664 233 C664 193 514 207 480 158"/>
+  </g>
+  <circle cx="480" cy="158" r="4" fill="#be123c"/>
+
+  <g text-anchor="middle">
+    <rect x="65" y="233" width="116" height="44" rx="22" class="vertex"/>
+    <text x="123" y="261" font-size="17" font-weight="600">顶点 a</text>
+    <path d="M181 255 C201 255 213 255 233 255" class="link"/>
+    <rect x="236" y="233" width="120" height="44" rx="8" class="node"/>
+    <text x="296" y="261" font-size="17" font-weight="600">边节点 b</text>
+    <text x="210" y="299" class="note">a 的邻接链表</text>
+
+    <rect x="779" y="233" width="116" height="44" rx="22" class="vertex"/>
+    <text x="837" y="261" font-size="17" font-weight="600">顶点 b</text>
+    <path d="M779 255 C759 255 747 255 727 255" class="link"/>
+    <rect x="604" y="233" width="120" height="44" rx="8" class="node"/>
+    <text x="664" y="261" font-size="17" font-weight="600">边节点 a</text>
+    <text x="750" y="299" class="note">b 的邻接链表</text>
+  </g>
+
+  <rect x="32" y="332" width="438" height="184" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="54" y="367" font-size="19" font-weight="700">删除边 a–b</text>
+  <text x="54" y="395" class="note">同时删除两份边节点，保留两个顶点。</text>
+  <g text-anchor="middle">
+    <text x="147" y="432" font-size="15">a 的链表</text>
+    <text x="355" y="432" font-size="15">b 的链表</text>
+    <rect x="83" y="448" width="128" height="44" rx="8" class="removed"/>
+    <rect x="291" y="448" width="128" height="44" rx="8" class="removed"/>
+    <text x="147" y="476" font-size="17" font-weight="600">边节点 b</text>
+    <text x="355" y="476" font-size="17" font-weight="600">边节点 a</text>
+    <use href="#delete-mark" x="211" y="448"/>
+    <use href="#delete-mark" x="419" y="448"/>
+  </g>
+
+  <rect x="490" y="332" width="438" height="184" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="512" y="367" font-size="19" font-weight="700">删除顶点 a</text>
+  <text x="512" y="395" class="note">删除 a 及其链表时，还要在 b 的链表中追删副本。</text>
+  <g text-anchor="middle">
+    <text x="710" y="432" font-size="15">b 的链表</text>
+    <rect x="551" y="448" width="116" height="44" rx="22" class="vertex"/>
+    <text x="609" y="476" font-size="17" font-weight="600">顶点 b</text>
+    <path d="M667 470 C691 470 714 470 738 470" class="link"/>
+    <rect x="741" y="448" width="128" height="44" rx="8" class="removed"/>
+    <text x="805" y="476" font-size="17" font-weight="600">边节点 a</text>
+    <use href="#delete-mark" x="869" y="448"/>
+  </g>
+</svg>

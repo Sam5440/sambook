@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b070",
+  "order": 70,
+  "type": "code",
+  "section_id": "sec_04",
+  "timestamp": "00:06:37",
+  "level": 0,
+  "callout_kind": "",
+  "text": "def replacement_selection(keys, capacity):\n    if capacity <= 0:\n        raise ValueError(\"工作区容量必须为正数\")\n\n    source = iter(keys)\n    work = []\n    for _ in range(capacity):\n        value = next(source, None)\n        if value is None:\n            break\n        work.append(value)\n\n    runs = []\n    while work:\n        run = []\n        minimax = None\n\n        while work:\n            # 小于门槛的记录留在工作区，相当于被冻结\n            eligible = [\n                i for i, key in enumerate(work)\n                if minimax is None or key >= minimax\n            ]\n            if not eligible:\n                break\n\n            index = min(eligible, key=lambda i: work[i])\n            minimax = work.pop(index)\n            run.append(minimax)\n\n            value = next(source, None)\n            if value is not None:\n                work.append(value)\n\n        runs.append(run)\n\n    return runs",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "python",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```python\ndef replacement_selection(keys, capacity):\n    if capacity <= 0:\n        raise ValueError(\"工作区容量必须为正数\")\n\n    source = iter(keys)\n    work = []\n    for _ in range(capacity):\n        value = next(source, None)\n        if value is None:\n            break\n        work.append(value)\n\n    runs = []\n    while work:\n        run = []\n        minimax = None\n\n        while work:\n            # 小于门槛的记录留在工作区，相当于被冻结\n            eligible = [\n                i for i, key in enumerate(work)\n                if minimax is None or key >= minimax\n            ]\n            if not eligible:\n                break\n\n            index = min(eligible, key=lambda i: work[i])\n            minimax = work.pop(index)\n            run.append(minimax)\n\n            value = next(source, None)\n            if value is not None:\n                work.append(value)\n\n        runs.append(run)\n\n    return runs\n```"
+}

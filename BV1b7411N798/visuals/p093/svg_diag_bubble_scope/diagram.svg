@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="冒泡排序每趟比较范围逐趟收缩示意。五趟分别比较七、六、五、四、三次。第五趟没有交换，确认整个数组有序并提前结束。">
+  <title>每趟比较范围逐趟收缩示意</title>
+  <desc>每行显示一趟结束后的数组。绿色锁形格表示已确认最终位置，灰格表示尚待确认。蓝色双向箭头标出本趟右下标 j 的取值区间，实际扫描顺序从右向左，每次比较 A[j−1] 与 A[j]。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .num,.idx,.range { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .num { font-size:21px; font-weight:650; text-anchor:middle }
+      .idx { font-size:14px; fill:#53615b; text-anchor:middle }
+      .pass { font-size:17px; font-weight:650 }
+      .range { font-size:14px; fill:#225fa3 }
+      .note { font-size:13px; fill:#53615b }
+      .span { fill:none; stroke:#225fa3; stroke-width:1.8; marker-start:url(#arrow); marker-end:url(#arrow) }
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#225fa3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <g id="lock" fill="none" stroke="#1f6f54" stroke-width="1.7" stroke-linejoin="round">
+      <path d="M3 7V4a3 3 0 0 1 6 0v3"/>
+      <rect x="1" y="6" width="10" height="8" rx="2" fill="#1f6f54"/>
+      <path d="M6 9v2" stroke="#fff" stroke-linecap="round"/>
+    </g>
+    <rect id="pending" width="94" height="39" rx="6" fill="#eff2f1" stroke="#cbd5cf"/>
+    <g id="fixed">
+      <rect width="94" height="39" rx="6" fill="#e4f1ea" stroke="#98bcaa"/>
+      <use href="#lock" x="8" y="12"/>
+    </g>
+    <g id="base">
+      <use href="#pending"/><use href="#pending" x="98"/><use href="#pending" x="196"/><use href="#pending" x="294"/>
+      <use href="#pending" x="392"/><use href="#pending" x="490"/><use href="#pending" x="588"/><use href="#pending" x="686"/>
+    </g>
+    <g id="fixed2"><use href="#fixed"/><use href="#fixed" x="98"/></g>
+    <g id="fixed4"><use href="#fixed2"/><use href="#fixed2" x="196"/></g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="36" y="39" font-size="22" font-weight="700">每趟比较范围逐趟收缩示意</text>
+  <text x="36" y="65" class="note">从右向左比较 A[j−1] 与 A[j]，较小值移向左端。</text>
+  <use href="#lock" x="694" y="27"/>
+  <text x="713" y="40" class="note">已确定位置</text>
+  <rect x="813" y="28" width="14" height="13" rx="3" fill="#eff2f1" stroke="#aab8b0"/>
+  <text x="835" y="40" class="note">尚待确认</text>
+  <path d="M36 81H924" stroke="#d2ddd5"/>
+  <text x="36" y="105" class="note">数组下标</text>
+
+  <g transform="translate(140 0)">
+    <g class="idx">
+      <text x="47" y="105">0</text><text x="145" y="105">1</text><text x="243" y="105">2</text><text x="341" y="105">3</text>
+      <text x="439" y="105">4</text><text x="537" y="105">5</text><text x="635" y="105">6</text><text x="733" y="105">7</text>
+    </g>
+
+    <g transform="translate(0 115)">
+      <text x="-104" y="26" class="pass">第 1 趟后</text>
+      <use href="#base"/><use href="#fixed"/>
+      <g class="num" transform="translate(0 27)">
+        <text x="47">13</text><text x="145">49</text><text x="243">38</text><text x="341">65</text>
+        <text x="439">97</text><text x="537">76</text><text x="635">27</text><text x="733">49</text>
+      </g>
+      <text x="0" y="61" class="range">j = 7 → 1</text>
+      <path d="M145 56H733" class="span"/>
+    </g>
+
+    <g transform="translate(0 193)">
+      <text x="-104" y="26" class="pass">第 2 趟后</text>
+      <use href="#base"/><use href="#fixed2"/>
+      <g class="num" transform="translate(0 27)">
+        <text x="47">13</text><text x="145">27</text><text x="243">49</text><text x="341">38</text>
+        <text x="439">65</text><text x="537">97</text><text x="635">76</text><text x="733">49</text>
+      </g>
+      <text x="0" y="61" class="range">j = 7 → 2</text>
+      <path d="M243 56H733" class="span"/>
+    </g>
+
+    <g transform="translate(0 271)">
+      <text x="-104" y="26" class="pass">第 3 趟后</text>
+      <use href="#base"/><use href="#fixed2"/><use href="#fixed" x="196"/>
+      <g class="num" transform="translate(0 27)">
+        <text x="47">13</text><text x="145">27</text><text x="243">38</text><text x="341">49</text>
+        <text x="439">49</text><text x="537">65</text><text x="635">97</text><text x="733">76</text>
+      </g>
+      <text x="0" y="61" class="range">j = 7 → 3</text>
+      <path d="M341 56H733" class="span"/>
+    </g>
+
+    <g transform="translate(0 349)">
+      <text x="-104" y="26" class="pass">第 4 趟后</text>
+      <use href="#base"/><use href="#fixed4"/>
+      <g class="num" transform="translate(0 27)">
+        <text x="47">13</text><text x="145">27</text><text x="243">38</text><text x="341">49</text>
+        <text x="439">49</text><text x="537">65</text><text x="635">76</text><text x="733">97</text>
+      </g>
+      <text x="0" y="61" class="range">j = 7 → 4</text>
+      <path d="M439 56H733" class="span"/>
+    </g>
+
+    <g transform="translate(0 434)">
+      <rect x="-119" y="-10" width="918" height="100" rx="12" fill="#fff7f8" stroke="#eac3cd"/>
+      <text x="-104" y="26" class="pass">第 5 趟后</text>
+      <use href="#fixed4"/><use href="#fixed4" x="392"/>
+      <g class="num" transform="translate(0 27)">
+        <text x="47">13</text><text x="145">27</text><text x="243">38</text><text x="341">49</text>
+        <text x="439">49</text><text x="537">65</text><text x="635">76</text><text x="733">97</text>
+      </g>
+      <text x="0" y="61" class="range">j = 7 → 5</text>
+      <path d="M537 56H733" class="span"/>
+      <text x="780" y="82" text-anchor="end" font-size="16" font-weight="700" style="fill:#be123c">本趟 0 次交换 → 提前结束</text>
+    </g>
+  </g>
+</svg>

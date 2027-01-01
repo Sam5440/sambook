@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：每层数组长度求和</title>
+<style>
+:root{--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--muted:#63736b;--surface:#f6f9f7;--soft:#e6f3ec;--cool:#eaf2fc;--warm:#fff3dc;--solid:#fff;color-scheme:light}
+:root.dark{--bg:#151d1a;--ink:#e5eee9;--accent:#70d6aa;--blue:#8bbcff;--warn:#ffc16b;--line:#36483f;--muted:#a1b5aa;--surface:#1b2721;--soft:#213e32;--cool:#20364f;--warm:#40301c;--solid:#10251c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.5}
+main{max-width:940px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:17px;background:var(--bg)}
+header,.top,.legend,.controls,.dots,.row,.cells,.caption,.result,.stagehead{display:flex;align-items:center}
+header,.stagehead{justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(17px,2.7vw,22px);line-height:1.4;letter-spacing:.01em}
+.badge{white-space:nowrap;padding:5px 12px;border-radius:20px;background:var(--soft);color:var(--accent);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.top{justify-content:space-between;margin:10px 0 16px;gap:10px}
+#phase{font-size:13px;color:var(--muted)}
+.dots{gap:6px}
+.dot{width:9px;height:9px;background:var(--line);border-radius:10px;transition:width .3s,background .3s}
+.dot.done{background:var(--accent);opacity:.45}.dot.current{width:25px;background:var(--accent)}
+.stage{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface)}
+.stagehead{padding:13px 17px 0;font-size:12px;color:var(--muted)}
+.legend{gap:6px}.key{display:inline-block;width:13px;height:13px;border-radius:3px;background:var(--soft);border:1.5px solid var(--accent)}
+.scene{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);align-items:center;gap:20px;padding:17px 18px 21px;min-height:266px}
+.stack{display:grid;gap:8px;position:relative}
+.row{display:grid;grid-template-columns:46px minmax(0,1fr) 35px;gap:9px;height:36px;opacity:0;transform:translateY(-7px);transition:opacity .32s,transform .32s}
+.row.visible{opacity:1;transform:translateY(0)}
+.fn,.count,.math,.value,.cell{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums}
+.fn{font-size:14px;font-weight:600;color:var(--muted);text-align:right}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;height:100%}
+.cell{height:100%;display:grid;place-items:center;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:6px;font-size:12px;font-weight:600;transition:background .3s,color .3s,border-color .3s,transform .3s}
+.count{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.row.hot .cell{background:var(--accent);color:var(--solid);border-color:var(--accent)}
+.row.hot .fn,.row.hot .count{color:var(--accent)}
+.row.sum .cell{border-color:var(--accent);background:var(--soft)}
+.row.sum .count{color:var(--warn);background:var(--warm);border-radius:5px;text-align:center}
+.row.bytes .cell{background:var(--cool);border-color:var(--blue);color:var(--blue)}
+.row.bytes .count{color:var(--blue)}
+.row.general .cell{border-color:var(--accent)}
+.result{background:var(--bg);border:1px solid var(--line);border-radius:12px;justify-content:center;flex-direction:column;text-align:center;padding:15px 10px;min-height:206px;gap:9px;overflow:hidden}
+.result.change{animation:appear .35s ease-out}
+.eyebrow{font-size:13px;color:var(--muted);font-weight:600}
+.math{font-size:clamp(14px,2vw,18px);line-height:1.65;font-weight:600;white-space:nowrap}
+.value{font-size:clamp(29px,4.8vw,42px);font-weight:750;color:var(--accent);line-height:1.25;letter-spacing:-.04em;white-space:nowrap}
+.value small{font-family:system-ui,sans-serif;font-size:15px;letter-spacing:0;margin-left:6px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.blue{color:var(--blue)}.warn{color:var(--warn)}.green{color:var(--accent)}
+.rule{height:1px;background:var(--line);width:80%}
+.caption{gap:12px;margin:13px 0 16px;padding:12px 15px;background:var(--soft);border-radius:10px;min-height:66px;font-size:15px;line-height:1.65}
+.caption strong{color:var(--accent)}
+.number{display:grid;place-items:center;flex:0 0 27px;height:27px;background:var(--accent);color:var(--solid);font-size:14px;font-weight:700;border-radius:50%}
+.controls{gap:10px;justify-content:center}
+button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 18px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:background .2s,transform .2s,border-color .2s;white-space:nowrap;touch-action:manipulation}
+button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.36;cursor:default}
+#play{background:var(--accent);color:var(--solid);border-color:var(--accent);min-width:112px}#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{color:var(--muted)}
+@keyframes appear{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}45%{transform:scale(1.07)}}
+.row.sum .cell{animation:pulse .38s ease var(--delay) both}
+@media(max-width:650px){main{padding:15px 13px}.scene{gap:12px;padding:14px 12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.row{grid-template-columns:36px minmax(0,1fr) 25px;gap:5px;height:32px}.fn,.count{font-size:12px}.cells{gap:3px}.cell{font-size:10px;border-radius:4px}.result{padding:12px 5px}.stagehead{padding:12px 12px 0}.controls{gap:6px}button{padding:9px 12px}#play{min-width:90px}.caption{font-size:14px}}
+@media(max-width:500px){main{padding:13px 11px}.scene{grid-template-columns:1fr;gap:13px;padding:13px}.stack{gap:5px}.row{height:27px;grid-template-columns:43px minmax(0,1fr) 32px;gap:8px}.cell{font-size:11px}.cells{gap:5px}.result{min-height:112px;gap:5px;padding:10px;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'label label' 'math value' 'note note';align-content:center}.eyebrow{grid-area:label}.math{grid-area:math;font-size:13px}.value{grid-area:value;font-size:27px}.value small{font-size:13px}.note{grid-area:note;font-size:11px}.rule{display:none}.caption{margin:10px 0 12px;padding:10px;gap:9px;min-height:65px}.controls{display:grid;grid-template-columns:1.1fr 1fr 1.1fr .9fr}button{padding:9px 3px;gap:3px;font-size:13px}button svg{width:14px;height:14px}#play{min-width:0}.badge{font-size:12px;padding:4px 8px}.top{margin:8px 0 12px}.stagehead{font-size:11px}.number{flex-basis:24px;height:24px}}
+@media(max-width:350px){button svg{display:none}.result{display:flex;gap:4px}.math{font-size:14px}.value{font-size:25px}.stagehead{gap:4px}.legend{gap:3px}h1{font-size:15px}.badge{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main aria-label="递归算法的空间复杂度交互演示">
+<header><h1>动态演示：每层数组长度求和</h1><span class="badge" id="badge">步骤 1 / 6</span></header>
+<div class="top"><span id="phase">创建第一层数组</span><div class="dots" id="dots" aria-hidden="true"></div></div>
+<section class="stage" aria-label="递归各层的数组与空间计算">
+<div class="stagehead"><span>递归调用 ↓　<span id="depth">当前 1 层</span></span><span class="legend"><i class="key"></i>1 格 = 1 个 int = 4 字节</span></div>
+<div class="scene">
+<div class="stack" id="stack" role="img" aria-label="f(5) 有 5 格数组"></div>
+<div class="result" id="result"></div>
+</div>
+</section>
+<div class="caption" aria-live="polite" aria-atomic="true"><span class="number" id="number" aria-hidden="true">1</span><div id="caption"></div></div>
+<nav class="controls" aria-label="动画控制">
+<button id="prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>上一步</button>
+<button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 4 19 12 6 20Z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg>重置</button>
+</nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $=id=>document.getElementById(id);
+const steps=[
+  {phase:'创建第一层数组',label:'第一层 · f(5)',math:'int a[5]',value:'5<small>格</small>',note:'每格存放一个 int 元素',caption:'调用 <strong>f(5)</strong>，创建一个长度为 <strong>5</strong> 的 int 数组。'},
+  {phase:'进入下一层递归',label:'两层数组同时存在',math:'5 + <span class="green">4</span>',value:'9<small>格</small>',note:'上一层的数组还没有释放',caption:'<strong>f(4)</strong> 又开了 4 格，f(5) 的 5 格还在，合起来占 <strong>9 格</strong>。'},
+  {phase:'递归到最深一层',label:'依次进入最后三层',math:'3 → 2 → 1',value:'5<small>层</small>',note:'到达 f(1) 时，各层数组都在',caption:'继续调用 <strong>f(3)、f(2)、f(1)</strong>，依次新增 <strong>3、2、1 格</strong>。'},
+  {phase:'将各层数组长度相加',label:'峰值元素总数',math:'5 + 4 + 3 + 2 + 1',value:'15<small>格</small>',note:'从 5 加到 1，共 5 项',caption:'递归到最深处时，把五层的数组长度相加，共有 <strong>15 个元素</strong>。'},
+  {phase:'把元素个数换算成字节',label:'数组占用的总空间',math:'15 × <span class="blue">4</span>',value:'<span class="blue">60<small>字节</small></span>',note:'这里只计算各层数组的空间',caption:'按每个 int 占 <strong>4 字节</strong>计算，15 格一共占 <strong>60 字节</strong>。'},
+  {phase:'从 n = 5 推广到任意 n',label:'数组空间复杂度',math:'4 × n(n+1)/2<br>= <span class="warn">2n²</span> + 2n',value:'O(n²)',note:'元素总数为 n(n+1)/2，最高次为 2',caption:'等差数列求和后保留最高阶，空间复杂度为 <strong>O(n²)</strong>。'}
+];
+const rows=[];
+for(let i=0;i<5;i++){
+  const n=5-i;
+  const row=document.createElement('div');
+  row.className='row';
+  row.style.setProperty('--delay',(i*105)+'ms');
+  row.innerHTML='<span class="fn">f('+n+')</span><div class="cells">'+Array.from({length:n},()=>'<span class="cell">int</span>').join('')+'</div><span class="count">'+n+'格</span>';
+  $('stack').appendChild(row);
+  rows.push(row);
+}
+steps.forEach(()=>{const dot=document.createElement('span');dot.className='dot';$('dots').appendChild(dot)});
+let index=0,playing=false,timer=null,sequence=[];
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+function clearSequence(){sequence.forEach(clearTimeout);sequence=[]}
+function paintRows(count){
+  const descriptions=[];
+  rows.forEach((row,i)=>{
+    const visible=i<count;
+    const hot=(index===0&&i===0)||(index===1&&i===1)||(index===2&&i>=2);
+    const mode=index===3?'sum':index===4?'bytes':index===5?'general':hot?'hot':'';
+    row.className='row'+(visible?' visible '+mode:'');
+    row.querySelectorAll('.cell').forEach(cell=>cell.textContent=index===4?'4B':'int');
+    if(visible)descriptions.push('f('+(5-i)+') 有 '+(5-i)+' 格');
+  });
+  $('depth').textContent='当前 '+count+' 层';
+  $('stack').setAttribute('aria-label',descriptions.join('，'));
+}
+function render(){
+  clearSequence();
+  const s=steps[index];
+  $('badge').textContent='步骤 '+(index+1)+' / '+steps.length;
+  $('phase').textContent=s.phase;
+  $('number').textContent=index+1;
+  $('caption').innerHTML=s.caption;
+  Array.from($('dots').children).forEach((dot,i)=>dot.className='dot'+(i===index?' current':i<index?' done':''));
+  const result=$('result');
+  result.classList.remove('change');
+  result.innerHTML='<div class="eyebrow">'+s.label+'</div><div class="math">'+s.math+'</div><div class="rule"></div><div class="value">'+s.value+'</div><div class="note">'+s.note+'</div>';
+  void result.offsetWidth;
+  result.classList.add('change');
+  if(index===2&&!reduced.matches){
+    paintRows(3);
+    const update=count=>{
+      paintRows(count);
+      result.querySelector('.value').innerHTML=count+'<small>层</small>';
+      result.querySelector('.note').textContent=count===5?s.note:'新建 f('+(6-count)+') 的数组';
+      result.querySelector('.math').textContent=['3','3 → 2','3 → 2 → 1'][count-3];
+      postHeight();
+    };
+    update(3);
+    sequence.push(setTimeout(()=>update(4),390),setTimeout(()=>update(5),780));
+  }else{paintRows(index===0?1:index===1?2:5)}
+  $('prev').disabled=index===0;
+  $('next').disabled=index===steps.length-1;
+  if(index===steps.length-1)stop();
+  postHeight();
+}
+function syncPlay(){
+  $('playText').textContent=playing?'暂停':'播放';
+  $('playIcon').setAttribute('d',playing?'M6 4H10V20H6ZM14 4H18V20H14Z':'M6 4 19 12 6 20Z');
+  $('play').setAttribute('aria-label',playing?'暂停自动播放':index===5?'从头播放':'自动播放');
+}
+function stop(){playing=false;clearTimeout(timer);timer=null;syncPlay()}
+function schedule(){
+  clearTimeout(timer);
+  if(!playing)return;
+  timer=setTimeout(()=>{
+    if(index<steps.length-1){index++;render()}
+    if(playing)schedule();
+  },1800);
+}
+function go(target){stop();index=Math.max(0,Math.min(steps.length-1,target));render();syncPlay()}
+$('prev').addEventListener('click',()=>go(index-1));
+$('next').addEventListener('click',()=>go(index+1));
+$('reset').addEventListener('click',()=>go(0));
+$('play').addEventListener('click',()=>{
+  if(playing){stop();return}
+  if(index===steps.length-1){index=0;render()}
+  playing=true;syncPlay();schedule();
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'&&index<5){e.preventDefault();go(index+1)}
+  if(e.key==='ArrowLeft'&&index>0){e.preventDefault();go(index-1)}
+});
+render();syncPlay();
+</script>
+</body>
+</html>

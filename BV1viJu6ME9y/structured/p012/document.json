@@ -1,0 +1,415 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p012",
+  "title": "1-8d 字节序（四）",
+  "source_sha256": "bfe78ff7a24bd1849e87a280",
+  "block_count": 39,
+  "annotation_count": 20,
+  "level_counts": {
+    "2": 5,
+    "3": 6,
+    "4": 2,
+    "5": 7
+  },
+  "style_counts": {
+    "bold": 5,
+    "wavy": 6,
+    "blue_bold": 5,
+    "highlight": 2,
+    "underline": 2
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "1-8d 字节序（四）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 3 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=12)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "网络通信为何需要统一字节序"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "如果两台计算机要通信，就必须约定多字节数字采用大端序还是小端序。不同处理器的默认字节序可能不同。Intel 和 AMD 的 x86 处理器使用小端序，最低有效字"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 4,
+      "preview": "我们不希望通信双方先花时间判断对方使用哪种字节序，因此协议标准通常会统一规定一种格式。Internet 协议选择了大端序，也称为网络字节序。所有 Interne"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "可以用下面的 C 代码检查本机采用大端序还是小端序。代码把一个 16 位整数转换为字节指针，从而逐个查看它在内存中的字节排列。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "#include <stdint.h>\n#include <stdio.h>\n\nint main(void) {\n    uint16_t value = 0x"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "在大端模式下，索引 0 处的字节是最高有效字节 `0x12`。在小端模式下，索引 1 处的字节是 `0x12`，索引 0 处则是最低有效字节 `0x34`。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "主机字节序与网络字节序"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "网络数据包必须使用大端格式。假设我们要把 TCP 端口设置为 80。端口 80 的 16 位表示为 `0x0050`。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "如果主机使用小端序，直接把数值 80 写入 TCP 端口字段，内存中的两个字节会排列为："
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "小端序：50 00\n大端序：00 50"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "因此，即使程序中的端口值和比较值都写成 80，直接比较网络数据包中的字段仍然可能失败。问题在于，数值相同，内存中的字节排列却不同。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "C 网络库提供了主机字节序与网络字节序之间的转换函数。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "函数 | 作用 | 输入宽度"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "例如，设置 TCP 端口时应使用 `htons()`："
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "tcp_header.dest_port = htons(80);"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "读取网络数据包中的端口时，则使用 `ntohs()`："
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "uint16_t port = ntohs(tcp_header.dest_port);"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "在小端架构上，这些函数会交换字节顺序。在大端架构上，主机序本身已经是网络序，因此函数通常直接返回原值。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[主机中的数值] --> B{主机字节序}\n    B -->|小端序| C[htons 或 htonl]\n    B -->|大端"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:39",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "讲解中反复强调，处理网络数据时必须保持谨慎。忘记转换会导致协议字段排列错误，重复转换同样会破坏数据。实践中应尽早确立统一的转换规范，明确哪些字段在进入网络数据结"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:39",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "IPv4 头部中的大端字段"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:19",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "协议规范出于历史原因通常使用纯 ASCII 文本编写。下面的格式直接来自 RFC 791，也就是 IPv4 规范。IPv4 头部按照每行 32 位，也就是 4 "
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "02:19",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[IPv4 数据包] --> B[IPv4 头部]\n    B --> C[版本与首部长度]\n    B --> D[服务类型与总长"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:19",
+      "file": "blocks/b026.json",
+      "annotation_count": 3,
+      "preview": "IPv4 的总长度字段占 2 字节，因此整个 IPv4 数据包的长度最多为："
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "02:19",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2^16 - 1 = 65535 字节"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:19",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "例如，总长度为 1400 字节时，十六进制表示为 `0x0578`。按照大端序存储时，两个字节依次为："
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "02:19",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "05 78"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:19",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "因此，该字段的第一个字节是 `0x05`，也就是最高有效字节排在前面。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "02:19",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "在 Wireshark 中观察网络字节序"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:56",
+      "file": "blocks/b032.json",
+      "annotation_count": 3,
+      "preview": "在 Wireshark 中捕获一个浏览器建立 HTTPS 连接的数据包。最外层可以看到 IPv4，传输层使用 TCP，目标端口为 443。TCP 段中承载 TL"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:56",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "在 IPv4 头部中，总长度字段显示为 1230。将 1230 转换为十六进制可得："
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "02:56",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "1230 = 0x04CE"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:56",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "因此，原始字节区域中对应的两个字节应为："
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "02:56",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "04 CE"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:56",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "高位字节 `04` 出现在前面，低位字节 `CE` 出现在后面，这正是大端格式，也就是网络字节序。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "02:56",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "IPv4 总长度字段\n十进制：1230\n十六进制：0x04CE\n网络字节序：04 CE"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:56",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "协议规定数据包中的数字排列方式，处理器则可能采用另一种默认排列方式。C 网络库提供了 `htons()`、`ntohs()`、`htonl()` 和 `ntoh"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:47+08:00"
+}

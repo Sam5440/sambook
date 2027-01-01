@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：分叉下限与绝对平衡约束</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #65736c;
+      --accent: #1f6f54;
+      --accent-soft: #eaf4ee;
+      --blue: #225fa3;
+      --blue-soft: #edf4fb;
+      --warning: #b36b00;
+      --danger: #bd3939;
+      --danger-soft: #fff0ee;
+      --border: #dfe6df;
+      --surface: #f6f8f6;
+      --line: #a9b7ae;
+      --node: #ffffff;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #171e1b;
+      --text: #e8eee9;
+      --muted: #acb9b1;
+      --accent: #79cba4;
+      --accent-soft: #203e30;
+      --blue: #8cbcf1;
+      --blue-soft: #223448;
+      --warning: #edb95f;
+      --danger: #ff9690;
+      --danger-soft: #442825;
+      --border: #39483f;
+      --surface: #1e2822;
+      --line: #697f71;
+      --node: #243028;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Atkinson Hyperlegible Next", "PingFang SC",
+        "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      width: 100%;
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 22px 24px 18px;
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(19px, 2.8vw, 24px);
+      line-height: 1.4;
+      font-weight: 750;
+      letter-spacing: -.5px;
+    }
+
+    .context {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .step-badge {
+      flex-shrink: 0;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .dot {
+      height: 6px;
+      flex: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: var(--border);
+      cursor: pointer;
+      transition: background .25s, opacity .25s;
+    }
+
+    .dot.past { background: var(--accent); opacity: .42; }
+    .dot.current { background: var(--accent); opacity: 1; }
+
+    .stage {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .stage-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 13px 16px 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 750;
+    }
+
+    .stage-state {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: hidden;
+      font-family: inherit;
+    }
+
+    .edge {
+      stroke: var(--line);
+      stroke-width: 1.8;
+      fill: none;
+      transition: stroke .3s, stroke-width .3s, opacity .3s;
+    }
+
+    .edge.active { stroke: var(--accent); stroke-width: 3; }
+    .edge.blue { stroke: var(--blue); stroke-width: 3; }
+
+    .node {
+      transition: transform .45s ease, opacity .25s;
+    }
+
+    .node rect {
+      fill: var(--node);
+      stroke: var(--line);
+      stroke-width: 1.5;
+      transition: fill .3s, stroke .3s, stroke-width .3s, width .3s, x .3s;
+    }
+
+    .node text {
+      fill: var(--text);
+      font-size: 15px;
+      font-weight: 650;
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .node .divider {
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .node.active rect {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+      stroke-width: 2.6;
+    }
+
+    .node.active text { fill: var(--accent); }
+
+    .node.blue rect {
+      fill: var(--blue-soft);
+      stroke: var(--blue);
+      stroke-width: 2.6;
+    }
+
+    .node.blue text { fill: var(--blue); }
+
+    .node.danger rect {
+      fill: var(--danger-soft);
+      stroke: var(--danger);
+      stroke-width: 2.3;
+    }
+
+    .node.danger text { fill: var(--danger); }
+
+    .annotation {
+      fill: var(--muted);
+      font-size: 13px;
+      text-anchor: middle;
+    }
+
+    .annotation.strong { font-weight: 750; }
+    .annotation.green { fill: var(--accent); }
+    .annotation.blue { fill: var(--blue); }
+    .annotation.red { fill: var(--danger); }
+
+    .height-line {
+      fill: none;
+      stroke: var(--danger);
+      stroke-width: 2;
+    }
+
+    .region {
+      fill: var(--danger-soft);
+      fill-opacity: .5;
+      stroke: var(--danger);
+      stroke-width: 1;
+      stroke-dasharray: 5 5;
+    }
+
+    .failure-link {
+      stroke: var(--line);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+    }
+
+    .failure {
+      fill: var(--surface);
+      stroke: var(--muted);
+      stroke-width: 1.3;
+    }
+
+    .level-line {
+      stroke: var(--accent);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 5;
+      opacity: .6;
+    }
+
+    .caption {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-height: 76px;
+      padding: 15px 16px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 9px;
+      margin-top: 12px;
+      background: var(--accent-soft);
+    }
+
+    .caption-number {
+      display: grid;
+      place-items: center;
+      width: 23px;
+      height: 23px;
+      flex: 0 0 23px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .caption p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .caption strong { color: var(--accent); }
+    .caption .red { color: var(--danger); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .control {
+      min-height: 40px;
+      padding: 8px 15px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 650;
+      transition: background .2s, opacity .2s, border-color .2s;
+    }
+
+    .control:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .control.primary {
+      min-width: 94px;
+      color: var(--bg);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .control.primary:hover { opacity: .88; background: var(--accent); }
+    .control:disabled { opacity: .35; cursor: default; }
+
+    button:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 4px;
+    }
+
+    .play-status {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .footnote {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 560px) {
+      .card { padding: 16px 12px; }
+      .top { gap: 9px; }
+      .step-badge { padding: 6px 8px; font-size: 11px; }
+      .stage-heading { padding: 11px 12px 0; }
+      h2 { font-size: 14px; }
+      .stage-state { font-size: 11px; }
+      .caption { padding: 12px 10px; min-height: 94px; }
+      .caption p { font-size: 14px; }
+      .controls { gap: 6px; }
+      .buttons { flex: 1; gap: 5px; }
+      .control { flex: 1; padding: 8px 7px; font-size: 13px; }
+      .control.primary { min-width: 82px; }
+      .play-status { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="B树约束交互演示">
+    <header class="top">
+      <div>
+        <h1>分叉下限与绝对平衡约束</h1>
+        <p class="context">五阶查找树 · 每个节点最多 4 个关键字、5 个分叉 · 同一组关键字 1–17</p>
+      </div>
+      <span id="stepBadge" class="step-badge">步骤 1 / 6</span>
+    </header>
+
+    <nav id="progress" class="progress" aria-label="选择演示步骤"></nav>
+
+    <section class="stage" aria-labelledby="stageTitle">
+      <div class="stage-heading">
+        <h2 id="stageTitle">分叉太少，树就容易长高</h2>
+        <span id="stageState" class="stage-state">树高 5 层</span>
+      </div>
+      <svg id="tree" viewBox="0 0 800 300" role="img"
+           aria-labelledby="svgTitle svgDescription">
+        <title id="svgTitle">五阶查找树的结构变化</title>
+        <desc id="svgDescription"></desc>
+        <g id="backdrop"></g>
+        <g id="edges"></g>
+        <g id="failures"></g>
+        <g id="nodes"></g>
+        <g id="annotations"></g>
+      </svg>
+    </section>
+
+    <section class="caption" aria-live="polite" aria-atomic="true">
+      <span id="captionNumber" class="caption-number" aria-hidden="true">1</span>
+      <p id="explanation"></p>
+    </section>
+
+    <footer class="controls">
+      <div class="buttons">
+        <button id="previous" class="control" type="button">上一步</button>
+        <button id="play" class="control primary" type="button" aria-pressed="false">▶ 播放</button>
+        <button id="next" class="control" type="button">下一步</button>
+        <button id="reset" class="control" type="button">重置</button>
+      </div>
+      <span id="playStatus" class="play-status">每步约 1.8 秒</span>
+    </footer>
+
+    <p class="footnote">树高按含关键字的节点层数计；小空方框表示查找失败的空指针位置。各步展示结构约束，重排过程按整步呈现。</p>
+  </main>
+
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    const elements = {
+      progress: document.getElementById('progress'),
+      badge: document.getElementById('stepBadge'),
+      title: document.getElementById('stageTitle'),
+      state: document.getElementById('stageState'),
+      description: document.getElementById('svgDescription'),
+      backdrop: document.getElementById('backdrop'),
+      edges: document.getElementById('edges'),
+      failures: document.getElementById('failures'),
+      nodes: document.getElementById('nodes'),
+      annotations: document.getElementById('annotations'),
+      explanation: document.getElementById('explanation'),
+      number: document.getElementById('captionNumber'),
+      previous: document.getElementById('previous'),
+      play: document.getElementById('play'),
+      next: document.getElementById('next'),
+      reset: document.getElementById('reset'),
+      playStatus: document.getElementById('playStatus')
+    };
+
+    function svgElement(tag, attributes, text) {
+      const element = document.createElementNS(svgNamespace, tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        element.setAttribute(name, value);
+      }
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    const balanced = [
+      { id: 'root', keys: [9], x: 400, y: 43 },
+      { id: 'left', keys: [3, 6], x: 215, y: 124, parent: 'root' },
+      { id: 'right', keys: [12, 15], x: 585, y: 124, parent: 'root' },
+      { id: 'leaf1', keys: [1, 2], x: 85, y: 216, parent: 'left' },
+      { id: 'leaf2', keys: [4, 5], x: 215, y: 216, parent: 'left' },
+      { id: 'leaf3', keys: [7, 8], x: 345, y: 216, parent: 'left' },
+      { id: 'leaf4', keys: [10, 11], x: 455, y: 216, parent: 'right' },
+      { id: 'leaf5', keys: [13, 14], x: 585, y: 216, parent: 'right' },
+      { id: 'leaf6', keys: [16, 17], x: 715, y: 216, parent: 'right' }
+    ];
+
+    const unbalanced = [
+      { id: 'root', keys: [3], x: 250, y: 37 },
+      { id: 'leaf1', keys: [1, 2], x: 110, y: 103, parent: 'root' },
+      { id: 'right', keys: [6, 9], x: 480, y: 103, parent: 'root' },
+      { id: 'leaf2', keys: [4, 5], x: 300, y: 165, parent: 'right' },
+      { id: 'leaf3', keys: [7, 8], x: 400, y: 165, parent: 'right' },
+      { id: 'left', keys: [12, 15], x: 590, y: 165, parent: 'right' },
+      { id: 'leaf4', keys: [10, 11], x: 490, y: 232, parent: 'left' },
+      { id: 'leaf5', keys: [13, 14], x: 590, y: 232, parent: 'left' },
+      { id: 'leaf6', keys: [16, 17], x: 690, y: 232, parent: 'left' }
+    ];
+
+    const binaryDefinitions = [
+      [9, null, 0], [3, 9, 1], [15, 9, 1],
+      [1, 3, 2], [6, 3, 2], [12, 15, 2], [17, 15, 2],
+      [2, 1, 3], [4, 6, 3], [7, 6, 3],
+      [10, 12, 3], [13, 12, 3], [16, 17, 3],
+      [5, 4, 4], [8, 7, 4], [11, 10, 4], [14, 13, 4]
+    ];
+
+    const binary = binaryDefinitions.map(([key, parent, depth]) => ({
+      id: key === 9 ? 'root' : 'binary-' + key,
+      keys: [key],
+      x: 75 + key * 36,
+      y: 35 + depth * 52,
+      parent: parent === null ? undefined : parent === 9 ? 'root' : 'binary-' + parent
+    }));
+
+    const steps = [
+      {
+        title: '分叉太少，树就容易长高',
+        state: '树高 5 层',
+        nodes: binary,
+        explanation: '每个节点只有 <strong>1 个关键字</strong>，最多分成两路，五阶查找树也会长成<span class="red">细高的二叉形态</span>。',
+        description: '17个关键字各占一个节点，形成高5层的二叉查找树，尚未满足五阶B树的分叉下限与绝对平衡约束。'
+      },
+      {
+        title: '给非根节点设下限',
+        state: '⌈5 / 2⌉ = 3',
+        nodes: balanced,
+        explanation: '非根内部节点至少有 <strong>3 个分叉、2 个关键字</strong>；非根叶节点也至少有 <strong>2 个关键字</strong>。',
+        description: '节点合并变宽。高亮的非根内部节点各含2个关键字，向下连接3个孩子，所有非根叶节点也各含2个关键字。'
+      },
+      {
+        title: '根节点享有一个例外',
+        state: '1 个关键字 → 2 个分叉',
+        nodes: balanced,
+        explanation: '<strong>非叶根节点</strong>只需至少 <strong>1 个关键字、2 个分叉</strong>；整棵树只有根时，根还可以直接作为叶节点。',
+        description: '根节点含关键字9，只有2个孩子，满足非叶根节点的合法例外；其余非根内部节点仍有3个孩子。'
+      },
+      {
+        title: '分叉够多，仍然可能不平衡',
+        state: '左右子树高度差 = 2',
+        nodes: unbalanced,
+        explanation: '各非根节点都达到下限，根的左右子树却分别高 <strong>1 层、3 层</strong>，树仍然<span class="red">明显不平衡</span>。',
+        description: '根关键字为3，左子树只有1层，右子树有3层；所有非根内部节点均有3个孩子，所有非根节点均有2个关键字，但叶节点及失败节点不在同一层。'
+      },
+      {
+        title: '施加绝对平衡约束',
+        state: '树高降为 3 层',
+        nodes: balanced,
+        explanation: '要求<strong>任一节点的所有子树高度完全相同</strong>，树变矮，所有叶节点及其下方的失败节点分别对齐。',
+        description: '同一组17个关键字重排为3层。根的两棵子树均高2层，非根内部节点的各子树均高1层。叶节点全在第3层，失败节点全在第4层。'
+      },
+      {
+        title: '两项约束共同构成 B 树的形态',
+        state: '五阶 B 树 ✓',
+        nodes: balanced,
+        explanation: '在五阶多路查找树的基础上，加上<strong>非根节点的分叉／关键字下限</strong>与<strong>绝对平衡</strong>，就得到这棵 B 树。',
+        description: '五阶B树总结：每个节点最多4个关键字；非根节点至少2个关键字，非根内部节点至少3个孩子；非叶根至少2个孩子；所有叶节点在同一层，所有失败节点也在同一层。'
+      }
+    ];
+
+    let currentStep = 0;
+    let timer = null;
+    const nodeElements = new Map();
+
+    const progressButtons = steps.map((step, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'dot';
+      button.title = '步骤 ' + (index + 1) + ' · ' + step.title;
+      button.setAttribute('aria-label', button.title);
+      button.addEventListener('click', () => {
+        pause();
+        showStep(index);
+      });
+      elements.progress.appendChild(button);
+      return button;
+    });
+
+    function addText(x, y, text, className = '') {
+      elements.annotations.appendChild(svgElement('text', {
+        x, y, class: 'annotation ' + className
+      }, text));
+    }
+
+    function drawBracket(x, top, bottom) {
+      elements.annotations.appendChild(svgElement('path', {
+        d: `M ${x - 6} ${top} H ${x + 6} M ${x} ${top} V ${bottom} M ${x - 6} ${bottom} H ${x + 6}`,
+        class: 'height-line'
+      }));
+    }
+
+    function nodeClass(node) {
+      if (currentStep === 0 && [9, 15, 12, 10, 11].includes(node.keys[0])) {
+        return 'node danger';
+      }
+      if (currentStep === 1 && node.id !== 'root') return 'node active';
+      if (currentStep === 2 && node.id === 'root') return 'node blue';
+      if (currentStep === 3 && node.id === 'root') return 'node danger';
+      if (currentStep === 4 || currentStep === 5) return 'node active';
+      return 'node';
+    }
+
+    function drawNodes(nodes) {
+      const visibleIds = new Set(nodes.map(node => node.id));
+      for (const [id, group] of nodeElements) {
+        if (!visibleIds.has(id)) {
+          group.remove();
+          nodeElements.delete(id);
+        }
+      }
+
+      for (const node of nodes) {
+        let group = nodeElements.get(node.id);
+        if (!group) {
+          group = svgElement('g', {});
+          elements.nodes.appendChild(group);
+          nodeElements.set(node.id, group);
+        }
+        group.setAttribute('class', nodeClass(node));
+        group.style.transform = `translate(${node.x}px, ${node.y}px)`;
+        group.setAttribute('aria-label', '关键字 ' + node.keys.join('、'));
+        group.replaceChildren();
+
+        const width = node.keys.length * 34;
+        group.appendChild(svgElement('rect', {
+          x: -width / 2, y: -16, width, height: 32, rx: 6
+        }));
+
+        node.keys.forEach((key, index) => {
+          const x = -width / 2 + index * 34 + 17;
+          group.appendChild(svgElement('text', { x, y: 0 }, key));
+          if (index > 0) {
+            group.appendChild(svgElement('line', {
+              x1: -width / 2 + index * 34,
+              x2: -width / 2 + index * 34,
+              y1: -10, y2: 10,
+              class: 'divider'
+            }));
+          }
+        });
+      }
+    }
+
+    function drawEdges(nodes) {
+      elements.edges.replaceChildren();
+      const byId = new Map(nodes.map(node => [node.id, node]));
+      for (const node of nodes) {
+        if (!node.parent) continue;
+        const parent = byId.get(node.parent);
+        const siblings = nodes.filter(other => other.parent === node.parent);
+        const childIndex = siblings.findIndex(other => other.id === node.id);
+        const width = parent.keys.length * 34;
+        const startX = parent.x - width / 2 +
+          width * (childIndex + .5) / siblings.length;
+
+        let className = 'edge';
+        if (currentStep === 1 && parent.id !== 'root') className += ' active';
+        if (currentStep === 2 && parent.id === 'root') className += ' blue';
+        if (currentStep >= 4) className += ' active';
+
+        elements.edges.appendChild(svgElement('line', {
+          x1: startX, y1: parent.y + 16,
+          x2: node.x, y2: node.y - 16,
+          class: className
+        }));
+      }
+    }
+
+    function drawFailures(nodes) {
+      elements.failures.replaceChildren();
+      if (currentStep < 3) return;
+      const parentIds = new Set(nodes.map(node => node.parent));
+      const leaves = nodes.filter(node => !parentIds.has(node.id));
+
+      for (const leaf of leaves) {
+        const bottom = leaf.y + 16;
+        const targetY = currentStep === 3 ? leaf.y + 44 : 270;
+        const width = leaf.keys.length * 34;
+        for (let index = 0; index <= leaf.keys.length; index++) {
+          const x = leaf.x - width / 2 + index * width / leaf.keys.length;
+          elements.failures.appendChild(svgElement('line', {
+            x1: x, y1: bottom, x2: x, y2: targetY - 4,
+            class: 'failure-link'
+          }));
+          elements.failures.appendChild(svgElement('rect', {
+            x: x - 3, y: targetY - 3, width: 6, height: 6,
+            class: 'failure'
+          }));
+        }
+      }
+    }
+
+    function drawAnnotations() {
+      elements.backdrop.replaceChildren();
+      elements.annotations.replaceChildren();
+
+      if (currentStep === 0) {
+        drawBracket(749, 19, 259);
+        addText(696, 279, '高度增加至 5 层', 'red strong');
+        addText(173, 278, '每个节点仅 1 个关键字');
+      }
+
+      if (currentStep === 1) {
+        addText(215, 81, '2 个关键字', 'green strong');
+        addText(215, 176, '至少 3 个分叉', 'green strong');
+        addText(585, 176, '至少 3 个分叉', 'green strong');
+        addText(400, 280, '非根叶节点 ≥ 2 个关键字；叶节点无孩子');
+      }
+
+      if (currentStep === 2) {
+        addText(400, 84, '根可只有 2 个分叉', 'blue strong');
+        addText(400, 277, '根是叶节点时，无需分叉');
+      }
+
+      if (currentStep === 3) {
+        elements.backdrop.appendChild(svgElement('rect', {
+          x: 57, y: 80, width: 106, height: 48, rx: 9, class: 'region'
+        }));
+        elements.backdrop.appendChild(svgElement('rect', {
+          x: 251, y: 80, width: 488, height: 176, rx: 9, class: 'region'
+        }));
+        addText(110, 197, '左子树高 1', 'red strong');
+        addText(591, 67, '右子树高 3', 'red strong');
+        drawBracket(759, 87, 248);
+        addText(154, 279, '分叉达标，仍会高低不齐', 'red strong');
+      }
+
+      if (currentStep >= 4) {
+        elements.backdrop.appendChild(svgElement('line', {
+          x1: 33, y1: 270, x2: 767, y2: 270,
+          class: 'level-line'
+        }));
+        addText(400, 84, '两棵子树均高 2 层', 'green strong');
+        if (currentStep === 4) {
+          addText(215, 171, '各子树均高 1 层', 'green');
+          addText(585, 171, '各子树均高 1 层', 'green');
+        } else {
+          addText(215, 171, '✓ 非根分叉 ≥ 3', 'green strong');
+          addText(585, 171, '✓ 所有子树等高', 'green strong');
+        }
+        addText(400, 294, '所有失败节点在同一层', 'green strong');
+      }
+    }
+
+    function showStep(index) {
+      currentStep = Math.max(0, Math.min(steps.length - 1, index));
+      const step = steps[currentStep];
+
+      elements.badge.textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+      elements.title.textContent = step.title;
+      elements.state.textContent = step.state;
+      elements.description.textContent = step.description;
+      elements.explanation.innerHTML = step.explanation;
+      elements.number.textContent = currentStep + 1;
+
+      progressButtons.forEach((button, buttonIndex) => {
+        button.className = 'dot' +
+          (buttonIndex === currentStep ? ' current' : buttonIndex < currentStep ? ' past' : '');
+        if (buttonIndex === currentStep) {
+          button.setAttribute('aria-current', 'step');
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      });
+
+      drawEdges(step.nodes);
+      drawFailures(step.nodes);
+      drawNodes(step.nodes);
+      drawAnnotations();
+
+      elements.previous.disabled = currentStep === 0;
+      elements.next.disabled = currentStep === steps.length - 1;
+
+      if (currentStep === steps.length - 1) pause();
+      postHeight();
+      requestAnimationFrame(postHeight);
+    }
+
+    function pause() {
+      if (timer !== null) window.clearInterval(timer);
+      timer = null;
+      elements.play.textContent = '▶ 播放';
+      elements.play.setAttribute('aria-pressed', 'false');
+      elements.playStatus.textContent = currentStep === steps.length - 1
+        ? '演示完成，可重新播放'
+        : '每步约 1.8 秒';
+    }
+
+    function play() {
+      if (currentStep === steps.length - 1) showStep(0);
+      elements.play.textContent = 'Ⅱ 暂停';
+      elements.play.setAttribute('aria-pressed', 'true');
+      elements.playStatus.textContent = '自动播放中';
+      timer = window.setInterval(() => showStep(currentStep + 1), 1800);
+    }
+
+    elements.play.addEventListener('click', () => {
+      if (timer === null) play();
+      else pause();
+    });
+
+    elements.previous.addEventListener('click', () => {
+      pause();
+      showStep(currentStep - 1);
+    });
+
+    elements.next.addEventListener('click', () => {
+      pause();
+      showStep(currentStep + 1);
+    });
+
+    elements.reset.addEventListener('click', () => {
+      pause();
+      showStep(0);
+      elements.playStatus.textContent = '每步约 1.8 秒';
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause();
+    });
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+
+    showStep(0);
+  </script>
+</body>
+</html>

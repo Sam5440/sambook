@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="对比对 13 取余与对 12 取余的落位差异。两张散列表的长度均为 13。对 13 取余时，14 与 1 都落在下标 1，发生冲突。对 12 取余时，19、14、23、1 分别落在下标 7、2、11、1，互不冲突。">
+  <title>对比：对 13 取余与对 12 取余的落位差异</title>
+  <defs>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .mono { font-family: 'JetBrains Mono',ui-monospace,monospace; }
+      .muted { fill: #53615b; }
+      .formula { font-size: 20px; font-weight: 700; }
+      .index { font-size: 14px; fill: #53615b; }
+      .value { font-size: 16px; font-weight: 700; }
+      .green { fill: #1f6f54; }
+      .red { fill: #be123c; }
+      .blue { fill: #225fa3; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1f6f54"/>
+    </marker>
+    <g id="table">
+      <rect width="330" height="428" rx="12" fill="#fff" stroke="#d2ddd5"/>
+      <text x="52" y="62" font-size="13" class="muted">下标</text>
+      <text x="205" y="62" font-size="13" class="muted">关键字</text>
+      <rect x="18" y="72" width="294" height="299" rx="6" fill="#fafcfa"/>
+      <path d="M88 72 V371 M18 95 H312 M18 118 H312 M18 141 H312 M18 164 H312 M18 187 H312 M18 210 H312 M18 233 H312 M18 256 H312 M18 279 H312 M18 302 H312 M18 325 H312 M18 348 H312" fill="none" stroke="#d2ddd5"/>
+      <rect x="18" y="72" width="294" height="299" rx="6" fill="none" stroke="#d2ddd5"/>
+      <text class="mono index" text-anchor="middle">
+        <tspan x="52" y="89">0</tspan>
+        <tspan x="52" y="112">1</tspan>
+        <tspan x="52" y="135">2</tspan>
+        <tspan x="52" y="158">3</tspan>
+        <tspan x="52" y="181">4</tspan>
+        <tspan x="52" y="204">5</tspan>
+        <tspan x="52" y="227">6</tspan>
+        <tspan x="52" y="250">7</tspan>
+        <tspan x="52" y="273">8</tspan>
+        <tspan x="52" y="296">9</tspan>
+        <tspan x="52" y="319">10</tspan>
+        <tspan x="52" y="342">11</tspan>
+        <tspan x="52" y="365">12</tspan>
+      </text>
+    </g>
+    <rect id="slot" x="89" width="222" height="22" rx="4"/>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="40" font-size="22" font-weight="700">对比：对 13 取余与对 12 取余的落位差异</text>
+  <text x="28" y="66" font-size="13" class="muted">两张散列表的表长都是 13。将同一组关键字 19、14、23、1 分别取余，余数就是落位下标。</text>
+
+  <g transform="translate(28 88)" text-anchor="middle">
+    <use href="#table"/>
+    <text x="165" y="32" class="mono formula">H(key)=key mod 13</text>
+    <use href="#slot" y="95.5" fill="#ffe4e6"/>
+    <use href="#slot" y="210.5" fill="#e3eefb"/>
+    <use href="#slot" y="302.5" fill="#e3eefb"/>
+    <text x="200" y="112" class="value red">14 与 1 冲突</text>
+    <text x="200" y="227" class="mono value blue">19</text>
+    <text x="200" y="319" class="mono value blue">23</text>
+    <text x="165" y="405" font-size="15" class="red" font-weight="600">14 与 1 取余后都得到 1</text>
+  </g>
+
+  <g text-anchor="middle">
+    <text x="480" y="267" font-size="16" font-weight="600">构造更合适的散列函数</text>
+    <path d="M358 288 H602" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="480" y="320" font-size="18" font-weight="700" class="green">冲突减少</text>
+  </g>
+
+  <g transform="translate(602 88)" text-anchor="middle">
+    <use href="#table"/>
+    <text x="165" y="32" class="mono formula">H(key)=key mod 12</text>
+    <g fill="#e4f1ea">
+      <use href="#slot" y="95.5"/>
+      <use href="#slot" y="118.5"/>
+      <use href="#slot" y="233.5"/>
+      <use href="#slot" y="325.5"/>
+    </g>
+    <text class="mono value green">
+      <tspan x="200" y="112">1</tspan>
+      <tspan x="200" y="135">14</tspan>
+      <tspan x="200" y="250">19</tspan>
+      <tspan x="200" y="342">23</tspan>
+    </text>
+    <text x="165" y="405" font-size="15" class="green" font-weight="600">各关键字映射到不同地址</text>
+  </g>
+</svg>

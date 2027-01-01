@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：索引存储按关键字查地址</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--line:#dfe6df;--muted:#64736b;--panel:#f6f9f7;--green-bg:#e7f4ed;--blue-bg:#eaf2fc;--amber-bg:#fff3d9;--empty:#eef2ef;--on-accent:#fff;--shadow:0 4px 15px #183e2b09}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e7f0eb;--accent:#79d9af;--blue:#91bff7;--amber:#f5bf65;--line:#374b42;--muted:#a1b5aa;--panel:#1c2924;--green-bg:#203f33;--blue-bg:#20374e;--amber-bg:#443519;--empty:#26352e;--on-accent:#11261d;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:940px;margin:auto;padding:19px 22px 17px}
+header,.heading,.progress,.toolbar,.query,.controls,.caption,.result{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(16px,2.45vw,21px);letter-spacing:.01em;line-height:1.4;margin:0;font-weight:750}
+.heading{gap:10px}
+.logo{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:10px;background:var(--green-bg);color:var(--accent)}
+.progress{gap:12px;flex-shrink:0}
+#badge{font-size:13px;font-weight:700;color:var(--accent);background:var(--green-bg);border-radius:20px;padding:4px 11px;white-space:nowrap}
+#dots{display:flex;align-items:center;gap:5px}
+.dot{border:0;padding:0;width:9px;height:9px;border-radius:8px;background:var(--line);transition:width .3s,background .3s}
+.dot.done{background:var(--accent);opacity:.48}
+.dot.current{width:23px;background:var(--accent)}
+.stage{margin-top:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden}
+.toolbar{min-height:61px;background:var(--bg);border-bottom:1px solid var(--line);justify-content:space-between;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.query{gap:9px;flex-wrap:wrap}
+.query label{color:var(--muted);font-size:13px;font-weight:600}
+.select-wrap{position:relative;display:flex;align-items:center}
+.select-wrap svg{position:absolute;left:10px;pointer-events:none;color:var(--blue)}
+select{appearance:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 30px 7px 32px;font:600 15px/1.3 ui-monospace,Consolas,monospace;transition:background .25s,border-color .25s}
+.select-wrap:after{content:'';position:absolute;right:12px;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg);pointer-events:none}
+select:disabled{cursor:default;opacity:.65}
+[data-step='3'] select{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+#phase{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--accent)}
+#phase:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.scene{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(48px,.42fr) minmax(0,1fr);position:relative;padding:15px 20px 12px;align-items:start}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:700;font-size:14px;height:28px;margin:0 0 7px}
+.section-title small{font-size:11px;font-weight:400;color:var(--muted)}
+.index-panel,.memory-panel{min-width:0;position:relative}
+.index-panel{grid-column:1}
+.memory-panel{grid-column:3}
+.table-shell{position:relative;height:212px;display:flex;align-items:center}
+.index-table{width:100%;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--bg);box-shadow:var(--shadow);transition:opacity .35s,transform .35s}
+.table-row{display:grid;grid-template-columns:1.25fr 1fr;position:relative;align-items:stretch;min-height:46px;border-top:1px solid var(--line);transition:background .3s,color .3s,box-shadow .3s}
+.table-row span{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 2px;line-height:1.35}
+.table-row span+span{border-left:1px solid var(--line)}
+.table-head{border:0;background:var(--green-bg);color:var(--accent);font-size:12px;font-weight:650;min-height:40px}
+.table-head em{font-style:normal;white-space:nowrap}
+.table-head span:first-child{flex-wrap:wrap;align-content:center}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em;font-weight:600}
+.address{color:var(--blue)}
+.table-row.match{background:var(--amber-bg);box-shadow:inset 4px 0 var(--amber);color:var(--amber)}
+.table-row.match .address{background:var(--blue-bg);color:var(--blue);font-weight:750}
+.table-row.chosen{background:var(--green-bg);box-shadow:inset 4px 0 var(--accent);color:var(--accent)}
+.table-row.chosen .address{background:var(--blue);color:var(--bg)}
+.placeholder{position:absolute;inset:12px 0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;border:1.5px dashed var(--line);border-radius:11px;color:var(--muted);gap:9px;font-size:13px;transition:opacity .25s;pointer-events:none}
+.placeholder svg{opacity:.65}
+:not([data-step='1'])>.unused{display:none}
+[data-step='1'] .index-table{opacity:0;transform:translateY(7px);visibility:hidden}
+[data-step='1'] .index-panel .section-title{color:var(--muted)}
+.card:not([data-step='1']) .placeholder{opacity:0;visibility:hidden}
+.memory{height:212px;display:grid;grid-template-rows:1fr 18px 1fr 18px 1fr;gap:5px}
+.cell{display:grid;grid-template-columns:.85fr 1.15fr;align-items:stretch;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);transition:background .3s,border-color .3s,box-shadow .3s,transform .3s;position:relative}
+.cell .address{display:grid;place-items:center;background:var(--blue-bg);border-radius:9px 0 0 9px;font-size:14px}
+.person{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.35;gap:2px}
+.person b{font-size:14px}
+.person small{font-size:12px;color:var(--muted)}
+.gap{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--muted);font-size:10px;letter-spacing:.1em}
+.gap:before,.gap:after{content:'';height:1px;width:28%;background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 9px)}
+[data-step='1'] .cell{border-color:var(--accent)}
+[data-step='1'] .cell .person{color:var(--accent)}
+.cell.target{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);background:var(--blue-bg);transform:translateY(-1px)}
+.cell.target .address{background:var(--blue);color:var(--bg)}
+.cell.read{background:var(--green-bg);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cell.read .address{background:var(--accent);color:var(--on-accent)}
+.cell.read .person b{color:var(--accent)}
+#links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;color:var(--blue);z-index:2}
+#route{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#arrowGroup{opacity:0;transition:opacity .2s}
+#arrowGroup.visible{opacity:1}
+#arrowGroup.draw #route{stroke-dasharray:1;stroke-dashoffset:1;animation:trace .65s ease-out forwards}
+#arrowGroup.draw #tip{animation:appear .65s ease-out both}
+@keyframes trace{to{stroke-dashoffset:0}}
+@keyframes appear{0%,78%{opacity:0}100%{opacity:1}}
+@keyframes enter{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+[data-step='2'] .index-table{animation:enter .45s ease-out}
+[data-step='3'] .match{animation:enter .3s ease-out}
+.result{margin:0 20px 14px;min-height:43px;border:1px dashed var(--line);border-radius:9px;padding:8px 12px;justify-content:center;gap:10px;color:var(--muted);font-size:12px;text-align:center;flex-wrap:wrap}
+.result strong{font-size:14px}
+.result.active{color:var(--accent);background:var(--green-bg);border:1px solid var(--accent);animation:enter .35s ease-out}
+.result .tag{font-size:12px;border-radius:5px;padding:2px 7px;background:var(--accent);color:var(--on-accent);font-weight:650}
+.caption{gap:11px;margin-top:12px;padding:12px 15px;min-height:61px;background:var(--green-bg);border-radius:11px;font-size:15px;line-height:1.7}
+.caption strong{color:var(--accent);font-weight:750}
+.step-number{width:29px;height:29px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex-shrink:0;font-weight:700;font-size:14px}
+.controls{justify-content:center;gap:10px;margin-top:16px}
+.controls button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:9px 17px;min-height:42px;font-weight:600;transition:background .2s,transform .15s,opacity .2s;white-space:nowrap}
+.controls button:hover:not(:disabled){background:var(--panel);border-color:var(--accent)}
+.controls button:active:not(:disabled){transform:scale(.97)}
+.controls button:disabled{opacity:.36;cursor:default}
+.controls #play{background:var(--accent);color:var(--on-accent);border-color:var(--accent);min-width:108px}
+.controls #play:hover{background:var(--accent);filter:brightness(1.08)}
+.controls #reset{color:var(--muted);margin-left:4px}
+.controls svg{width:16px;height:16px;flex-shrink:0}
+.note{margin:10px 0 0;text-align:center;font-size:11px;color:var(--muted)}
+@media(max-width:620px){.card{padding:14px 12px}.scene{padding:12px 12px 10px;grid-template-columns:minmax(0,1.1fr) 42px minmax(0,1fr)}.section-title small{display:none}.toolbar{padding:10px 12px}.result{margin:0 12px 12px}.controls{gap:7px}.controls button{padding:9px 12px}.controls #play{min-width:86px}.controls #reset{margin-left:0}.progress{gap:9px}.caption{font-size:14px}.table-head{font-size:11px}.table-row.mono,.cell .address{font-size:13px}.section-title{font-size:13px}.query{gap:6px}.logo{width:29px;height:29px}}
+@media(max-width:440px){.card{padding:12px 9px}.stage{margin-top:12px}.scene{padding:10px 9px;grid-template-columns:minmax(0,1.1fr) 32px minmax(0,1fr)}.toolbar{gap:7px;padding:9px}.query label,#phase{font-size:12px}.table-row{grid-template-columns:1.1fr 1fr}.table-head{min-height:44px}.table-head span:first-child{flex-direction:column}.table-row.mono,.cell .address{font-size:12px;letter-spacing:0}.cell{grid-template-columns:.9fr 1.1fr}.person b{font-size:13px}.person small{font-size:11px}.controls{display:grid;grid-template-columns:1fr 1fr 1fr .85fr;gap:5px}.controls button{padding:9px 3px;font-size:13px;gap:3px}.controls #play{min-width:0}.controls svg{width:14px;height:14px}.caption{padding:10px;gap:8px}.result{gap:6px;padding:8px 5px;margin:0 9px 10px}.result strong{font-size:13px}.heading{gap:7px}.progress{width:100%;justify-content:space-between}header{gap:9px}.placeholder{font-size:12px}.note{font-size:10px}}
+@media(max-width:345px){.controls svg{display:none}.scene{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}.cell .address,.table-row.mono{font-size:11px}.cell .person small{font-size:10px}.query label{font-size:11px}#phase{font-size:11px}.table-head{font-size:10px}.logo{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}#arrowGroup.draw #route{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<main class="card" id="card" data-step="1">
+<header>
+<div class="heading">
+<span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="12" height="16" rx="2"/><path d="M3 9h12M3 14h7M8 4v16M15 14h6m-3-3 3 3-3 3"/></svg></span>
+<h1>动态演示：索引存储按关键字查地址</h1>
+</div>
+<div class="progress"><span id="badge">步骤 1 / 5</span><nav id="dots" aria-label="选择演示步骤"></nav></div>
+</header>
+<section class="stage" aria-label="索引表与离散内存的对应关系">
+<div class="toolbar">
+<div class="query">
+<label for="key">查找身份证号</label>
+<div class="select-wrap">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+<select id="key" disabled aria-label="选择要查找的示例身份证号">
+<option value="" disabled>待输入</option>
+<option value="1024">1024</option>
+<option value="2058">2058</option>
+<option value="3076">3076</option>
+</select>
+</div>
+</div>
+<span id="phase">离散存放</span>
+</div>
+<div class="scene" id="scene">
+<div class="index-panel">
+<div class="section-title">索引表 <small>关键字 → 地址</small></div>
+<div class="table-shell">
+<div class="placeholder" id="placeholder">
+<svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="4" stroke-dasharray="4 3"/><path d="M6 18h36M6 29h36M25 8v32"/></svg>
+<span>尚未建立索引表</span>
+</div>
+<div class="index-table" id="indexTable" role="table" aria-label="身份证号与内存地址索引表">
+<div class="table-row table-head" role="row"><span role="columnheader">身份证号<em>（关键字）</em></span><span role="columnheader">内存地址</span></div>
+<div class="table-row mono" role="row" data-key="1024"><span role="cell">1024</span><span class="address" role="cell">0x4C</span></div>
+<div class="table-row mono" role="row" data-key="2058"><span role="cell">2058</span><span class="address" role="cell">0x90</span></div>
+<div class="table-row mono" role="row" data-key="3076"><span role="cell">3076</span><span class="address" role="cell">0x18</span></div>
+</div>
+</div>
+</div>
+<div class="memory-panel">
+<div class="section-title">内存 <small>地址 / 人员数据</small></div>
+<div class="memory" aria-label="三个不连续的内存位置">
+<div class="cell" data-key="3076"><span class="address mono">0x18</span><div class="person"><b>陈晨</b><small class="mono">3076</small></div></div>
+<div class="gap" aria-label="中间还有其他内存地址">···</div>
+<div class="cell" data-key="1024"><span class="address mono">0x4C</span><div class="person"><b>李明</b><small class="mono">1024</small></div></div>
+<div class="gap" aria-label="中间还有其他内存地址">···</div>
+<div class="cell" data-key="2058"><span class="address mono">0x90</span><div class="person"><b>王芳</b><small class="mono">2058</small></div></div>
+</div>
+</div>
+<svg id="links" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<g id="arrowGroup"><circle id="origin" r="3.5" fill="currentColor"/><path id="route" pathLength="1"/><path id="tip" d="M-9 -5 L0 0 L-9 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+</div>
+<div class="result" id="result" aria-live="polite">每个内存格都保存一条完整的人员记录</div>
+</section>
+<div class="caption" aria-live="polite" aria-atomic="true"><span class="step-number" id="stepNumber">1</span><div id="explanation"></div></div>
+<div class="controls" aria-label="动画控制">
+<button id="prev" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>上一步</button>
+<button id="play" type="button" aria-pressed="false"><svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6"/></svg>重置</button>
+</div>
+<p class="note">示例使用虚构的四位身份证号和简化内存地址，步骤 3 起可切换查找对象。</p>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const records = {
+    '1024':{name:'李明',address:'0x4C'},
+    '2058':{name:'王芳',address:'0x90'},
+    '3076':{name:'陈晨',address:'0x18'}
+  };
+  const phases=['离散存放','建立索引','匹配关键字','按地址定位','读出数据'];
+  const rows=Array.from(document.querySelectorAll('.table-row[data-key]'));
+  const cells=Array.from(document.querySelectorAll('.cell'));
+  const dots=[];
+  let step=1;
+  let key='2058';
+  let timer=null;
+  let drawingFrame=0;
+  phases.forEach((phase,i)=>{
+    const dot=document.createElement('button');
+    dot.type='button';
+    dot.className='dot';
+    dot.setAttribute('aria-label','步骤 '+(i+1)+'，'+phase);
+    dot.title=phase;
+    dot.addEventListener('click',()=>{stop();render(i+1);});
+    $('dots').appendChild(dot);
+    dots.push(dot);
+  });
+  function updatePlay(){
+    const playing=timer!==null;
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('playText').textContent=playing?'暂停':'播放';
+    $('playIcon').innerHTML=playing?'<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>':'<path d="M6 4v16l14-8z"/>';
+  }
+  function stop(){
+    if(timer!==null)window.clearInterval(timer);
+    timer=null;
+    updatePlay();
+  }
+  function start(){
+    if(step===5)render(1);
+    timer=window.setInterval(()=>{
+      if(step<5)render(step+1);
+      if(step===5)stop();
+    },1800);
+    updatePlay();
+  }
+  function drawArrow(animate){
+    const group=$('arrowGroup');
+    if(step<4){group.classList.remove('visible','draw');return;}
+    const scene=$('scene').getBoundingClientRect();
+    const row=rows.find(el=>el.dataset.key===key).getBoundingClientRect();
+    const cell=cells.find(el=>el.dataset.key===key).getBoundingClientRect();
+    const x1=row.right-scene.left+2;
+    const y1=row.top-scene.top+row.height/2;
+    const x2=cell.left-scene.left-5;
+    const y2=cell.top-scene.top+cell.height/2;
+    const mid=(x1+x2)/2;
+    const r=Math.min(10,(x2-x1)/4,Math.abs(y2-y1)/2);
+    const sign=Math.sign(y2-y1);
+    const path=Math.abs(y2-y1)<2
+      ?`M ${x1} ${y1} L ${x2} ${y2}`
+      :`M ${x1} ${y1} H ${mid-r} Q ${mid} ${y1} ${mid} ${y1+sign*r} V ${y2-sign*r} Q ${mid} ${y2} ${mid+r} ${y2} H ${x2}`;
+    $('route').setAttribute('d',path);
+    $('origin').setAttribute('cx',x1);
+    $('origin').setAttribute('cy',y1);
+    $('tip').setAttribute('transform',`translate(${x2} ${y2})`);
+    if(animate){
+      group.classList.remove('draw');
+      void group.getBoundingClientRect();
+      group.classList.add('draw');
+    }
+    group.classList.add('visible');
+  }
+  function render(n){
+    const previous=step;
+    step=Math.max(1,Math.min(5,n));
+    const record=records[key];
+    $('card').dataset.step=String(step);
+    $('badge').textContent='步骤 '+step+' / 5';
+    $('phase').textContent=phases[step-1];
+    $('stepNumber').textContent=step;
+    $('key').disabled=step<3;
+    $('key').value=step<3?'':key;
+    $('indexTable').setAttribute('aria-hidden',String(step===1));
+    $('placeholder').setAttribute('aria-hidden',String(step!==1));
+    $('prev').disabled=step===1;
+    $('next').disabled=step===5;
+    dots.forEach((dot,i)=>{
+      dot.classList.toggle('current',i+1===step);
+      dot.classList.toggle('done',i+1<step);
+      if(i+1===step)dot.setAttribute('aria-current','step');
+      else dot.removeAttribute('aria-current');
+    });
+    rows.forEach(row=>{
+      const selected=row.dataset.key===key;
+      row.classList.toggle('match',selected&&step===3);
+      row.classList.toggle('chosen',selected&&step>=4);
+    });
+    cells.forEach(cell=>{
+      const selected=cell.dataset.key===key;
+      cell.classList.toggle('target',selected&&step===4);
+      cell.classList.toggle('read',selected&&step===5);
+    });
+    const captions=[
+      '三个人的数据元素可以<strong>离散存放</strong>，不必占用连续的内存空间。',
+      '把每个人的<strong>身份证号和内存地址</strong>配成一对，填入索引表。',
+      `用身份证号 <strong>${key}</strong> 查索引表，匹配行告诉我们地址是 <strong>${record.address}</strong>。`,
+      `沿着地址 <strong>${record.address}</strong> 直接找到对应的内存格。`,
+      `<strong>先查索引表，再按地址取数据</strong>，就能读出${record.name}的人员记录。`
+    ];
+    const results=[
+      '每个内存格都保存一条完整的人员记录',
+      '索引项只记录关键字和地址，人员数据仍在原处',
+      `<span>匹配成功</span><strong class="mono" style="color:var(--amber)">${key}</strong><span>→</span><strong class="mono address">${record.address}</strong>`,
+      `<span>已定位到内存地址</span><strong class="mono address">${record.address}</strong>`,
+      `<span class="tag">读出成功</span><strong>姓名　${record.name}</strong><span>·</span><strong>身份证号　<span class="mono">${key}</span></strong>`
+    ];
+    $('explanation').innerHTML=captions[step-1];
+    $('result').classList.toggle('active',step===5);
+    $('result').innerHTML=results[step-1];
+    cancelAnimationFrame(drawingFrame);
+    if(step<4)drawArrow(false);
+    drawingFrame=requestAnimationFrame(()=>{
+      drawArrow(step===4&&previous!==4);
+      postHeight();
+    });
+    if(step===5)stop();
+    postHeight();
+  }
+  $('prev').addEventListener('click',()=>{stop();render(step-1);});
+  $('next').addEventListener('click',()=>{stop();render(step+1);});
+  $('play').addEventListener('click',()=>{if(timer!==null)stop();else start();});
+  $('reset').addEventListener('click',()=>{stop();key='2058';render(1);});
+  $('key').addEventListener('pointerdown',stop);
+  $('key').addEventListener('keydown',stop);
+  $('key').addEventListener('change',e=>{
+    if(!Object.prototype.hasOwnProperty.call(records,e.target.value))return;
+    stop();key=e.target.value;render(3);
+  });
+  window.addEventListener('resize',()=>drawArrow(false));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  if('ResizeObserver' in window){
+    const observer=new ResizeObserver(()=>{drawArrow(false);postHeight();});
+    observer.observe($('scene'));
+    observer.observe($('card'));
+  }
+  render(1);
+})();
+</script>
+</body>
+</html>

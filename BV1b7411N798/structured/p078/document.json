@@ -1,0 +1,1075 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p078",
+  "title": "7.3.2 2 平衡二叉树的删除",
+  "source_sha256": "f842750d51726a9e93c39f9c",
+  "block_count": 105,
+  "annotation_count": 406,
+  "level_counts": {
+    "2": 308,
+    "3": 34,
+    "4": 60,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 69,
+    "blue_bold": 206,
+    "underline": 54,
+    "wavy": 17,
+    "highlight": 60
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.3.2 平衡二叉树的删除"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 31 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=78)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 15,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 删除与插入的相似性：五步总览"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "平衡二叉树的删除与插入共享同一套骨架：先守住二叉排序树性质，再修复平衡。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 两条不可动摇的铁律"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 4,
+      "preview": "平衡二叉树 同时是 二叉排序树 的特例，因此任何删除动作都必须同时满足下面两条约束："
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 9,
+      "preview": "铁律一（排序性）：删除后仍须满足 左 < 中 < 右，中序遍历序列保持递增有序。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 10,
+      "preview": "对比项 | 插入操作 | 删除操作"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：插入是\"某条路径长高了一截\"，删除是\"某条路径变矮了一截\"；长高只会让最近的那个祖先失衡，变矮却可能让更上层跟着失衡。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "1.2 五步删除流程总览"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "讲者用大白话把整个删除过程归纳为五步，先建立全局观，再逐例拆解："
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"开始：待删除节点 x\"]) --> B[\"第1步 按 BST 规则删除 x\"]\n    B --> C[\"第2步 从删"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "五步删除流程卡片图"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 26,
+      "preview": "第 1 步：按 二叉排序树 的删除规则处理——叶子直接删、单子树用子树顶替、双子树用前驱或后继顶替。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：删、找、选、旋、查 —— 删节点、找失衡、选高孙、旋子树、查传导。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:01:54",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "五步删除流程总览幻灯片"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "2. 例一与例二：从\"无需调整\"到 RR 左单旋"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "删除后若所有祖先都未失衡，算法立即结束；一旦出现失衡，就按\"最高儿子 + 最高孙子\"定位旋转。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2.1 例一：删除叶子 9，祖先全平衡"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b023.json",
+      "annotation_count": 3,
+      "preview": "示例树中 9 是叶子节点，按 二叉排序树 规则 直接摘除 即可，无需任何顶替操作。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"75\"] --> B[\"60\"]\n    A --> C[\"80\"]\n    B --> D[\"55\"]\n    C -"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "删除后从 9 的位置 一路向北 逐个检查祖先："
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b026.json",
+      "annotation_count": 17,
+      "preview": "70：左子树高度 0、右子树高度 0，平衡；"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b027.json",
+      "annotation_count": 3,
+      "preview": "没有任何祖先失衡，说明 不存在最小不平衡子树，算法 直接结束。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b028.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：这是最简单的一类删除——删完之后树\"矮得刚刚好\"，连旋转都不用做。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.2 例二：删除 55，75 失衡，定位最高儿子与最高孙子"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b030.json",
+      "annotation_count": 6,
+      "preview": "在例一基础上删除叶子 55，60 变成叶子，此时 75 的左子树高度为 1、右子树高度为 3，差为 2。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b031.json",
+      "annotation_count": 17,
+      "preview": "最小不平衡子树：从 55 向上先查 60（平衡），再查 75（失衡），故 最小不平衡子树 的根是 75。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:08:52",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "定位最高儿子80与最高孙子90"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b033.json",
+      "annotation_count": 5,
+      "preview": "孙子 90 位于 75 的 右孩子的右孩子，即 RR 位置，因此对最高儿子 80 做 左单旋。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b034.json",
+      "annotation_count": 17,
+      "preview": "孙子位置 | 失衡形态 | 调整手法 | 旋转次数"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "2.3 左单旋的三步动作与传导检查"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "例二左单旋前后结构对比"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "动态演示：例二删除55后的RR左单旋"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b038.json",
+      "annotation_count": 2,
+      "preview": "左单旋的具体指针变化与插入操作完全一致："
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b039.json",
+      "annotation_count": 5,
+      "preview": "让最高儿子 80 上升到 75 的位置；"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:26",
+      "file": "blocks/b040.json",
+      "annotation_count": 8,
+      "preview": "旋转后 80 的左右子树高度均为 2，子树恢复平衡；整棵树高度由 4 降为 3，但 75 已是根，没有更上层祖先，故不传导，算法结束。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:26",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3. 例三：RL 型失衡与先右后左双旋"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "当最高孙子位于 RL 位置时，必须对孙子连续做两次旋转，让它\"辈分连升两级\"。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.1 定位最小不平衡子树 44"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b045.json",
+      "annotation_count": 6,
+      "preview": "在王道书示例树中删除叶子 32，其父节点 30 变成叶子，44 的左子树高度降为 1、右子树高度为 3，出现失衡。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b046.json",
+      "annotation_count": 18,
+      "preview": "最小不平衡子树：30 平衡，44 失衡，故根为 44。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b047.json",
+      "annotation_count": 4,
+      "preview": "孙子 50 是 44 的 右孩子的左孩子，即 RL 位置，因此需要 先右旋、再左旋 的双旋操作。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "3.2 双旋的两步走"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "例三RL双旋三步演进图"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b050.json",
+      "annotation_count": 10,
+      "preview": "第一次右旋：孙子 50 升到 78 的位置，78 变成 50 的右孩子，50 原本的右孩子 60 变成 78 的左孩子。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b051.json",
+      "annotation_count": 5,
+      "preview": "两次旋转后，50 的左右子树高度均为 2，最小不平衡子树恢复平衡；且 失衡未向上传导，算法到此结束。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:11:27",
+      "file": "blocks/b052.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：孙子在 RL，先右后左；孙子在 LR，先左后右 —— 永远是\"先转孙子，再转孙子\"。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:11:27",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "4. 例四：不平衡向上传导与循环调整"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b055.json",
+      "annotation_count": 1,
+      "preview": "旋转会让子树变矮，变矮就可能让更上层祖先失衡，这就是\"不平衡向上传导\"。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "4.1 传导的根源：子树高度从 4 降到 3"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b057.json",
+      "annotation_count": 4,
+      "preview": "例四的右子树与例三完全相同，删除 32 后同样对 44 做 RL 双旋，得到根为 50 的平衡子树。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b058.json",
+      "annotation_count": 4,
+      "preview": "调整前：44 子树高度为 4；"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b059.json",
+      "annotation_count": 7,
+      "preview": "此时它的父节点 33 左子树高度为 5、右子树高度降为 3，差为 2，33 出现失衡。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:14:25",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "例四：调整后失衡向上传导"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "不平衡向上传导链示意图"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.2 回到第二步：33 成为新的最小不平衡子树"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b063.json",
+      "annotation_count": 3,
+      "preview": "处理方式就是 回到第 2 步：从刚调整完的子树根出发，继续 一路向北，找到第一个失衡祖先。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b064.json",
+      "annotation_count": 18,
+      "preview": "新的最小不平衡子树：根为 33；"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b065.json",
+      "annotation_count": 3,
+      "preview": "孙子 20 位于 33 的 左孩子的右孩子，即 LR 位置，故对孙子 20 先左旋、再右旋。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "4.3 LR 双旋与循环终止条件"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b067.json",
+      "annotation_count": 10,
+      "preview": "第一次左旋：20 升到 10 的位置，10 变成 20 的左孩子，20 原本的左孩子 15 变成 10 的右孩子。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b068.json",
+      "annotation_count": 6,
+      "preview": "调整后 20 的左右子树高度均为 4，33 的左右子树高度均为 3，整棵树恢复平衡，且 失衡不再上传，算法结束。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "动态演示：例四失衡向上传导与循环调整"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:14:23",
+      "file": "blocks/b070.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：删除的传导是 可能连续多次 的，而插入只需旋转一次就结束。判断是否继续循环的唯一依据是——旋转后子树高度有没有变矮。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:23",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "5. 例五与例六：删除非叶子节点——前驱 / 后继顶替"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b073.json",
+      "annotation_count": 1,
+      "preview": "被删节点若左右子树都存在，先用前驱或后继\"复制顶替\"，把问题转化为删除一个更简单的节点。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "5.1 例五：前驱 60 复制顶替 + 55 实体顶替"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b075.json",
+      "annotation_count": 4,
+      "preview": "删除 75 时它左右子树都在，按 二叉排序树 规则有两种选择，本例先用 前驱 顶替。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"待删节点 75（左右子树都在）\"] --> B[\"找直接前驱：左子树一路向右<br/>得到 60\"]\n    B -->"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b077.json",
+      "annotation_count": 14,
+      "preview": "找前驱：从 75 的左孩子出发 一路向右 走到头，得到直接前驱 60。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b078.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：这里有两种\"顶替\"——数据复制顶替（75 处）与 节点实体顶替（60 处），前者只改值，后者要改指针，切勿混淆。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b079.json",
+      "annotation_count": 12,
+      "preview": "删除完成后从原 60 的位置向上检查：75（现数据 60）左子树高度 1、右子树高度 3，失衡。最高儿子 80、最高孙子 90，位于 RR 位置，对 80 左单"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "5.2 例六：后继 77 顶替与\"多个最高孙子\"的选择困难"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b081.json",
+      "annotation_count": 5,
+      "preview": "改用 后继 顶替：从 75 的右孩子出发 一路向左 走到头，得到直接后继 77。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b082.json",
+      "annotation_count": 11,
+      "preview": "复制顶替：把 77 的数据复制到 75 节点，问题转化为删除原 77 节点。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b083.json",
+      "annotation_count": 4,
+      "preview": "此时 90 的左右孩子 85 与 95 高度相同，都只有一个高度，出现了 多个最高孙子 的选择问题。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"80 失衡，最高儿子为 90\"] --> B{\"90 的左右孩子<br/>85 与 95 同高\"}\n    B -- \""
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b085.json",
+      "annotation_count": 1,
+      "preview": "方案 | 最高孙子 | 孙子位置 | 旋转手法 | 结果"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b086.json",
+      "annotation_count": 1,
+      "preview": "两种方案都能恢复平衡且不向上传导，说明 答案并不唯一。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "5.3 工程自由 vs 考试回避：408 命题逻辑"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b088.json",
+      "annotation_count": 2,
+      "preview": "场景 | 前驱 / 后继的选择 | 多个最高孙子的选择"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:15",
+      "file": "blocks/b089.json",
+      "annotation_count": 2,
+      "preview": "讲者据此判断：既然存在多解，命题人不会出这类有争议的题，因此 例五、例六可不必深究。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:18:15",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "6. 流程回顾、复杂度与考试侧重"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b092.json",
+      "annotation_count": 1,
+      "preview": "删除的时间复杂度为 O(log n)，复习重点落在例一至例四。"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "6.1 五步流程再回顾"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "// 平衡二叉树删除的骨架（伪代码）\nvoid deleteAVL(AVLNode *root, KeyType key) {\n    AVLNode *x ="
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b095.json",
+      "annotation_count": 21,
+      "preview": "第 1 步：按 二叉排序树 规则删除节点（叶子直删、单子树顶替、双子树前驱/后继顶替）。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "6.2 时间复杂度"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b097.json",
+      "annotation_count": 6,
+      "preview": "操作 | 时间复杂度 | 说明"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b098.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：删节点 O(log n)，旋转 O(1)，传导最多走一遍树高。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "6.3 复习优先级建议"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b100.json",
+      "annotation_count": 7,
+      "preview": "必须掌握：例一（无需调整）、例二（RR 左单旋）、例三（RL 双旋）。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:28:46",
+      "file": "blocks/b101.json",
+      "annotation_count": 2,
+      "preview": "讲者提到，2022 年之前 408 从未考过平衡二叉树的删除，未来考察概率也不高；即便考，也只会考 没有争议、解法唯一 的最简单情形。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:28:48",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "删除流程与考试建议总结"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:28:46",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:28:46",
+      "file": "blocks/b105.json",
+      "annotation_count": 37,
+      "preview": "两条铁律：删除后仍须满足 左 < 中 < 右，且每个节点平衡因子绝对值 ≤ 1。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:33+08:00"
+}

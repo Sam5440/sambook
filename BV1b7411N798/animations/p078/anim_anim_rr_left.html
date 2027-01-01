@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：例二删除55后的RR左单旋</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper:#ffffff; --ink:#1c2622; --accent:#1f6f54; --blue:#225fa3;
+  --amber:#b36b00; --red:#b13c40; --purple:#70549e; --line:#dfe6df;
+  --stage:#f7faf7; --muted:#55665e; --edge:#8b9c93;
+}
+:root.dark {
+  color-scheme:dark;
+  --paper:#17201c; --ink:#e9f1ec; --accent:#83d6ae; --blue:#91c4ff;
+  --amber:#ffc676; --red:#ff9b9b; --purple:#d0b4ff; --line:#38483e;
+  --stage:#1c2822; --muted:#b1c4b8; --edge:#84998b;
+}
+* {box-sizing:border-box}
+body {margin:0;padding:10px;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,"Microsoft YaHei",sans-serif}
+main {max-width:900px;margin:auto;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+header,footer {padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header {justify-content:space-between}
+small,aside {color:var(--muted);font-size:12px}
+h1 {margin:3px 0 0;font-size:clamp(18px,3vw,24px);line-height:1.35}
+#badge {font-size:13px;color:var(--accent);font-weight:750}
+#dots {display:flex;gap:5px;margin-top:5px}
+#dots i {width:8px;height:5px;border-radius:5px;background:var(--line)}
+#dots i.done {background:var(--accent)}
+#dots i.current {width:18px}
+.stage {background:var(--stage);border-block:1px solid var(--line)}
+.stagehead {padding:10px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stagehead strong {color:var(--accent)}
+svg {display:block;width:100%;height:clamp(240px,37vw,295px)}
+svg text {font-family:inherit}
+.node circle {fill:var(--paper);stroke:currentColor;stroke-width:2.5}
+.node text {fill:currentColor;font-size:21px;font-weight:750;text-anchor:middle;dominant-baseline:central}
+.node.focus circle {stroke-width:4;fill:color-mix(in srgb,currentColor 11%,var(--paper))}
+.pulse circle {animation:pulse .75s ease-in-out 2 alternate}
+@keyframes pulse {to {fill:color-mix(in srgb,var(--red) 32%,var(--paper));stroke-width:6}}
+.tag {font-size:15px;font-weight:700;paint-order:stroke;stroke:var(--stage);stroke-width:7px;stroke-linejoin:round}
+#message {margin:0;padding:13px 20px;border-bottom:1px solid var(--line);font-size:16px}
+#message strong {color:var(--accent)}
+button {border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 16px;font:inherit;font-weight:650;cursor:pointer}
+button:hover:enabled {border-color:var(--accent)}
+button:focus-visible {outline:3px solid var(--blue);outline-offset:2px}
+button:disabled {opacity:.4;cursor:default}
+#play {background:var(--accent);color:var(--paper);border-color:var(--accent);min-width:88px}
+#reset {margin-left:auto}
+aside {padding:0 20px 13px}
+@media(max-width:480px){body{padding:4px}header,footer{padding:12px;gap:6px}button{padding:8px 10px}#play{min-width:70px}.stagehead,#message,aside{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.pulse circle{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>王道计算机考研 · 数据结构　/　7.3.2 平衡二叉树的删除</small>
+  <h1>动态演示：例二删除55后的RR左单旋</h1></div>
+  <div><div id="badge"></div><div id="dots" aria-hidden="true"></div></div>
+</header>
+<section class="stage">
+  <div class="stagehead"><strong id="phase"></strong><small>空树高度 0 · 叶子高度 1</small></div>
+  <svg id="tree" viewBox="0 0 580 280" role="img" aria-labelledby="description">
+    <title id="description"></title>
+    <g id="edges"></g><g id="nodes"></g><g id="labels"></g>
+  </svg>
+</section>
+<p id="message" aria-live="polite" aria-atomic="true"></p>
+<footer aria-label="动画控制">
+  <button id="prev" type="button">上一步</button>
+  <button id="play" type="button">▶ 播放</button>
+  <button id="next" type="button">下一步</button>
+  <button id="reset" type="button">重置</button>
+</footer>
+<aside>例图按题设保留键值 70。右子树中的 70 小于根 75，违反二叉搜索树的键序。本图演示高度与指针变化。</aside>
+</main>
+<script>
+"use strict";
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const byId = id => document.getElementById(id);
+const before = {75:[240,38],60:[142,105],55:[83,172],80:[341,105],70:[283,172],90:[402,172],95:[465,240]};
+const after = {80:[240,38],75:[142,105],60:[83,172],70:[202,172],90:[341,105],95:[402,172],55:before[55]};
+const names = ["选中叶子","删除并更新高度","沿祖先链回查","判定 RR","左单旋 · 指针改接","检查传导"];
+const explanations = [
+  "<strong>55 是叶子，直接删除。</strong>把 60 的左孩子指针置空即可。",
+  "60 变成叶子，75 的左右子树高度分别为 <strong>1 和 3</strong>，相差 2。",
+  "先检查 60，它的两侧都是空树，高度差为 <strong>0</strong>。",
+  "从 75 连续两次沿较高的右子树向下走，经过 <strong>80 → 90</strong>，判定为 RR。",
+  "先暂存 70，断开旧连接，让 <strong>80 升到 75 的位置</strong>。",
+  "整棵树高度 <strong>4 → 3</strong>，新根 80 无上层祖先，算法结束。"
+];
+const durations = [1800,1800,2200,2000,3900,1800];
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+let step = 0, elapsed = 0, playing = false, animating = false, frame = 0, lastTime = 0, signature = "";
+const nodeElements = {};
+function svgElement(name, attrs, parent) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [key,value] of Object.entries(attrs)) element.setAttribute(key,value);
+  parent.appendChild(element);
+  return element;
+}
+for (const key of Object.keys(before)) {
+  const group = svgElement("g",{class:"node"},byId("nodes"));
+  svgElement("circle",{r:21},group);
+  svgElement("text",{},group).textContent = key;
+  nodeElements[key] = group;
+}
+const links = [[75,60],[60,55],[75,80],[80,70],[80,90],[90,95],[80,75],[75,70]];
+const lines = links.map(() => svgElement("line",{"stroke-linecap":"round"},byId("edges")));
+function tag(x,y,text,color="muted",anchor="start") {
+  svgElement("text",{x,y,class:"tag",fill:`var(--${color})`,"text-anchor":anchor},byId("labels")).textContent=text;
+}
+function ease(t) {
+  t = Math.max(0,Math.min(1,t));
+  return reduced.matches ? Number(t > 0) : t*t*(3-2*t);
+}
+function paint() {
+  const rotation = step === 4;
+  const phase = rotation ? Number(elapsed >= 1250) + Number(elapsed >= 2500) : Number(step === 2 && elapsed >= 850);
+  const move = step === 5 ? 1 : rotation ? ease(elapsed/850) : 0;
+  const positions = {};
+  const colors = {};
+  if (step === 0) colors[55]="amber";
+  if (step === 1 || (step === 2 && phase)) colors[75]="red";
+  if (step === 2 && !phase) colors[60]="accent";
+  if (step === 3) {colors[80]="blue"; colors[90]="purple";}
+  if (rotation) colors[[80,75,70][phase]]="blue";
+  if (step === 5) colors[80]="accent";
+  for (const [key,start] of Object.entries(before)) {
+    const amount = key === "70" && rotation ? ease((elapsed-2500)/600) : move;
+    const xy = start.map((value,i)=>value+(after[key][i]-value)*amount);
+    positions[key]=xy;
+    const node=nodeElements[key];
+    node.setAttribute("transform",`translate(${xy.join(" ")})`);
+    node.style.display=key==="55" && step>0 ? "none" : "";
+    node.style.color=`var(--${colors[key] || "ink"})`;
+    node.classList.toggle("focus",Boolean(colors[key]));
+    node.classList.toggle("pulse",step===1 && key==="75");
+  }
+  const visible = [true,step===0,step<4,step<4,true,true,step===5 || rotation && phase>=1,step===5 || rotation && phase===2];
+  links.forEach(([from,to],i)=>{
+    const line=lines[i];
+    line.style.display=visible[i] ? "" : "none";
+    if (!visible[i]) return;
+    const [x,y]=positions[from], [endX,endY]=positions[to];
+    const growth = rotation && i>=6 ? ease((elapsed-(i===6?1250:2500))/520) : 1;
+    const active = step===3 && (i===2 || i===4) || rotation && (i===6 && phase===1 || i===7 && phase===2) || step===2 && phase && i===0;
+    line.setAttribute("x1",x); line.setAttribute("y1",y);
+    line.setAttribute("x2",x+(endX-x)*growth); line.setAttribute("y2",y+(endY-y)*growth);
+    line.setAttribute("stroke",active?"var(--blue)":"var(--edge)");
+    line.setAttribute("stroke-width",active?4:2.5);
+  });
+  const state=`${step}/${phase}`;
+  if (signature===state) return;
+  signature=state;
+  byId("labels").replaceChildren();
+  let message=explanations[step];
+  if (step===0) tag(114,179,"待删除 · 叶子","amber");
+  if (step===1) {
+    tag(272,42,"最小不平衡子树","red");
+    tag(157,66,"左高 1","muted","end"); tag(330,66,"右高 3");
+    tag(142,148,"叶子","muted","middle");
+  }
+  if (step===2 && !phase) tag(142,148,"60 平衡","accent","middle");
+  if (step===2 && phase) {
+    tag(272,43,"一路向北找到 75","red");
+    tag(142,148,"60 已检查","muted","middle");
+    message="一路向北找到 <strong>75</strong>，它是回查时遇到的第一个失衡节点。";
+  }
+  if (step===3) {
+    tag(372,111,"最高儿子（高度 3）","blue");
+    tag(402,140,"最高孙子（高度 2）","purple");
+    tag(435,179,"RR","purple");
+  }
+  if (rotation) {
+    tag(18,35,`${phase+1} / 3`,"blue");
+    if (phase===0) tag(283,210,"暂存 70","blue","middle");
+    if (phase===1) message="把 80 的左孩子指针接到 <strong>75</strong>，75 原来的左孩子仍是 60。";
+    if (phase===2) message="把 75 的右孩子指针接到暂存的 <strong>70</strong>，完成左单旋。";
+  }
+  if (step===5) {
+    tag(272,42,"新根 · 高度 4 → 3","accent");
+    tag(142,69,"左高 2","muted","middle"); tag(341,69,"右高 2","muted","middle");
+  }
+  byId("message").innerHTML=message;
+  byId("description").textContent=names[step]+"。"+byId("message").textContent;
+}
+function controls() {
+  byId("prev").disabled=step===0;
+  byId("next").disabled=step===5;
+  byId("play").textContent=playing || animating ? "Ⅱ 暂停" : "▶ 播放";
+}
+function enter(index,auto) {
+  cancelAnimationFrame(frame);
+  step=index; elapsed=0; signature=""; lastTime=0;
+  playing=auto && step<5;
+  animating=step===2 || step===4;
+  byId("phase").textContent=names[step];
+  byId("badge").textContent=`步骤 ${step+1} / 6`;
+  byId("dots").replaceChildren(...names.map((_,i)=>{
+    const dot=document.createElement("i");
+    dot.className=(i<=step?"done ":"")+(i===step?"current":"");
+    return dot;
+  }));
+  paint(); controls(); postHeight();
+  if (playing || animating) frame=requestAnimationFrame(tick);
+}
+function tick(time) {
+  if (lastTime) elapsed+=Math.min(time-lastTime,100);
+  lastTime=time;
+  paint();
+  if (elapsed>=durations[step]) {
+    if (playing && step<5) {enter(step+1,true); return;}
+    animating=false; controls(); return;
+  }
+  frame=requestAnimationFrame(tick);
+}
+byId("prev").onclick=()=>enter(Math.max(0,step-1),false);
+byId("next").onclick=()=>enter(Math.min(5,step+1),false);
+byId("reset").onclick=()=>enter(0,false);
+byId("play").onclick=()=>{
+  if (playing || animating) {
+    cancelAnimationFrame(frame);
+    playing=false; animating=false;
+  } else if (step===5) {
+    enter(0,true); return;
+  } else {
+    playing=true; lastTime=0;
+    frame=requestAnimationFrame(tick);
+  }
+  controls();
+};
+enter(0,false);
+</script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：十字链表出边链与入边链扫描</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #64726b;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --orange: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --green-soft: #eaf5ee;
+    --orange-soft: #fff3de;
+    --line: #a3afa7;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17211c;
+    --text: #e7efe9;
+    --muted: #acbcb1;
+    --accent: #79cca7;
+    --blue: #8abaf1;
+    --orange: #ffc16b;
+    --border: #3c4b41;
+    --surface: #202c24;
+    --green-soft: #253f31;
+    --orange-soft: #493823;
+    --line: #7b8d80;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .card {
+    max-width: 1000px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+  header { padding: 22px 24px 16px; }
+  .heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  h1 { margin: 0; font-size: clamp(18px, 2.8vw, 23px); line-height: 1.4; }
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border-radius: 8px;
+    color: var(--accent);
+    background: var(--green-soft);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress { display: flex; gap: 7px; margin-top: 16px; }
+  .progress span {
+    width: 26px;
+    height: 5px;
+    border-radius: 5px;
+    background: var(--border);
+    transition: background .3s;
+  }
+  .progress .done { background: var(--accent); }
+  .stage { overflow-x: auto; background: var(--surface); border-block: 1px solid var(--border); }
+  svg { display: block; width: 100%; min-width: 720px; height: auto; }
+  svg text { fill: var(--text); font-size: 14px; font-family: inherit; }
+  svg .caption { fill: var(--muted); font-size: 12px; }
+  svg .section { font-weight: 700; font-size: 15px; }
+  .vertex-row, .arc-box, .graph-node { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
+  .field { fill: var(--surface); stroke: var(--border); }
+  .divider { stroke: var(--border); }
+  .out-path, .in-path {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2;
+    transition: stroke .3s, stroke-width .3s, opacity .3s;
+  }
+  .arc-box, .field, .graph-edge, .graph-node { transition: fill .3s, stroke .3s, opacity .3s; }
+  .graph-edge { fill: none; stroke: var(--line); stroke-width: 1.7; }
+  .null-box { fill: var(--bg); stroke: var(--border); transition: fill .3s, stroke .3s; }
+  .out-mode .out-path, .summary .out-path { stroke: var(--accent); stroke-width: 3; }
+  .in-mode .in-path, .summary .in-path { stroke: var(--orange); stroke-width: 3; }
+  .out-mode .out-field, .summary .out-field { fill: var(--green-soft); stroke: var(--accent); stroke-width: 2; }
+  .in-mode .in-field, .summary .in-field { fill: var(--orange-soft); stroke: var(--orange); stroke-width: 2; }
+  .out-mode .in-group, .in-mode .out-group { opacity: .36; }
+  .out-group, .in-group { transition: opacity .3s; }
+  .out-first #out1, .out-tail #out2, .summary .out-box {
+    fill: var(--green-soft); stroke: var(--accent); stroke-width: 3;
+  }
+  .in-first #in1, .in-tail #in2, .summary .in-box {
+    fill: var(--orange-soft); stroke: var(--orange); stroke-width: 3;
+  }
+  .out-mode .edge-out, .summary .edge-out { stroke: var(--accent); stroke-width: 2.6; }
+  .in-mode .edge-in, .summary .edge-in { stroke: var(--orange); stroke-width: 2.6; }
+  .out-end #out-null { fill: var(--green-soft); stroke: var(--accent); stroke-width: 2.5; }
+  .in-end #in-null { fill: var(--orange-soft); stroke: var(--orange); stroke-width: 2.5; }
+  .cursor { opacity: 0; transition: cx .65s ease, opacity .2s; }
+  #out-cursor { fill: var(--accent); }
+  #in-cursor { fill: var(--orange); }
+  .out-tail #out-cursor, .in-tail #in-cursor { opacity: 1; }
+  .legend { display: flex; gap: 18px; padding: 11px 24px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .legend span { display: inline-flex; gap: 7px; align-items: center; }
+  .swatch { width: 19px; height: 3px; border-radius: 2px; background: var(--accent); }
+  .swatch.in { background: var(--orange); }
+  .explanation {
+    margin: 0 20px;
+    padding: 15px 16px;
+    min-height: 76px;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: var(--green-soft);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .explanation.incoming { border-color: var(--orange); background: var(--orange-soft); }
+  .explanation strong { color: var(--accent); }
+  .explanation.incoming strong { color: var(--orange); }
+  footer { padding: 17px 20px 20px; display: flex; gap: 10px; }
+  button {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 18px;
+    min-height: 44px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+  }
+  button:hover:not(:disabled) { background: var(--surface); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button:disabled { opacity: .38; cursor: default; }
+  #play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 100px; font-weight: 700; }
+  #play:hover { filter: brightness(.94); }
+  #reset { margin-left: auto; }
+  @media (max-width: 560px) {
+    body { padding: 8px; }
+    header { padding: 17px 15px 13px; }
+    .heading { align-items: flex-start; gap: 9px; }
+    .badge { font-size: 12px; padding: 5px 7px; }
+    .legend { padding-inline: 15px; gap: 12px; }
+    .explanation { margin-inline: 12px; min-height: 100px; font-size: 15px; }
+    footer { padding: 14px 12px; gap: 6px; }
+    button { padding: 10px 11px; flex: 1; white-space: nowrap; }
+    #play { min-width: 86px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="十字链表交互演示">
+  <header>
+    <div class="heading">
+      <h1>十字链表出边链与入边链扫描</h1>
+      <span class="badge" id="badge">步骤 1 / 6</span>
+    </div>
+    <div class="progress" id="progress" aria-label="共六步">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <div class="stage" tabindex="0" aria-label="可视化舞台，窄屏可横向滚动">
+    <svg id="diagram" viewBox="0 0 900 310" role="img" aria-labelledby="svg-title svg-desc">
+      <title id="svg-title">顶点 a 的出边链与入边链</title>
+      <desc id="svg-desc">顶点数组包含 a、b、c、d。a 的 firstout 指向弧节点 0,1，再沿 hlink 到 0,2。a 的 firstin 指向弧节点 2,0，再沿 tlink 到 3,0。两条链最终都到 NULL。</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <text x="24" y="29" class="section">顶点数组</text>
+      <text x="292" y="29" class="section">弧节点 ⟨弧尾, 弧头⟩</text>
+      <text x="747" y="29" class="section">有向图</text>
+
+      <rect class="vertex-row" x="24" y="54" width="208" height="70" rx="8"/>
+      <text x="36" y="94" font-weight="700">0(a)</text>
+      <rect class="field out-field" x="84" y="64" width="66" height="46" rx="5"/>
+      <text x="117" y="92" text-anchor="middle" style="font-size:12px">firstout</text>
+      <rect class="field in-field" x="156" y="64" width="66" height="46" rx="5"/>
+      <text x="189" y="92" text-anchor="middle" style="font-size:12px">firstin</text>
+
+      <rect class="vertex-row" x="24" y="136" width="208" height="41" rx="6"/>
+      <text x="36" y="162">1(b)</text>
+      <text class="caption" x="92" y="162">firstout / firstin</text>
+      <rect class="vertex-row" x="24" y="187" width="208" height="41" rx="6"/>
+      <text x="36" y="213">2(c)</text>
+      <text class="caption" x="92" y="213">firstout / firstin</text>
+      <rect class="vertex-row" x="24" y="238" width="208" height="41" rx="6"/>
+      <text x="36" y="264">3(d)</text>
+      <text class="caption" x="92" y="264">firstout / firstin</text>
+
+      <g class="out-group">
+        <path class="out-path" d="M117 64 V44 H272 V94 H292" marker-end="url(#arrow)"/>
+        <rect id="out1" class="arc-box out-box" x="292" y="67" width="105" height="54" rx="8"/>
+        <text x="344" y="90" text-anchor="middle" font-weight="700">⟨0,1⟩</text>
+        <text x="344" y="109" text-anchor="middle" class="caption">a → b</text>
+        <path class="out-path" d="M397 94 H477" marker-end="url(#arrow)"/>
+        <text x="437" y="81" text-anchor="middle" class="caption">hlink</text>
+        <rect id="out2" class="arc-box out-box" x="477" y="67" width="105" height="54" rx="8"/>
+        <text x="529" y="90" text-anchor="middle" font-weight="700">⟨0,2⟩</text>
+        <text x="529" y="109" text-anchor="middle" class="caption">a → c</text>
+        <path class="out-path" d="M582 94 H646" marker-end="url(#arrow)"/>
+        <text x="614" y="81" text-anchor="middle" class="caption">hlink</text>
+        <rect id="out-null" class="null-box" x="648" y="78" width="58" height="32" rx="5"/>
+        <text x="677" y="99" text-anchor="middle" style="font-size:12px">NULL</text>
+        <circle id="out-cursor" class="cursor" cx="529" cy="132" r="5"/>
+      </g>
+
+      <g class="in-group">
+        <path class="in-path" d="M189 110 V217 H292" marker-end="url(#arrow)"/>
+        <rect id="in1" class="arc-box in-box" x="292" y="190" width="105" height="54" rx="8"/>
+        <text x="344" y="213" text-anchor="middle" font-weight="700">⟨2,0⟩</text>
+        <text x="344" y="232" text-anchor="middle" class="caption">c → a</text>
+        <path class="in-path" d="M397 217 H477" marker-end="url(#arrow)"/>
+        <text x="437" y="204" text-anchor="middle" class="caption">tlink</text>
+        <rect id="in2" class="arc-box in-box" x="477" y="190" width="105" height="54" rx="8"/>
+        <text x="529" y="213" text-anchor="middle" font-weight="700">⟨3,0⟩</text>
+        <text x="529" y="232" text-anchor="middle" class="caption">d → a</text>
+        <path class="in-path" d="M582 217 H646" marker-end="url(#arrow)"/>
+        <text x="614" y="204" text-anchor="middle" class="caption">tlink</text>
+        <rect id="in-null" class="null-box" x="648" y="201" width="58" height="32" rx="5"/>
+        <text x="677" y="222" text-anchor="middle" style="font-size:12px">NULL</text>
+        <circle id="in-cursor" class="cursor" cx="529" cy="255" r="5"/>
+      </g>
+
+      <line class="divider" x1="725" y1="47" x2="725" y2="279"/>
+      <path class="graph-edge edge-out" d="M803 110 L842 148" marker-end="url(#arrow)"/>
+      <path class="graph-edge edge-out" d="M780 115 Q749 146 779 184" marker-end="url(#arrow)"/>
+      <path class="graph-edge edge-in" d="M795 184 Q822 145 795 116" marker-end="url(#arrow)"/>
+      <path class="graph-edge edge-in" d="M844 239 Q877 125 805 105" marker-end="url(#arrow)"/>
+      <circle class="graph-node" cx="790" cy="99" r="18"/>
+      <circle class="graph-node" cx="856" cy="162" r="18"/>
+      <circle class="graph-node" cx="790" cy="202" r="18"/>
+      <circle class="graph-node" cx="838" cy="256" r="18"/>
+      <text x="790" y="104" text-anchor="middle" font-weight="700">a</text>
+      <text x="856" y="167" text-anchor="middle">b</text>
+      <text x="790" y="207" text-anchor="middle">c</text>
+      <text x="838" y="261" text-anchor="middle">d</text>
+
+      <text x="292" y="283" class="caption">聚焦 a 的两条链，其余顶点的指针省略。</text>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span><i class="swatch"></i>出边 · 同弧尾 · hlink</span>
+    <span><i class="swatch in"></i>入边 · 同弧头 · tlink</span>
+  </div>
+
+  <div class="explanation" id="explanation" aria-live="polite" aria-atomic="true"></div>
+
+  <footer aria-label="动画控制">
+    <button type="button" id="previous">上一步</button>
+    <button type="button" id="play" aria-pressed="false">播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" id="reset">重置</button>
+  </footer>
+</main>
+
+<script>
+  const steps = [
+    {
+      mode: '',
+      text: '先看顶点 <strong>0(a)～3(d)</strong>，图中有 a→b、a→c、c→a、d→a 四条有向边。'
+    },
+    {
+      mode: 'out-mode out-first',
+      text: '从 a 的 <strong>firstout</strong> 出发，找到第一条出边 <strong>⟨0,1⟩</strong>，也就是 a→b。'
+    },
+    {
+      mode: 'out-mode out-tail',
+      text: '沿 <strong>hlink</strong> 到 ⟨0,2⟩（a→c），继续检查它的 hlink。',
+      endText: '沿 <strong>hlink</strong> 经过 ⟨0,2⟩ 到达 <strong>NULL</strong>，出边链扫描完毕。'
+    },
+    {
+      mode: 'in-mode in-first',
+      text: '回到 a，从 <strong>firstin</strong> 找到第一条入边 <strong>⟨2,0⟩</strong>，也就是 c→a。'
+    },
+    {
+      mode: 'in-mode in-tail',
+      text: '沿 <strong>tlink</strong> 到 ⟨3,0⟩（d→a），继续检查它的 tlink。',
+      endText: '沿 <strong>tlink</strong> 经过 ⟨3,0⟩ 到达 <strong>NULL</strong>，入边链扫描完毕。'
+    },
+    {
+      mode: 'summary',
+      text: '<strong>出边绿链、入边橙链，查入边不再遍历整表。</strong>从 firstin 出发，只访问指向 a 的弧节点。'
+    }
+  ];
+
+  const diagram = document.getElementById('diagram');
+  const explanation = document.getElementById('explanation');
+  const badge = document.getElementById('badge');
+  const previous = document.getElementById('previous');
+  const next = document.getElementById('next');
+  const play = document.getElementById('play');
+  const dots = [...document.querySelectorAll('#progress span')];
+  let current = 0;
+  let playing = false;
+  let playbackTimer = null;
+  let traversalTimer = null;
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  function setPlaying(value) {
+    playing = value;
+    clearTimeout(playbackTimer);
+    play.textContent = playing ? '暂停' : '播放';
+    play.setAttribute('aria-pressed', String(playing));
+    if (playing) {
+      playbackTimer = setTimeout(() => {
+        current += 1;
+        render();
+      }, 1800);
+    }
+  }
+
+  function render() {
+    clearTimeout(traversalTimer);
+    const step = steps[current];
+    diagram.setAttribute('class', step.mode);
+    document.getElementById('out-cursor').setAttribute('cx', '529');
+    document.getElementById('in-cursor').setAttribute('cx', '529');
+    explanation.classList.toggle('incoming', current === 3 || current === 4);
+    explanation.innerHTML = step.text;
+    badge.textContent = `步骤 ${current + 1} / ${steps.length}`;
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('done', index <= current);
+      if (index === current) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+    previous.disabled = current === 0;
+    next.disabled = current === steps.length - 1;
+
+    if (step.endText) {
+      traversalTimer = setTimeout(() => {
+        const outgoing = current === 2;
+        diagram.classList.add(outgoing ? 'out-end' : 'in-end');
+        document.getElementById(outgoing ? 'out-cursor' : 'in-cursor').setAttribute('cx', '677');
+        explanation.innerHTML = step.endText;
+        postHeight();
+      }, 850);
+    }
+
+    if (current === steps.length - 1) setPlaying(false);
+    else if (playing) setPlaying(true);
+    postHeight();
+  }
+
+  previous.addEventListener('click', () => {
+    setPlaying(false);
+    current = Math.max(0, current - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    setPlaying(false);
+    current = Math.min(steps.length - 1, current + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    if (current === steps.length - 1) {
+      current = 0;
+      render();
+    }
+    setPlaying(true);
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    setPlaying(false);
+    current = 0;
+    render();
+  });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  render();
+</script>
+</body>
+</html>

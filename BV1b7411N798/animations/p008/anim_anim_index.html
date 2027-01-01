@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：位序与数组下标的换算</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --muted: #64736b;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --red: #b83232;
+  --line: #dfe6df;
+  --stage: #f7faf8;
+  --green-soft: #e7f4ed;
+  --blue-soft: #eaf2fc;
+  --amber-soft: #fff4df;
+  --red-soft: #fff0ef;
+  --red-line: #efb7b2;
+  --green-fill: #1f6f54;
+  --blue-fill: #225fa3;
+  --shadow: 0 3px 10px rgba(30,65,48,.07);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211d;
+  --text: #e7efe9;
+  --muted: #a5b7ad;
+  --accent: #7ed6ae;
+  --blue: #91bfff;
+  --amber: #f5be67;
+  --red: #ff9c94;
+  --line: #35483e;
+  --stage: #111b17;
+  --green-soft: #203d31;
+  --blue-soft: #1c334d;
+  --amber-soft: #40321e;
+  --red-soft: #402727;
+  --red-line: #844743;
+  --green-fill: #246e55;
+  --blue-fill: #285d99;
+  --shadow: 0 3px 12px rgba(0,0,0,.16);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.card {
+  width: 100%;
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: clamp(17px, 2.7vw, 22px); line-height: 1.45; letter-spacing: .015em; }
+.step-badge {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--green-soft);
+}
+.progress { display: flex; align-items: center; gap: 4px; margin: 7px 0 11px; }
+.dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+}
+.dot::after { content: ''; display: block; width: 8px; height: 8px; border-radius: 8px; background: var(--line); transition: width .25s, background .25s; }
+.dot.done::after { background: var(--accent); opacity: .45; }
+.dot.current::after { width: 23px; background: var(--accent); }
+.dot:hover::after { background: var(--accent); }
+.step-title { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.stage {
+  position: relative;
+  overflow: hidden;
+  padding: 15px 20px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--stage);
+}
+.stage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.legend { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.legend::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.length { color: var(--muted); font-size: 13px; }
+.length b { color: var(--text); font-family: ui-monospace, Consolas, monospace; }
+.diagram {
+  display: grid;
+  grid-template-columns: 92px repeat(5, minmax(0, 1fr));
+  column-gap: clamp(5px, 1.4vw, 14px);
+  max-width: 760px;
+  margin: 0 auto;
+  position: relative;
+}
+.labels, .column {
+  display: grid;
+  grid-template-rows: 34px 52px 38px 48px 24px;
+  align-items: center;
+  text-align: center;
+}
+.labels { text-align: left; }
+.row-label { font-size: 14px; font-weight: 700; line-height: 1.3; }
+.row-label small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: var(--muted); }
+.green { color: var(--accent); }
+.blue { color: var(--blue); }
+.element-label { font-size: 13px; color: var(--muted); }
+.ordinal {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 29px;
+  padding: 0 6px;
+  border-radius: 9px;
+  color: var(--accent);
+  font-size: 19px;
+  font-weight: 700;
+  transition: background .3s, color .3s, transform .3s;
+}
+.element, .index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 46px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  transition: background .3s, border-color .3s, color .3s, transform .3s, box-shadow .3s;
+}
+.element { font: italic 26px Georgia, 'Times New Roman', serif; }
+.element sub { font-size: .62em; margin: 12px 0 0 2px; font-style: normal; }
+.index { height: 42px; color: var(--blue); font: 700 21px ui-monospace, Consolas, monospace; background: var(--blue-soft); border-color: transparent; }
+.connector { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
+.connector::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--line);
+  transform-origin: top;
+  transition: border-color .25s, opacity .25s;
+}
+.connector::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  position: absolute;
+  bottom: 3px;
+  border-right: 2px solid var(--amber);
+  border-bottom: 2px solid var(--amber);
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.code-label { font: 12px ui-monospace, Consolas, monospace; color: var(--muted); transition: color .25s; }
+.column.active .ordinal { background: var(--green-fill); color: white; transform: translateY(-2px); }
+.column.active .element {
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--green-soft);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: scale(1.035);
+}
+.column.active .index { background: var(--blue-fill); color: #fff; border-color: var(--blue-fill); box-shadow: var(--shadow); transform: scale(1.035); }
+.column.active .connector::before { border-color: var(--amber); animation: connect .4s ease-out both; }
+.column.active .connector::after { opacity: 1; animation: appear .3s .2s both; }
+.column.active .code-label { color: var(--blue); font-weight: 700; }
+.column.active .element::before {
+  content: '';
+  position: absolute;
+  height: 6px;
+  left: 50%;
+  bottom: 100%;
+  border-left: 2px dashed var(--amber);
+}
+.column.active .element::after {
+  content: '';
+  position: absolute;
+  height: 5px;
+  top: 100%;
+  left: 50%;
+  border-left: 2px dashed var(--amber);
+}
+.lower { transition: opacity .32s ease, transform .32s ease, visibility .32s; }
+.stage.first .lower { opacity: 0; visibility: hidden; transform: translateY(-9px); }
+.stage.first .element { background: var(--green-soft); border-color: var(--accent); color: var(--accent); }
+.stage.first .ordinal { background: var(--green-soft); }
+.stage.first .diagram { transform: translateY(30px); }
+.diagram { transition: transform .35s ease; }
+.stage.first .column .element { animation: enter .35s ease both; animation-delay: calc(var(--i) * 65ms); }
+.summary {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  position: relative;
+}
+.formula {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 9px 18px;
+  font-size: clamp(15px, 2.5vw, 18px);
+  font-weight: 700;
+  line-height: 1.4;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.formula.key { background: var(--amber-soft); border-color: var(--amber); }
+.formula .operator { color: var(--amber); }
+.formula code, .caption code { font: 700 1em ui-monospace, Consolas, monospace; color: var(--blue); }
+.warning {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--red);
+  background: var(--red-soft);
+  border: 1.5px solid var(--red-line);
+  border-radius: 11px;
+  padding: 10px 13px;
+  font-size: clamp(14px, 2.25vw, 17px);
+  line-height: 1.55;
+  font-weight: 700;
+}
+.warning svg { flex-shrink: 0; }
+.pop { animation: pop .36s cubic-bezier(.2,.85,.32,1.25) both; }
+.stage.last .column .connector::before { border-color: var(--line); }
+.stage.last .column.active .connector::before { border-color: var(--red); }
+.stage.last .column.active .connector::after { border-color: var(--red); }
+.stage.last .column.active .ordinal, .stage.last .column.active .index { box-shadow: 0 0 0 3px var(--red-line); }
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 12px 0 16px;
+  min-height: 58px;
+  padding: 11px 14px;
+  background: var(--green-soft);
+  border-radius: 10px;
+  border-left: 4px solid var(--accent);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.caption svg { flex-shrink: 0; color: var(--accent); }
+.caption strong { color: var(--accent); }
+.caption p { margin: 0; }
+.caption code { padding: 2px 5px; background: var(--bg); border-radius: 5px; white-space: nowrap; }
+.controls { display: grid; grid-template-columns: 1fr 1.2fr 1fr .85fr; gap: 10px; }
+.control {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 43px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.control svg { width: 17px; height: 17px; flex-shrink: 0; }
+.control:not(:disabled):hover { background: var(--stage); border-color: var(--accent); }
+.control:not(:disabled):active { transform: scale(.97); }
+.control:disabled { opacity: .38; cursor: default; }
+.control.primary { background: var(--green-fill); color: #fff; border-color: var(--green-fill); }
+.control.primary:hover { background: var(--green-fill); filter: brightness(1.1); }
+.control.reset { color: var(--muted); }
+@keyframes connect { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(7px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 540px) {
+  .card { padding: 15px 12px; border-radius: 14px; }
+  .header { gap: 7px; }
+  h1 { font-size: 17px; }
+  .step-badge { padding: 5px 8px; font-size: 12px; }
+  .stage { padding: 13px 9px 9px; }
+  .diagram { grid-template-columns: 59px repeat(5,minmax(0,1fr)); column-gap: 5px; }
+  .labels, .column { grid-template-rows: 35px 49px 33px 44px 24px; }
+  .row-label { font-size: 13px; }
+  .row-label small { font-size: 10px; }
+  .element-label { font-size: 12px; }
+  .element { font-size: 23px; height: 43px; border-radius: 7px; }
+  .index { height: 38px; border-radius: 7px; font-size: 18px; }
+  .ordinal { font-size: 17px; min-width: 27px; height: 27px; }
+  .code-label { font-size: 11px; }
+  .formula { padding: 8px 12px; gap: 5px; }
+  .summary { min-height: 69px; margin-top: 4px; }
+  .warning { padding: 8px 10px; gap: 8px; }
+  .caption { font-size: 14px; gap: 8px; padding: 10px; margin: 10px 0 13px; }
+  .controls { gap: 6px; grid-template-columns: 1fr 1.05fr 1fr .85fr; }
+  .control { padding: 0 4px; font-size: 13px; gap: 3px; }
+  .control svg { width: 15px; height: 15px; }
+}
+@media (max-width: 365px) {
+  .card { padding: 12px 9px; }
+  h1 { font-size: 16px; }
+  .diagram { grid-template-columns: 51px repeat(5,minmax(0,1fr)); column-gap: 4px; }
+  .row-label { font-size: 12px; }
+  .row-label small { font-size: 9px; }
+  .code-label { font-size: 10px; }
+  .control svg { display: none; }
+  .control.primary svg { display: block; }
+  .caption svg { display: none; }
+  .warning { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="header">
+    <h1 id="title">位序与数组下标的换算</h1>
+    <span class="step-badge" id="badge">步骤 1 / 5</span>
+  </header>
+  <nav class="progress" aria-label="演示步骤">
+    <button class="dot current" aria-label="第 1 步，认识位序" aria-current="step"></button>
+    <button class="dot" aria-label="第 2 步，对齐数组下标"></button>
+    <button class="dot" aria-label="第 3 步，访问第 3 个元素"></button>
+    <button class="dot" aria-label="第 4 步，访问表尾元素"></button>
+    <button class="dot" aria-label="第 5 步，记住起点差 1"></button>
+    <span class="step-title" id="stepTitle">认识位序</span>
+  </nav>
+  <section class="stage first" id="stage" aria-label="线性表与数组下标对照图">
+    <div class="stage-head">
+      <span class="legend">线性表 L</span>
+      <span class="length">表长 <b>n = 5</b></span>
+    </div>
+    <div class="diagram" id="diagram">
+      <div class="labels" aria-hidden="true">
+        <div class="row-label green">位序<small>从 1 开始</small></div>
+        <div class="element-label">表中元素</div>
+        <div></div>
+        <div class="row-label blue lower">数组下标<small>从 0 开始</small></div>
+        <div class="element-label lower">代码</div>
+      </div>
+    </div>
+    <div class="summary" id="summary"></div>
+  </section>
+  <div class="caption" role="status" aria-live="polite" aria-atomic="true">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18h6M10 22h4M8 15.5c0-1.5-3-3.2-3-6.5a7 7 0 0 1 14 0c0 3.3-3 5-3 6.5H8Z"/>
+      <path d="M9 9.5a3 3 0 0 1 3-3"/>
+    </svg>
+    <p id="caption"></p>
+  </div>
+  <div class="controls" role="group" aria-label="动画播放控制">
+    <button class="control" id="prev" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      上一步
+    </button>
+    <button class="control primary" id="play" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M7 4.8v14.4c0 1 1.1 1.6 2 1l11-7.2a1.2 1.2 0 0 0 0-2L9 3.8c-.9-.6-2 0-2 1Z"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button class="control" id="next">
+      下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="control reset" id="reset">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>
+      重置
+    </button>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const diagram = $('diagram');
+  const stage = $('stage');
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const columns = [];
+  const steps = [
+    {
+      title: '认识位序',
+      active: -1,
+      formula: '<span class="green">位序</span><span>从 1 数到 5</span>',
+      caption: '线性表有 <strong>5 个元素</strong>，从左往右数，第一个元素的位序是 <strong>1</strong>。'
+    },
+    {
+      title: '对齐数组下标',
+      active: 0,
+      formula: '<span class="green">位序</span><span>=</span><span class="blue">下标</span><span class="operator">+ 1</span>',
+      caption: '第一个元素的<strong>位序是 1</strong>，数组下标却是 <code>0</code>，两者相差 1。'
+    },
+    {
+      title: '访问第 3 个元素',
+      active: 2,
+      formula: '<span class="green">位序 3</span><span class="operator">− 1</span><span>=</span><span class="blue">下标 2</span>',
+      caption: '想访问<strong>第 3 个元素</strong>，代码里要写 <code>a[2]</code>。'
+    },
+    {
+      title: '访问表尾元素',
+      active: 4,
+      formula: '<span class="green">n = 5</span><span>→</span><span class="blue">n − 1 = 4</span>',
+      caption: '表长 <strong>n = 5</strong>，最后一个下标是 <code>n − 1 = 4</code>。'
+    },
+    {
+      title: '记住起点差 1',
+      active: 0,
+      caption: '访问第 <strong>i</strong> 个元素时，把位序减 1，写成 <code>a[i − 1]</code>。'
+    }
+  ];
+
+  for (let i = 0; i < 5; i++) {
+    const column = document.createElement('div');
+    column.className = 'column';
+    column.style.setProperty('--i', i);
+    column.setAttribute('role', 'group');
+    column.innerHTML =
+      '<div class="ordinal">' + (i + 1) + '</div>' +
+      '<div class="element">a<sub>' + (i + 1) + '</sub></div>' +
+      '<div class="connector lower" aria-hidden="true"></div>' +
+      '<div class="index lower">' + i + '</div>' +
+      '<div class="code-label lower">a[' + i + ']</div>';
+    diagram.appendChild(column);
+    columns.push(column);
+  }
+
+  let current = 0;
+  let timer = null;
+  const playPath = 'M7 4.8v14.4c0 1 1.1 1.6 2 1l11-7.2a1.2 1.2 0 0 0 0-2L9 3.8c-.9-.6-2 0-2 1Z';
+  const pausePath = 'M6 4h4v16H6zM14 4h4v16h-4z';
+
+  function updatePlayButton() {
+    const playing = timer !== null;
+    $('playText').textContent = playing ? '暂停' : '播放';
+    $('playIcon').setAttribute('d', playing ? pausePath : playPath);
+    $('play').setAttribute('aria-pressed', String(playing));
+    $('play').setAttribute('aria-label', playing ? '暂停自动播放' : current === 4 ? '从头播放' : '自动播放');
+  }
+
+  function pause() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    updatePlayButton();
+  }
+
+  function render(index) {
+    current = Math.max(0, Math.min(steps.length - 1, index));
+    const step = steps[current];
+    $('badge').textContent = '步骤 ' + (current + 1) + ' / ' + steps.length;
+    $('stepTitle').textContent = step.title;
+    stage.classList.toggle('first', current === 0);
+    stage.classList.toggle('last', current === 4);
+    stage.setAttribute('aria-label', current === 0 ? '长度为 5 的线性表，位序从 1 到 5' : '位序从 1 到 5，数组下标从 0 到 4');
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('current', i === current);
+      dot.classList.toggle('done', i < current);
+      if (i === current) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+
+    columns.forEach((column, i) => {
+      column.classList.toggle('active', i === step.active);
+      const label = '元素 a' + (i + 1) + '，位序 ' + (i + 1);
+      column.setAttribute('aria-label', label + (current === 0 ? '' : '，数组下标 ' + i));
+    });
+
+    const summary = $('summary');
+    if (current === 4) {
+      summary.innerHTML = '<div class="warning pop"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 21h15.4a2 2 0 0 0 1.7-3.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><span>位序从 1 开始，数组下标从 0 开始，写代码时务必减 1</span></div>';
+    } else {
+      summary.innerHTML = '<div class="formula pop' + (current === 1 ? ' key' : '') + '">' + step.formula + '</div>';
+    }
+    $('caption').innerHTML = step.caption;
+    $('prev').disabled = current === 0;
+    $('next').disabled = current === steps.length - 1;
+    if (current === steps.length - 1) pause();
+    updatePlayButton();
+    postHeight();
+  }
+
+  function goTo(index) {
+    pause();
+    render(index);
+  }
+
+  function togglePlay() {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (current === steps.length - 1) render(0);
+    timer = window.setInterval(() => {
+      render(current + 1);
+    }, 1800);
+    updatePlayButton();
+  }
+
+  $('prev').addEventListener('click', () => goTo(current - 1));
+  $('next').addEventListener('click', () => goTo(current + 1));
+  $('play').addEventListener('click', togglePlay);
+  $('reset').addEventListener('click', () => goTo(0));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(current + (e.key === 'ArrowRight' ? 1 : -1));
+    } else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+      e.preventDefault();
+      togglePlay();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+  render(0);
+})();
+</script>
+</body>
+</html>

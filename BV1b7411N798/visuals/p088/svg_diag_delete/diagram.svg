@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="开放定址法中删除15后查找1。物理清空地址3会使探测提前停止，保留已删除标记则能继续探测到地址4。">
+  <title>删除15：物理删除导致路径断裂，逻辑删除保持路径</title>
+  <desc>两张散列表的地址均为0至12。查找1时，从地址1开始向右逐格探测。地址1和2均不匹配。上排的地址3被清空，查找误判失败。下排的地址3保留15并标记flag=1，查找越过已删除项，在地址4找到1。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .muted { fill:#53615b }
+      .red { fill:#a81839 }
+      .green { fill:#1f6f54 }
+      .blue { fill:#225fa3 }
+      .bold { font-weight:700 }
+      .probe { fill:none; stroke-width:2.6; stroke-linecap:round }
+    </style>
+    <marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 9 5 1 9Z" fill="#be123c"/>
+    </marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 9 5 1 9Z" fill="#1f6f54"/>
+    </marker>
+    <rect id="cell" width="46" height="58" rx="5" fill="#fafcfa" stroke="#bdcbc3"/>
+    <g id="table">
+      <text x="-11" y="-9" text-anchor="end" font-size="12" class="muted">地址</text>
+      <text y="-9" text-anchor="middle" font-size="14" class="mono muted"><tspan x="23">0</tspan><tspan x="73">1</tspan><tspan x="123">2</tspan><tspan x="173">3</tspan><tspan x="223">4</tspan><tspan x="273">5</tspan><tspan x="323">6</tspan><tspan x="373">7</tspan><tspan x="423">8</tspan><tspan x="473">9</tspan><tspan x="523">10</tspan><tspan x="573">11</tspan><tspan x="623">12</tspan></text>
+      <use href="#cell"/>
+      <rect x="50" width="46" height="58" rx="5" fill="#edf2ef" stroke="#bdcbc3"/>
+      <rect x="100" width="46" height="58" rx="5" fill="#edf2ef" stroke="#bdcbc3"/>
+      <rect x="200" width="46" height="58" rx="5" fill="#e3eefb" stroke="#225fa3"/>
+      <use href="#cell" x="250"/><use href="#cell" x="300"/>
+      <use href="#cell" x="350"/><use href="#cell" x="400"/>
+      <use href="#cell" x="450"/><use href="#cell" x="500"/>
+      <use href="#cell" x="550"/><use href="#cell" x="600"/>
+      <text y="34" text-anchor="middle" font-size="13" class="muted"><tspan x="73">其他键</tspan><tspan x="123">其他键</tspan></text>
+      <text x="223" y="37" text-anchor="middle" font-size="24" class="mono blue bold">1</text>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="43" font-size="22" class="bold">删除 15 后，为什么会查不到 1？</text>
+  <text x="32" y="69" font-size="13" class="muted">开放定址法 · 线性探测　｜　查找 1 从地址 1 开始，每次向右探测一格。</text>
+
+  <rect x="26" y="90" width="708" height="203" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="46" y="122" font-size="19" class="bold">物理删除</text>
+  <text x="143" y="121" font-size="15" class="muted">清空地址 3</text>
+  <g transform="translate(70 161)">
+    <use href="#table"/>
+    <rect x="150" width="46" height="58" rx="5" fill="#fff" stroke="#be123c" stroke-width="2" stroke-dasharray="5 3"/>
+    <g class="probe" stroke="#be123c" marker-end="url(#redArrow)">
+      <path d="M73 61 Q95 97 120 62"/>
+      <path d="M125 61 Q147 97 170 62"/>
+    </g>
+    <path d="M168 40 178 50 M178 40 168 50" class="probe" stroke="#be123c"/>
+  </g>
+  <text x="46" y="271" font-size="16" class="red bold">误判失败，路径断裂</text>
+  <text x="237" y="271" font-size="15" class="muted">遇空就停止，地址 4 中的 1 没有被检查。</text>
+
+  <rect x="26" y="307" width="708" height="206" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="46" y="339" font-size="19" class="bold">逻辑删除</text>
+  <text x="143" y="338" font-size="15" class="muted">在地址 3 留下已删除标记</text>
+  <g transform="translate(70 378)">
+    <use href="#table"/>
+    <rect x="150" width="46" height="58" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+    <text x="173" y="18" text-anchor="middle" font-size="16" class="mono bold" fill="#783d0b">15</text>
+    <text x="173" y="35" text-anchor="middle" font-size="12" class="mono" fill="#783d0b">flag=1</text>
+    <text x="173" y="51" text-anchor="middle" font-size="12" fill="#783d0b">已删除</text>
+    <g class="probe" stroke="#1f6f54" marker-end="url(#greenArrow)">
+      <path d="M73 61 Q95 97 120 62"/>
+      <path d="M125 61 Q147 97 170 62"/>
+      <path d="M175 61 Q197 97 220 62"/>
+    </g>
+  </g>
+  <text x="46" y="489" font-size="16" class="green bold">查找成功</text>
+  <text x="143" y="489" font-size="15" class="muted">越过地址 3 的已删除标记，在地址 4 找到 1。</text>
+
+  <rect x="750" y="90" width="184" height="423" rx="12" fill="#e4f1ea" stroke="#c5dace"/>
+  <text x="842" y="170" text-anchor="middle" font-size="29" class="green bold">删除≠清空</text>
+  <path d="M770 192 H914" stroke="#b4cabe"/>
+  <text x="771" y="231" font-size="16" class="bold">遇到空位</text>
+  <path d="M773 250 783 260 M783 250 773 260" class="probe" stroke="#be123c"/>
+  <text x="796" y="261" font-size="16" class="red">停止查找</text>
+  <path d="M770 289 H914" stroke="#b4cabe"/>
+  <text x="771" y="328" font-size="16" class="bold">遇到已删除标记</text>
+  <path d="M771 352 H785" class="probe" stroke="#1f6f54" marker-end="url(#greenArrow)"/>
+  <text x="796" y="358" font-size="16" class="green">继续探测</text>
+</svg>

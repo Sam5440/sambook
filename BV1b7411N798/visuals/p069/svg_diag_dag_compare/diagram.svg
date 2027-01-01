@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="有环有向图与无环 DAG 的对比。左图有两条有向环路，右图的所有路径都不能回到起点。">
+  <title>有环有向图与无环 DAG 的对比</title>
+  <desc>左图的环路①为 v0→v4→v3→v0，环路②为 v4→v1→v4，v2 是孤立结点。右图从 v0 分别经 v1 或 v2 到达 v3，没有有向环。</desc>
+  <defs>
+    <marker id="red" viewBox="0 0 12 12" markerWidth="13" markerHeight="13" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#be123c"/>
+    </marker>
+    <marker id="amber" viewBox="0 0 12 12" markerWidth="13" markerHeight="13" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#b45309"/>
+    </marker>
+    <marker id="blue" viewBox="0 0 12 12" markerWidth="13" markerHeight="13" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#225fa3"/>
+    </marker>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .panel { fill: white; stroke: #d2ddd5; stroke-width: 1.5; }
+      .heading { font-size: 20px; font-weight: 700; }
+      .vertex { fill: white; stroke-width: 2.5; }
+      .label { font-family: 'JetBrains Mono',ui-monospace,monospace; font-size: 20px; font-weight: 600; text-anchor: middle; }
+      .edge { fill: none; stroke-width: 4; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="42" font-size="22" font-weight="700">有环有向图与无环 DAG 的对比</text>
+  <text x="32" y="68" font-size="13" style="fill:#53615b">从一个结点出发，沿箭头至少走一步，还能回到同一个结点吗？</text>
+
+  <rect class="panel" x="28" y="90" width="444" height="424" rx="12"/>
+  <rect class="panel" x="488" y="90" width="444" height="424" rx="12"/>
+
+  <g aria-label="❌ 有环：不是 DAG">
+    <rect x="48" y="110" width="30" height="30" rx="8" fill="#ffe4e6"/>
+    <path d="m57 119 12 12 m0-12-12 12" fill="none" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>
+    <text class="heading" x="90" y="133">有环：不是 DAG</text>
+  </g>
+  <g aria-label="✅ 无环：是 DAG">
+    <rect x="508" y="110" width="30" height="30" rx="8" fill="#e4f1ea"/>
+    <path d="m515 125 6 6 10-13" fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="heading" x="550" y="133">无环：是 DAG</text>
+  </g>
+  <path d="M48 156H452 M508 156H912" stroke="#d2ddd5"/>
+
+  <!-- 两条有向环共享 v4。橙色往返边分别沿上弧和下弧行进。 -->
+  <g class="edge" stroke="#be123c" marker-end="url(#red)">
+    <path d="M110 214 239 273"/>
+    <path d="M239 295 110 354"/>
+    <path d="M87 339V230"/>
+  </g>
+  <g class="edge" stroke="#b45309" marker-end="url(#amber)">
+    <path d="M282 270 Q336 223 390 270"/>
+    <path d="M390 298 Q336 345 282 298"/>
+  </g>
+
+  <g class="vertex" stroke="#be123c">
+    <circle cx="87" cy="204" r="24"/>
+    <circle cx="87" cy="364" r="24"/>
+  </g>
+  <circle class="vertex" cx="261" cy="284" r="24" stroke="#53615b"/>
+  <circle class="vertex" cx="411" cy="284" r="24" stroke="#b45309"/>
+  <circle class="vertex" cx="411" cy="380" r="24" stroke="#74837b"/>
+  <g class="label">
+    <text x="87" y="211">v0</text>
+    <text x="87" y="371">v3</text>
+    <text x="261" y="291">v4</text>
+    <text x="411" y="291">v1</text>
+    <text x="411" y="387">v2</text>
+  </g>
+  <path d="M140 281 A13 13 0 1 1 131 272" fill="none" stroke="#be123c" stroke-width="2.5" marker-end="url(#red)"/>
+  <text x="150" y="290" font-size="16" font-weight="700" style="fill:#be123c">环路①</text>
+  <text x="336" y="290" text-anchor="middle" font-size="16" font-weight="700" style="fill:#b45309">环路②</text>
+
+  <rect x="48" y="428" width="404" height="66" rx="10" fill="#faf7f5"/>
+  <g font-size="16" font-weight="600">
+    <text x="66" y="453" style="fill:#be123c">①</text>
+    <text x="94" y="453" style="font-family:'JetBrains Mono',ui-monospace,monospace">v0 → v4 → v3 → v0</text>
+    <text x="66" y="479" style="fill:#b45309">②</text>
+    <text x="94" y="479" style="font-family:'JetBrains Mono',ui-monospace,monospace">v4 → v1 → v4</text>
+  </g>
+
+  <!-- 两条路径从左向右分支、汇合。 -->
+  <g class="edge" stroke="#225fa3" marker-end="url(#blue)">
+    <path d="M575 273 687 215"/>
+    <path d="M575 295 687 353"/>
+    <path d="M732 215 845 273"/>
+    <path d="M732 353 845 295"/>
+  </g>
+  <g class="vertex" stroke="#225fa3">
+    <circle cx="554" cy="284" r="24"/>
+    <circle cx="710" cy="204" r="24"/>
+    <circle cx="710" cy="364" r="24"/>
+    <circle cx="868" cy="284" r="24"/>
+  </g>
+  <g class="label">
+    <text x="554" y="291">v0</text>
+    <text x="710" y="211">v1</text>
+    <text x="710" y="371">v2</text>
+    <text x="868" y="291">v3</text>
+  </g>
+
+  <rect x="508" y="428" width="404" height="66" rx="10" fill="#e4f1ea"/>
+  <path d="m627 460 7 7 14-17" fill="none" stroke="#1f6f54" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="662" y="468" font-size="19" font-weight="700" style="fill:#1f6f54">沿箭头走不回头</text>
+</svg>

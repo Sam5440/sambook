@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b031",
+  "order": 31,
+  "type": "code",
+  "section_id": "sec_02",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "// 前序 + 中序：递归构造二叉树\nBTNode* buildPreIn(int preL, int preR, int inL, int inR) {\n    if (preL > preR) return NULL;          // 区间为空，返回空树\n    int rootVal = pre[preL];               // 前序首节点是根\n    BTNode* root = newBTNode(rootVal);\n    int k = findInOrder(rootVal);          // 在中序中定位根\n    int leftSize = k - inL;                // 左子树节点数\n    root->lchild = buildPreIn(preL + 1, preL + leftSize, inL, k - 1);\n    root->rchild = buildPreIn(preL + leftSize + 1, preR, k + 1, inR);\n    return root;\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\n// 前序 + 中序：递归构造二叉树\nBTNode* buildPreIn(int preL, int preR, int inL, int inR) {\n    if (preL > preR) return NULL;          // 区间为空，返回空树\n    int rootVal = pre[preL];               // 前序首节点是根\n    BTNode* root = newBTNode(rootVal);\n    int k = findInOrder(rootVal);          // 在中序中定位根\n    int leftSize = k - inL;                // 左子树节点数\n    root->lchild = buildPreIn(preL + 1, preL + leftSize, inL, k - 1);\n    root->rchild = buildPreIn(preL + leftSize + 1, preR, k + 1, inR);\n    return root;\n}\n```"
+}

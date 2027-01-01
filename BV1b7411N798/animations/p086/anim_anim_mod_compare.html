@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：对 8 取余与对 7 取余的地址分布对比</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff;
+      --ink: #1c2622;
+      --muted: #58675e;
+      --line: #dfe6df;
+      --surface: #f6f8f5;
+      --accent: #1f6f54;
+      --green: #1f6f54;
+      --green-bg: #e5f3eb;
+      --blue: #225fa3;
+      --blue-bg: #eaf1fa;
+      --red: #a22c32;
+      --red-bg: #fce9e8;
+      --warning: #b36b00;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #19211d;
+      --ink: #edf4ed;
+      --muted: #b1c0b6;
+      --line: #3e5045;
+      --surface: #212d26;
+      --accent: #86d8b1;
+      --green: #94dfb7;
+      --green-bg: #233e30;
+      --blue: #a6cfff;
+      --blue-bg: #24364a;
+      --red: #ffb2b2;
+      --red-bg: #4b292c;
+      --warning: #f4be72;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(8px, 2vw, 20px);
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 "Inter", system-ui, "Microsoft YaHei", sans-serif;
+    }
+    main {
+      max-width: 920px;
+      margin: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    header, .stage, footer { padding: 16px clamp(14px, 3vw, 28px); }
+    header { border-bottom: 1px solid var(--line); }
+    .meta, .row, footer, .progress, .queue {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meta, .row { justify-content: space-between; }
+    .meta, .label, .stats { font-size: 13px; color: var(--muted); }
+    .badge {
+      background: var(--green-bg);
+      color: var(--green);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 650;
+    }
+    h1 { font-size: clamp(20px, 3vw, 28px); margin: 8px 0 12px; line-height: 1.3; }
+    .progress { gap: 5px; }
+    .dot { width: 8px; height: 6px; border-radius: 5px; background: var(--line); }
+    .dot.done { background: var(--muted); }
+    .dot.active { width: 27px; background: var(--accent); }
+    #phase { margin-left: 6px; color: var(--accent); font-size: 13px; font-weight: 700; }
+    .queue { min-height: 32px; }
+    .queue .label { margin-right: 4px; }
+    .token, .cell, .formula, .stats { font-variant-numeric: tabular-nums; }
+    .token {
+      display: inline-grid;
+      place-items: center;
+      min-width: 31px;
+      height: 31px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      font-weight: 650;
+    }
+    .token.used { color: var(--muted); background: var(--surface); text-decoration: line-through; }
+    .token.current { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+    .calculation {
+      margin: 16px 0;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 9px 9px 0;
+    }
+    .formula { font-size: clamp(20px, 3vw, 26px); font-weight: 700; }
+    .result { font-size: 14px; font-weight: 650; color: var(--blue); }
+    .result.hit { color: var(--red); }
+    .addresses {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cell {
+      text-align: center;
+      min-height: 76px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: background-color .24s, border-color .24s;
+    }
+    .index {
+      display: block;
+      padding: 3px;
+      background: var(--surface);
+      color: var(--muted);
+      font: 13px/1.4 "IBM Plex Mono", monospace;
+      border-bottom: 1px solid var(--line);
+    }
+    .values {
+      min-height: 49px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      font-weight: 700;
+    }
+    .occupied { color: var(--green); background: var(--green-bg); }
+    .collision { color: var(--red); background: var(--red-bg); }
+    .focused { outline: 2px solid currentColor; outline-offset: -2px; }
+    .blocked .values {
+      background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .arrive { animation: drop .34s ease-out; }
+    .pulse { animation: pulse .6s ease-in-out 2; }
+    @keyframes drop { from { opacity: .2; transform: translateY(-8px); } }
+    @keyframes pulse { 50% { box-shadow: inset 0 0 0 4px var(--red); } }
+    .caption {
+      margin: 14px 0 0;
+      padding: 10px 14px;
+      background: var(--blue-bg);
+      border-radius: 8px;
+      color: var(--blue);
+      font-weight: 550;
+    }
+    .caption.good, .conclusion { background: var(--green-bg); color: var(--green); }
+    .conclusion {
+      margin-top: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      font-weight: 700;
+      animation: drop .3s ease-out;
+    }
+    footer { border-top: 1px solid var(--line); }
+    button {
+      min-height: 40px;
+      padding: 7px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover:enabled { border-color: var(--accent); }
+    button:focus-visible { outline: 3px solid var(--warning); outline-offset: 2px; }
+    button:disabled { opacity: .45; cursor: default; }
+    #play { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+    #reset { margin-left: auto; }
+    @media (max-width: 550px) {
+      .addresses { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .cell { min-height: 56px; }
+      .values { min-height: 34px; }
+      footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      button { padding: 6px 2px; }
+      #reset { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="meta">
+        <span>王道计算机考研 · 数据结构　7.5.2 散列函数的构造</span>
+        <span class="badge" id="badge"></span>
+      </div>
+      <h1>对 8 取余与对 7 取余的地址分布对比</h1>
+      <div class="progress">
+        <i class="dot" aria-hidden="true"></i><i class="dot" aria-hidden="true"></i>
+        <i class="dot" aria-hidden="true"></i><i class="dot" aria-hidden="true"></i>
+        <span id="phase"></span>
+      </div>
+    </header>
+    <section class="stage" aria-label="散列地址分布演示">
+      <div class="queue" id="queue"><span class="label">关键字队列</span></div>
+      <div class="calculation row">
+        <span class="formula" id="formula"></span>
+        <span class="result" id="result"></span>
+      </div>
+      <div class="row">
+        <strong>散列表地址</strong>
+        <span class="stats" id="stats"></span>
+      </div>
+      <div class="addresses" id="addresses"></div>
+      <p class="caption" id="caption" aria-live="polite" aria-atomic="true"></p>
+      <div class="conclusion" id="conclusion" hidden>本例中，P 取质数 7 → 地址分布更均匀 → 冲突从 3 次降到 0 次。</div>
+    </section>
+    <footer aria-label="动画控制">
+      <button id="previous" type="button">上一步</button>
+      <button id="play" type="button">▶ 播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </footer>
+  </main>
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const get = id => document.getElementById(id);
+    const keys = [2, 4, 6, 10, 12, 14];
+    const pairedOrder = [2, 10, 4, 12, 6, 14];
+    const phases = ['准备插入', '对 8 取余', '清空并切换', '对 7 取余', '比较结果'];
+    const frames = [{ phase: 0, modulus: 0, inserted: [] }];
+    function addInsertions(phase, modulus, order) {
+      order.forEach((key, index) => {
+        frames.push({ phase, modulus, inserted: order.slice(0, index + 1), key });
+      });
+    }
+    addInsertions(1, 8, pairedOrder);
+    frames.push({ phase: 2, modulus: 7, inserted: [] });
+    addInsertions(3, 7, keys);
+    frames.push({ phase: 4, modulus: 7, inserted: keys });
+
+    const tokens = keys.map(key => {
+      const token = document.createElement('span');
+      token.textContent = key;
+      get('queue').append(token);
+      return token;
+    });
+    const cells = Array.from({ length: 8 }, (_, index) => {
+      const cell = document.createElement('div');
+      cell.innerHTML = `<span class="index">${index}</span><div class="values"></div>`;
+      get('addresses').append(cell);
+      return cell;
+    });
+
+    let position = 0;
+    let timer = null;
+
+    function render() {
+      const { phase, modulus, inserted, key } = frames[position];
+      const buckets = Array.from({ length: 8 }, () => []);
+      inserted.forEach(value => buckets[value % modulus].push(value));
+      const address = key === undefined ? -1 : key % modulus;
+      const hit = address >= 0 && buckets[address].length > 1;
+      const occupied = buckets.filter(bucket => bucket.length > 0).length;
+      get('badge').textContent = phase ? `步骤 ${phase} / 4` : '准备 · 共 4 步';
+      get('phase').textContent = phases[phase];
+      document.querySelectorAll('.dot').forEach((dot, i) => {
+        dot.className = 'dot';
+        dot.classList.toggle('active', i + 1 === phase);
+        dot.classList.toggle('done', i + 1 < phase);
+      });
+      tokens.forEach((token, i) => {
+        token.className = 'token';
+        token.classList.toggle('used', inserted.includes(keys[i]) && keys[i] !== key);
+        token.classList.toggle('current', keys[i] === key);
+      });
+      cells.forEach((cell, i) => {
+        const bucket = buckets[i];
+        const blocked = (modulus === 8 && i % 2 === 1) || (modulus === 7 && i === 7);
+        cell.className = 'cell';
+        cell.classList.toggle('blocked', blocked);
+        cell.classList.toggle('occupied', bucket.length === 1);
+        cell.classList.toggle('collision', bucket.length > 1);
+        cell.classList.toggle('focused', address === i);
+        cell.classList.toggle('pulse', address === i && hit);
+        const values = cell.lastElementChild;
+        values.replaceChildren();
+        if (blocked) values.textContent = '不可达';
+        bucket.forEach(value => {
+          const label = document.createElement('span');
+          label.textContent = value;
+          if (value === key) label.className = 'arrive';
+          values.append(label);
+        });
+        cell.setAttribute('aria-label', `地址 ${i}，${blocked ? '不可达' : bucket.join('、') || '空'}`);
+      });
+      get('stats').textContent = `表长 8　·　已占 ${occupied} 格　·　冲突 ${inserted.length - occupied} 次`;
+      const formula = get('formula');
+      const result = get('result');
+      const caption = get('caption');
+      result.className = hit ? 'result hit' : 'result';
+      caption.className = phase >= 3 ? 'caption good' : 'caption';
+      if (phase === 0) {
+        formula.textContent = 'H(k) = k mod P';
+        result.textContent = '余数就是地址';
+        caption.textContent = '从空表开始，观察同一组偶数换一个除数后会落在哪些格子。';
+      } else if (phase === 2) {
+        formula.textContent = 'H(k) = k mod 7';
+        result.textContent = '已清空 · 待插入 6 个';
+        caption.textContent = '表长仍是 8，对 7 取余只能得到 0～6，所以地址 7 始终空着。';
+      } else if (phase === 4) {
+        formula.textContent = '占用地址　3 格 → 6 格';
+        result.textContent = '同一组 6 个关键字';
+        caption.textContent = '2 与 7 互质，偶数对 7 取余也能落到奇数地址，本例的六个余数恰好各不相同。';
+      } else {
+        formula.textContent = `${key} mod ${modulus} = ${address}`;
+        result.textContent = hit ? `冲突 · 地址 ${address} 已有 ${buckets[address][0]}` : `✓ 落入空地址 ${address}`;
+        if (phase === 1) {
+          caption.textContent = hit
+            ? `${buckets[address][0]} 和 ${key} 都落在地址 ${address}；偶数与 8 都有因子 2，余数只能是 0、2、4、6。`
+            : `${key} 除以 8 余 ${address}；偶数与 8 都有因子 2，只能落到偶数地址。`;
+        } else {
+          caption.textContent = inserted.length === keys.length
+            ? '14 除以 7 余 0，六个关键字分别落在六个地址，这一轮没有冲突。'
+            : `${key} 除以 7 余 ${address}，地址 ${address} 还是空的，放入 ${key}。`;
+        }
+      }
+      get('conclusion').hidden = phase !== 4;
+      get('previous').disabled = position === 0;
+      get('next').disabled = position === frames.length - 1;
+      postHeight();
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      get('play').textContent = '▶ 播放';
+    }
+    function move(offset) {
+      position = Math.max(0, Math.min(frames.length - 1, position + offset));
+      if (position === frames.length - 1) stop();
+      render();
+    }
+    get('previous').onclick = () => { stop(); move(-1); };
+    get('next').onclick = () => { stop(); move(1); };
+    get('reset').onclick = () => {
+      stop();
+      position = 0;
+      render();
+    };
+    get('play').onclick = () => {
+      if (timer !== null) {
+        stop();
+        return;
+      }
+      if (position === frames.length - 1) position = 0;
+      get('play').textContent = 'Ⅱ 暂停';
+      timer = setInterval(() => move(1), 1800);
+      move(1);
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+    });
+    render();
+  </script>
+</body>
+</html>

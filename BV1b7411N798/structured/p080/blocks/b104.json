@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b104",
+  "order": 104,
+  "type": "code",
+  "section_id": "sec_06",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "typedef struct RBNode {\n    int key;\n    struct RBNode *left, *right, *parent;\n    int color; // 0=黑, 1=红\n} RBNode;\n\nvoid insertFixup(RBNode *z) {\n    while (z->parent && z->parent->color == RED) {\n        if (z->parent == z->parent->parent->left) {\n            RBNode *y = z->parent->parent->right; // 叔节点\n            if (y && y->color == RED) {\n                // 红叔：叔父爷染色，爷变新节点\n                z->parent->color = BLACK;\n                y->color = BLACK;\n                z->parent->parent->color = RED;\n                z = z->parent->parent;\n            } else {\n                // 黑叔：LL 或 LR\n                if (z == z->parent->right) {\n                    z = z->parent;\n                    leftRotate(z);\n                }\n                z->parent->color = BLACK;\n                z->parent->parent->color = RED;\n                rightRotate(z->parent->parent);\n            }\n        } else {\n            // 对称处理 RR 或 RL\n        }\n    }\n    root->color = BLACK;\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\ntypedef struct RBNode {\n    int key;\n    struct RBNode *left, *right, *parent;\n    int color; // 0=黑, 1=红\n} RBNode;\n\nvoid insertFixup(RBNode *z) {\n    while (z->parent && z->parent->color == RED) {\n        if (z->parent == z->parent->parent->left) {\n            RBNode *y = z->parent->parent->right; // 叔节点\n            if (y && y->color == RED) {\n                // 红叔：叔父爷染色，爷变新节点\n                z->parent->color = BLACK;\n                y->color = BLACK;\n                z->parent->parent->color = RED;\n                z = z->parent->parent;\n            } else {\n                // 黑叔：LL 或 LR\n                if (z == z->parent->right) {\n                    z = z->parent;\n                    leftRotate(z);\n                }\n                z->parent->color = BLACK;\n                z->parent->parent->color = RED;\n                rightRotate(z->parent->parent);\n            }\n        } else {\n            // 对称处理 RR 或 RL\n        }\n    }\n    root->color = BLACK;\n}\n```"
+}

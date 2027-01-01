@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：同一地址下 ElemType* 与 int* 的取数差异</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#63736b;--accent:#1f6f54;--blue:#225fa3;--orange:#b36b00;--line:#dfe6df;--surface:#f6f9f7;--blue-bg:#e6f0ff;--orange-bg:#fff0d8;--green-bg:#eaf5ef;--cell:#fff;--shadow:0 3px 12px #183d2810}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e6eee9;--muted:#a5b8ae;--accent:#74d5ad;--blue:#86baff;--orange:#f4ba62;--line:#374b42;--surface:#1d2b25;--blue-bg:#203d5c;--orange-bg:#49351e;--green-bg:#203b30;--cell:#23332c;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.card{max-width:980px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px}
+h1{font-size:clamp(17px,2.6vw,22px);line-height:1.45;letter-spacing:-.4px;margin:0;font-weight:750}
+h1 code{font-size:.94em}
+.badge{flex:none;color:var(--accent);background:var(--green-bg);border-radius:20px;padding:5px 13px;font-size:13px;font-weight:700;white-space:nowrap}
+.progress{display:flex;align-items:center;gap:5px;margin:10px 0 12px}
+.dot{position:relative;display:block;flex:1;height:20px;padding:0;background:transparent;border:0;border-radius:8px}
+.dot:after{content:'';display:block;height:5px;border-radius:5px;background:var(--line);transition:background .3s,transform .3s}
+.dot.done:after{background:var(--accent);opacity:.38}
+.dot.current:after{background:var(--accent);transform:scaleY(1.4)}
+.dot:hover:after{background:var(--accent)}
+.stage{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 18px 12px}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+#pointer{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
+#pointer:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 12%,transparent)}
+#pointer.blue{color:var(--blue)}#pointer.orange{color:var(--orange)}
+.diagram{position:relative;margin:10px 0 2px;container-type:inline-size}
+.group{height:83px;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .35s,transform .35s}
+.group.top{color:var(--blue)}.group.bottom{color:var(--orange);justify-content:flex-start}
+.group.hidden{opacity:0;transform:translateY(5px);visibility:hidden}
+.group.faded{opacity:.52}
+.type{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:650;line-height:24px}
+.type code{font-size:14px;font-weight:750}
+.type .rule{width:18px;height:2px;background:currentColor;border-radius:2px}
+.blocks{display:flex;align-items:stretch}
+.block{flex:1;min-width:0;text-align:center;transition:opacity .28s;opacity:.52}
+.block.active{opacity:1}
+.block .label{display:inline-block;font-size:14px;font-weight:750;line-height:24px;white-space:nowrap;border-radius:6px;padding:0 8px;transition:background .3s}
+.top .active .label{background:var(--blue-bg)}.bottom .active .label{background:var(--orange-bg)}
+.brace{width:100%;height:22px;display:block;overflow:visible}
+.brace path{fill:none;stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.active .brace path{stroke-width:2.4}
+.bottom .brace{transform:scaleY(-1)}
+.memory{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));position:relative;padding:4px 0;isolation:isolate}
+.byte{height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--cell);border:1px solid var(--line);border-right:0;transition:background .35s,color .3s;position:relative;font-variant-numeric:tabular-nums}
+.byte:first-child{border-radius:7px 0 0 7px}.byte:nth-child(12){border-right:1px solid var(--line);border-radius:0 7px 7px 0}
+.addr{font:600 clamp(10px,2.1cqw,15px)/1.3 ui-monospace,Consolas,monospace;letter-spacing:-.35px}
+.unit{font-size:11px;color:var(--muted);line-height:1.2}
+.byte.blue{background:var(--blue-bg);color:var(--blue)}.byte.orange{background:var(--orange-bg);color:var(--orange)}
+.byte.compare{background:linear-gradient(to bottom,var(--blue-bg) 0 49%,var(--orange-bg) 51% 100%)}
+.outline{position:absolute;top:4px;bottom:4px;border:2.5px solid var(--blue);border-radius:7px;pointer-events:none;z-index:3;opacity:0;transition:left .45s cubic-bezier(.2,.8,.3,1),width .45s cubic-bezier(.2,.8,.3,1),opacity .25s,border-color .25s}
+.outline.orange{border-color:var(--orange)}
+.outline.visible{opacity:1}
+.cut{position:absolute;pointer-events:none;z-index:4;width:3px;transform:translateX(-50%);opacity:0;transition:opacity .3s;border-radius:2px}
+.cut.topcut{background:var(--blue);top:4px;height:32px;left:50%}
+.cut.bottomcut{background:var(--orange);bottom:4px;height:32px}
+.compare-mode .cut{opacity:1}
+.base{position:absolute;left:4.16667%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--accent);z-index:5;transition:border-color .3s}
+.base.blue{border-top-color:var(--blue)}.base.orange{border-top-color:var(--orange)}
+.initial{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;pointer-events:none;padding:22px 0 23px;transition:opacity .2s}
+.initial[hidden]{display:none}
+.initial strong{font-size:16px;color:var(--accent)}
+.initial span{font-size:13px;color:var(--muted)}
+.formula{min-height:39px;display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:9px;font-size:14px;line-height:1.5;font-weight:600;box-shadow:var(--shadow);flex-wrap:wrap}
+.formula .blue{color:var(--blue)}.formula .orange{color:var(--orange)}
+.formula .sep{width:1px;height:15px;background:var(--line);margin:0 4px}
+.explain{display:flex;align-items:flex-start;gap:11px;min-height:61px;margin:12px 0 14px;padding:13px 15px;border-radius:10px;background:var(--green-bg);border-left:4px solid var(--accent);font-size:15px;line-height:1.65}
+.explain strong{color:var(--accent)}
+#caption{flex:1}
+#caption code{font-weight:700}
+.tip{display:none;padding:10px 12px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:9px;font-size:13px;line-height:1.6;color:var(--muted)}
+.tip.show{display:block;animation:appear .35s ease-out}
+.tip b{color:var(--ink)}.tip code{color:var(--accent);font-weight:650}
+@keyframes appear{from{transform:translateY(6px);opacity:0}to{transform:translateY(0);opacity:1}}
+.controls{display:flex;align-items:center;gap:10px}
+.control{height:43px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:650;padding:0 17px;transition:background .2s,transform .15s,border-color .2s;white-space:nowrap}
+.control:hover:not(:disabled){background:var(--surface);border-color:var(--accent)}
+.control:active:not(:disabled){transform:scale(.97)}
+.control svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#play{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:110px}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{margin-left:auto;color:var(--muted)}
+@media(max-width:600px){.card{padding:15px 12px;border-radius:12px}.stage{padding:12px 10px}.badge{padding:4px 9px;font-size:12px}header{gap:7px}.stage-head{font-size:11px}#pointer{font-size:12px}.type{font-size:12px;gap:6px}.block .label{font-size:12px;padding:0 5px}.byte{height:66px}.unit{font-size:10px}.addr{font-size:clamp(9px,2.55cqw,12px)}.formula{font-size:12px;gap:5px}.explain{font-size:14px;padding:11px;min-height:65px}.controls{gap:6px}.control{flex:1;padding:0 6px;font-size:13px;gap:3px}.control svg{width:15px}#play{min-width:0;flex:1.15}#reset{margin-left:0}.group{height:77px}}
+@media(max-width:440px){.addr{writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg);font-size:12px;letter-spacing:.5px}.byte{height:72px;gap:4px}.unit{font-size:9px}.cut.topcut,.cut.bottomcut{height:36px}.type .rule{width:10px}.stage-head{gap:4px}.formula .sep{display:none}.formula{column-gap:12px}.control{font-size:12px}.control svg{width:14px}.initial strong{font-size:14px}.initial span{font-size:12px}}
+@media(max-width:340px){.control svg{display:none}.card{padding:12px 8px}.stage{padding:10px 6px}.badge{padding:3px 6px}h1{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+<header>
+<h1 id="title">动态演示：同一地址下 <code>ElemType*</code> 与 <code>int*</code> 的取数差异</h1>
+<span class="badge" id="badge">步骤 1 / 6</span>
+</header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<section class="stage" aria-label="连续内存与指针分组示意图">
+<div class="stage-head"><span id="pointer" class="mono">起始地址 2000</span><span>每格 1 字节 · 共 12 字节</span></div>
+<div class="diagram">
+<div class="group top hidden" id="topGroup">
+<div class="type"><span class="rule"></span><code>ElemType*</code><span>每个元素 6 字节</span><span class="rule"></span></div>
+<div class="blocks" id="topBlocks"></div>
+</div>
+<div class="memory" id="memory" role="img" aria-label="从地址 2000 到 2011 的 12 个连续字节"></div>
+<div class="group bottom hidden" id="bottomGroup">
+<div class="blocks" id="bottomBlocks"></div>
+<div class="type"><span class="rule"></span><code>int*</code><span>每个元素 4 字节</span><span class="rule"></span></div>
+</div>
+<div class="initial" id="initial"><strong>一段连续的内存空间</strong><span>地址从左到右，每次增加 1</span></div>
+</div>
+<div class="formula mono" id="formula"></div>
+<aside class="tip" id="tip"><b>关于 malloc 的类型转换</b><br><code>malloc</code> 返回 <code>void*</code>。在 C++ 中，赋给 <code>ElemType*</code> 时必须显式转换；在 C 中可以直接赋值。两种语言中，下标的步长都由指针所指的类型决定。</aside>
+</section>
+<div class="explain" role="status" aria-live="polite" aria-atomic="true"><div id="caption"></div></div>
+<div class="controls" role="group" aria-label="动画控制">
+<button type="button" class="control" id="prev" aria-label="上一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button type="button" class="control" id="play" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+<button type="button" class="control" id="next" aria-label="下一步">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button type="button" class="control" id="reset" aria-label="重置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.8 8"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const steps=[
+ {name:'观察连续字节',pointer:'起始地址 2000',tone:'',formula:'2000 → 2011　共 12 字节',caption:'从地址 <strong>2000</strong> 开始，每个小格占 <strong>1 字节</strong>，最后一格的地址是 2011。'},
+ {name:'访问 data[0]',pointer:'ElemType* data → 2000',tone:'blue',formula:'<span class="blue">data[0]</span><span>2000 + 0 × 6 = 2000</span>',caption:'假设 <code>ElemType</code> 占 6 字节，<strong>data[0]</strong> 就覆盖地址 <strong>2000～2005</strong>。'},
+ {name:'访问 data[1]',pointer:'ElemType* data → 2000',tone:'blue',formula:'<span class="blue">data[1]</span><span>2000 + 1 × 6 = 2006</span>',caption:'下标加 1，起始地址前进 <strong>6 字节</strong>，所以 <strong>data[1]</strong> 覆盖 2006～2011。'},
+ {name:'切换为 int 指针',pointer:'int* p → 2000',tone:'orange',formula:'<span class="orange">p[0]</span><span>2000 + 0 × 4 = 2000</span>',caption:'让 <code>int* p</code> 也指向 2000，假设 <code>int</code> 占 4 字节，<strong>p[0]</strong> 就只覆盖 <strong>2000～2003</strong>。'},
+ {name:'访问 p[1] 和 p[2]',pointer:'int* p → 2000',tone:'orange',formula:'<span class="orange">p[1] → 2004</span><span class="sep"></span><span class="orange">p[2] → 2008</span>',caption:'每次前进 <strong>4 字节</strong>，<strong>p[1]</strong> 覆盖 2004～2007，<strong>p[2]</strong> 覆盖 2008～2011。'},
+ {name:'比较两种分组',pointer:'data 与 p 的起始地址均为 2000',tone:'',formula:'<span class="blue">data[1] → 2006</span><span class="sep"></span><span class="orange">p[1] → 2004</span>',caption:'同一个起始地址，<strong>指针所指的类型决定下标访问的步长和元素大小</strong>，因此两组字节的分界线错开了。'}
+];
+let index=0,timer=null;
+const bytes=[],dots=[],topBlocks=[],bottomBlocks=[];
+const memory=$('memory');
+for(let i=0;i<12;i++){
+ const cell=document.createElement('div');cell.className='byte';
+ cell.innerHTML='<span class="addr">'+(2000+i)+'</span><span class="unit">1 B</span>';
+ memory.appendChild(cell);bytes.push(cell);
+}
+function layer(className){const el=document.createElement('div');el.className=className;el.setAttribute('aria-hidden','true');memory.appendChild(el);return el;}
+const outline=layer('outline'),second=layer('outline orange'),base=layer('base');
+layer('cut topcut');
+[100/3,200/3].forEach(x=>{const el=layer('cut bottomcut');el.style.left=x+'%';});
+const brace='<svg class="brace" viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 20 Q3 10 13 10 H88 Q100 10 100 2 Q100 10 112 10 H187 Q197 10 197 20"/></svg>';
+function makeBlocks(id,count,prefix,upper,output){
+ for(let i=0;i<count;i++){
+  const el=document.createElement('div');el.className='block';
+  const label='<code class="label">'+prefix+'['+i+']</code>';
+  el.innerHTML=upper?label+brace:brace+label;
+  $(id).appendChild(el);output.push(el);
+ }
+}
+makeBlocks('topBlocks',2,'data',true,topBlocks);
+makeBlocks('bottomBlocks',3,'p',false,bottomBlocks);
+steps.forEach((s,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='dot';
+ b.setAttribute('aria-label','步骤 '+(i+1)+'，'+s.name);b.title=s.name;
+ b.addEventListener('click',()=>go(i));$('progress').appendChild(b);dots.push(b);
+});
+function mark(el,start,length,tone,visible){
+ el.style.left=(start/12*100)+'%';el.style.width=(length/12*100)+'%';
+ el.className='outline '+tone+(visible?' visible':'');
+}
+function render(){
+ const s=steps[index];
+ $('badge').textContent='步骤 '+(index+1)+' / '+steps.length;
+ dots.forEach((d,i)=>{d.className='dot'+(i===index?' current':i<index?' done':'');if(i===index)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');});
+ $('pointer').className='mono '+s.tone;$('pointer').textContent=s.pointer;
+ $('initial').hidden=index!==0;
+ $('topGroup').className='group top'+(index===0?' hidden':index===3||index===4?' faded':'');
+ $('bottomGroup').className='group bottom'+(index<3?' hidden':'');
+ $('topGroup').setAttribute('aria-hidden',String(index===0));
+ $('bottomGroup').setAttribute('aria-hidden',String(index<3));
+ topBlocks.forEach((el,i)=>el.classList.toggle('active',index===i+1||index===5));
+ bottomBlocks.forEach((el,i)=>el.classList.toggle('active',index===5||(index===3&&i===0)||(index===4&&i>0)));
+ base.className='base '+s.tone;
+ memory.classList.toggle('compare-mode',index===5);
+ bytes.forEach((el,i)=>{
+  let c='';
+  if((index===1&&i<6)||(index===2&&i>=6))c='blue';
+  if((index===3&&i<4)||(index===4&&i>=4))c='orange';
+  if(index===5)c='compare';
+  el.className='byte '+c;
+ });
+ const start=[0,0,6,0,4,4][index];
+ mark(outline,start,index<3?6:4,s.tone,index>0&&index<5);
+ mark(second,8,4,'orange',index===4);
+ $('formula').innerHTML=s.formula;
+ $('caption').innerHTML=s.caption;
+ $('tip').classList.toggle('show',index===5);
+ $('prev').disabled=index===0;$('next').disabled=index===steps.length-1;
+ if(index===steps.length-1)stop();
+ postHeight();
+ requestAnimationFrame(postHeight);
+}
+function updatePlay(){
+ const playing=timer!==null;
+ $('playText').textContent=playing?'暂停':'播放';
+ $('play').setAttribute('aria-label',playing?'暂停':index===5?'从头播放':'播放');
+ $('play').setAttribute('aria-pressed',String(playing));
+ $('playIcon').innerHTML=playing?'<path d="M8 5v14M16 5v14" stroke-width="4"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>';
+}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;updatePlay();}
+function go(i){stop();index=Math.max(0,Math.min(steps.length-1,i));render();updatePlay();}
+function toggle(){
+ if(timer!==null){stop();return;}
+ if(index===steps.length-1){index=0;render();}
+ timer=setInterval(()=>{if(index<steps.length-1){index++;render();}else stop();},1800);
+ updatePlay();
+}
+$('prev').addEventListener('click',()=>go(index-1));
+$('next').addEventListener('click',()=>go(index+1));
+$('reset').addEventListener('click',()=>go(0));
+$('play').addEventListener('click',toggle);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'){e.preventDefault();go(index-1);}
+ if(e.key==='ArrowRight'){e.preventDefault();go(index+1);}
+ if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle();}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.body);
+render();updatePlay();
+})();
+</script>
+</body>
+</html>

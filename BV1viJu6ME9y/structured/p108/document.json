@@ -1,0 +1,264 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p108",
+  "title": "7-12 IP 分片",
+  "source_sha256": "494e4518c21624dff7e16e2c",
+  "block_count": 24,
+  "annotation_count": 30,
+  "level_counts": {
+    "2": 10,
+    "3": 8,
+    "4": 7,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 10,
+    "blue_bold": 8,
+    "wavy": 7,
+    "highlight": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7-12 IP 分片"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 7 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=108)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "为什么需要分片与重组"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 6,
+      "preview": "假设斯坦福集群中的一台主机向 Google 请求网页，Google 返回了一个 10,000 字节的 HTTP 响应。数据从 Google 到达集群主机的路径上"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "这就像下载一个超大文件时，不会把全部数据一次性塞进信道，而是分成小块发送，避免长时间占用传输资源。若按每块约 1.5 KB 计算，10 KB 数据可以拆成前六块"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "这种“拆分—重组”在网络的多个层次都会出现。通常，当上层要处理的数据块大于下层能够承载的大小时，就需要把大块数据拆小，再由相应层次的接收端恢复。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "分片发生在哪一层"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:24",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "TCP 会把应用数据流切成多个 TCP 段，由接收端按序重组为数据流。这种重组发生在通信两端之间。一个 TCP 段形成后，在网络中仍作为一个完整的 TCP 段传"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:24",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "IP 分片则发生在网络层。IP 数据包可能在途中遇到 MTU 更小的链路，由路由器将其拆成多个 IP 分片。中间路由器可以继续转发这些分片，最终由目的主机重组出"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:24",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "链路层也可能进行分段。例如，某些低功耗无线链路的帧很小，最大有效载荷约为 127 字节。若要承载较大的 IPv6 数据包，链路层可以把数据拆成多个链路层片段，并"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "01:24",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "机制 | 发生层次 | 分段后的处理与重组"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "01:24",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "IP 分片如何通过较小 MTU 的链路"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:40",
+      "file": "blocks/b013.json",
+      "annotation_count": 4,
+      "preview": "IP 分片的原理可以用一条三跳路径说明。假设两端链路的 MTU 为 1,500 字节，而中间链路的 MTU 只有 576 字节。左侧主机要发送 1,400 字节"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:40",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "路由器因此把 IP 数据报拆成三个独立的 IP 分片。每个分片都带有自己的 IP 首部，载荷分别为 512、512 和 376 字节。前两个分片各自加上 20 "
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "02:40",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "graph LR\n    A[\"发送主机<br/>1400 字节载荷\"] --> B[\"第一台路由器<br/>MTU 1500\"]\n    B --> C[\"第"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "02:40",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "IP 首部如何标记分片"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:17",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "IP 首部中的字段帮助目的主机识别并重组分片。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "04:17",
+      "file": "blocks/b018.json",
+      "annotation_count": 4,
+      "preview": "标识（Identification）：同一个原始数据报拆出的分片具有相同标识。目的主机据此判断哪些分片属于同一数据报。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "04:17",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "本例中，三个分片的载荷依次覆盖原始数据的字节范围 0–511、512–1023、1024–1399。对应的片偏移分别为 0、64 和 128，因为 64 × 8"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "04:17",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "分片 | 载荷范围 | 片偏移字段 | MF 标志"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "04:17",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "为什么实际网络会尽量避免 IP 分片"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "05:48",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "IP 分片让发送端在生成数据包时不必预先了解整条路径上的 MTU，路径属性发生变化时也能继续传输。但实际系统通常会尽量避免分片，因为一个原始数据报一旦拆成多片，"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "05:48",
+      "file": "blocks/b023.json",
+      "annotation_count": 3,
+      "preview": "TCP 可以通过选择合适的段大小来减少或避免 IP 分片。一个常用思路是设置“不分片”选项发送数据包。如果路径上的某条链路无法承载该数据包，路由器会返回 ICM"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "05:48",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "发送端可以逐步探测路径可承载的大小，例如从较大的数据包开始，收到提示后降低大小，继续寻找合适值。讲师提到，也可以用二分搜索来缩短探测过程，不过这种探测会带来额外"
+    }
+  ],
+  "updated_at": "2026-12-31T16:57:02+08:00"
+}

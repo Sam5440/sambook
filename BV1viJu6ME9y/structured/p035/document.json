@@ -1,0 +1,423 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p035",
+  "title": "2-9 可靠通信——重传策略",
+  "source_sha256": "cb4137560c3df2dc0ef4a51d",
+  "block_count": 40,
+  "annotation_count": 23,
+  "level_counts": {
+    "2": 9,
+    "3": 1,
+    "4": 5,
+    "5": 8
+  },
+  "style_counts": {
+    "bold": 9,
+    "wavy": 13,
+    "blue_bold": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2-9 可靠通信——重传策略"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 6 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=35)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "滑动窗口中的确认与超时"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "本节讨论传输协议中的重传策略，重点是滑动窗口协议如何实现可靠传输。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "假设发送方连续发送分组 1、2、3、4。协议采用累计确认，接收方返回的确认号表示此前连续收到的最后一个分组。例如，确认 1、确认 2、确认 3 和确认 4，分别"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 发送方\n    participant R as 接收方\n\n    S->>R: 分组"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 3,
+      "preview": "发送方会根据分组的发送时间设置重传定时器。如果在合理的等待时间内没有收到确认，协议就会推测对应分组可能已经丢失，并触发重传。这个过程本质上是一个保守估计，因为发"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "滑动窗口协议面对丢包时，逐渐形成了两种主要策略。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "Go-Back-N 与选择性重传"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:44",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "第一种策略是 Go-Back-N，也称回退 N 步。它采用较为悲观的假设。只要窗口中的某个分组丢失，发送方就认为后续分组也可能没有可靠到达，于是从丢失分组开始，"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:44",
+      "file": "blocks/b011.json",
+      "annotation_count": 3,
+      "preview": "第二种策略是选择性重传，也称 Selective Repeat。它采用更乐观的假设，认为通常只有个别分组丢失。因此，发送方只重传那些确实没有得到确认的分组，已经"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:44",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "策略 | 对丢包的假设 | 重传范围 | 特点"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:44",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[窗口中发送 1 2 3 4] --> B{分组2是否确认}\n    B -->|超时未确认| C[Go-Back-N]\n    B"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:44",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "以窗口大小为 4 的情况为例，发送方发送分组 1、2、3、4，其中分组 2 丢失。接收方收到分组 1 后，可以发送确认 1，但由于分组 2 缺失，通常无法继续确"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:44",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "在 Go-Back-N 中，分组 2 的重传定时器超时后，发送方会假设窗口中从分组 2 开始的内容都不可靠，于是重传 2、3、4。这种做法比较保守，也可能重复发"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:44",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "选择性重传的行为不同。发送方只重传分组 2，并继续发送后续分组 5、6、7、8、9。只要接收方能够缓存乱序到达的分组，分组 2 到达后，就可以将已经缓存的数据按"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:44",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "为什么仍然需要 Go-Back-N"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "既然选择性重传发送的数据更少，为什么还要使用 Go-Back-N？"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "一种情况是发生了突发丢包。如果分组 2、3、4、5 都丢失，选择性重传需要分别处理多个未确认分组。每个分组可能都涉及定时器和往返时间，也就是 RTT。当 RTT"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "Go-Back-N 会直接重传整个未确认区间。它发送了更多数据，却可能更快地从集中丢包中恢复。因此，重传策略需要在几个因素之间权衡。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "重传的数据量"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "讲解中可以把 Go-Back-N 看作一种悲观策略，把选择性重传看作一种乐观策略。前者假设错误影响范围较大，后者假设错误只影响少数分组。网络状况和接收方缓存能力"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "02:33",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "接收窗口大小如何影响重传行为"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:13",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "先看一个例子。发送方窗口大小为 4，接收方窗口大小为 1。发送方依次发送分组 1、2、3、4，其中分组 2 丢失。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:13",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "接收方收到分组 1 后发送确认 1，因此发送方可以继续发送分组 5。但接收方窗口只有 1，无法缓存尚未按顺序交付的分组 3、4 和 5。此时，接收方会继续等待分"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:13",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "当分组 2 的重传定时器超时，发送方重传分组 2。分组 2 到达后，接收方才能确认到 2。接着，发送方还需要重传分组 3，因为它之前没有得到确认。分组 3 到达"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "03:13",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 发送方\n    participant R as 接收方\n\n    S->>R: 分组"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:13",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "在这种配置下，即使发送方试图采用选择性重传，接收方也没有足够的空间保存乱序分组。结果是，发送方往往必须重新发送窗口中的多个分组，整体行为就很像 Go-Back-"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:13",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "这个例子说明，重传策略不只由发送方决定。接收窗口的大小和缓存乱序分组的能力，同样会影响协议最终表现。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "03:13",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "接收窗口足够大时的选择性重传"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "再看另一种配置。发送方和接收方的窗口大小都为 4。发送方发送分组 1、2、3、4，其中分组 2 丢失。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "接收方收到分组 1 后，可以确认到 1。由于接收窗口足够大，它能够缓存随后到达的分组 3 和 4。发送方继续发送分组 5，接收方也可以将分组 5 暂存在缓冲区中"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "当分组 2 的重传定时器触发时，发送方重传分组 2。分组 2 到达后，接收方已经拥有分组 3、4、5，因此可以把这些连续分组一起确认到 5。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 发送方\n    participant R as 接收方\n\n    S->>R: 分组"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "这种情况下，发送方只需要重传分组 2。分组 3、4、5 虽然在分组 2 之前到达，但它们已经被接收方缓存，因此没有必要重复发送。这正是选择性重传的优势。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b036.json",
+      "annotation_count": 1,
+      "preview": "不过，如果发送方过于激进，在确认信息尚未返回时就把分组 3、4、5 全部重传，就会把额外的重复分组塞入网络。网络中的实际分组数量可能因此超过窗口允许的范围，增加"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b037.json",
+      "annotation_count": 1,
+      "preview": "实现传输协议时，需要谨慎控制发送方能够同时放入网络中的分组数量。不能因为某个定时器响了，就不加区分地重传整个窗口。窗口中的其他分组可能已经到达接收方，只是确认信"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "因此，协议可以根据接收窗口和实现目标选择不同方式。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b039.json",
+      "annotation_count": 2,
+      "preview": "当接收窗口较小，无法缓存乱序分组时，整体行为更接近 Go-Back-N。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:31",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "在实验或传输协议实现中，重传时机与重传范围都需要单独设计。既要恢复丢失的数据，也要避免重复发送已经成功到达的分组。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:50+08:00"
+}

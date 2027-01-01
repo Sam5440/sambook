@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：层序+中序构造左子树为空的特殊情况</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#62736a;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --amber:#b36b00;
+  --red:#b93737;
+  --border:#dfe6df;
+  --surface:#f6f9f6;
+  --green-bg:#e7f4ec;
+  --blue-bg:#eaf2fc;
+  --amber-bg:#fff3db;
+  --red-bg:#fff0ef;
+  --edge:#83968a;
+  --white:#fff;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17201c;
+  --ink:#edf5ef;
+  --muted:#a1b5a8;
+  --accent:#75d6ab;
+  --blue:#8bbcf6;
+  --amber:#efb85b;
+  --red:#ff9191;
+  --border:#34483c;
+  --surface:#1c2922;
+  --green-bg:#203d31;
+  --blue-bg:#20364e;
+  --amber-bg:#42351e;
+  --red-bg:#402728;
+  --edge:#819b8b;
+  --white:#12241c;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:10px;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{
+  max-width:880px;
+  margin:auto;
+  border:1px solid var(--border);
+  border-radius:18px;
+  overflow:hidden;
+  background:var(--bg);
+}
+header{padding:17px 21px 11px}
+.heading,.progress-row,.controls,.sequence,.seq-cells,.status,.step-info{display:flex;align-items:center}
+.heading,.progress-row{justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(16px,2.7vw,20px);font-weight:750;letter-spacing:.1px;line-height:1.45}
+.badge{flex:none;padding:4px 11px;border-radius:20px;background:var(--green-bg);color:var(--accent);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.progress-row{margin-top:9px;min-height:25px}
+.step-info{gap:8px;color:var(--accent);font-size:14px;font-weight:700}
+.step-info:before{content:'';width:3px;height:14px;border-radius:2px;background:var(--accent)}
+.dots{display:flex;align-items:center;gap:1px}
+.dot{width:23px;height:25px;border:0;padding:0;background:transparent;display:grid;place-items:center}
+.dot:after{content:'';width:8px;height:8px;background:var(--border);border-radius:6px;transition:width .25s,background .25s}
+.dot.past:after{background:var(--accent);opacity:.45}
+.dot.current:after{width:21px;background:var(--accent)}
+.dot:hover:after{background:var(--accent)}
+.stage{margin:0 20px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
+.sequences{display:grid;gap:8px;padding:13px 8px;background:var(--bg);border-bottom:1px solid var(--border)}
+.sequence{justify-content:center;gap:11px}
+.seq-label{width:42px;text-align:right;font-weight:650;font-size:14px;flex:none}
+.seq-cells{gap:7px;position:relative}
+.cell{
+  width:39px;height:33px;border:1.5px solid var(--border);border-radius:7px;
+  display:grid;place-items:center;background:var(--surface);
+  font:600 19px/1 Georgia,'Times New Roman',serif;
+  transition:background .28s,color .28s,border-color .28s,transform .28s;
+  position:relative;
+}
+.cell.active{background:var(--accent);color:var(--white);border-color:var(--accent);transform:translateY(-1px)}
+.cell.left{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.cell.right{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.cell.known{color:var(--accent);background:var(--green-bg);border-color:transparent}
+.cell.dim{opacity:.42}
+.cell.checking{animation:checkCell .5s ease both}
+.cell.later{animation-delay:.65s}
+@keyframes checkCell{0%{transform:scale(.94);opacity:.35}55%{transform:scale(1.13)}100%{transform:scale(1);opacity:1}}
+.status{width:42px;justify-content:flex-start;gap:3px;flex:none;color:var(--accent);font-size:12px;font-weight:700;white-space:nowrap}
+.status svg{width:17px;height:17px;flex:none}
+.tree-wrap{position:relative;display:flex;justify-content:center;align-items:center;min-height:245px;overflow:hidden}
+.tree{display:block;width:100%;max-width:540px;height:265px;overflow:visible}
+.tree text{font-family:inherit;fill:var(--ink);text-anchor:middle}
+.tree .level{fill:var(--muted);font-size:12px}
+.guide{stroke:var(--border);stroke-width:1;stroke-dasharray:3 5}
+.edge{fill:none;stroke:var(--edge);stroke-width:2.4;stroke-linecap:round;transition:stroke .3s}
+.edge.fresh{stroke:var(--accent);stroke-width:3;stroke-dasharray:1;animation:draw .42s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.node circle{fill:var(--bg);stroke:var(--edge);stroke-width:2;transition:fill .3s,stroke .3s}
+.node text{font:600 22px Georgia,'Times New Roman',serif;dominant-baseline:central}
+.node.focus circle{fill:var(--accent);stroke:var(--accent)}
+.node.focus text{fill:var(--white)}
+.node.left circle{fill:var(--blue-bg);stroke:var(--blue);stroke-width:2.6}
+.node.left text{fill:var(--blue)}
+.node.right circle{fill:var(--amber-bg);stroke:var(--amber);stroke-width:2.6}
+.node.right text{fill:var(--amber)}
+.node.done circle{fill:var(--green-bg);stroke:var(--accent)}
+.node.done text{fill:var(--accent)}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .36s .15s ease-out both}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}75%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+.tree .ann{font-size:13px;font-weight:650;fill:var(--accent)}
+.tree .small{font-size:12px;fill:var(--muted)}
+.tree .danger{fill:var(--red);font-size:14px;font-weight:700}
+.tree .left-text{fill:var(--blue);font-size:13px;font-weight:700}
+.tree .right-text{fill:var(--amber);font-size:13px;font-weight:700}
+.empty-box{fill:var(--red-bg);stroke:var(--red);stroke-width:1.7;stroke-dasharray:5 4}
+.empty-line{fill:none;stroke:var(--red);stroke-width:1.8;stroke-dasharray:4 4}
+.hint-box{fill:var(--bg);stroke:var(--border)}
+.scan{stroke:var(--accent);stroke-width:2;stroke-dasharray:1;animation:draw .6s .2s ease-out both}
+.scan-node{transform-box:fill-box;transform-origin:center;animation:scanNode .55s ease both}
+.scan-node.second{animation-delay:.65s}
+@keyframes scanNode{0%{opacity:.38;transform:scale(1)}55%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+.fade{animation:appear .3s ease both}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+.caption{display:flex;align-items:center;gap:11px;margin:12px 20px 0;padding:12px 15px;min-height:57px;border-radius:10px;background:var(--green-bg);font-size:15px;line-height:1.65}
+.caption-icon{color:var(--accent);width:21px;height:21px;flex:none}
+.caption strong{color:var(--accent);font-weight:750}
+.caption .warning{color:var(--red)}
+.caption .blue{color:var(--blue)}
+.caption .amber{color:var(--amber)}
+.controls{justify-content:center;gap:10px;padding:15px 20px 18px}
+.control{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:41px;padding:9px 20px;white-space:nowrap;border:1px solid var(--border);border-radius:9px;background:var(--bg);font-weight:600;transition:background .2s,transform .15s,border-color .2s}
+.control svg{width:17px;height:17px;flex:none}
+.control:hover:not(:disabled){background:var(--surface);border-color:var(--accent)}
+.control:active:not(:disabled){transform:scale(.97)}
+.control:disabled{opacity:.37;cursor:default}
+.control.primary{background:var(--accent);border-color:var(--accent);color:var(--white);min-width:110px}
+.control.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.control.reset{color:var(--muted)}
+@media(min-width:700px){.tree{height:270px}.sequences{padding:14px}.cell{width:44px}.seq-cells{gap:9px}}
+@media(max-width:540px){
+  body{padding:5px}.card{border-radius:13px}header{padding:14px 12px 8px}
+  .heading{align-items:flex-start;gap:7px}.badge{font-size:12px;padding:4px 8px}
+  .stage{margin:0 10px}.caption{margin:10px 10px 0;padding:10px 11px;font-size:14px;gap:8px}
+  .sequences{padding:11px 5px;gap:7px}.sequence{gap:7px}.seq-label{width:34px;font-size:13px}.status{width:34px;font-size:11px}
+  .status svg{width:14px;height:14px}.seq-cells{gap:5px}.cell{width:clamp(27px,8.8vw,38px);height:31px;font-size:18px}
+  .tree-wrap{min-height:220px}.tree{height:auto;aspect-ratio:420/270;min-height:220px;max-height:260px}
+  .controls{gap:6px;padding:12px 10px 14px}.control{padding:9px 8px;gap:3px;flex:1;font-size:13px}.control.primary{min-width:0;flex:1.1}.control svg{width:15px;height:15px}
+  .step-info{font-size:13px}.dot{width:20px}.dot.current:after{width:18px}
+}
+@media(max-width:350px){.control{padding:8px 5px}.control:not(.primary) svg{display:none}.seq-cells{gap:4px}.sequence{gap:4px}.cell{width:26px}.status{width:28px}.status span{display:none}.caption-icon{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="层序与中序构造二叉树交互演示">
+  <header>
+    <div class="heading">
+      <h1>层序＋中序构造二叉树：左子树为空</h1>
+      <span class="badge" id="badge">步骤 1 / 6</span>
+    </div>
+    <div class="progress-row">
+      <div class="step-info" id="stepTitle">定根，检查左子树</div>
+      <nav class="dots" id="dots" aria-label="选择演示步骤"></nav>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="遍历序列与二叉树构造过程">
+    <div class="sequences">
+      <div class="sequence">
+        <span class="seq-label">中序</span>
+        <div class="seq-cells" id="inorder" aria-label="中序 a c b e d"></div>
+        <span class="status" id="inStatus"></span>
+      </div>
+      <div class="sequence">
+        <span class="seq-label">层序</span>
+        <div class="seq-cells" id="levelorder" aria-label="层序 a b c d e"></div>
+        <span class="status" id="levelStatus"></span>
+      </div>
+    </div>
+    <div class="tree-wrap">
+      <svg class="tree" id="tree" viewBox="0 0 420 270" role="img" aria-labelledby="treeTitle treeDesc" xmlns="http://www.w3.org/2000/svg">
+        <title id="treeTitle">二叉树构造过程</title>
+        <desc id="treeDesc"></desc>
+        <defs>
+          <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--accent)"/></marker>
+        </defs>
+        <g id="drawing"></g>
+      </svg>
+    </div>
+  </section>
+
+  <div class="caption" role="status" aria-live="polite" aria-atomic="true">
+    <svg class="caption-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8 15.5C8 13 5 12 5 8a7 7 0 1 1 14 0c0 4-3 5-3 7.5Z"/><path d="M12 7v4M10 9h4"/></svg>
+    <div id="caption"></div>
+  </div>
+
+  <div class="controls" role="group" aria-label="动画控制">
+    <button class="control" id="prev" type="button" aria-label="上一步">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步
+    </button>
+    <button class="control primary" id="play" type="button" aria-label="播放" aria-pressed="false">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8Z"/></svg><span id="playLabel">播放</span>
+    </button>
+    <button class="control" id="next" type="button" aria-label="下一步">
+      下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="control reset" id="reset" type="button" aria-label="重置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置
+    </button>
+  </div>
+</main>
+<script>
+(function(){
+  'use strict';
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const inorder = ['a','c','b','e','d'];
+  const levelorder = ['a','b','c','d','e'];
+  const steps = [
+    {
+      title:'定根，检查左子树',
+      caption:'先看<strong>中序根左边有没有节点</strong>：层序首节点 a 是根，中序中 a 排在最左边，所以<span class="warning"><b>左子树为空</b></span>。',
+      desc:'根节点 a 的左侧是红色虚线框，表示左子树为空。',
+      inColors:{a:'active'}, levelColors:{a:'active'}
+    },
+    {
+      title:'确定 a 的右孩子',
+      caption:'根后第一个节点可能是<strong>右子树根</strong>：a 的左子树为空，所以把 b 接到 a 的右边。',
+      desc:'a 没有左孩子，右孩子为 b。',
+      inColors:{a:'known',b:'active'},levelColors:{a:'known',b:'active'}
+    },
+    {
+      title:'划分 b 的左右子树',
+      caption:'在 a 的右子树中，b 左边只有 <strong class="blue">c</strong>，右边是 e、d，层序里 <strong class="amber">d</strong> 先出现，所以 b 左接 c、右接 d。',
+      desc:'中序中 b 的左侧为 c，右侧为 e d。层序中 d 先于 e，因此 b 的左孩子是 c，右孩子是 d。',
+      inColors:{a:'dim',b:'active',c:'left',e:'right',d:'right'},levelColors:{a:'dim',b:'known',c:'left',d:'right'}
+    },
+    {
+      title:'按层核对第三层',
+      caption:'<strong>按层核对</strong>：第三层从左往右，先读到左孩子 <strong class="blue">c</strong>，再读到右孩子 <strong class="amber">d</strong>，与层序一致。',
+      desc:'高亮第三层，从左向右依次访问 c 和 d。',
+      inColors:{b:'known',c:'left',d:'right'},levelColors:{a:'known',b:'known',c:'left checking',d:'right checking later'}
+    },
+    {
+      title:'确定 d 的左孩子',
+      caption:'只看剩下的中序片段 <strong>e d</strong>，e 在 d 左边，所以 e 是 <strong>d 的左孩子</strong>。',
+      desc:'在 d 左下方增加节点 e，完成第四层。',
+      inColors:{a:'dim',b:'dim',c:'dim',e:'active',d:'right'},levelColors:{a:'known',b:'known',c:'known',d:'right',e:'active'}
+    },
+    {
+      title:'构造完成，验证两种遍历',
+      caption:'<strong>验证通过</strong>：层序为 a b c d e，中序为 a c b e d，两条序列都与题目一致。',
+      desc:'完整二叉树，根 a 的右孩子是 b，b 的左孩子是 c，右孩子是 d，d 的左孩子是 e。两种遍历验证通过。',
+      inColors:{a:'known',b:'known',c:'known',d:'known',e:'known'},levelColors:{a:'known',b:'known',c:'known',d:'known',e:'known'}
+    }
+  ];
+  const coordinates = {a:[175,34],b:[240,101],c:[170,168],d:[310,168],e:[245,235]};
+  const children = {a:[null,'b'],b:['c','d'],c:[null,null],d:['e',null],e:[null,null]};
+  const edges = [['a','b',1],['b','c',2],['b','d',2],['d','e',4]];
+  const check = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 10l3 3 5-6"/></svg><span>通过</span>';
+  let current = 0;
+  let timer = null;
+
+  function walkInorder(node){
+    if(!node) return [];
+    const [left,right] = children[node];
+    return [...walkInorder(left),node,...walkInorder(right)];
+  }
+  function walkLevelorder(){
+    const queue=['a'],result=[];
+    while(queue.length){
+      const node=queue.shift();
+      result.push(node);
+      children[node].forEach(child=>{if(child) queue.push(child);});
+    }
+    return result;
+  }
+  function makeSequence(id,sequence){
+    sequence.forEach(letter=>{
+      const cell=document.createElement('span');
+      cell.className='cell';
+      cell.textContent=letter;
+      cell.dataset.node=letter;
+      $(id).appendChild(cell);
+    });
+  }
+  makeSequence('inorder',inorder);
+  makeSequence('levelorder',levelorder);
+  function colorSequence(id,colors){
+    Array.from($(id).children).forEach(cell=>{
+      cell.className='cell '+(colors[cell.dataset.node]||'');
+    });
+  }
+  steps.forEach((step,index)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='dot';
+    button.setAttribute('aria-label','步骤 '+(index+1)+'，'+step.title);
+    button.title=step.title;
+    button.addEventListener('click',()=>goTo(index));
+    $('dots').appendChild(button);
+  });
+
+  function text(x,y,value,cls='ann'){
+    return `<text x="${x}" y="${y}" class="${cls}">${value}</text>`;
+  }
+  function edge(from,to,fresh){
+    const [x1,y1]=coordinates[from], [x2,y2]=coordinates[to];
+    const distance=Math.hypot(x2-x1,y2-y1);
+    const dx=19*(x2-x1)/distance,dy=19*(y2-y1)/distance;
+    return `<path d="M${x1+dx} ${y1+dy}L${x2-dx} ${y2-dy}" pathLength="1" class="edge${fresh?' fresh':''}"/>`;
+  }
+  function node(letter,style='',effect=''){
+    const [x,y]=coordinates[letter];
+    return `<g transform="translate(${x} ${y})"><g class="node ${style} ${effect}"><circle r="19"/><text x="0" y="-1">${letter}</text></g></g>`;
+  }
+  function emptyBranch(){
+    return `<g class="fade"><path class="empty-line" d="M161 48L122 83"/><rect class="empty-box" x="46" y="83" width="125" height="36" rx="8"/>${text(108.5,106,'左子树为空','danger')}</g>`;
+  }
+  function drawTree(index){
+    let svg='';
+    if(index>=2){
+      const levels=index>=4?4:3;
+      for(let i=0;i<levels;i++){
+        const y=34+i*67;
+        if(index===3 && i===2){
+          svg+=`<rect x="13" y="141" width="394" height="54" rx="10" fill="var(--green-bg)"/>`;
+        }
+        svg+=`<line x1="69" x2="395" y1="${y}" y2="${y}" class="guide"/>`;
+        svg+=text(37,y+4,'第 '+(i+1)+' 层',index===3&&i===2?'ann':'level');
+      }
+    }
+    if(index<=1) svg+=emptyBranch();
+    edges.forEach(([from,to,start])=>{
+      if(index>=start) svg+=edge(from,to,index===start);
+    });
+    const styles=[
+      {a:'focus'},
+      {a:'done',b:'focus'},
+      {a:'',b:'focus',c:'left',d:'right'},
+      {a:'',b:'',c:'left',d:'right'},
+      {a:'',b:'',c:'',d:'right',e:'focus'},
+      {a:'done',b:'done',c:'done',d:'done',e:'done'}
+    ][index];
+    Object.keys(styles).forEach(letter=>{
+      let effect='';
+      if((index===0&&letter==='a')||(index===1&&letter==='b')||(index===2&&'cd'.includes(letter))||(index===4&&letter==='e')) effect='pop';
+      if(index===3&&letter==='c') effect='scan-node';
+      if(index===3&&letter==='d') effect='scan-node second';
+      svg+=node(letter,styles[letter],effect);
+    });
+    if(index===0){
+      svg+=text(227,39,'根节点');
+      svg+=`<g class="fade">
+        <rect x="39" y="148" width="342" height="98" rx="11" class="hint-box"/>
+        ${text(210,170,'按中序划分','small')}
+        <rect x="59" y="182" width="69" height="32" rx="6" class="empty-box"/>
+        ${text(93.5,203,'∅','danger')}
+        <rect x="143" y="182" width="38" height="32" rx="6" fill="var(--green-bg)"/>
+        ${text(162,203,'a')}
+        <rect x="196" y="182" width="165" height="32" rx="6" fill="var(--blue-bg)"/>
+        ${text(278.5,203,'c　b　e　d','left-text')}
+        ${text(93.5,233,'左子树','small')}${text(162,233,'根','small')}${text(278.5,233,'右子树','small')}
+      </g>`;
+    }else if(index===1){
+      svg+=text(228,39,'根节点');
+      svg+=text(309,106,'右孩子');
+      svg+=`<g class="fade"><rect x="49" y="153" width="322" height="84" rx="11" class="hint-box"/>
+        ${text(210,177,'层序的前两个节点','small')}
+        <rect x="93" y="188" width="78" height="33" rx="7" fill="var(--green-bg)"/>
+        ${text(132,210,'a　根')}
+        <path d="M181 204H223" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="235" y="188" width="110" height="33" rx="7" fill="var(--green-bg)"/>
+        ${text(290,210,'b　右孩子')}
+      </g>`;
+    }else if(index===2){
+      svg+=text(159,137,'左','left-text');
+      svg+=text(319,137,'右','right-text');
+      svg+=`<g class="fade">
+        <rect x="47" y="204" width="135" height="48" rx="8" fill="var(--blue-bg)"/>
+        ${text(114.5,223,'左段　c','left-text')}${text(114.5,241,'只有 c','small')}
+        <rect x="194" y="204" width="183" height="48" rx="8" fill="var(--amber-bg)"/>
+        ${text(285.5,223,'右段　e d','right-text')}${text(285.5,241,'层序中 d 先于 e','small')}
+      </g>`;
+    }else if(index===3){
+      svg+=`<path d="M197 168H282" class="scan" pathLength="1" fill="none" marker-end="url(#arrow)"/>`;
+      svg+=text(170,214,'① 先读 c','left-text');
+      svg+=text(310,214,'② 再读 d','right-text');
+      svg+=text(240,245,'第三层从左向右','small');
+    }else if(index===4){
+      svg+=text(244,199,'左','ann');
+      svg+=text(314,240,'左孩子');
+      svg+=`<g class="fade"><rect x="75" y="214" width="119" height="40" rx="8" class="hint-box"/>${text(134.5,239,'中序　e  d')}</g>`;
+    }else{
+      svg+=`<g class="fade"><path d="M160 48L128 80" class="empty-line"/><rect x="69" y="80" width="117" height="32" rx="7" class="empty-box"/>${text(127.5,101,'左子树为空','danger')}</g>`;
+      svg+=text(238,133,'','small');
+      svg+=text(128,173,'左','small');
+      svg+=text(351,173,'右','small');
+      svg+=text(204,240,'左','small');
+    }
+    $('drawing').innerHTML=svg;
+    $('treeDesc').textContent=steps[index].desc;
+  }
+
+  function render(){
+    const step=steps[current];
+    $('badge').textContent=`步骤 ${current+1} / ${steps.length}`;
+    $('stepTitle').textContent=step.title;
+    $('caption').innerHTML=step.caption;
+    $('prev').disabled=current===0;
+    $('next').disabled=current===steps.length-1;
+    Array.from($('dots').children).forEach((dot,index)=>{
+      dot.className='dot'+(index===current?' current':index<current?' past':'');
+      if(index===current) dot.setAttribute('aria-current','step');
+      else dot.removeAttribute('aria-current');
+    });
+    colorSequence('inorder',step.inColors);
+    colorSequence('levelorder',step.levelColors);
+    $('inStatus').innerHTML=current===5&&walkInorder('a').join('')===inorder.join('')?check:'';
+    $('levelStatus').innerHTML=current===5&&walkLevelorder().join('')===levelorder.join('')?check:'';
+    drawTree(current);
+    postHeight();
+  }
+  function updatePlayButton(){
+    const playing=timer!==null;
+    $('playLabel').textContent=playing?'暂停':'播放';
+    $('playIcon').innerHTML=playing?'<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>':'<path d="M6 4l14 8-14 8Z"/>';
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('play').setAttribute('aria-label',playing?'暂停':current===5?'重新播放':'播放');
+    $('play').title=playing?'暂停':current===5?'重新播放':'播放';
+  }
+  function stop(){
+    clearInterval(timer);
+    timer=null;
+    updatePlayButton();
+  }
+  function goTo(index){
+    stop();
+    current=Math.max(0,Math.min(steps.length-1,index));
+    render();
+    updatePlayButton();
+  }
+  function togglePlay(){
+    if(timer!==null){stop();return;}
+    if(current===steps.length-1){current=0;render();}
+    timer=setInterval(()=>{
+      current++;
+      render();
+      if(current===steps.length-1) stop();
+    },1800);
+    updatePlayButton();
+  }
+  $('prev').addEventListener('click',()=>goTo(current-1));
+  $('next').addEventListener('click',()=>goTo(current+1));
+  $('reset').addEventListener('click',()=>goTo(0));
+  $('play').addEventListener('click',togglePlay);
+  document.addEventListener('keydown',event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey) return;
+    if(event.key==='ArrowLeft'){
+      event.preventDefault();goTo(current-1);
+    }else if(event.key==='ArrowRight'){
+      event.preventDefault();goTo(current+1);
+    }else if(event.code==='Space'&&event.target.tagName!=='BUTTON'){
+      event.preventDefault();togglePlay();
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  render();
+  updatePlayButton();
+})();
+</script>
+</body>
+</html>

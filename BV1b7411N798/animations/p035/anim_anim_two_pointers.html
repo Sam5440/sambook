@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：双指针扫描与失配回退全过程</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#61716a;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--red:#c03936;--line:#dfe6df;--panel:#f6f9f7;--greenbg:#e2f3e9;--bluebg:#e8f1fc;--redbg:#fce8e6;--amberbg:#fff3dc;--cell:#fff;--success:#197248;--shadow:0 3px 12px #183e2510}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e9f1ed;--muted:#a4b8ae;--accent:#70cfaa;--blue:#8ebeff;--warn:#efb85d;--red:#ff948c;--line:#354a40;--panel:#1d2b26;--greenbg:#203f32;--bluebg:#203b56;--redbg:#4b2b2b;--amberbg:#433522;--cell:#23332c;--success:#7bd9a6;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.card{max-width:920px;margin:auto;padding:20px 24px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+header,.topline,.progress,.legend,.controls,.status,.metrics,.formula,.caption{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:1.4px;color:var(--accent);margin-bottom:5px}
+h1{font-size:clamp(17px,2.8vw,23px);margin:0;line-height:1.4;letter-spacing:-.5px}
+.badge{font-size:13px;white-space:nowrap;background:var(--greenbg);color:var(--accent);border-radius:30px;padding:7px 13px;font-weight:700;font-variant-numeric:tabular-nums}
+.topline{margin:15px 0 13px;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.progress{gap:5px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:40px;transition:background .18s,border-color .18s,transform .18s}
+button:hover:not(:disabled){border-color:var(--accent);background:var(--greenbg)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+.dot{width:24px;height:22px;min-height:0;padding:0;border:0;background:transparent;display:grid;place-items:center}
+.dot:before{content:'';height:7px;width:16px;border-radius:8px;background:var(--line);transition:width .25s,background .25s}
+.dot.done:before{background:var(--accent);opacity:.4}
+.dot.active:before{background:var(--accent);width:24px}
+.legend{font-size:12px;color:var(--muted);gap:13px}
+.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:10px;border:1.5px solid;border-radius:3px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.status{padding:12px 16px 0;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.attempt{font-weight:650;font-size:13px;color:var(--muted)}
+.metrics{gap:7px;font:600 14px ui-monospace,Consolas,monospace}
+.metric{padding:5px 10px;border-radius:6px;background:var(--bluebg);color:var(--blue);min-width:55px;text-align:center}
+.metric.j{background:var(--greenbg);color:var(--accent)}
+.metric.m{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:system-ui,'Microsoft YaHei',sans-serif;fill:var(--ink);text-anchor:middle}
+svg .index{fill:var(--muted);font:500 15px ui-monospace,monospace}
+svg .letter{font:600 26px ui-monospace,Consolas,monospace}
+svg .label{font-size:16px;font-weight:700}
+svg .sub{font-size:12px;fill:var(--muted)}
+.cell rect{fill:var(--cell);stroke:var(--line);stroke-width:1.5;transition:fill .16s,stroke .16s}
+.cell .letter{transition:fill .16s}
+.cell.match rect{fill:var(--greenbg);stroke:var(--success)}
+.cell.match .letter{fill:var(--success)}
+.cell.focus rect{fill:var(--bluebg);stroke:var(--blue);stroke-width:2.5}
+.cell.focus .letter{fill:var(--blue)}
+.cell.fail rect{fill:var(--redbg);stroke:var(--red);stroke-width:2.8}
+.cell.fail .letter{fill:var(--red)}
+.cell.win rect{fill:var(--greenbg);stroke:var(--success);stroke-width:2.5}
+.cell.win .letter{fill:var(--success)}
+.cell.ghost rect{stroke-dasharray:4 4;fill:transparent}
+.cell.ghost .letter{fill:var(--muted);font-size:19px}
+.cell.ghost.end rect{stroke:var(--success);fill:var(--greenbg)}
+.cell.ghost.end .letter{fill:var(--success)}
+.moving{transition:transform .32s cubic-bezier(.22,.8,.3,1)}
+.scanning .moving{transition-duration:.13s}
+.instant .moving{transition:none!important}
+.ptrText{font:bold 17px ui-monospace,monospace;fill:var(--blue)}
+#jp .ptrText{fill:var(--accent)}
+#link text{font-size:21px;font-weight:800}
+.formula{min-height:48px;border-top:1px solid var(--line);padding:9px 15px;gap:12px;background:var(--bg);font-size:13px;justify-content:center;flex-wrap:wrap}
+#state{font-weight:700;white-space:nowrap;padding:4px 9px;background:var(--bluebg);color:var(--blue);border-radius:5px}
+#state.fail{color:var(--red);background:var(--redbg)}
+#state.back{color:var(--warn);background:var(--amberbg)}
+#state.win,#state.match{color:var(--success);background:var(--greenbg)}
+#equation{font:600 clamp(12px,2vw,15px) ui-monospace,Consolas,monospace;line-height:1.5;text-align:center;overflow-wrap:anywhere}
+.caption{margin:13px 0;gap:12px;padding:12px 15px;border-radius:9px;background:var(--greenbg);border-left:4px solid var(--accent);min-height:66px;font-size:15px;line-height:1.65}
+.caption strong{color:var(--accent)}
+.caption.fail{background:var(--redbg);border-color:var(--red)}
+.caption.fail strong{color:var(--red)}
+.caption.back{background:var(--amberbg);border-color:var(--warn)}
+.caption.back strong{color:var(--warn)}
+.controls{gap:9px;justify-content:center}
+.controls button{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 19px;font-weight:600;font-size:14px;white-space:nowrap}
+.controls .play{background:var(--accent);color:#fff;border-color:transparent;min-width:118px}
+:root.dark .controls .play{color:#10291f}
+.controls .play:hover:not(:disabled){background:var(--accent);filter:brightness(1.08)}
+.controls .reset{color:var(--muted);border-color:transparent}
+.icon{font-size:15px;line-height:1}
+.note{margin-top:13px;color:var(--muted);font-size:12px;line-height:1.6}
+summary{cursor:pointer;display:list-item;width:fit-content}
+.note p{margin:6px 0 0;padding:9px 12px;border-radius:7px;background:var(--panel)}
+code{font-family:ui-monospace,Consolas,monospace;color:var(--ink)}
+@media(max-width:550px){.card{padding:14px 12px;border-radius:12px}.eyebrow{font-size:10px}h1{font-size:17px}.badge{padding:6px 9px;font-size:11px}.topline{margin:10px 0;gap:4px}.legend{gap:8px;font-size:11px}.dot{width:19px}.dot.active:before{width:19px}.dot:before{width:13px}.progress{gap:2px}.status{padding:10px 9px 0}.attempt{font-size:12px}.metric{padding:5px 6px;min-width:43px}.metrics{font-size:12px;gap:4px}.formula{padding:8px;gap:6px;min-height:57px}.caption{font-size:14px;padding:10px 12px}.controls{gap:5px}.controls button{gap:4px;font-size:13px;padding:10px 8px;flex:1}.controls .play{min-width:75px}.controls .reset{flex:.8}.icon{font-size:12px}svg .index{font-size:19px}svg .letter{font-size:30px}svg .label{font-size:20px}svg .sub{font-size:16px}.ptrText{font-size:21px}}
+@media(max-width:360px){.controls .icon{display:none}.controls button{padding:9px 4px}.legend{width:100%;justify-content:flex-end}.card{padding:12px 9px}.badge{font-size:11px}h1{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+<header>
+<div><div class="eyebrow">4.2.1 · 朴素模式匹配算法</div><h1>双指针扫描与失配回退全过程</h1></div>
+<div id="badge" class="badge">初始 · 0 / 6</div>
+</header>
+<div class="topline">
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<div class="legend"><span><i style="background:var(--bluebg);border-color:var(--blue)"></i>当前比较</span><span><i style="background:var(--greenbg);border-color:var(--success)"></i>已匹配</span><span><i style="background:var(--redbg);border-color:var(--red)"></i>失配</span></div>
+</div>
+<section class="stage" aria-label="主串与模式串的匹配过程">
+<div class="status"><div class="attempt" id="attempt">第 1 趟 · 起点 1</div><div class="metrics"><span class="metric" id="ival">i = 1</span><span class="metric j" id="jval">j = 1</span><span class="metric m">m = 6</span></div></div>
+<svg viewBox="0 0 780 256" id="board" role="img" aria-labelledby="svgTitle svgDesc">
+<title id="svgTitle">朴素模式匹配双指针动画</title>
+<desc id="svgDesc">主串 aaaaaaaab，模式串 aaaaab，采用从 1 开始的下标。</desc>
+<g><text class="label" x="46" y="83">主串</text><text class="sub" x="46" y="103">S</text><text class="label" x="46" y="169">模式串</text><text class="sub" x="46" y="189">T</text></g>
+<g id="srow"></g>
+<g id="trow" class="moving"></g>
+<g id="link" class="moving"><text id="symbol" x="0" y="136">?</text></g>
+<g id="ip" class="moving"><text class="ptrText" x="0" y="18">i</text><path d="M0 23 V32 M-5 28 L0 34 L5 28" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="jp" class="moving"><path d="M0 233 V224 M-5 228 L0 222 L5 228" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text class="ptrText" x="0" y="250">j</text></g>
+<g id="returnMark" visibility="hidden"><path d="M0 0 V-7 H-17" fill="none" stroke="var(--success)" stroke-width="2"/><circle r="4" fill="var(--success)"/><text x="-22" y="-3" style="text-anchor:end;fill:var(--success);font-size:15px;font-weight:700">起点 4</text></g>
+</svg>
+<div class="formula"><span id="state">准备比较</span><span id="equation">i = 1，j = 1</span></div>
+</section>
+<div class="caption" id="caption" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="controls" aria-label="动画控制栏">
+<button id="prev" type="button"><span class="icon" aria-hidden="true">◀</span>上一步</button>
+<button id="play" type="button" class="play"><span class="icon" id="playIcon" aria-hidden="true">▶</span><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<span class="icon" aria-hidden="true">▶</span></button>
+<button id="reset" type="button" class="reset"><span class="icon" aria-hidden="true">↺</span>重置</button>
+</div>
+<details class="note" id="note"><summary>示例说明 · 下标从 1 开始，第二趟的比较已校正</summary><p>本例取主串 <code>S = aaaaaaaab</code>，模式串 <code>T = aaaaab</code>。原示例要求第一、三趟均匹配前 5 个字符，第四趟全部匹配，这些条件会使 <code>S[2] = T[1]</code>，因此第二趟无法在首字符失配。这里按实际字符逐一比较，第二趟在第 6 个字符失配，仍回退至 <code>i = 3，j = 1</code>。虚线格表示串尾的后一个位置，不参与字符比较。</p></details>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const S='aaaaaaaab', T='aaaaab', m=T.length;
+const X=119, pitch=67;
+const x=k=>X+(k-1)*pitch;
+const shift=(node,dx,dy=0)=>node.style.transform=`translate(${dx}px,${dy}px)`;
+const board=$('board');
+function svg(tag,attrs,text){
+  const node=document.createElementNS(NS,tag);
+  Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
+  if(text!==undefined)node.textContent=text;
+  return node;
+}
+function makeRow(id,str,top){
+  const row=$(id), cells=[];
+  for(let k=1;k<=str.length+1;k++){
+    const ghost=k>str.length;
+    const g=svg('g',{class:'cell'+(ghost?' ghost':''),transform:`translate(${x(k)} 0)`});
+    g.append(svg('rect',{x:-28,y:top?59:145,width:56,height:52,rx:8}));
+    g.append(svg('text',{class:'letter',x:0,y:top?94:180},ghost?'∅':str[k-1]));
+    g.append(svg('text',{class:'index',x:0,y:top?51:216},k));
+    row.append(g);cells.push(g);
+  }
+  return cells;
+}
+const sc=makeRow('srow',S,true),tc=makeRow('trow',T,false);
+$('returnMark').setAttribute('transform',`translate(${x(4)} 37)`);
+const titles=['初始化','首次比较','第一趟失配','指针回退','第二趟比较','第三趟比较','匹配成功'];
+const descriptions=[
+  '让 <strong>i 和 j 都从 1 开始</strong>，先把模式串的第一个字符对准主串的第一个字符。',
+  'S[1] 与 T[1] 都是 a，两个指针同时向右移动一格，变成 <strong>i = 2，j = 2</strong>。',
+  '前 5 个字符都相等，但第 6 个字符 <strong>a ≠ b</strong>，第一趟匹配失败。',
+  '把起点从 1 移到 2，主串指针回到 <strong>i = 2</strong>，模式串指针重置为 <strong>j = 1</strong>。',
+  '从位置 2 重新比较，第 6 个字符再次失配，下一趟从 <strong>i = 3，j = 1</strong> 开始。',
+  '从位置 3 出发，前 5 个字符相等，第 6 个字符失配，再回退到 <strong>i = 4，j = 1</strong>。',
+  '6 个字符全部相等，<strong>j = 7 &gt; m</strong>，此时 i 已指向串尾之后，返回 <strong>10 − 6 = 4</strong>。'
+];
+const dots=titles.map((name,k)=>{
+  const b=document.createElement('button');b.className='dot';b.type='button';
+  b.title=(k?'步骤 '+k+' · ':'')+name;b.setAttribute('aria-label',b.title);
+  b.addEventListener('click',()=>go(k));$('progress').append(b);return b;
+});
+let step=0,playing=false,autoTimer=null,run=0,frames=[];
+let paused=false,remaining=1800,deadline=0,currentFrame=null;
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+function setCaption(html,tone=''){
+  $('caption').className='caption '+tone;
+  $('caption').innerHTML='<div>'+html+'</div>';
+  postHeight();
+}
+function state(start,j,kind,label,eq){return {start,j,kind,label,eq};}
+function paint(f){
+  currentFrame=f;
+  const {start,j,kind,label,eq}=f;
+  const i=start+j-1,win=kind==='win',fail=kind==='fail';
+  const compared=kind==='equal'?j:Math.min(j-1,m);
+  $('attempt').textContent=`第 ${start} 趟 · 起点 ${start}`;
+  $('ival').textContent='i = '+i;$('jval').textContent='j = '+j;
+  shift($('trow'),(start-1)*pitch);
+  shift($('ip'),x(i));shift($('jp'),x(i));shift($('link'),x(i));
+  sc.forEach((cell,k)=>{
+    const n=k+1;let cls='cell';
+    if(n>S.length)cls+=' ghost'+(win?' end':'');
+    else if(n>=start&&n<start+compared)cls+=win?' win':' match';
+    else if(n===i&&!win)cls+=fail?' fail':' focus';
+    cell.setAttribute('class',cls);
+  });
+  tc.forEach((cell,k)=>{
+    const n=k+1;let cls='cell';
+    if(n>m)cls+=' ghost'+(win?' end':'');
+    else if(n<=compared)cls+=win?' win':' match';
+    else if(n===j&&!win)cls+=fail?' fail':' focus';
+    cell.setAttribute('class',cls);
+  });
+  const sym=$('symbol');
+  sym.textContent=win?'✓':fail?'≠':kind==='equal'?'=':'↕';
+  sym.style.fill=fail?'var(--red)':win||kind==='equal'?'var(--success)':'var(--blue)';
+  $('state').textContent=label;
+  $('state').className=kind==='equal'?'match':kind;
+  $('equation').textContent=eq;
+  $('returnMark').setAttribute('visibility',win?'visible':'hidden');
+  $('svgDesc').textContent=`主串 ${S}，模式串 ${T}。第 ${start} 趟，i 等于 ${i}，j 等于 ${j}。${label}。${eq}`;
+  postHeight();
+}
+function ready(start){return state(start,1,'ready','准备比较',`i = ${start}，j = 1`);}
+function equal(start,j){
+  const i=start+j-1;
+  return state(start,j,'equal','字符相等',`S[${i}] = T[${j}] = '${S[i-1]}'`);
+}
+function failure(start){const i=start+m-1;return state(start,m,'fail','失配',`S[${i}] = 'a' ≠ T[6] = 'b'`);}
+function rollback(start){const i=start+m-1;return state(start+1,1,'back','失配回退',`i = ${i} − 6 + 2 = ${start+1}，j = 1`);}
+const finalFrames=[ready(1),state(1,2,'ready','同步前进','i = 1 + 1 = 2，j = 1 + 1 = 2'),failure(1),rollback(1),rollback(2),rollback(3),state(4,7,'win','匹配成功，起始位置 4','j = 7 > 6，i − m = 10 − 6 = 4')];
+function updateUI(){
+  $('badge').textContent=step===0?'初始 · 0 / 6':`步骤 ${step} / 6`;
+  dots.forEach((d,k)=>{d.className='dot'+(k===step?' active':k<step?' done':'');if(k===step)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');});
+  $('prev').disabled=step===0;$('next').disabled=step===6;
+  const busy=playing||(!paused&&frames.length>0);
+  $('playText').textContent=busy?'暂停':paused?'继续':step===6?'重播':'播放';
+  $('playIcon').textContent=busy?'Ⅱ':'▶';
+  $('play').setAttribute('aria-label',$('playText').textContent);
+}
+function clearTimers(){
+  run++;frames.forEach(f=>clearTimeout(f.timer));frames=[];
+  clearTimeout(autoTimer);autoTimer=null;board.classList.remove('scanning');
+}
+function stop(){clearTimers();playing=false;paused=false;updateUI();}
+function queue(ms,fn){
+  const f={remaining:ms,fn,timer:null,until:0};frames.push(f);arm(f);
+}
+function arm(f){
+  const token=run;f.until=performance.now()+f.remaining;
+  f.timer=setTimeout(()=>{
+    if(token!==run||paused)return;
+    frames=frames.filter(v=>v!==f);f.fn();updateUI();
+  },f.remaining);
+}
+function scheduleAuto(delay=1800){
+  clearTimeout(autoTimer);autoTimer=null;
+  if(!playing)return;
+  if(step===6){
+    if(!frames.length){playing=false;updateUI();}
+    return;
+  }
+  remaining=delay;deadline=performance.now()+delay;
+  autoTimer=setTimeout(()=>{if(playing&&!paused)show(step+1,true);},delay);
+}
+function finish(k){
+  board.classList.remove('scanning');paint(finalFrames[k]);
+  setCaption(descriptions[k],k===2?'fail':k>=3&&k<=5?'back':'');
+  if(k===6){playing=false;paused=false;clearTimeout(autoTimer);autoTimer=null;}
+  updateUI();
+}
+function show(k,animate){
+  clearTimers();paused=false;step=k;updateUI();
+  if(!animate||reduce.matches||k===0){
+    board.classList.add('instant');finish(k);void board.getBoundingClientRect();board.classList.remove('instant');
+    if(playing)scheduleAuto();return;
+  }
+  if(k===1){
+    paint(equal(1,1));setCaption('先比较 <strong>S[1] 和 T[1]</strong>，两个字符都是 a。');
+    queue(520,()=>finish(k));
+  }else if(k===2){
+    board.classList.add('scanning');setCaption('字符相等就让 <strong>i 和 j 同时加 1</strong>，继续向右比较。');
+    paint(equal(1,2));
+    for(let j=3;j<=5;j++)queue((j-2)*205,()=>paint(equal(1,j)));
+    queue(860,()=>finish(k));
+  }else if(k===3){
+    paint(failure(1));
+    setCaption('失配时先计算新起点，<strong>i = i − j + 2</strong>，再将 j 重置为 1。','back');
+    queue(350,()=>{finish(k);$('equation').textContent='i = i − j + 2 = 6 − 6 + 2 = 2，j = 1';});
+  }else if(k===4||k===5){
+    const start=k-2;
+    board.classList.add('scanning');
+    setCaption(`从主串第 <strong>${start}</strong> 格开始，让两个指针逐个向右比较。`);
+    paint(equal(start,1));
+    for(let j=2;j<=5;j++)queue((j-1)*145,()=>paint(equal(start,j)));
+    queue(750,()=>{paint(failure(start));setCaption(`第 6 个字符失配，<strong>S[${start+5}] = 'a'，T[6] = 'b'</strong>，需要重新选择起点。`,'fail');});
+    queue(1300,()=>finish(k));
+  }else{
+    board.classList.add('scanning');
+    setCaption('从位置 4 开始，逐个比较主串与模式串的 <strong>6 个字符</strong>。');
+    paint(equal(4,1));
+    for(let j=2;j<=6;j++)queue((j-1)*185,()=>paint(equal(4,j)));
+    queue(1250,()=>finish(k));
+  }
+  if(playing)scheduleAuto();updateUI();postHeight();
+}
+function go(k){
+  if(k<0||k>6)return;
+  const old=step;stop();
+  if(k===old+1){
+    board.classList.add('instant');paint(finalFrames[old]);void board.getBoundingClientRect();board.classList.remove('instant');
+    show(k,true);
+  }else show(k,false);
+}
+$('prev').addEventListener('click',()=>go(step-1));
+$('next').addEventListener('click',()=>go(step+1));
+$('reset').addEventListener('click',()=>{stop();show(0,false);});
+$('play').addEventListener('click',()=>{
+  if(playing||(!paused&&frames.length)){
+    const now=performance.now();
+    if(autoTimer!==null)remaining=Math.max(0,deadline-now);else remaining=1800;
+    clearTimeout(autoTimer);autoTimer=null;
+    frames.forEach(f=>{clearTimeout(f.timer);f.remaining=Math.max(0,f.until-now);});
+    playing=false;paused=true;updateUI();return;
+  }
+  if(paused){
+    paused=false;playing=true;frames.forEach(arm);scheduleAuto(remaining);updateUI();return;
+  }
+  if(step===6){show(0,false);}
+  playing=true;
+  if(step===0)show(1,true);else show(step+1,true);
+  updateUI();
+});
+$('note').addEventListener('toggle',postHeight);
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();if(step>0)go(step-1);}
+  if(e.key==='ArrowRight'){e.preventDefault();if(step<6)go(step+1);}
+  if(e.code==='Space'&&!e.target.closest('button,summary')){e.preventDefault();$('play').click();}
+});
+show(0,false);
+})();
+</script>
+</body>
+</html>

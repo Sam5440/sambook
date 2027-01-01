@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：删除15后查找1的失败与修复</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #1c2622;
+      --muted: #52645b;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #925800;
+      --fail: #aa3835;
+      --line: #dfe6df;
+      --stage: #f5f8f5;
+      --success-bg: #e5f3eb;
+      --probe-bg: #eaf2fc;
+      --warning-bg: #fff3dc;
+      --fail-bg: #fbeae7;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #18221e;
+      --ink: #edf5ef;
+      --muted: #b4c7ba;
+      --accent: #88d7b2;
+      --blue: #98c7ff;
+      --warning: #ffd48a;
+      --fail: #ffaba2;
+      --line: #3d5145;
+      --stage: #202e26;
+      --success-bg: #233e30;
+      --probe-bg: #24384d;
+      --warning-bg: #413623;
+      --fail-bg: #462d2c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(8px, 2vw, 20px);
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+    }
+    main {
+      max-width: 940px;
+      margin: auto;
+      padding: clamp(14px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    header, .meta, .stage-head, footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header, .stage-head { justify-content: space-between; }
+    .topic { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+    h1 { margin: 0; font-size: clamp(20px, 3vw, 29px); line-height: 1.3; }
+    .meta { margin-top: 12px; }
+    #badge, #result {
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    #badge { background: var(--success-bg); color: var(--accent); }
+    #dots { display: flex; gap: 5px; }
+    #dots i {
+      width: 7px; height: 7px; border-radius: 9px;
+      background: var(--line); transition: width .2s;
+    }
+    #dots .past, #dots .now { background: var(--accent); }
+    #dots .now { width: 22px; }
+    .stage {
+      margin-top: 18px;
+      padding: clamp(12px, 2.3vw, 22px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--stage);
+    }
+    h2 { margin: 0; font-size: 18px; }
+    .formula, .address, .value { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    .formula { font-size: 13px; color: var(--muted); }
+    .array {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(5px, 1.8vw, 16px);
+      margin: 16px 0 12px;
+    }
+    .slot { text-align: center; min-width: 0; }
+    .address { font-size: 13px; color: var(--muted); }
+    .cell {
+      margin-top: 5px;
+      height: 88px;
+      display: grid;
+      align-content: center;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      transition: background-color .18s, border-color .18s, transform .18s;
+    }
+    .value { font-size: clamp(24px, 4vw, 34px); font-weight: 700; line-height: 1.1; }
+    .flag { font-size: 12px; font-weight: 700; color: var(--warning); }
+    .deleted .value { text-decoration: line-through; color: var(--muted); }
+    .deleted .cell { border-style: dashed; }
+    .visited .cell { border-color: var(--blue); }
+    .focus .cell { border-color: var(--blue); background: var(--probe-bg); transform: translateY(-3px); }
+    .marked .cell { border-color: var(--warning); background: var(--warning-bg); }
+    .hit .cell { border-color: var(--accent); background: var(--success-bg); }
+    .miss .cell { border-color: var(--fail); background: var(--fail-bg); }
+    .trace {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      min-height: 38px; padding-top: 10px; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: 14px;
+    }
+    #route { color: var(--ink); font-weight: 650; }
+    #result { margin-left: auto; animation: appear .22s ease-out; }
+    #result.good { color: var(--accent); background: var(--success-bg); }
+    #result.bad { color: var(--fail); background: var(--fail-bg); }
+    @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
+    .caption {
+      margin: 10px 0 18px;
+      min-height: 52px;
+      padding: 12px 14px;
+      background: var(--stage);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 7px 7px 0;
+    }
+    .caption strong { color: var(--accent); }
+    button {
+      font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
+      background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 8px; padding: 9px 15px; min-height: 42px;
+    }
+    button:hover:enabled { border-color: var(--accent); }
+    button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    button:disabled { opacity: .45; cursor: default; }
+    #play { color: var(--paper); background: var(--accent); border-color: var(--accent); }
+    #reset { margin-left: auto; }
+    @media (max-width: 460px) {
+      footer { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+      button { padding: 8px 2px; }
+      #reset { margin: 0; }
+      .flag { font-size: 10px; }
+      .trace { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="topic">7.5.3 · 开放定址法 / 线性探测</p>
+        <h1>删除 15 后查找 1 的失败与修复</h1>
+      </div>
+    </header>
+    <div class="meta">
+      <span id="badge"></span>
+      <div id="dots" aria-hidden="true"></div>
+    </div>
+
+    <section class="stage" aria-labelledby="scene">
+      <div class="stage-head">
+        <h2 id="scene"></h2>
+        <span class="formula">H(k) = k mod 13</span>
+      </div>
+      <div class="array" id="array" role="list" aria-label="散列表局部，地址 1 至 4"></div>
+      <div class="trace">
+        <span id="traceLabel"></span>
+        <span id="route"></span>
+        <span id="result" role="status" hidden></span>
+      </div>
+    </section>
+
+    <p id="caption" class="caption" aria-live="polite"></p>
+    <footer aria-label="动画控制">
+      <button type="button" id="prev">上一步</button>
+      <button type="button" id="play">播放</button>
+      <button type="button" id="next">下一步</button>
+      <button type="button" id="reset">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    'use strict';
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const byId = id => document.getElementById(id);
+    const steps = [
+      {
+        title: '观察删除前的散列表',
+        caption: '从地址 1 起，前三格已被占用，元素 <strong>1 存在地址 4</strong>。',
+        detail: '地址 1 至 4 均已占用'
+      },
+      {
+        title: '定位待删除的 15',
+        caption: '<strong>H(15) = 2</strong>，地址 2 的元素是 2，向后探测一格就找到 15。',
+        path: [2, 3], notes: ['不匹配', '匹配']
+      },
+      {
+        title: '物理删除 · 清空地址 3',
+        caption: '把 15 清空后，地址 3 成了<strong>空位</strong>，元素 1 仍在它后面。',
+        detail: '地址 3 已清空'
+      },
+      {
+        title: '物理删除后查找 1',
+        caption: '<strong>H(1) = 1</strong>，查到地址 3 遇空就停止，漏掉了地址 4 的元素 1。',
+        path: [1, 2, 3], notes: ['不匹配', '不匹配', '遇空，停止'],
+        result: '查找失败（错误）'
+      },
+      {
+        title: '回退后改用逻辑删除',
+        caption: '恢复删除前的表，再给地址 3 标上 <strong>flag=1</strong>，表示这里的 15 已删除。',
+        detail: '恢复 15'
+      },
+      {
+        title: '逻辑删除后再次查找 1',
+        caption: '查到地址 3 时，<strong>已删除标记</strong>提示继续探测，在地址 4 找到元素 1。',
+        path: [1, 2, 3, 4], notes: ['不匹配', '不匹配', '已删除，继续', '匹配'],
+        result: '查找成功'
+      },
+      {
+        title: '定期整理散列表',
+        caption: '逻辑删除过多会拉长探测路径、降低查找效率，<strong>需定期整理</strong>。',
+        detail: '重建散列表时只重新插入有效元素'
+      }
+    ];
+
+    const keys = [14, 2, 15, 1];
+    const slots = keys.map((key, index) => {
+      const slot = document.createElement('div');
+      slot.setAttribute('role', 'listitem');
+      slot.innerHTML = `<div class="address">地址 ${index + 1}</div>
+        <div class="cell"><span class="value">${key}</span><span class="flag"></span></div>`;
+      byId('array').append(slot);
+      return slot;
+    });
+    const dots = steps.map(() => byId('dots').appendChild(document.createElement('i')));
+    let step = 0;
+    let frame = 0;
+    let playing = false;
+    let timer = null;
+    let remaining = 0;
+    let deadline = 0;
+    let pending = null;
+
+    function frameCount() {
+      if (step === 4) return 2;
+      return steps[step].path?.length || 1;
+    }
+
+    function render() {
+      const data = steps[step];
+      const address = data.path?.[frame];
+      const lastFrame = frame === frameCount() - 1;
+      const empty = step === 2 || step === 3;
+      const deleted = step > 4 || (step === 4 && frame === 1);
+      const failed = step === 3 && lastFrame;
+      const matched = (step === 1 || step === 5) && lastFrame;
+
+      slots.forEach((slot, index) => {
+        const at = index + 1;
+        slot.className = 'slot';
+        slot.querySelector('.value').textContent = at === 3 && empty ? '' : keys[index];
+        slot.querySelector('.flag').textContent = at === 3 && deleted ? 'flag=1 已删除' : '';
+        slot.setAttribute('aria-label', `地址 ${at}，${at === 3 && empty ? '空位' : keys[index]}${at === 3 && deleted ? '，已删除' : ''}`);
+        if (at === 3 && deleted) slot.classList.add('deleted');
+        if (data.path?.slice(0, frame).includes(at)) slot.classList.add('visited');
+        if (address === at) {
+          slot.classList.add('focus');
+          if (failed) slot.classList.add('miss');
+          if (matched) slot.classList.add('hit');
+          if (at === 3 && deleted) slot.classList.add('marked');
+        }
+        if (at === 3 && [2, 4, 6].includes(step)) slot.classList.add('marked');
+        if (step === 0 && at === 4) slot.classList.add('hit');
+      });
+
+      byId('scene').textContent = data.title;
+      byId('badge').textContent = `步骤 ${step + 1} / ${steps.length}`;
+      dots.forEach((dot, index) => {
+        dot.className = index === step ? 'now' : index < step ? 'past' : '';
+      });
+      byId('traceLabel').textContent = data.path ? '探测地址' : '当前状态';
+      byId('route').textContent = data.path
+        ? `${data.path.slice(0, frame + 1).join(' → ')}　${data.notes[frame]}`
+        : step === 4 && lastFrame ? '地址 3 已标记删除' : data.detail;
+      const result = byId('result');
+      result.hidden = !(data.result && lastFrame);
+      result.className = failed ? 'bad' : 'good';
+      result.textContent = result.hidden ? '' : data.result;
+      if (byId('caption').dataset.step !== String(step)) {
+        byId('caption').innerHTML = data.caption;
+        byId('caption').dataset.step = step;
+      }
+      byId('prev').disabled = step === 0;
+      byId('next').disabled = step === steps.length - 1;
+      byId('play').textContent = playing ? '暂停' : '播放';
+      postHeight();
+    }
+
+    function cancelSchedule() {
+      clearTimeout(timer);
+      timer = null;
+      pending = null;
+    }
+
+    function schedule(action, delay) {
+      cancelSchedule();
+      pending = action;
+      remaining = delay;
+      deadline = performance.now() + delay;
+      timer = setTimeout(() => {
+        timer = null;
+        pending = null;
+        action();
+      }, delay);
+    }
+
+    function advanceFrame() {
+      frame++;
+      render();
+      scheduleNext();
+    }
+
+    function scheduleNext() {
+      const interval = 330;
+      if (frame < frameCount() - 1) {
+        schedule(advanceFrame, interval);
+      } else if (playing && step < steps.length - 1) {
+        schedule(() => enterStep(step + 1), 1850 - frame * interval);
+      }
+    }
+
+    function enterStep(index) {
+      cancelSchedule();
+      step = index;
+      frame = 0;
+      if (step === steps.length - 1) playing = false;
+      render();
+      scheduleNext();
+    }
+
+    function manualStep(index) {
+      playing = false;
+      enterStep(index);
+    }
+
+    byId('prev').onclick = () => manualStep(Math.max(0, step - 1));
+    byId('next').onclick = () => manualStep(Math.min(steps.length - 1, step + 1));
+    byId('reset').onclick = () => manualStep(0);
+    byId('play').onclick = () => {
+      if (playing) {
+        playing = false;
+        if (timer !== null) {
+          remaining = Math.max(0, deadline - performance.now());
+          clearTimeout(timer);
+          timer = null;
+        }
+        render();
+        return;
+      }
+      playing = true;
+      if (step === steps.length - 1) {
+        enterStep(0);
+      } else {
+        render();
+        if (pending && timer === null) schedule(pending, remaining);
+        else if (!pending) scheduleNext();
+      }
+    };
+
+    enterStep(0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="堆排序稳定性反例：左右孩子同为 2，建堆时带下划线的左孩子升到堆顶。第一趟交换堆顶与堆尾后，两个 2 的相对次序颠倒，并保持到排序结束。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#1f6f54"/>
+    </marker>
+    <g id="cell">
+      <rect width="52" height="34" rx="6" fill="#e3eefb" stroke="#a8bfd7"/>
+    </g>
+    <g id="one">
+      <use href="#cell"/>
+      <text x="26" y="24">1</text>
+    </g>
+    <g id="two">
+      <use href="#cell"/>
+      <text x="26" y="24">2</text>
+    </g>
+    <g id="marked">
+      <use href="#two"/>
+      <path d="M18 28H34" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .heading{font-size:17px;font-weight:700}
+      .note{font-size:13px;fill:#53615b}
+      .code,.index,.values text{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .code{font-size:14px;fill:#225fa3}
+      .index{font-size:13px;fill:#53615b;text-anchor:middle}
+      .values text{font-size:21px;font-weight:700;text-anchor:middle;fill:#225fa3}
+      .stage{font-size:15px;font-weight:650}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">堆排序的稳定性：两个 2 在哪一步换了次序？</text>
+  <text x="32" y="65" class="note">红色下划线始终标记同一条记录。沿着数组从上往下读，比较它与另一个 2 的左右次序。</text>
+
+  <rect x="28" y="85" width="377" height="359" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="48" y="115" class="heading">建大根堆时，哪个孩子升到根？</text>
+  <text x="48" y="140" class="note">初始根为 A[1]，A[0] 用于暂存根的值。</text>
+  <path d="M196 189L124 226M235 189L307 226" fill="none" stroke="#9aaea2" stroke-width="2"/>
+  <path d="M143 218L191 193" fill="none" stroke="#1f6f54" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <g class="values">
+    <use href="#one" x="190" y="157"/>
+    <use href="#marked" x="97" y="225"/>
+    <use href="#two" x="282" y="225"/>
+  </g>
+  <text x="123" y="279" class="index">A[2]</text>
+  <text x="308" y="279" class="index">A[3]</text>
+  <rect x="45" y="295" width="343" height="68" rx="8" fill="#e4f1ea"/>
+  <text x="61" y="321" class="code">i = 2*k;</text>
+  <text x="61" y="345" class="code">if (i&lt;len &amp;&amp; A[i]&lt;A[i+1]) i++;</text>
+  <text x="48" y="389" font-size="14">i 起初指向左孩子。只有右孩子更大时，</text>
+  <text x="48" y="412" font-size="14">i 才加 1。两者相等，带线的左孩子升到根。</text>
+
+  <rect x="421" y="85" width="511" height="359" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="442" y="115" class="heading">从初始数组到升序结果</text>
+  <text x="442" y="143" class="note">数组下标</text>
+  <g class="index">
+    <text x="669" y="143">1</text><text x="744" y="143">2</text><text x="819" y="143">3</text>
+  </g>
+  <g class="values">
+    <use href="#one" x="643" y="153"/><use href="#marked" x="718" y="153"/><use href="#two" x="793" y="153"/>
+    <use href="#marked" x="643" y="228"/><use href="#one" x="718" y="228"/><use href="#two" x="793" y="228"/>
+    <use href="#two" x="643" y="303"/><use href="#one" x="718" y="303"/><use href="#marked" x="793" y="303"/>
+    <use href="#one" x="643" y="378"/><use href="#two" x="718" y="378"/><use href="#marked" x="793" y="378"/>
+  </g>
+  <g fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M744 189C744 207 669 207 669 225"/>
+    <path d="M669 264C669 285 819 282 819 300"/>
+    <path d="M669 339C669 357 744 357 744 375"/>
+  </g>
+  <rect x="712" y="373" width="139" height="44" rx="8" fill="none" stroke="#be123c" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="442" y="177" class="stage">初始数组</text>
+  <text x="442" y="238" class="stage">建堆后</text>
+  <text x="442" y="259" class="note">根与左孩子交换（1 ↔ 2）</text>
+  <text x="442" y="313" class="stage">第 1 趟</text>
+  <text x="442" y="334" class="note">堆顶与堆尾交换（1 ↔ 3）</text>
+  <text x="442" y="388" class="stage">第 2 趟 · 排序结束</text>
+  <text x="442" y="409" class="note">剩余两项交换（1 ↔ 2）</text>
+
+  <rect x="28" y="460" width="904" height="59" rx="12" fill="#ffe4e6"/>
+  <text x="49" y="496" font-size="18" font-weight="700" style="fill:#98203e">堆排序不稳定</text>
+  <path d="M183 474V505" stroke="#dba6af"/>
+  <text x="205" y="495" font-size="15">第 1 趟就把带线的 2 送到另一个 2 的右侧。排序结束时，两条相等记录的相对次序已改变。</text>
+</svg>

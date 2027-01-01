@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.2",
+  "id": "b057",
+  "order": 57,
+  "type": "mermaid",
+  "section_id": "sec_06",
+  "timestamp": "11:39",
+  "level": 0,
+  "callout_kind": "",
+  "text": "sequenceDiagram\n    participant S as TCP 发送方\n    participant N as 网络\n    participant R as TCP 接收方\n\n    S->>N: 发送数据段 8\n    N--xR: 数据段 8 丢失\n    S->>N: 发送数据段 9、10、11\n    N->>R: 数据段 9、10、11 到达\n    R-->>S: 重复 ACK，仍缺少 8\n    R-->>S: 重复 ACK，仍缺少 8\n    R-->>S: 重复 ACK，仍缺少 8\n    S->>N: 快速重传数据段 8\n    S->>S: ssthresh = 原 cwnd / 2\n    S->>S: cwnd = 1 MSS\n    S->>S: 重新进入慢启动",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "mermaid",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```mermaid\nsequenceDiagram\n    participant S as TCP 发送方\n    participant N as 网络\n    participant R as TCP 接收方\n\n    S->>N: 发送数据段 8\n    N--xR: 数据段 8 丢失\n    S->>N: 发送数据段 9、10、11\n    N->>R: 数据段 9、10、11 到达\n    R-->>S: 重复 ACK，仍缺少 8\n    R-->>S: 重复 ACK，仍缺少 8\n    R-->>S: 重复 ACK，仍缺少 8\n    S->>N: 快速重传数据段 8\n    S->>S: ssthresh = 原 cwnd / 2\n    S->>S: cwnd = 1 MSS\n    S->>S: 重新进入慢启动\n```"
+}

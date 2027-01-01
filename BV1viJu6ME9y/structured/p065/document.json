@@ -1,0 +1,344 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p065",
+  "title": "4-10 拥塞控制",
+  "source_sha256": "f91d2095fe9f9c23a3bea923",
+  "block_count": 32,
+  "annotation_count": 46,
+  "level_counts": {
+    "2": 17,
+    "3": 25,
+    "4": 2,
+    "5": 2
+  },
+  "style_counts": {
+    "bold": 17,
+    "blue_bold": 20,
+    "wavy": 4,
+    "underline": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4-10 拥塞控制"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 5 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=65)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "流量控制与网络拥塞"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "流量控制和拥塞控制解决的是两个不同位置的过载问题。流量控制面向通信的端主机，防止发送方发送的数据超过接收方的处理能力。拥塞控制面向发送方与接收方之间的网络，防止"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "当一个发送方持续向网络注入过多分组，或者多个发送方同时向同一路由器发送分组时，路由器接收分组的速度可能超过转发速度。短暂的拥塞可以由队列吸收，路由器先缓存多余分"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[一个或多个发送方] --> B[路由器接收分组]\n    B --> C{接收速度是否持续超过转发速度}\n    C -->|否|"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 3,
+      "preview": "TCP 发送端使用拥塞控制算法，限制网络中已发送但尚未确认的数据量，以避免把路由器队列撑满。TCP 会把丢包作为判断拥塞的信号，因此运行过程中可能出现丢包。控制"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "最大最小公平性与 AIMD"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "在讨论具体的丢包处理方式之前，讲师先提出网络整体应当达到的目标，即最大最小公平性。直观地说，分配链路容量时，应优先照顾速率较低的流。若要提高某条流的速率，就不能"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "网络中可以用多种机制追求公平性，本讲重点讨论 TCP 如何通过控制未确认数据量来调节发送速率。其基本算法是 AIMD，即加法增大、乘法减小。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "01:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 5,
+      "preview": "加法增大。网络运行顺畅时，TCP 每经过一个往返时间 RTT，将拥塞窗口增加约一个报文段。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "01:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[发送数据并观察反馈] --> B{是否检测到丢包}\n    B -->|否| C[每个 RTT 将拥塞窗口增加约一个报文段]\n  "
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:38",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "这一过程形成了讲师此前展示过的锯齿形窗口曲线。单条流的窗口逐渐上升，遇到丢包后下降，然后再次上升。在多条流共享链路时，各条流的变化叠加起来，可以使链路利用率保持"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:38",
+      "file": "blocks/b014.json",
+      "annotation_count": 2,
+      "preview": "利用锯齿模型，可以推导 TCP 吞吐量与丢包概率、RTT 之间的关系。假设分组以概率 \\(p\\) 均匀丢失，常见的近似表达式为"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:38",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "\\[ \\text{吞吐量} \\approx \\frac{\\mathrm{MSS}}{\\mathrm{RTT}} \\sqrt{\\frac{3}{2p}} \\]"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:38",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "其中 MSS 是最大报文段大小。若以每秒报文段数衡量吞吐量，可以省去式中的 MSS。这个关系表明，RTT 增大或丢包概率上升时，吞吐量会下降。讲师强调，尽管推导"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "01:38",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "TCP 拥塞窗口、慢启动与拥塞避免"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:10",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "TCP 的拥塞控制源于 20 世纪 80 年代末的拥塞危机。课程讨论了 TCP Tahoe、Reno 和 New Reno，这些机制的基本思想至今仍被广泛使用。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:10",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "TCP 端点维护一个拥塞窗口，用于限制网络中未确认的数据量。同时，接收方通告的流量控制窗口限制发送方可以发送多少数据。实际发送限制由两者中较小的值决定，使发送方"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:10",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "TCP 使用两种主要状态调整拥塞窗口。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "02:10",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "状态 | 作用 | 窗口变化"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:10",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "TCP 连接从慢启动开始。随着拥塞窗口增长，发送方逐步接近网络所能承载的速率。检测到丢包后，TCP 会调整窗口并进入相应的恢复或拥塞避免过程，具体行为取决于 T"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "02:10",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "RTT 估计、自时钟与快速恢复"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:09",
+      "file": "blocks/b024.json",
+      "annotation_count": 3,
+      "preview": "TCP 需要判断确认是否超时，因此会估计连接的 RTT，并跟踪确认返回时间的平均水平及其波动。超时值设得过短，可能造成不必要的重传。设得过长，丢包后又会等待太久"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:09",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "讲师还用动画说明了 TCP 的自时钟机制。发送方依据确认到达和超时等事件决定后续发送。确认到达意味着先前发送的数据已经抵达接收方，窗口中腾出了空间，发送方可以继"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "03:09",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as TCP 发送方\n    participant N as 网络\n    partici"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:27",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "Reno 和 New Reno 对丢包恢复进行了优化。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "03:27",
+      "file": "blocks/b028.json",
+      "annotation_count": 7,
+      "preview": "快速重传。发送方收到针对同一缺失位置的三个重复确认时，立即重传相应数据段，无需等待超时。重复确认也表明，接收方仍在收到后续数据，只是缺少特定的数据段。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "03:27",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "从拥塞危机到现代 TCP"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:20",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "讲师认为，拥塞控制的一个值得深思之处在于，它是在 Internet 发展过程中才被发现的问题。随着网络规模扩大、用户增多，早期网络没有预见到的拥塞现象自然出现。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:20",
+      "file": "blocks/b031.json",
+      "annotation_count": 2,
+      "preview": "现代 TCP 比课堂介绍的早期版本更加先进，尤其需要适应高速网络。操作系统中的实现沿用了 Reno、New Reno 等机制的思想，并加入适应不同网络条件的功能"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "04:20",
+      "file": "blocks/b032.json",
+      "annotation_count": 2,
+      "preview": "这些实现背后也有理论支撑。RTT 方差估计、快速恢复、自时钟机制，以及 AIMD 对最大最小公平性的收敛分析，共同连接了网络测量、协议设计与公平性目标。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:55+08:00"
+}

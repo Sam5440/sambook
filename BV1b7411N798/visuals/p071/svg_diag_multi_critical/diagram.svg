@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="番茄炒蛋 AOE 网的多关键路径对比。原方案的两条路径都长 6 分钟。只把切番茄从 3 分钟压到 1 分钟，下路缩短到 4 分钟，上路仍长 6 分钟，总工期仍为 6 分钟。炒菜是两条路径共有的关键活动。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#be123c"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#53615b"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .heading { font-size:18px; font-weight:700 }
+      .edge-label { font-size:15px; font-weight:600; text-anchor:middle }
+      .critical { stroke:#be123c; stroke-width:5; fill:none; marker-end:url(#arrow) }
+      .secondary { stroke:#53615b; stroke-width:2.5; stroke-dasharray:7 5; fill:none; marker-end:url(#arrow-muted) }
+      .node { fill:#fff; stroke:#53615b; stroke-width:1.6 }
+      .vertex { font-size:16px; font-weight:700; text-anchor:middle }
+      .route { font-size:15px; fill:#53615b }
+      .calc { font-size:17px; font-weight:600 }
+      .red { fill:#be123c }
+      .green { fill:#1f6f54 }
+    </style>
+    <g id="nodes">
+      <circle class="node" cx="40" cy="103" r="18"/>
+      <circle class="node" cx="154" cy="187" r="18"/>
+      <circle class="node" cx="268" cy="103" r="18"/>
+      <circle class="node" cx="400" cy="103" r="18"/>
+      <g class="vertex mono">
+        <text x="40" y="109">v1</text>
+        <text x="154" y="193">v2</text>
+        <text x="268" y="109">v3</text>
+        <text x="400" y="109">v4</text>
+      </g>
+    </g>
+    <g id="upper-route">
+      <path class="critical" d="M59 103 H249"/>
+      <path class="critical" d="M287 103 H381"/>
+      <text class="edge-label" x="154" y="86">打鸡蛋 <tspan class="mono">4</tspan></text>
+      <text class="edge-label green" x="334" y="86">炒菜 <tspan class="mono">2</tspan></text>
+    </g>
+    <g id="card">
+      <rect width="448" height="346" rx="12" fill="#fff" stroke="#d2ddd5"/>
+      <path d="M18 51 H430 M18 220 H430" stroke="#d2ddd5"/>
+      <rect x="16" y="293" width="416" height="38" rx="8" fill="#e3eefb"/>
+      <text x="28" y="318" font-size="15" fill="#225fa3">总工期</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="24" y="35" font-size="22" font-weight="700">多关键路径对比｜番茄炒蛋 AOE 网</text>
+  <text x="25" y="61" font-size="13" fill="#53615b">箭头上的数字表示活动耗时（分钟）。总工期取起点到终点的最长路径长度。</text>
+  <path d="M766 52 H799" class="critical"/>
+  <text x="811" y="57" font-size="13" fill="#53615b">关键路径</text>
+
+  <g transform="translate(24 82)">
+    <use href="#card"/>
+    <text class="heading" x="20" y="33">原方案</text>
+    <text x="428" y="32" text-anchor="end" font-size="15" class="red">两条路径并列最长</text>
+    <use href="#upper-route"/>
+    <path class="critical" d="M55 114 L139 176"/>
+    <path class="critical" d="M169 176 L253 114"/>
+    <text class="edge-label" x="61" y="173">洗番茄 <tspan class="mono">1</tspan></text>
+    <text class="edge-label" x="250" y="173">切番茄 <tspan class="mono">3</tspan></text>
+    <use href="#nodes"/>
+    <text class="route" x="27" y="246">上路</text>
+    <text class="mono calc red" x="93" y="246">4 + 2 = 6</text>
+    <text class="route" x="27" y="276">下路</text>
+    <text class="mono calc red" x="93" y="276">1 + 3 + 2 = 6</text>
+    <text x="416" y="319" text-anchor="end" font-size="18" font-weight="700" fill="#225fa3"><tspan class="mono">6</tspan> 分钟</text>
+  </g>
+
+  <g transform="translate(488 82)">
+    <use href="#card"/>
+    <text class="heading" x="20" y="33">只压缩切番茄</text>
+    <text x="428" y="32" text-anchor="end" font-size="15" fill="#b45309"><tspan class="mono">3 → 1</tspan> 分钟</text>
+    <use href="#upper-route"/>
+    <path class="secondary" d="M55 114 L139 176"/>
+    <path class="secondary" d="M169 176 L253 114"/>
+    <text class="edge-label" x="61" y="173">洗番茄 <tspan class="mono">1</tspan></text>
+    <rect x="211" y="152" width="80" height="30" rx="7" fill="#fef3c7"/>
+    <text class="edge-label" x="251" y="173" fill="#b45309">切番茄 <tspan class="mono">1</tspan></text>
+    <use href="#nodes"/>
+    <text class="route" x="27" y="246">上路</text>
+    <text class="mono calc red" x="93" y="246">4 + 2 = 6</text>
+    <text class="red" x="420" y="246" text-anchor="end" font-size="14">唯一关键路径</text>
+    <text class="route" x="27" y="276">下路</text>
+    <text class="mono calc" x="93" y="276">1 + 1 + 2 = 4</text>
+    <text x="416" y="319" text-anchor="end" font-size="18" font-weight="700" fill="#225fa3">仍为 <tspan class="mono">6</tspan> 分钟</text>
+  </g>
+
+  <rect x="24" y="444" width="912" height="76" rx="12" fill="#e4f1ea" stroke="#c1dacb"/>
+  <text class="heading green" x="44" y="475">公共关键活动：炒菜</text>
+  <text class="mono green" x="45" y="500" font-size="15">v3 → v4</text>
+  <path d="M268 460 V504" stroke="#a8c9b6"/>
+  <text x="291" y="474" font-size="16">原方案中，两条路径都经过炒菜。</text>
+  <text x="291" y="501" font-size="16" class="green" font-weight="600">若炒菜从 2 分钟压到 1 分钟，两条路径都缩短到 5 分钟。</text>
+</svg>

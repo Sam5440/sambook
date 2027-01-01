@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：非完全二叉树补全编号与 isEmpty 判空</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--danger:#b42332;--border:#dfe6df;--soft:#f5f8f5;--empty:#69766f;--empty-bg:#f0f3f0;--focus-bg:#eaf4ef;--warn-bg:#fff4df;--danger-bg:#fff0f1}
+:root.dark{color-scheme:dark;--bg:#18211d;--text:#edf3ef;--accent:#79c9a7;--blue:#8bbcf3;--warn:#efba66;--danger:#ff9ca5;--border:#3d4e44;--soft:#202c25;--empty:#acb8b0;--empty-bg:#28332c;--focus-bg:#233f32;--warn-bg:#49371f;--danger-bg:#46282d}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+.card{max-width:940px;margin:auto;border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:19px;line-height:1.5;margin:0;font-weight:750}
+.badge{flex-shrink:0;padding:6px 10px;border-radius:8px;background:var(--focus-bg);color:var(--accent);font-size:13px;font-weight:700}
+.steps{display:flex;gap:8px;margin:13px 0}
+.dot{height:5px;flex:1;background:var(--border);border-radius:4px;transition:background .3s}
+.dot.done{background:var(--accent)}
+.stage{border:1px solid var(--border);border-radius:12px;background:var(--soft);overflow:hidden}
+.stage-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;font-size:13px}
+#stageTitle{font-weight:700}
+#stageHint{color:var(--empty)}
+.tree-scroll{overflow-x:auto}
+svg{display:block;width:100%;height:260px;min-width:580px;font-family:inherit}
+.edge{stroke:var(--border);stroke-width:2;transition:opacity .35s,stroke .35s}
+.edge.ghost{stroke-dasharray:5 5}
+.edge.error{stroke:var(--danger);stroke-width:4}
+.edge.path{stroke:var(--warn);stroke-width:4}
+.node{opacity:1;transition:opacity .35s}
+.node circle{fill:var(--bg);stroke:var(--accent);stroke-width:2;transition:fill .35s,stroke .35s,stroke-width .35s}
+.node text{fill:var(--text);text-anchor:middle;font-size:16px;font-weight:700;pointer-events:none}
+.node .index{font-size:12px;fill:var(--empty);font-weight:500}
+.node.empty circle{fill:var(--empty-bg);stroke:var(--empty);stroke-dasharray:4 4;stroke-width:1.5}
+.node.empty .value{font-size:12px;fill:var(--empty)}
+.node.selected circle{fill:var(--focus-bg);stroke:var(--accent);stroke-width:4}
+.node.target circle{fill:var(--warn-bg);stroke:var(--warn);stroke-width:4}
+.node.error circle{fill:var(--danger-bg);stroke:var(--danger);stroke-width:4}
+.node.hidden,.edge.hidden{opacity:0;pointer-events:none}
+.array-section{padding:0 14px 12px}
+.array-title{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px;color:var(--empty)}
+.array-scroll{overflow-x:auto;padding:3px 2px 5px}
+.array{display:grid;grid-template-columns:repeat(15,minmax(36px,1fr));gap:4px;min-width:610px}
+.cell{text-align:center;border:1px solid var(--accent);border-radius:6px;background:var(--bg);padding:5px 0;transition:background .3s,border-color .3s,opacity .3s}
+.cell .value{font-size:14px;font-weight:700}
+.cell .index{font-size:11px;color:var(--empty);margin-top:2px}
+.cell.empty{background:var(--empty-bg);border:1px dashed var(--empty);color:var(--empty)}
+.cell.selected{background:var(--focus-bg);border:2px solid var(--accent);padding:4px 0}
+.cell.target,.cell.waste{background:var(--warn-bg);border:2px solid var(--warn);padding:4px 0;color:var(--warn)}
+.array-section.inactive .array{opacity:.25}
+.explanation{margin:12px 0;padding:12px 14px;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--focus-bg);line-height:1.7;font-size:15px;min-height:76px}
+.explanation.error{background:var(--danger-bg);border-color:var(--danger)}
+strong{color:var(--accent)}
+.error strong{color:var(--danger)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
+.controls{display:grid;grid-template-columns:1fr 1.25fr 1fr 1fr;gap:9px}
+button{font:inherit;font-size:14px;min-height:42px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer;padding:8px 10px;transition:background .2s}
+button:hover:not(:disabled){background:var(--soft)}
+button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+button.primary:hover{background:var(--accent);filter:brightness(.93)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:600px){body{padding:6px}.card{padding:12px;border-radius:12px}h1{font-size:16px}header{align-items:flex-start}.badge{font-size:12px;padding:5px 7px}.stage-head{font-size:12px}svg{height:240px}.explanation{font-size:14px;min-height:94px}.controls{gap:5px}button{padding:7px 4px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="二叉树顺序存储交互演示">
+  <header>
+    <h1>非完全二叉树补全编号与 <code>isEmpty</code> 判空</h1>
+    <span id="badge" class="badge">步骤 1 / 6</span>
+  </header>
+  <div class="steps" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <section class="stage" aria-label="树形结构与存储数组">
+    <div class="stage-head"><span id="stageTitle"></span><span id="stageHint"></span></div>
+    <div class="tree-scroll" tabindex="0" aria-label="树形舞台，窄屏可横向滚动">
+      <svg id="tree" viewBox="0 0 800 320" role="img" aria-label="二叉树示意图"><g id="edges"></g><g id="nodes"></g></svg>
+    </div>
+    <div id="arraySection" class="array-section">
+      <div class="array-title"><span id="arrayTitle"></span><span id="arrayHint"></span></div>
+      <div class="array-scroll" tabindex="0" aria-label="数组 t，从下标 1 到 15，窄屏可横向滚动"><div id="array" class="array"></div></div>
+    </div>
+  </section>
+  <div id="explanation" class="explanation" role="status" aria-live="polite" aria-atomic="true"></div>
+  <nav class="controls" aria-label="动画控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+</main>
+<script>
+(function () {
+  'use strict';
+  const original = {1:'A',2:'B',3:'C',5:'D',6:'E',7:'F',12:'G',15:'H'};
+  const skew = {1:'A',3:'B',7:'C',15:'D'};
+  const occupied = Object.keys(original).map(Number);
+  const denseNumbers = {};
+  occupied.forEach((position, index) => { denseNumbers[position] = index + 1; });
+  const descriptions = [
+    '直接按层序编号，E 是 5 号，它的左孩子 G 却是 7 号；计算 <code>2×5=10</code> 找不到对应节点，<strong>2i 规律失效</strong>。',
+    '先补齐高度为 4 的满二叉树位置，再编号 1～15；灰色虚线位置都是空节点，<strong><code>isEmpty=true</code></strong>。',
+    '把全部 15 个位置放入 <code>t[1..15]</code>；实节点的 <code>isEmpty=false</code>，<strong>空位置也占一格</strong>。',
+    '补全编号后，5 号是 D。它的左孩子位置为 <code>2×5=10</code>，检查 <code>t[10].isEmpty=true</code>，所以<strong>5 号无左孩子</strong>。',
+    '右斜树高度 <code>h=4</code>，最深节点位于 15 号；数组需 <code>2⁴−1=15</code> 格，实际只有 4 个节点，<strong>11 格闲置</strong>。',
+    '<strong>顺序存储只适合完全二叉树。</strong>完全二叉树的有效位置连续；一般二叉树补齐位置后，可能留下大量空格。'
+  ];
+  const titles = ['直接层序编号 · 8 个节点','补全编号 · 保留缺失位置','数组存储 · 下标对应树中位置','判空 · 先定位，再检查 isEmpty','最坏情况 · 高度 h = 4 的右斜树','总结 · 顺序存储的适用范围'];
+  const hints = ['字母是数据，数字是编号','∅ 表示 isEmpty=true','t[0] 不使用','选中 5 号 D → 检查 10 号','实节点位于 1、3、7、15','闲置 11 / 15 格，约 73%'];
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const nodeElements = [];
+  const edgeElements = [];
+  const cellElements = [];
+  const positions = [];
+  let step = 0;
+  let timer = null;
+  const get = id => document.getElementById(id);
+
+  function svgElement(tag, attributes) {
+    const element = document.createElementNS(svgNamespace, tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    return element;
+  }
+
+  for (let position = 1; position <= 15; position++) {
+    const level = Math.floor(Math.log2(position));
+    const first = 2 ** level;
+    positions[position] = {x:(position - first + .5) * 800 / first, y:38 + level * 78};
+  }
+  for (let position = 1; position <= 15; position++) {
+    const point = positions[position];
+    if (position > 1) {
+      const parent = positions[Math.floor(position / 2)];
+      const edge = svgElement('line', {x1:parent.x,y1:parent.y,x2:point.x,y2:point.y,class:'edge'});
+      get('edges').appendChild(edge);
+      edgeElements[position] = edge;
+    }
+    const group = svgElement('g', {class:'node',transform:'translate(' + point.x + ' ' + point.y + ')'});
+    group.appendChild(svgElement('circle', {r:21}));
+    const value = svgElement('text', {class:'value',y:5});
+    const index = svgElement('text', {class:'index',y:39});
+    group.append(value,index);
+    get('nodes').appendChild(group);
+    nodeElements[position] = {group,value,index};
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const cellValue = document.createElement('div');
+    cellValue.className = 'value';
+    const cellIndex = document.createElement('div');
+    cellIndex.className = 'index';
+    cellIndex.textContent = position;
+    cell.append(cellValue,cellIndex);
+    get('array').appendChild(cell);
+    cellElements[position] = {cell,value:cellValue};
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    get('play').textContent = '播放';
+    get('play').setAttribute('aria-pressed','false');
+  }
+
+  function render() {
+    const data = step >= 4 ? skew : original;
+    get('badge').textContent = '步骤 ' + (step + 1) + ' / 6';
+    get('stageTitle').textContent = titles[step];
+    get('stageHint').textContent = hints[step];
+    get('tree').setAttribute('aria-label', titles[step] + '。' + hints[step]);
+    get('explanation').innerHTML = descriptions[step];
+    get('explanation').classList.toggle('error',step === 0);
+    document.querySelectorAll('.dot').forEach((dot,index) => dot.classList.toggle('done',index <= step));
+    get('arraySection').classList.toggle('inactive',step < 2);
+    get('arrayTitle').textContent = step < 2 ? '待映射到 t[1..15]' : 't[1..15] · 上行数据，下行下标';
+    get('arrayHint').textContent = step >= 4 ? '4 个有效格 / 11 个空格' : '8 个有效格 / 7 个空格';
+
+    for (let position = 1; position <= 15; position++) {
+      const empty = !data[position];
+      const hidden = step === 0 && empty;
+      const selected = step === 3 && position === 5;
+      const target = step === 3 && position === 10;
+      const error = step === 0 && (position === 6 || position === 12);
+      const node = nodeElements[position];
+      node.group.setAttribute('class','node' + (empty ? ' empty' : '') + (hidden ? ' hidden' : '') + (selected ? ' selected' : '') + (target ? ' target' : '') + (error ? ' error' : ''));
+      node.value.textContent = data[position] || '∅';
+      node.index.textContent = (step === 0 ? denseNumbers[position] : position) + '号';
+      if (position > 1) {
+        const ghost = empty || !data[Math.floor(position / 2)];
+        edgeElements[position].setAttribute('class','edge' + (ghost ? ' ghost' : '') + (hidden ? ' hidden' : '') + (step === 0 && position === 12 ? ' error' : '') + (target ? ' path' : ''));
+      }
+      const cell = cellElements[position];
+      cell.value.textContent = data[position] || '∅';
+      cell.cell.className = 'cell' + (empty ? ' empty' : '') + (selected ? ' selected' : '') + (target ? ' target' : '') + (step >= 4 && empty ? ' waste' : '');
+      cell.cell.setAttribute('aria-label','t[' + position + ']，' + (empty ? '空，isEmpty=true' : '数据 ' + data[position] + '，isEmpty=false'));
+      cell.cell.title = cell.cell.getAttribute('aria-label');
+    }
+    get('previous').disabled = step === 0;
+    get('next').disabled = step === 5;
+    if (step === 5) stop();
+    get('play').textContent = step === 5 ? '重新播放' : timer !== null ? '暂停' : '播放';
+    postHeight();
+  }
+
+  get('previous').addEventListener('click', () => {
+    stop();
+    step = Math.max(0,step - 1);
+    render();
+  });
+  get('next').addEventListener('click', () => {
+    stop();
+    step = Math.min(5,step + 1);
+    render();
+  });
+  get('reset').addEventListener('click', () => {
+    stop();
+    step = 0;
+    render();
+  });
+  get('play').addEventListener('click', () => {
+    if (timer !== null) {
+      stop();
+      render();
+      return;
+    }
+    if (step === 5) step = 0;
+    timer = setInterval(() => {
+      step = Math.min(5,step + 1);
+      render();
+    },1800);
+    get('play').setAttribute('aria-pressed','true');
+    render();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stop();
+      render();
+    }
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if ('ResizeObserver' in window) new ResizeObserver(postHeight).observe(document.body);
+  render();
+})();
+</script>
+</body>
+</html>

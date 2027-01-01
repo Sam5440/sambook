@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：i 每次翻倍直到超过 n 的循环过程</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--soft:#f5f8f6;--muted:#607169;--green-bg:#e8f4ee;--blue-bg:#edf4fc;--warn-bg:#fff4df;--on-accent:#fff}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#edf5f0;--accent:#78d6ad;--blue:#93c5fd;--warn:#ffc46b;--line:#364a41;--soft:#1d2b26;--muted:#a5b9af;--green-bg:#213e32;--blue-bg:#20364c;--warn-bg:#41341e;--on-accent:#10251c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:auto;padding:clamp(12px,3vw,24px)}
+header,.head-right,.dots,.controls,.rule,.result,.stats{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;margin-bottom:17px}
+h1{margin:0;font-size:clamp(17px,2.6vw,22px);line-height:1.4;letter-spacing:.01em}
+.eyebrow{font-size:12px;font-weight:650;color:var(--accent);letter-spacing:.08em;margin-bottom:4px}
+.head-right{flex-direction:column;gap:8px;flex-shrink:0}
+#badge{background:var(--green-bg);color:var(--accent);font-size:13px;font-weight:700;border-radius:20px;padding:4px 13px;white-space:nowrap}
+.dots{gap:5px}
+.dots i{height:6px;width:6px;border-radius:6px;background:var(--line);transition:width .25s,background .25s}
+.dots .done{background:var(--accent);opacity:.45}
+.dots .now{width:17px;background:var(--accent)}
+.stage{border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.rule{background:var(--soft);padding:11px 16px;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+code,.math,.number,.node{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}
+code{font-size:14px;font-weight:600;white-space:nowrap}
+code span{color:var(--blue)}
+#test{font-size:14px;font-weight:700;color:var(--accent);background:var(--green-bg);border-radius:7px;padding:4px 10px}
+#test.warn{color:var(--warn);background:var(--warn-bg)}
+.stats{padding:16px 0 8px;justify-content:space-around}
+.stat{flex:1;text-align:center;line-height:1.3}
+.stat+.stat{border-left:1px solid var(--line)}
+.label{font-size:13px;color:var(--muted)}
+.number{font-size:clamp(23px,4vw,31px);font-weight:750;margin-top:4px}
+#iv{color:var(--accent)}
+#xv{color:var(--blue)}
+#iv.over{color:var(--warn)}
+.track{position:relative;margin:0 clamp(12px,4vw,38px);height:132px;display:grid;grid-template-columns:repeat(6,1fr);align-items:center;isolation:isolate}
+.rail{position:absolute;left:8.3333%;right:8.3333%;top:calc(50% - 2px);height:4px;background:var(--line);z-index:-1}
+#fill{height:100%;width:0;background:var(--accent);transition:width .48s cubic-bezier(.2,.75,.25,1)}
+.stop{position:relative;display:grid;place-items:center;height:100%}
+.node{display:grid;place-items:center;width:clamp(35px,6vw,48px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--muted);font-size:clamp(16px,2.8vw,22px);font-weight:700;transition:background .3s,border-color .3s,transform .35s,color .3s}
+.past .node{background:var(--green-bg);color:var(--accent);border-color:var(--accent)}
+.current .node{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.1);box-shadow:0 0 0 5px var(--green-bg)}
+.current:last-child .node{background:var(--warn-bg);color:var(--warn);border-color:var(--warn);box-shadow:0 0 0 5px var(--warn-bg)}
+.power,.limit,.times{position:absolute;font-size:13px;white-space:nowrap}
+.power{top:calc(50% + 32px);color:var(--muted)}
+.current .power{font-weight:750;color:var(--accent)}
+.current:last-child .power{color:var(--warn)}
+.limit{bottom:calc(50% + 32px);color:var(--warn);font-weight:750;border-radius:5px;background:var(--warn-bg);padding:1px 7px}
+.limit:after{content:'';position:absolute;top:100%;left:50%;height:7px;border-left:1px dashed var(--warn)}
+.times{right:100%;transform:translateX(50%);bottom:calc(50% + 9px);color:var(--muted);font-weight:600;font-size:12px}
+.current .times{color:var(--accent);font-size:14px}
+.result{margin:0 15px 15px;min-height:49px;padding:9px 13px;border-radius:9px;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;background:var(--blue-bg);color:var(--blue);font-size:14px}
+.result strong{font-size:17px;line-height:1.4}
+.result.final{background:var(--green-bg);color:var(--accent)}
+#caption{padding:12px 16px;border-left:4px solid var(--accent);background:var(--green-bg);margin:12px 0 16px;border-radius:4px 9px 9px 4px;font-size:16px;line-height:1.65}
+#caption strong{color:var(--accent)}
+#caption.warning{background:var(--warn-bg);border-color:var(--warn)}
+#caption.warning strong{color:var(--warn)}
+.controls{display:grid;grid-template-columns:1fr 1.22fr 1fr .85fr;gap:10px}
+button{appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);min-height:44px;cursor:pointer;font:inherit;font-weight:650;padding:8px 4px;transition:background .2s,transform .15s,border-color .2s;touch-action:manipulation}
+button:hover:not(:disabled){background:var(--soft);border-color:var(--accent)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default;opacity:.4}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#play{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#play svg{fill:currentColor;stroke:none}
+@keyframes pop{0%{transform:translateY(5px);opacity:.45}100%{transform:translateY(0);opacity:1}}
+.pop{animation:pop .32s ease-out}
+@media(max-width:520px){header{gap:7px;margin-bottom:13px}.eyebrow{font-size:11px}.rule{padding:9px 11px}code,#test{font-size:12px}#test{padding:4px 6px}.track{margin:0 4px;height:117px}.times{bottom:calc(50% + 18px);font-size:10px}.current .times{font-size:11px}.limit{font-size:11px;bottom:calc(50% + 33px);padding:0 4px}.power{top:calc(50% + 26px)}.result{margin:0 10px 10px;padding:8px 10px;font-size:13px}.result strong{font-size:15px}.controls{gap:6px;grid-template-columns:1fr 1.1fr 1fr .86fr}button{font-size:14px;gap:3px}button svg{width:14px;height:14px}#caption{font-size:15px;padding:10px 12px}.label{font-size:12px}}
+@media(max-width:360px){.controls button:not(#play) svg{display:none}.node{width:31px}.times{font-size:10px}.rule{justify-content:center}.label{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="eyebrow">算法的时间复杂度 · 对数阶</div><h1>动态演示：i 每次翻倍直到超过 n 的循环过程</h1></div>
+<div class="head-right"><div id="badge">步骤 0 / 6</div><div class="dots" id="dots" aria-hidden="true"></div></div>
+</header>
+<section class="stage" aria-label="循环执行过程">
+<div class="rule"><code><span>while</span> (i &lt;= n) { i *= 2; }</code><div id="test">准备判断 i ≤ n</div></div>
+<div class="stats">
+<div class="stat"><div class="label">当前值 i</div><div class="number" id="iv">1</div></div>
+<div class="stat"><div class="label">上限 n</div><div class="number">16</div></div>
+<div class="stat"><div class="label">执行次数 x</div><div class="number" id="xv">0</div></div>
+</div>
+<div class="track" id="track" role="img" aria-label="初始值为 1，每次乘 2">
+<div class="rail"><div id="fill"></div></div>
+</div>
+<div class="result" id="result"><strong id="formula">i = 2⁰ = 1</strong><span id="detail">每翻倍一次，指数就加 1</span></div>
+</section>
+<div id="caption" role="status" aria-live="polite" aria-atomic="true">从 <strong>i = 1</strong> 开始，上限 n = 16，循环体还没执行，<strong>x = 0</strong>。</div>
+<nav class="controls" aria-label="动画控制">
+<button id="prev" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 3L21 12 6 21Z"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 2 8"/></svg>重置</button>
+</nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $ = id => document.getElementById(id);
+const powers = ['⁰','¹','²','³','⁴','⁵'];
+const nodes = [], dots = [];
+let step = 0, timer = null;
+const captions = [
+  '从 <strong>i = 1</strong> 开始，上限 n = 16，循环体还没执行，<strong>x = 0</strong>。',
+  '<strong>1 ≤ 16</strong>，执行第 1 次循环，i 从 1 翻倍到 <strong>2</strong>。',
+  '<strong>2 ≤ 16</strong>，执行第 2 次循环，i 从 2 翻倍到 <strong>4</strong>。',
+  '<strong>4 ≤ 16</strong>，执行第 3 次循环，i 从 4 翻倍到 <strong>8</strong>。',
+  '<strong>8 ≤ 16</strong>，第 4 次翻倍后 i 刚好等于 <strong>16</strong>，接下来还要判断一次。',
+  '<strong>16 ≤ 16 仍然成立</strong>，所以还要执行第 5 次循环，i 翻倍到 <strong>32</strong>。',
+  '<strong>32 &gt; 16</strong>，退出循环，这次判断不增加执行次数，因此 <strong>x = 5</strong>。'
+];
+for (let j = 0; j < 6; j++) {
+  const node = document.createElement('div');
+  node.className = 'stop';
+  node.innerHTML = (j ? '<span class="times">×2</span>' : '') + (j === 4 ? '<span class="limit">n = 16</span>' : '') + '<div class="node">' + 2 ** j + '</div><span class="power">2' + powers[j] + '</span>';
+  $('track').appendChild(node);
+  nodes.push(node);
+  const dot = document.createElement('i');
+  $('dots').appendChild(dot);
+  dots.push(dot);
+}
+function playbackLabel() {
+  const playing = timer !== null;
+  $('playText').textContent = playing ? '暂停' : step === 6 ? '重播' : '播放';
+  $('playIcon').setAttribute('d', playing ? 'M5 4H10V20H5ZM14 4H19V20H14Z' : 'M6 3L21 12 6 21Z');
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  playbackLabel();
+}
+function render(s) {
+  step = Math.max(0, Math.min(6, s));
+  const x = Math.min(step, 5), i = 2 ** x, end = step === 6;
+  if (end) pause();
+  $('badge').textContent = '步骤 ' + step + ' / 6';
+  dots.forEach((dot,j) => dot.className = j + 1 === step ? 'now' : j + 1 < step ? 'done' : '');
+  $('prev').disabled = step === 0;
+  $('next').disabled = end;
+  $('iv').classList.toggle('over', i > 16);
+  for (const [id,value] of [['iv',i],['xv',x]]) {
+    const el = $(id);
+    if (el.textContent !== String(value)) {
+      el.textContent = value;
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+  }
+  $('test').textContent = step === 0 ? '准备判断 i ≤ n' : end ? '32 > 16 · 退出' : (i / 2) + ' ≤ 16 · 执行';
+  $('test').classList.toggle('warn', step >= 5);
+  nodes.forEach((node,j) => {
+    node.classList.toggle('past', j < x);
+    node.classList.toggle('current', j === x);
+  });
+  $('fill').style.width = (x * 20) + '%';
+  $('track').setAttribute('aria-label', '已执行 ' + x + ' 次，i 的变化为 ' + nodes.slice(0,x+1).map((_,j) => 2 ** j).join('、') + (end ? '，循环结束' : ''));
+  $('result').classList.toggle('final', end);
+  $('formula').textContent = end ? 'x = 5 = log₂16 + 1' : 'i = 2' + powers[x] + ' = ' + i;
+  $('detail').textContent = end ? '时间复杂度 O(log₂n)' : step === 0 ? '每翻倍一次，指数就加 1' : step === 4 ? 'i = n，仍满足循环条件' : step === 5 ? '2⁵ > 16，等待下一次判断' : '第 ' + x + ' 次翻倍：' + (i/2) + ' × 2 = ' + i;
+  $('caption').classList.toggle('warning', step === 5);
+  $('caption').innerHTML = captions[step];
+  playbackLabel();
+  postHeight();
+}
+function go(s) { pause(); render(s); }
+$('prev').addEventListener('click', () => go(step - 1));
+$('next').addEventListener('click', () => go(step + 1));
+$('reset').addEventListener('click', () => go(0));
+$('play').addEventListener('click', () => {
+  if (timer !== null) { pause(); return; }
+  if (step === 6) render(0);
+  timer = setInterval(() => render(step + 1), 1800);
+  playbackLabel();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+render(0);
+</script>
+</body>
+</html>

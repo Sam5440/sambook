@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b072",
+  "order": 72,
+  "type": "code",
+  "section_id": "sec_04",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "#include <stdlib.h>\n\n#define InitSize 10\ntypedef int ElemType;\n\ntypedef struct {\n    ElemType *data;\n    int maxSize;\n    int length;\n} SqList;\n\nvoid InitList(SqList *L) {\n    L->data = (ElemType *)malloc(InitSize * sizeof(ElemType));\n    L->length = 0;\n    L->maxSize = InitSize;\n}\n\nvoid IncreaseSize(SqList *L, int len) {\n    ElemType *p = L->data; // 备份旧空间首地址\n    L->data = (ElemType *)malloc((L->maxSize + len) * sizeof(ElemType));\n    for (int i = 0; i < L->length; i++) {\n        L->data[i] = p[i]; // 把旧数据复制到新空间\n    }\n    L->maxSize = L->maxSize + len;\n    free(p); // 释放旧空间\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\n#include <stdlib.h>\n\n#define InitSize 10\ntypedef int ElemType;\n\ntypedef struct {\n    ElemType *data;\n    int maxSize;\n    int length;\n} SqList;\n\nvoid InitList(SqList *L) {\n    L->data = (ElemType *)malloc(InitSize * sizeof(ElemType));\n    L->length = 0;\n    L->maxSize = InitSize;\n}\n\nvoid IncreaseSize(SqList *L, int len) {\n    ElemType *p = L->data; // 备份旧空间首地址\n    L->data = (ElemType *)malloc((L->maxSize + len) * sizeof(ElemType));\n    for (int i = 0; i < L->length; i++) {\n        L->data[i] = p[i]; // 把旧数据复制到新空间\n    }\n    L->maxSize = L->maxSize + len;\n    free(p); // 释放旧空间\n}\n```"
+}

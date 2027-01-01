@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：LR 型双旋的两步旋转</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --stage: #f6f8f5;
+    --ink: #1c2622;
+    --muted: #56665d;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warn: #b36b00;
+    --line: #dfe6df;
+    --edge: #94a69a;
+    --good-bg: #e5f3eb;
+    --blue-bg: #e6effb;
+    --warn-bg: #fff1d5;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --paper: #19211d;
+    --stage: #202b25;
+    --ink: #edf5ef;
+    --muted: #b4c1b9;
+    --accent: #86d8b0;
+    --blue: #92c4ff;
+    --warn: #ffbf63;
+    --line: #3c4d42;
+    --edge: #778e80;
+    --good-bg: #253e31;
+    --blue-bg: #25384e;
+    --warn-bg: #423420;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 "Source Sans 3", system-ui, "Microsoft YaHei", sans-serif;
+  }
+  main {
+    max-width: 880px;
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  header, footer { padding: 16px 22px; }
+  header { border-bottom: 1px solid var(--line); }
+  .course, .legend { color: var(--muted); font-size: .82rem; }
+  .headline, .progress, footer, .stage-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .headline, .stage-head { justify-content: space-between; }
+  h1 { font-size: clamp(1.18rem, 3vw, 1.65rem); margin: 3px 0; }
+  .progress { gap: 5px; }
+  #badge {
+    font-size: .82rem;
+    font-weight: 650;
+    color: var(--accent);
+    margin-right: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 6px; background: var(--line); }
+  .dot.done, .dot.current { background: var(--accent); }
+  .dot.current { width: 19px; }
+  .stage { background: var(--stage); padding: 14px 18px 6px; }
+  .stage-head { max-width: 760px; margin: auto; }
+  #state { font-size: .95rem; font-weight: 700; }
+  svg { display: block; width: 100%; max-width: 540px; height: auto; margin: auto; }
+  svg text { fill: var(--ink); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .edge { stroke: var(--edge); stroke-width: 2.4; }
+  .edge.transfer { stroke: var(--blue); stroke-width: 4; }
+  .shape { fill: var(--paper); stroke: var(--edge); stroke-width: 2; }
+  .node-name { font-weight: 650; font-size: 20px; }
+  .subtree .node-name { font-size: 17px; }
+  .warning .shape { stroke: var(--warn); fill: var(--warn-bg); stroke-width: 3.5; }
+  .moving .shape { stroke: var(--blue); fill: var(--blue-bg); stroke-width: 3.5; }
+  .balanced .shape { stroke: var(--accent); fill: var(--good-bg); }
+  .factor { font-size: 13px; fill: var(--accent); font-weight: bold; }
+  .warning .factor { fill: var(--warn); }
+  .caption {
+    padding: 13px 22px;
+    border-block: 1px solid var(--line);
+    min-height: 58px;
+  }
+  .caption strong { color: var(--accent); }
+  .order { font: 650 .96em/1.7 "IBM Plex Mono", ui-monospace, monospace; }
+  footer { gap: 8px; }
+  button {
+    min-height: 42px;
+    padding: 7px 15px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: .94rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover:enabled { border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  button:disabled { opacity: .4; cursor: default; }
+  #play { background: var(--good-bg); color: var(--accent); border-color: var(--accent); }
+  #reset { margin-left: auto; }
+  @media (max-width: 480px) {
+    body { padding: 4px; }
+    header, footer, .caption { padding: 12px; }
+    .stage { padding: 10px 4px 4px; }
+    .stage-head { padding: 0 8px; gap: 2px; }
+    footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    button { padding: 6px 2px; }
+    #reset { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="course">王道计算机考研 · 数据结构　/　7.3.2 平衡二叉树</div>
+    <div class="headline">
+      <h1>LR 型双旋的两步旋转</h1>
+      <div class="progress"><span id="badge"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </div>
+  </header>
+  <section class="stage" aria-label="平衡二叉树旋转演示">
+    <div class="stage-head">
+      <span id="state"></span>
+      <span class="legend">○ 节点　△ 等高子树　 BF = 左高 − 右高</span>
+    </div>
+    <svg viewBox="0 0 500 275" role="img" aria-labelledby="treeTitle treeDesc">
+      <title id="treeTitle">LR 型双旋的树形变化</title>
+      <desc id="treeDesc"></desc>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+  </section>
+  <div class="caption" id="caption" role="status" aria-live="polite" aria-atomic="true"></div>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const byId = id => document.getElementById(id);
+  const names = ['a', 'b', 'c', 'bl', 'cl', 'cr', 'ar'];
+  const layouts = [
+    {
+      points: [[325,35],[170,103],[245,171],[90,171],[200,239],[295,239],[420,103]],
+      parents: {b:'a', ar:'a', bl:'b', c:'b', cl:'c', cr:'c'}
+    },
+    {
+      points: [[325,35],[110,171],[205,103],[60,239],[160,239],[255,171],[420,103]],
+      parents: {c:'a', ar:'a', b:'c', cr:'c', bl:'b', cl:'b'}
+    },
+    {
+      points: [[355,125],[145,125],[250,45],[75,210],[200,210],[300,210],[425,210]],
+      parents: {b:'c', a:'c', bl:'b', cl:'b', cr:'a', ar:'a'}
+    }
+  ];
+  const steps = [
+    [0,'找到 LR 型失衡','<strong>a 左边高了两层</strong>，从 a 先向左走到 b，再向右走到 c。'],
+    [1,'第一次旋转 · 左旋 b','<strong>c 升到 b 的位置</strong>，b 成为 c 的左孩子，cl 转接到 b 的右侧。'],
+    [1,'检查 a 的平衡因子','<strong>a 仍不平衡</strong>，它的左子树仍比右子树高两层。'],
+    [2,'第二次旋转 · 右旋 a','<strong>c 升到 a 的位置</strong>，a 成为 c 的右孩子，cr 转接到 a 的左侧。'],
+    [2,'核对中序顺序','<strong>所有节点恢复平衡</strong>，中序顺序为 <span class="order">bl &lt; b &lt; cl &lt; c &lt; cr &lt; a &lt; ar</span>。']
+  ];
+  function svgElement(tag, attributes, parent) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    parent.appendChild(element);
+    return element;
+  }
+
+  const nodes = {};
+  const factors = {};
+  const lines = {};
+  names.forEach((name, index) => {
+    const group = svgElement('g', {}, byId('nodes'));
+    nodes[name] = group;
+    if (index < 3) {
+      svgElement('circle', {r:21, class:'shape'}, group);
+      factors[name] = svgElement('text', {x:28, y:4, class:'factor'}, group);
+    } else {
+      svgElement('path', {d:'M0 -23 L28 19 Q29 21 26 21 H-26 Q-29 21 -28 19 Z', class:'shape'}, group);
+    }
+    svgElement('text', {'text-anchor':'middle', y:index < 3 ? 7 : 13, class:'node-name'}, group).textContent = name;
+    lines[name] = svgElement('line', {class:'edge'}, byId('edges'));
+  });
+
+  let step = 0;
+  let timer = null;
+  let frame = 0;
+  let positions = layouts[0].points;
+  const dots = document.querySelectorAll('.dot');
+
+  function draw(points, layout) {
+    positions = points;
+    names.forEach((name, index) => {
+      const [x, y] = points[index];
+      nodes[name].setAttribute('transform', `translate(${x} ${y})`);
+      const parent = layout.parents[name];
+      const line = lines[name];
+      line.style.display = parent ? '' : 'none';
+      if (!parent) return;
+      const [px, py] = points[names.indexOf(parent)];
+      line.setAttribute('x1', px);
+      line.setAttribute('y1', py);
+      line.setAttribute('x2', x);
+      line.setAttribute('y2', y);
+    });
+  }
+
+  function show(index) {
+    cancelAnimationFrame(frame);
+    step = index;
+    const [layoutIndex, heading, caption] = steps[step];
+    const layout = layouts[layoutIndex];
+    byId('state').textContent = heading;
+    byId('badge').textContent = `步骤 ${step + 1} / 5`;
+    byId('caption').innerHTML = caption;
+    byId('treeDesc').textContent = heading + '。' + byId('caption').textContent;
+    dots.forEach((dot, index) => {
+      dot.className = 'dot' + (index === step ? ' current' : index < step ? ' done' : '');
+    });
+    names.forEach((name, index) => {
+      let style = index >= 3 ? 'subtree' : '';
+      if ((step === 0 || step === 2) && name === 'a') style += ' warning';
+      if ((step === 1 && ['c','cl'].includes(name)) || (step === 3 && ['c','cr'].includes(name))) style += ' moving';
+      if (step === 4 && index < 3) style += ' balanced';
+      nodes[name].setAttribute('class', style);
+      lines[name].setAttribute('class', 'edge' + ((step === 1 && name === 'cl') || (step === 3 && name === 'cr') ? ' transfer' : ''));
+      if (factors[name]) {
+        factors[name].textContent = step === 4 ? 'BF=0' : style.includes('warning') ? 'BF=+2' : '';
+      }
+    });
+    byId('prev').disabled = step === 0;
+    byId('next').disabled = step === steps.length - 1;
+
+    const start = positions;
+    const target = layout.points;
+    if (start === target || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      draw(target, layout);
+    } else {
+      const begin = performance.now();
+      function advance(now) {
+        const t = Math.min(1, (now - begin) / 580);
+        const blend = t * t * (3 - 2 * t);
+        const points = t === 1 ? target : start.map(([x,y], i) => [
+          x + (target[i][0] - x) * blend,
+          y + (target[i][1] - y) * blend
+        ]);
+        draw(points, layout);
+        if (t < 1) frame = requestAnimationFrame(advance);
+      }
+      frame = requestAnimationFrame(advance);
+    }
+    postHeight();
+  }
+
+  function stopPlayback() {
+    clearInterval(timer);
+    timer = null;
+    byId('play').textContent = '播放';
+  }
+  function selectStep(index) {
+    stopPlayback();
+    show(index);
+  }
+  byId('prev').onclick = () => selectStep(Math.max(0, step - 1));
+  byId('next').onclick = () => selectStep(Math.min(steps.length - 1, step + 1));
+  byId('reset').onclick = () => selectStep(0);
+  byId('play').onclick = () => {
+    if (timer !== null) {
+      stopPlayback();
+      return;
+    }
+    if (step === steps.length - 1) show(0);
+    byId('play').textContent = '暂停';
+    timer = setInterval(() => {
+      show(step + 1);
+      if (step === steps.length - 1) stopPlayback();
+    }, 1800);
+  };
+  show(0);
+</script>
+</body>
+</html>

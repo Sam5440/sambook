@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Kruskal 边排序与并查集连通判断。按权值从小到大选入前四条边。检查权值为 5 的边时，v3 与 v5 已经通过 v2 连通，跳过这条边以避免成环。">
+  <title>Kruskal边排序与并查集连通判断</title>
+  <desc>每个圆角块代表一个连通集合。每行左侧列出待检查边的权值和端点，右侧展示本次检查后的集合。绿色块表示刚合并的集合。最后一行用红叉标出被跳过的边。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .sub { font-size:13px; fill:#53615b }
+      .head { font-size:15px; font-weight:700 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .edge { font-size:19px; text-anchor:middle }
+      .weight { font-size:18px; font-weight:700; fill:#225fa3; text-anchor:middle }
+      .action { font-size:15px; fill:#1f6f54; font-weight:700 }
+      .set text { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:16px; text-anchor:middle }
+      .set rect { fill:#f6f8f6; stroke:#d2ddd5 }
+      .new rect { fill:#e4f1ea; stroke:#1f6f54; stroke-width:1.5 }
+      .new text { fill:#1f6f54; font-weight:700 }
+      .check rect { fill:#ffe4e6; stroke:#be123c; stroke-width:1.5 }
+    </style>
+    <g id="tick" fill="none" stroke="#1f6f54" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0l5 5L15 -6"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="40" font-size="22" font-weight="700">Kruskal 边排序与并查集连通判断</text>
+  <text x="928" y="38" text-anchor="end" class="sub">6.4.1　最小生成树</text>
+  <text x="32" y="65" class="sub">按权值从小到大检查边。每个集合块中的顶点，都已通过选入的边连通。</text>
+
+  <rect x="32" y="84" width="896" height="379" rx="12" fill="white" stroke="#d2ddd5"/>
+  <path d="M44 84H916Q928 84 928 96V123H32V96Q32 84 44 84Z" fill="#eaf0ec"/>
+  <path d="M32 403H928V451Q928 463 916 463H44Q32 463 32 451Z" fill="#fff5f6"/>
+  <g stroke="#d2ddd5" fill="none">
+    <path d="M32 123H928M32 179H928M32 235H928M32 291H928M32 347H928M32 403H928"/>
+    <path d="M262 84V463M422 84V463"/>
+  </g>
+  <g class="head">
+    <text x="57" y="109">权值</text>
+    <text x="132" y="109">待检查的边</text>
+    <text x="281" y="109">判断与动作</text>
+    <text x="442" y="109">连通集合</text>
+  </g>
+  <text x="908" y="108" text-anchor="end" class="sub">绿色描边表示本步合并</text>
+
+  <text x="54" y="157" font-size="16" font-weight="700">初始状态</text>
+  <text x="281" y="156" class="sub">每个顶点独立</text>
+  <g class="set" transform="translate(442 135)">
+    <rect width="62" height="32" rx="8"/><text x="31" y="22">v0</text>
+    <rect x="73" width="62" height="32" rx="8"/><text x="104" y="22">v1</text>
+    <rect x="146" width="62" height="32" rx="8"/><text x="177" y="22">v2</text>
+    <rect x="219" width="62" height="32" rx="8"/><text x="250" y="22">v3</text>
+    <rect x="292" width="62" height="32" rx="8"/><text x="323" y="22">v4</text>
+    <rect x="365" width="62" height="32" rx="8"/><text x="396" y="22">v5</text>
+  </g>
+
+  <g fill="#e3eefb">
+    <rect x="53" y="191" width="40" height="32" rx="8"/>
+    <rect x="53" y="247" width="40" height="32" rx="8"/>
+    <rect x="53" y="303" width="40" height="32" rx="8"/>
+    <rect x="53" y="359" width="40" height="32" rx="8"/>
+    <rect x="53" y="417" width="40" height="32" rx="8"/>
+  </g>
+  <g class="mono weight">
+    <text class="mono weight" x="73" y="213">1</text>
+    <text class="mono weight" x="73" y="269">2</text>
+    <text class="mono weight" x="73" y="325">3</text>
+    <text class="mono weight" x="73" y="381">4</text>
+    <text class="mono weight" x="73" y="439">5</text>
+  </g>
+  <g class="edge">
+    <text class="mono" x="173" y="213">v0—v3</text>
+    <text class="mono" x="173" y="269">v2—v5</text>
+    <text class="mono" x="173" y="325">v1—v4</text>
+    <text class="mono" x="173" y="381">v2—v3</text>
+    <text class="mono" x="173" y="439">v3—v5</text>
+  </g>
+
+  <g transform="translate(281 179)">
+    <text class="sub" y="22">不同集合</text><use href="#tick" y="39"/><text class="action" x="24" y="44">选入并合并</text>
+  </g>
+  <g transform="translate(281 235)">
+    <text class="sub" y="22">不同集合</text><use href="#tick" y="39"/><text class="action" x="24" y="44">选入并合并</text>
+  </g>
+  <g transform="translate(281 291)">
+    <text class="sub" y="22">不同集合</text><use href="#tick" y="39"/><text class="action" x="24" y="44">选入并合并</text>
+  </g>
+  <g transform="translate(281 347)">
+    <text class="sub" y="22">不同集合</text><use href="#tick" y="39"/><text class="action" x="24" y="44">选入并合并</text>
+  </g>
+  <g transform="translate(281 403)">
+    <text class="sub" y="23">同一集合</text>
+    <path d="M1 36l12 12m0 -12L1 48" fill="none" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>
+    <text x="22" y="48" font-size="15" font-weight="700" fill="#be123c">跳过，避免成环</text>
+  </g>
+
+  <g class="set" transform="translate(442 191)">
+    <g class="new"><rect width="106" height="32" rx="8"/><text x="53" y="22">v0, v3</text></g>
+    <rect x="117" width="62" height="32" rx="8"/><text x="148" y="22">v1</text>
+    <rect x="190" width="62" height="32" rx="8"/><text x="221" y="22">v2</text>
+    <rect x="263" width="62" height="32" rx="8"/><text x="294" y="22">v4</text>
+    <rect x="336" width="62" height="32" rx="8"/><text x="367" y="22">v5</text>
+  </g>
+  <g class="set" transform="translate(442 247)">
+    <rect width="106" height="32" rx="8"/><text x="53" y="22">v0, v3</text>
+    <rect x="117" width="62" height="32" rx="8"/><text x="148" y="22">v1</text>
+    <g class="new"><rect x="190" width="106" height="32" rx="8"/><text x="243" y="22">v2, v5</text></g>
+    <rect x="307" width="62" height="32" rx="8"/><text x="338" y="22">v4</text>
+  </g>
+  <g class="set" transform="translate(442 303)">
+    <rect width="106" height="32" rx="8"/><text x="53" y="22">v0, v3</text>
+    <g class="new"><rect x="117" width="106" height="32" rx="8"/><text x="170" y="22">v1, v4</text></g>
+    <rect x="234" width="106" height="32" rx="8"/><text x="287" y="22">v2, v5</text>
+  </g>
+  <g class="set" transform="translate(442 359)">
+    <g class="new"><rect width="202" height="32" rx="8"/><text x="101" y="22">v0, v2, v3, v5</text></g>
+    <rect x="213" width="106" height="32" rx="8"/><text x="266" y="22">v1, v4</text>
+  </g>
+  <g class="set" transform="translate(442 417)">
+    <g class="check"><rect width="202" height="32" rx="8"/><text x="101" y="22">v0, v2, <tspan fill="#be123c" font-weight="700">v3, v5</tspan></text></g>
+    <rect x="213" width="106" height="32" rx="8"/><text x="266" y="22">v1, v4</text>
+  </g>
+
+  <rect x="32" y="477" width="896" height="43" rx="10" fill="#eaf0ec"/>
+  <text x="53" y="504" font-size="16" font-weight="700">为什么跳过第 5 条边？</text>
+  <text x="259" y="504" font-size="15">已有路径 <tspan class="mono" fill="#225fa3" font-weight="700">v3—v2—v5</tspan>，再选入 <tspan class="mono" fill="#be123c" font-weight="700">v3—v5</tspan> 就会闭合成环。</text>
+</svg>

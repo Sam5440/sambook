@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b044",
+  "order": 44,
+  "type": "code",
+  "section_id": "sec_03",
+  "timestamp": "00:04:29",
+  "level": 0,
+  "callout_kind": "",
+  "text": "bool TopologicalSort(Graph G) {\n    InitStack(S);                            // 初始化栈，存放入度为 0 的顶点\n    for (int i = 0; i < G.vexnum; i++)       // 第一轮扫描：所有入度为 0 的顶点入栈\n        if (indegree[i] == 0)\n            Push(S, i);\n    int count = 0;                           // 记录已输出的顶点个数\n    while (!IsEmpty(S)) {\n        Pop(S, i);                           // 弹出栈顶顶点 i\n        print[count++] = i;                  // 输出 i，写入拓扑序列\n        for (ArcNode *p = G.vertices[i].firstarc; p; p = p->nextarc) {\n            int v = p->adjvex;               // v 是 i 的邻接点\n            if (!(--indegree[v]))            // v 的入度减 1，若恰好变为 0\n                Push(S, v);                  // 则 v 也进入待输出候选\n        }\n    }\n    if (count < G.vexnum) return false;      // 还有顶点未输出，说明图中有环\n    return true;\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\nbool TopologicalSort(Graph G) {\n    InitStack(S);                            // 初始化栈，存放入度为 0 的顶点\n    for (int i = 0; i < G.vexnum; i++)       // 第一轮扫描：所有入度为 0 的顶点入栈\n        if (indegree[i] == 0)\n            Push(S, i);\n    int count = 0;                           // 记录已输出的顶点个数\n    while (!IsEmpty(S)) {\n        Pop(S, i);                           // 弹出栈顶顶点 i\n        print[count++] = i;                  // 输出 i，写入拓扑序列\n        for (ArcNode *p = G.vertices[i].firstarc; p; p = p->nextarc) {\n            int v = p->adjvex;               // v 是 i 的邻接点\n            if (!(--indegree[v]))            // v 的入度减 1，若恰好变为 0\n                Push(S, v);                  // 则 v 也进入待输出候选\n        }\n    }\n    if (count < G.vexnum) return false;      // 还有顶点未输出，说明图中有环\n    return true;\n}\n```"
+}

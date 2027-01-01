@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：首轮学习闭环的六个步骤</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#617169;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--stage:#f5f8f6;--soft:#e7f3ec;--sky:#eaf2fc;--amber:#fff3dc;--shadow:0 5px 16px #183d2a09}
+:root.dark{color-scheme:dark;--bg:#17211d;--ink:#e8f1ec;--muted:#a3b6ab;--accent:#78d4ad;--blue:#8ebffc;--warn:#ffc36b;--line:#34483e;--stage:#101a16;--soft:#203d31;--sky:#20354c;--amber:#41331e;--shadow:0 5px 16px #0002}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{cursor:default;opacity:.38}
+button:not(:disabled):active{transform:scale(.97)}
+.card{max-width:1000px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+header,.row,.controls,.heading,.stat{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(17px,2.6vw,22px);line-height:1.45;letter-spacing:.01em}
+.badge{white-space:nowrap;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:30px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.track{display:grid;grid-template-columns:repeat(6,1fr);margin:16px 0 14px;position:relative}
+.track:before{content:'';height:2px;position:absolute;top:13px;left:8.333%;right:8.333%;background:var(--line)}
+.track:after{content:'';height:2px;position:absolute;top:13px;left:8.333%;width:var(--progress,0%);background:var(--accent);transition:width .4s ease}
+.step{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;position:relative;z-index:1;font-size:13px;color:var(--muted);white-space:nowrap}
+.dot{width:28px;height:28px;border:1.5px solid var(--line);background:var(--bg);border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;transition:background .3s,color .3s,box-shadow .3s}
+.step.done .dot{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.step.current{color:var(--accent);font-weight:700}
+.step.current .dot{background:var(--accent);color:var(--bg);border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+.stage{background:var(--stage);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:268px;display:grid;place-items:center;overflow:hidden;position:relative}
+.scene{display:none;width:100%;max-width:590px;text-align:center}
+.scene.active{display:block;animation:enter .38s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+h2{font-size:19px;line-height:1.45;color:var(--accent);margin-bottom:13px}
+.panel{margin:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:var(--shadow);padding:16px 20px;text-align:left;max-width:460px}
+.small{font-size:13px;color:var(--muted)}
+strong{color:var(--accent)}
+.video{max-width:420px;background:#173d34;color:#f3fff8;border-radius:12px;padding:13px 18px 14px;margin:auto;box-shadow:var(--shadow)}
+.video .row{font-size:12px;color:#c7e5d9}
+.live{display:inline-flex;align-items:center;gap:6px}
+.live:before{content:'';width:6px;height:6px;background:#8ee2b7;border-radius:50%}
+.lesson{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 0 17px}
+.play-icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid #c8efdb80;background:#ffffff14;border-radius:50%;flex-shrink:0}
+.lesson b{font-size:20px;letter-spacing:.05em}
+.lesson small{display:block;text-align:left;color:#c7e5d9;font-size:12px}
+.bar{height:8px;border-radius:12px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:var(--value);background:var(--accent);border-radius:12px;transform-origin:left;transition:width .45s ease,background .3s}
+.active .fill{animation:grow .85s ease-out both}
+.video .bar{height:5px;background:#477064;margin-bottom:8px}
+.video .fill{background:#91e4b6;animation-duration:1.55s}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.notebook{position:relative;padding:14px 18px 12px 40px;max-width:430px;background:repeating-linear-gradient(transparent 0,transparent 33px,var(--line) 34px),var(--bg);border-left:5px solid var(--blue)}
+.notebook:before{content:'';position:absolute;left:10px;top:12px;bottom:10px;width:10px;background:radial-gradient(circle,var(--line) 3px,transparent 3.5px) center top/10px 23px repeat-y}
+.booktitle{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--blue);padding-bottom:7px}
+.note{line-height:34px;font-size:15px;white-space:nowrap;overflow:hidden}
+.note b{color:var(--blue);margin-right:10px;font-size:13px}
+.note.ask b{color:var(--warn)}
+.active .note{animation:write .6s .15s ease both}
+.active .ask{animation-delay:.75s}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.quiz{padding:13px 18px}
+.stat b{font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums}
+.result{font-size:13px;font-weight:700;background:var(--soft);color:var(--accent);border-radius:6px;padding:3px 9px}
+.fail .result{color:var(--warn);background:var(--amber)}
+.fail .fill{background:var(--warn)}
+.quiz .bar{margin:9px 0}
+.answers{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:9px 0}
+.answer{background:var(--soft);color:var(--accent);border-radius:6px;font-size:13px;padding:4px;text-align:center;font-weight:600}
+.answer.wrong{background:var(--amber);color:var(--warn)}
+.options{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.option{border:1px solid var(--line);padding:4px 11px;background:var(--bg);font-size:13px;color:var(--muted);border-radius:7px}
+.option[aria-pressed=true]{background:var(--sky);border-color:var(--blue);color:var(--blue);font-weight:700}
+.loop{display:block;width:100%;max-width:530px;margin:auto;overflow:visible}
+.loop text{font-family:inherit;font-size:16px;font-weight:600;fill:var(--ink)}
+.loop .node{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.loop .edge{fill:none;stroke:var(--muted);stroke-width:2}
+.loop .route{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.loop .back{stroke:var(--warn)}
+.loop .forward{stroke:var(--accent)}
+.loop .backText{fill:var(--warn)}
+.loop .forwardText{fill:var(--accent)}
+.loop .review{fill:var(--amber);stroke:var(--warn)}
+.loop .passed{fill:var(--soft);stroke:var(--accent)}
+.active .route{stroke-dasharray:1;animation:draw .9s .15s ease both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#branchHint{font-size:14px;font-weight:600;color:var(--warn);margin-top:3px}
+.question{display:flex;gap:12px;align-items:center;padding:8px 0}
+.question+.question{border-top:1px dashed var(--line)}
+.number{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:9px;background:var(--sky);color:var(--blue);font-size:14px;font-weight:700}
+.question b{font-size:15px}
+.question small{display:block;color:var(--muted);font-size:13px}
+.tasks{padding:7px 16px}
+.tip{display:inline-block;color:var(--warn);background:var(--amber);padding:5px 12px;border-radius:7px;font-size:14px;font-weight:600;margin-top:12px}
+.reviewbox{padding:12px 18px;max-width:430px}
+.reviewline{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:5px 0}
+.reviewline b{color:var(--blue);white-space:nowrap}
+.reviewline:first-child b{color:var(--warn)}
+.destination{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px;color:var(--accent);font-weight:700}
+.destination span:last-child{background:var(--soft);border:1px solid var(--accent);border-radius:30px;padding:7px 18px}
+.active .destination{animation:enter .45s .5s both}
+.active .arrow{animation:slide .7s .35s both}
+@keyframes slide{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+.explanation{display:flex;align-items:center;gap:12px;padding:13px 16px;margin-top:12px;background:var(--soft);border-radius:10px;min-height:62px;font-size:15px;line-height:1.65}
+.explanation svg{flex-shrink:0;color:var(--accent)}
+.controls{justify-content:center;margin-top:16px;gap:10px}
+.control{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 20px;min-height:44px;font-size:14px;font-weight:600;white-space:nowrap;transition:background .2s,transform .15s,border-color .2s}
+.control:not(:disabled):hover{border-color:var(--accent);background:var(--soft)}
+.control.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:112px}
+.control.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.control svg{width:17px;height:17px;flex-shrink:0}
+#reset{color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:560px){.card{padding:15px 12px;border-radius:12px}header{gap:7px}.badge{font-size:12px;padding:4px 8px}.track{margin:15px 0 12px}.step{font-size:12px}.stage{padding:15px 10px;min-height:265px}h2{font-size:17px}.panel{padding:12px}.notebook{padding-left:29px}.note{font-size:13px}.note b{margin-right:6px}.controls{gap:7px;display:grid;grid-template-columns:1fr 1.1fr 1fr .8fr}.control,.control.primary{min-width:0;padding:9px 4px;gap:4px;font-size:13px}.control svg{width:15px;height:15px}.explanation{padding:11px 12px;font-size:14px;gap:8px}.lesson{gap:12px}.lesson b{font-size:18px}.tip{font-size:13px}.loop text{font-size:18px}.reviewline{font-size:13px}.question b{font-size:14px}.destination{font-size:14px}.quiz .small{font-size:12px}}
+@media(max-width:370px){.control:not(.primary) svg{display:none}.step{font-size:11px}.note{font-size:12px}.video{padding:13px}.explanation svg{display:none}.card{padding:12px 9px}.stage{padding:13px 8px}.option{padding:4px 7px}.lesson b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="首轮学习闭环交互动画">
+<header>
+<h1>动态演示：首轮学习闭环的六个步骤</h1>
+<span class="badge" id="badge">步骤 1 / 6</span>
+</header>
+<nav class="track" id="track" aria-label="学习步骤，点击可直接查看"></nav>
+<section class="stage" id="stage" aria-label="学习过程演示">
+<article class="scene active">
+<h2>观看视频课</h2>
+<div class="video">
+<div class="row"><span class="live">王道 · 数据结构</span><span>视频课示意</span></div>
+<div class="lesson">
+<div class="play-icon"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L20 12 7 20Z" fill="#adf1cc"/></svg></div>
+<div><b>栈的基本概念</b><small>先看懂入栈和出栈</small></div>
+</div>
+<div class="bar" role="progressbar" aria-label="视频播放进度示例" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="--value:100%"></div></div>
+<div class="row"><span>本小节</span><span>08:00 / 08:00</span></div>
+</div>
+</article>
+<article class="scene">
+<h2 id="noteTitle">在王道书上做笔记</h2>
+<div class="panel notebook">
+<div class="booktitle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="2"/><path d="M9 3v18M3 7h4M3 12h4M3 17h4M12 8h6M12 12h4"/></svg>王道书 · 栈</div>
+<div class="note"><b>关键词</b>栈顶、后进先出</div>
+<div class="note ask" id="questionNote"><b>疑问</b>为什么最后入栈的先出来？</div>
+</div>
+</article>
+<article class="scene">
+<h2 id="quizTitle">本小节选择题自测</h2>
+<div class="panel quiz fail" id="quiz">
+<div class="stat"><div><span class="small">正确率　</span><b id="score">60%</b></div><span class="result" id="result">需回看</span></div>
+<div class="bar" id="scoreBar" role="progressbar" aria-label="选择题正确率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><div class="fill" id="scoreFill" style="--value:60%"></div></div>
+<div class="answers" id="answers"></div>
+<div class="row small"><span id="count">答对 3 / 5 题</span><span>示例过关线 80%</span></div>
+</div>
+<div class="options" aria-label="切换模拟成绩"><span class="small">模拟成绩</span><button class="option" data-score="60" aria-pressed="true">60% 需回看</button><button class="option" data-score="80" aria-pressed="false">80% 过关</button></div>
+</article>
+<article class="scene">
+<h2 id="branchTitle">没过关？回到第 2 步</h2>
+<svg class="loop" viewBox="0 0 510 145" role="img" aria-label="未过关时从检查结果返回第二步补笔记，过关后进入第五步">
+<defs>
+<marker id="grayArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="var(--muted)"/></marker>
+<marker id="orangeArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="var(--warn)"/></marker>
+<marker id="greenArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="var(--accent)"/></marker>
+</defs>
+<g id="retryDiagram">
+<rect class="node review" x="5" y="9" width="134" height="53" rx="10"/>
+<rect class="node" x="188" y="9" width="134" height="53" rx="10"/>
+<rect class="node review" x="371" y="9" width="134" height="53" rx="10"/>
+<g text-anchor="middle"><text x="72" y="42">② 补笔记</text><text x="255" y="42">③ 再自测</text><text x="438" y="42" class="backText">④ 需回看</text></g>
+<path d="M145 35H180M328 35H363" class="edge" marker-end="url(#grayArrow)"/>
+<path d="M145 35H180" class="edge" marker-end="url(#grayArrow)"/>
+<path d="M438 65V94Q438 110 422 110H88Q72 110 72 94V69" class="route back" pathLength="1" marker-end="url(#orangeArrow)"/>
+<rect x="179" y="95" width="152" height="30" rx="15" fill="var(--amber)"/>
+<text x="255" y="116" text-anchor="middle" class="backText">回看错题对应内容</text>
+</g>
+<g id="passDiagram" style="display:none">
+<rect class="node" x="5" y="41" width="134" height="55" rx="10"/>
+<rect class="node passed" x="188" y="41" width="134" height="55" rx="10"/>
+<rect class="node passed" x="371" y="41" width="134" height="55" rx="10"/>
+<g text-anchor="middle"><text x="72" y="75">③ 自测</text><text x="255" y="75" class="forwardText">④ 已过关</text><text x="438" y="75" class="forwardText">⑤ 做大题</text></g>
+<path d="M145 68H180" class="edge" marker-end="url(#grayArrow)"/>
+<path d="M328 68H363" class="route forward" pathLength="1" marker-end="url(#greenArrow)"/>
+</g>
+</svg>
+<p id="branchHint">下一步将回到笔记，再做一次自测</p>
+</article>
+<article class="scene">
+<h2>选做 1~2 道简单大题</h2>
+<div class="panel tasks">
+<div class="question"><span class="number">01</span><div><b>画出栈的变化过程</b><small>按给定顺序入栈、出栈，标出栈顶。</small></div></div>
+<div class="question"><span class="number">02</span><div><b>写出基本操作的思路</b><small>想一想，出栈前要先判断什么？</small></div></div>
+</div>
+<div class="tip">先认识考察形式，不追求全做对</div>
+</article>
+<article class="scene">
+<h2>复盘薄弱知识点</h2>
+<div class="panel reviewbox">
+<div class="reviewline"><b>容易错</b><span>把出栈顺序当成了入栈顺序。</span></div>
+<div class="reviewline"><b>记住它</b><span>只能从栈顶取，后进先出。</span></div>
+<div class="reviewline"><b>再验证</b><span>A、B、C 依次入栈，再全部出栈，顺序是 <strong>C、B、A</strong>。</span></div>
+</div>
+<div class="destination"><span>本节复盘完成</span><svg class="arrow" width="37" height="22" viewBox="0 0 37 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h32M25 3l9 8-9 8"/></svg><span>进入下一小节</span></div>
+</article>
+</section>
+<div class="explanation" role="status" aria-live="polite" aria-atomic="true">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18v-2c0-2-4-3-4-8a7 7 0 0 1 14 0c0 5-4 6-4 8v2zM9 21h6M10 18h4"/></svg>
+<p id="explain">先把这一小节的<strong>视频课看一遍</strong>，弄清老师讲的核心概念。</p>
+</div>
+<footer class="controls" aria-label="动画播放控制">
+<button class="control" id="prev" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button class="control primary" id="play" aria-label="播放动画"><svg id="playSvg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg><span id="playText">播放</span></button>
+<button class="control" id="next">下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="control" id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+</footer>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const labels=['看视频','记笔记','做自测','查漏补缺','做大题','复盘'];
+const scenes=Array.from(document.querySelectorAll('.scene'));
+const options=Array.from(document.querySelectorAll('.option'));
+let state={step:0,score:60,retry:false};
+let history=[];
+let timer=null;
+let playing=false;
+const track=$('track');
+const steps=labels.map((label,index)=>{
+  const button=document.createElement('button');
+  button.className='step';
+  button.setAttribute('aria-label','查看第'+(index+1)+'步，'+label);
+  button.innerHTML='<span class="dot">'+(index+1)+'</span><span>'+label+'</span>';
+  button.addEventListener('click',()=>{
+    pause();
+    if(index===state.step)return;
+    history.push({...state});
+    state={step:index,score:index>=4?80:state.score,retry:false};
+    if(index===0){history=[];state.score=60;}
+    render();
+  });
+  track.appendChild(button);
+  return button;
+});
+function narration(){
+  const pass=state.score>=80;
+  switch(state.step){
+    case 0:return '先把这一小节的<strong>视频课看一遍</strong>，弄清老师讲的核心概念。';
+    case 1:return state.retry?'回到书上找到刚才做错的地方，<strong>补上疑问的答案</strong>，再测一次。':'在王道书上记几个<strong>关键词</strong>，把没听懂的地方打个问号。';
+    case 2:return pass?'这次答对了 4 道，达到示例过关线，说明<strong>基础过关</strong>了。':'5 道选择题只答对了 3 道，先把<strong>做错的知识点</strong>找出来。';
+    case 3:return pass?'基础已经过关，可以继续<strong>选做简单大题</strong>了。':'没过关就<strong>回到第 2 步</strong>补笔记，再做选择题看看自己弄懂了没有。';
+    case 4:return '挑<strong>一两道简单大题</strong>试试，先弄清它考什么、怎么问。';
+    case 5:return '把最容易错的地方<strong>用自己的话讲清楚</strong>，再进入下一小节。';
+  }
+}
+function updateQuiz(){
+  const pass=state.score>=80;
+  const correct=pass?4:3;
+  $('quiz').classList.toggle('fail',!pass);
+  $('score').textContent=state.score+'%';
+  $('scoreFill').style.setProperty('--value',state.score+'%');
+  $('scoreBar').setAttribute('aria-valuenow',state.score);
+  $('result').textContent=pass?'基础过关':'需回看';
+  $('count').textContent='答对 '+correct+' / 5 题';
+  $('answers').replaceChildren();
+  for(let i=1;i<=5;i++){
+    const ok=i!==5&&(i!==3||pass);
+    const item=document.createElement('span');
+    item.className='answer'+(ok?'':' wrong');
+    item.textContent=i+' '+(ok?'✓':'×');
+    item.setAttribute('aria-label','第'+i+'题'+(ok?'正确':'错误'));
+    $('answers').appendChild(item);
+  }
+  options.forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.score)===state.score)));
+  $('quizTitle').textContent=state.retry?'再次自测 · 模拟复测结果':'本小节选择题自测';
+  $('noteTitle').textContent=state.retry?'回看错题，补全笔记':'在王道书上做笔记';
+  $('questionNote').innerHTML=state.retry?'<b>补充</b>只能从栈顶取，后进先出。':'<b>疑问</b>为什么最后入栈的先出来？';
+  $('branchTitle').textContent=pass?'基础过关，继续做大题':'没过关？回到第 2 步';
+  $('retryDiagram').style.display=pass?'none':'';
+  $('passDiagram').style.display=pass?'':'none';
+  $('branchHint').textContent=pass?'下一步进入第 5 步，认识大题形式':'下一步将回到笔记，再做一次自测';
+  $('branchHint').style.color=pass?'var(--accent)':'var(--warn)';
+}
+function render(){
+  const index=state.step;
+  $('badge').textContent='步骤 '+(index+1)+' / 6';
+  track.style.setProperty('--progress',(index*100/6)+'%');
+  steps.forEach((button,i)=>{
+    button.classList.toggle('current',i===index);
+    button.classList.toggle('done',i<index);
+    if(i===index)button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+    button.querySelector('.dot').textContent=i<index?'✓':String(i+1);
+  });
+  updateQuiz();
+  scenes.forEach((scene,i)=>{
+    scene.classList.toggle('active',i===index);
+    scene.setAttribute('aria-hidden',String(i!==index));
+  });
+  $('explain').innerHTML=narration();
+  $('prev').disabled=history.length===0&&index===0;
+  $('next').disabled=index===5;
+  if(index===5)pause();
+  updatePlay();
+  postHeight();
+}
+function updatePlay(){
+  $('playText').textContent=playing?'暂停':state.step===5?'重播':'播放';
+  $('play').setAttribute('aria-label',playing?'暂停动画':state.step===5?'重新播放动画':'播放动画');
+  $('play').setAttribute('aria-pressed',String(playing));
+  $('playSvg').innerHTML=playing?'<path d="M5 4h5v16H5zm9 0h5v16h-5z"/>':'<path d="M6 3l15 9-15 9z"/>';
+}
+function pause(){
+  clearTimeout(timer);
+  timer=null;
+  playing=false;
+  updatePlay();
+}
+function advance(){
+  if(state.step===5){pause();return;}
+  history.push({...state});
+  if(state.step===3&&state.score<80){
+    state={step:1,score:60,retry:true};
+  }else{
+    if(state.step===1&&state.retry)state.score=80;
+    state.step++;
+  }
+  render();
+}
+function schedule(){
+  clearTimeout(timer);
+  if(!playing)return;
+  timer=setTimeout(()=>{
+    advance();
+    if(playing)schedule();
+  },1800);
+}
+function reset(){
+  pause();
+  history=[];
+  state={step:0,score:60,retry:false};
+  scenes[0].classList.remove('active');
+  void scenes[0].offsetWidth;
+  render();
+}
+$('play').addEventListener('click',()=>{
+  if(playing){pause();return;}
+  if(state.step===5)reset();
+  playing=true;
+  updatePlay();
+  schedule();
+});
+$('prev').addEventListener('click',()=>{
+  pause();
+  if(history.length)state=history.pop();
+  else if(state.step>0)state.step--;
+  render();
+});
+$('next').addEventListener('click',()=>{pause();advance();});
+$('reset').addEventListener('click',reset);
+options.forEach(button=>button.addEventListener('click',()=>{
+  pause();
+  state.score=Number(button.dataset.score);
+  render();
+}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+render();
+})();
+</script>
+</body>
+</html>

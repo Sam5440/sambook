@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：按值查找三种复杂度情况</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--muted:#64736c;--panel:#f6f9f7;--green-bg:#e6f4ed;--blue-bg:#eaf2fc;--warn-bg:#fff4df;--button-ink:#fff;--shadow:0 3px 12px #183d2910}
+:root.dark{color-scheme:dark;--bg:#18211e;--ink:#e6efe9;--accent:#74d5ac;--blue:#8bbcff;--warn:#ffc568;--line:#364a41;--muted:#a3b6ac;--panel:#202c27;--green-bg:#203e33;--blue-bg:#243a51;--warn-bg:#40331e;--button-ink:#12271e;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{cursor:default;opacity:.38}
+.card{width:100%;max-width:940px;margin:auto;padding:20px 24px;border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow:hidden}
+header,.row,.controls,.progress,.settings,.legend,.result,.scenario,.range,.status{display:flex;align-items:center}
+header,.row,.settings,.result,.scenario{justify-content:space-between}
+header{gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(17px,2.7vw,22px);line-height:1.4;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{white-space:nowrap;background:var(--green-bg);color:var(--accent);font-size:13px;font-weight:700;border-radius:20px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.progress{gap:6px;margin:15px 0 17px}
+.step{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;flex:1;border:0;background:transparent;color:var(--muted);padding:5px 0;font-size:13px;white-space:nowrap;border-radius:7px;transition:color .25s,background .25s}
+.step i{display:block;width:9px;height:9px;border:1.5px solid var(--line);border-radius:50%;background:var(--bg);transition:all .25s}
+.step.done i{background:var(--accent);border-color:var(--accent)}
+.step.active{background:var(--green-bg);color:var(--accent);font-weight:700}
+.step.active i{border:2px solid var(--accent);background:var(--accent);box-shadow:0 0 0 3px var(--bg)}
+.connector{height:1px;flex:0 1 28px;background:var(--line)}
+.stage{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 20px 14px}
+.settings{gap:10px;flex-wrap:wrap}
+.scenario{gap:9px;justify-content:flex-start}
+.case{font-weight:750;font-size:17px}
+.target{color:var(--blue);font-size:13px;font-weight:650;background:var(--blue-bg);padding:3px 9px;border-radius:6px;white-space:nowrap}
+.range{gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.range output{color:var(--ink);font-weight:700;min-width:36px;font-variant-numeric:tabular-nums}
+input[type=range]{width:90px;height:20px;cursor:pointer;accent-color:var(--accent);margin:0}
+.visual{padding:15px 0 0}
+.legend{justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px;gap:6px}
+.legend span:last-child{color:var(--blue);font-weight:600}
+.array{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:clamp(3px,.8vw,8px)}
+.column{text-align:center;min-width:0;position:relative}
+.index{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:5px}
+.cell{height:53px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;font-size:clamp(16px,3vw,23px);font-weight:650;font-variant-numeric:tabular-nums;transition:background .18s,border-color .18s,transform .18s,color .18s;box-shadow:var(--shadow)}
+.column.visited .cell{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.column.current .cell{transform:translateY(-3px);border:2px solid var(--warn);background:var(--warn-bg);color:var(--warn)}
+.column.found .cell{background:var(--accent);border-color:var(--accent);color:var(--button-ink);transform:translateY(-3px)}
+.column.found .index,.column.equal .index{color:var(--accent);font-weight:700}
+.column.equal .cell{background:var(--green-bg);border-color:var(--accent);color:var(--accent)}
+.under{height:34px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650;color:var(--muted);position:relative}
+.visited .under{color:var(--blue)}
+.found .under{color:var(--accent)}
+.current .under{color:var(--warn)}
+.prob{width:100%;height:23px;display:flex;align-items:center;justify-content:center;color:var(--blue);background:var(--blue-bg);border-bottom:3px solid var(--blue);font-size:12px;border-radius:4px 4px 2px 2px;animation:grow .35s ease-out both;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(.2);opacity:0}to{transform:scaleY(1);opacity:1}}
+.result{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 15px;gap:12px;min-height:99px;margin-top:5px}
+.calculation{min-width:0;flex:1}
+.eyebrow{font-size:12px;color:var(--muted);margin-bottom:3px}
+.expression{font-family:Georgia,"Times New Roman","Microsoft YaHei",serif;font-size:clamp(17px,2.7vw,23px);font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.expression strong{color:var(--accent)}
+.detail{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.complexity{flex:0 0 auto;text-align:center;padding:3px 4px 3px 18px;border-left:1px solid var(--line)}
+.complexity small{display:block;font-size:12px;color:var(--muted)}
+.complexity b{display:block;font:italic 700 clamp(24px,4vw,32px)/1.4 Georgia,serif;color:var(--accent)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.13;font-size:.87em;min-width:1.3em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px 2px}
+.frac>span:last-child{padding-top:2px}
+.sum{display:inline-grid;grid-template-rows:auto auto auto;text-align:center;line-height:.9;vertical-align:middle;font-weight:400;margin:0 2px}
+.sum small{font-size:10px;line-height:1.15}
+.sum b{font-size:1.25em;font-weight:400}
+.description{margin:12px 0 16px;padding:12px 15px;border-radius:0 9px 9px 0;border-left:4px solid var(--accent);background:var(--green-bg);font-size:15px;line-height:1.65;min-height:50px}
+.description strong{color:var(--accent)}
+.description.warning{background:var(--warn-bg);border-color:var(--warn)}
+.description.warning strong{color:var(--warn)}
+.controls{gap:10px}
+.control{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border:1px solid var(--line);background:var(--bg);border-radius:9px;min-height:44px;font-weight:600;line-height:1.3;transition:background .2s,transform .15s,border-color .2s;white-space:nowrap}
+.control:not(:disabled):hover{background:var(--panel);border-color:var(--accent)}
+.control:not(:disabled):active{transform:scale(.97)}
+.control svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.control.primary{min-width:112px;color:var(--button-ink);background:var(--accent);border-color:var(--accent)}
+.control.primary:hover{background:var(--accent);filter:brightness(1.06)}
+#reset{margin-left:auto;color:var(--muted)}
+.status{gap:5px;font-size:12px;color:var(--muted)}
+.status:before{content:'';width:7px;height:7px;background:var(--accent);border-radius:50%}
+@media(max-width:600px){.card{padding:15px 13px;border-radius:12px}.stage{padding:13px 12px}.step{font-size:12px;gap:5px}.progress{gap:4px;margin:12px 0}.connector{flex-basis:12px}.case{font-size:15px}.target{font-size:12px;padding:3px 6px}.range{gap:5px}.range input{width:69px}.cell{height:45px;font-size:17px;border-radius:6px}.result{padding:10px;gap:8px;min-height:105px}.complexity{padding-left:10px}.expression{gap:4px}.description{font-size:14px;margin:11px 0 13px;padding:10px 12px}.control{padding:10px 12px;font-size:14px;flex:1;gap:5px}.control.primary{min-width:0}.controls{gap:7px}.status{display:none}.prob{font-size:11px}.detail{font-size:12px}}
+@media(max-width:420px){header{gap:7px}h1{font-size:16px}.badge{font-size:12px;padding:4px 8px}.card{padding:13px 10px}.stage{padding:12px 9px}.settings{gap:8px}.range{width:100%;justify-content:flex-end}.range input{width:110px}.array{gap:3px}.cell{font-size:15px;height:41px}.under{font-size:11px}.prob{font-size:10px}.progress{gap:2px}.step{font-size:11px}.step i{width:7px;height:7px}.connector{flex-basis:6px}.expression{font-size:16px}.complexity b{font-size:23px}.complexity small{font-size:11px}.control{padding:10px 5px;font-size:13px}.control svg{width:14px;height:14px}.controls{gap:5px}.result{flex-wrap:wrap}.calculation{flex-basis:190px}.legend{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="顺序表按值查找交互演示">
+<header>
+<h1>按值查找的三种复杂度情况</h1>
+<span class="badge" id="badge">步骤 1 / 4</span>
+</header>
+<nav class="progress" aria-label="演示步骤">
+<button class="step" data-step="0"><i></i>最好情况</button><span class="connector"></span>
+<button class="step" data-step="1"><i></i>最坏情况</button><span class="connector"></span>
+<button class="step" data-step="2"><i></i>平均情况</button><span class="connector"></span>
+<button class="step" data-step="3"><i></i>易错辨析</button>
+</nav>
+<section class="stage" aria-label="顺序表查找过程">
+<div class="settings">
+<div class="scenario"><span class="case" id="case"></span><span class="target" id="target"></span></div>
+<label class="range" for="length">表长 <output id="lengthValue" for="length">n = 8</output><input type="range" id="length" min="4" max="10" value="8" step="1" aria-label="调整顺序表长度"></label>
+</div>
+<div class="visual">
+<div class="legend"><span id="leftLabel">位序 i（从 1 开始）</span><span id="rightLabel"></span></div>
+<div class="array" id="array" role="list" aria-label="顺序表元素"></div>
+</div>
+<div class="result">
+<div class="calculation">
+<div class="eyebrow" id="eyebrow"></div>
+<div class="expression" id="expression"></div>
+<div class="detail" id="detail"></div>
+</div>
+<div class="complexity"><small>时间复杂度</small><b id="complexity">O(1)</b></div>
+</div>
+</section>
+<div class="description" id="description" role="status" aria-live="polite"></div>
+<div class="controls" role="group" aria-label="播放控制">
+<button class="control" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>上一步</button>
+<button class="control primary" id="play"><svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+<button class="control" id="next">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<span class="status" id="status">手动演示</span>
+<button class="control" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $=id=>document.getElementById(id);
+const values=[17,42,8,31,56,24,63,39,72,15];
+const steps=Array.from(document.querySelectorAll('.step'));
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+let step=0,n=8,playing=false,frame=0,elapsed=0,lastTime=0,position=-1;
+const duration=1850;
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const sum='<span class="sum" aria-label="从 i 等于 1 到 n 求和"><small>n</small><b>∑</b><small>i=1</small></span>';
+function syncControls(){
+  $('prev').disabled=step===0;
+  $('next').disabled=step===3;
+  $('playText').textContent=playing?'暂停':'播放';
+  $('play').setAttribute('aria-label',playing?'暂停自动播放':step===3?'从头播放':'自动播放');
+  $('playIcon').innerHTML=playing?'<path d="M7 5v14M17 5v14" stroke-width="5"/>':'<path d="M7 4v16l13-8z" fill="currentColor"/>';
+  $('status').textContent=playing?'自动播放中':step===3?'演示完成':'手动演示';
+}
+function buildArray(){
+  const array=$('array');
+  array.style.setProperty('--n',n);
+  array.innerHTML='';
+  for(let i=0;i<n;i++){
+    const col=document.createElement('div');
+    col.className='column'+(step>=2?' equal':'');
+    col.setAttribute('role','listitem');
+    const under=step>=2?`<span class="prob" style="animation-delay:${i*35}ms">1/${n}</span>`:'';
+    col.innerHTML=`<div class="index">${i+1}</div><div class="cell">${values[i]}</div><div class="under">${under}</div>`;
+    col.setAttribute('aria-label',`第${i+1}个元素，值为${values[i]}`+(step>=2?`，命中概率为${n}分之一`:''));
+    array.appendChild(col);
+  }
+}
+function scan(index){
+  if(position===index)return;
+  position=index;
+  const end=step===0?0:n-1;
+  const found=index===end;
+  Array.from($('array').children).forEach((col,i)=>{
+    col.className='column'+(i<index?' visited':i===index?(found?' found':' current'):'');
+    col.querySelector('.under').textContent=i<index?'×':i===index?(found?'✓':'↑'):'';
+    col.setAttribute('aria-label',`第${i+1}个元素，值为${values[i]}`+(i<index?'，不匹配':i===index?(found?'，查找成功':'，正在比较'):''));
+  });
+  $('rightLabel').textContent=found?`✓ 第 ${index+1} 次比较命中`:`正在比较第 ${index+1} 个元素`;
+  $('expression').innerHTML=step===0?'<strong>1 次</strong>':found?`<strong>n = ${n} 次</strong>`:`<strong>${index+1}</strong> / ${n} 次`;
+  $('detail').textContent=found?`${values[index]} = ${values[end]}，查找成功，退出循环。`:`${values[index]} ≠ ${values[end]}，继续向后查找。`;
+}
+function render(){
+  position=-1;
+  $('badge').textContent=`步骤 ${step+1} / 4`;
+  $('lengthValue').textContent=`n = ${n}`;
+  $('length').value=n;
+  steps.forEach((button,i)=>{
+    button.classList.toggle('active',i===step);
+    button.classList.toggle('done',i<step);
+    if(i===step)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+  });
+  $('case').textContent=['最好情况','最坏情况','平均情况','易错辨析'][step];
+  $('target').textContent=step<2?`查找 ${values[step===0?0:n-1]}`:'目标等概率出现';
+  $('leftLabel').textContent=step<2?'位序 i（从 1 开始）':'位序 i = 命中时的循环次数';
+  $('rightLabel').textContent=step>=2?'每个位置的概率为 1/n':'';
+  $('complexity').textContent=step===0?'O(1)':'O(n)';
+  $('description').classList.toggle('warning',step===3);
+  buildArray();
+  const average=(n+1)/2;
+  if(step===0){
+    $('eyebrow').textContent='循环次数 · 目标在表头';
+    scan(0);
+    $('description').innerHTML='第一个元素就是目标，无论表有多长，都只循环 <strong>1 次</strong>，时间复杂度为 <strong>O(1)</strong>。';
+  }else if(step===1){
+    $('eyebrow').textContent='循环次数 · 目标在表尾';
+    scan(reduced.matches?n-1:0);
+    $('description').innerHTML=`目标在最后一个位置，必须从头逐个比较，共循环 <strong>n 次</strong>，时间复杂度为 <strong>O(n)</strong>。`;
+  }else if(step===2){
+    $('eyebrow').textContent='平均循环次数 = 各位置的概率 × 对应次数，再求和';
+    $('expression').innerHTML=`${sum}${frac('1','n')} × i = ${frac('1','n')} × ${frac('n(n+1)','2')} = <strong>${frac('n+1','2')}</strong>`;
+    $('detail').textContent=`本例为 (1 + 2 + … + ${n}) ÷ ${n} = ${average} 次。`;
+    $('description').innerHTML=`假设查找一定成功且每个位置等可能，平均循环 <strong>(n+1)/2 次</strong>，时间复杂度为 <strong>O(n)</strong>。`;
+  }else{
+    $('eyebrow').textContent='精确平均次数 · 从第 1 次算到第 n 次';
+    $('expression').innerHTML=`<strong>${frac('n+1','2')}</strong> = ${frac('n','2')} + ${frac('1','2')}`;
+    $('detail').textContent=`n = ${n} 时，准确值为 ${average} 次，写成 n/2 会少算 0.5 次。`;
+    $('description').innerHTML='平均次数是 <strong>(n+1)/2</strong>，不是 <strong>n/2</strong>；忽略常数因子和低阶项后，两者的时间复杂度都是 <strong>O(n)</strong>。';
+  }
+  syncControls();
+  postHeight();
+}
+function stopFrame(){cancelAnimationFrame(frame);frame=0;lastTime=0;}
+function run(){
+  stopFrame();
+  if(playing||(step===1&&!reduced.matches&&position<n-1))frame=requestAnimationFrame(tick);
+}
+function tick(now){
+  if(!lastTime)lastTime=now;
+  elapsed+=Math.min(now-lastTime,100);
+  lastTime=now;
+  if(step===1&&!reduced.matches){
+    const index=Math.min(n-1,Math.floor(elapsed/(1250/(n-1))));
+    scan(index);
+  }
+  if(playing&&elapsed>=duration){
+    if(step<3){step++;elapsed=0;render();}
+    if(step===3){playing=false;syncControls();stopFrame();return;}
+  }
+  if(playing||(step===1&&position<n-1)){frame=requestAnimationFrame(tick);}
+  else stopFrame();
+}
+function go(to){
+  stopFrame();playing=false;step=Math.max(0,Math.min(3,to));elapsed=0;render();run();
+}
+$('prev').addEventListener('click',()=>go(step-1));
+$('next').addEventListener('click',()=>go(step+1));
+steps.forEach((button,i)=>button.addEventListener('click',()=>go(i)));
+$('play').addEventListener('click',()=>{
+  if(playing){playing=false;stopFrame();syncControls();return;}
+  if(step===3){step=0;elapsed=0;render();}
+  if(step===1&&position===n-1&&elapsed>=1250){elapsed=0;position=-1;scan(reduced.matches?n-1:0);}
+  playing=true;syncControls();run();
+});
+$('reset').addEventListener('click',()=>{n=8;go(0);});
+$('length').addEventListener('input',e=>{n=Number(e.target.value);go(step);});
+document.addEventListener('visibilitychange',()=>{lastTime=0;});
+if(typeof ResizeObserver!=='undefined'){new ResizeObserver(postHeight).observe(document.body);}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1JV411t7ow",
+  "episode_tag": "p08",
+  "title": "1.6 分组延时、丢失和吞吐量",
+  "source_sha256": "1ff03952184515d46ebca537",
+  "block_count": 56,
+  "annotation_count": 49,
+  "level_counts": {
+    "2": 28,
+    "3": 11,
+    "4": 7,
+    "5": 3
+  },
+  "style_counts": {
+    "blue_bold": 11,
+    "bold": 28,
+    "wavy": 7,
+    "highlight": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "1.6 分组延时、丢失和吞吐量"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 44 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1JV411t7ow?p=8)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "分组为什么要排队，为什么会丢失？"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "Internet 采用分组交换。与线路交换相比，分组交换允许通信双方按需共享网络资源。一个用户暂时不用链路时，其他用户可以使用它，这很适合具有突发性的计算机通信"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "路由器收到分组后，根据分组的目标 IP 地址查询转发表，确定应当使用哪条输出链路。每条输出链路通常对应一个输出队列。链路空闲时，分组可以开始传输。如果其他分组正"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[分组到达路由器] --> B[检查分组并查询转发表]\n    B --> C{输出链路能否立即发送}\n    C -->|能| F"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "例如，输出链路的速率为 100 Mbps，在某个短时间内到来的分组所需发送速率相当于 150 Mbps，多出的分组就需要暂时排队。由于队列空间有限，队列满时到达"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "讲师用一个夸张的例子说明队列长度的限制。假如把路由器的队列扩充到数百 PB，分组也许没有丢失，却要排上三四天才能到达。对许多应用来说，用户早已无法忍受这样的等待"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:12",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "节点延时的四个组成部分"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "一个分组从当前节点经过一条链路到达下一节点，其节点延时可以分为处理、排队、传输和传播四部分。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b011.json",
+      "annotation_count": 4,
+      "preview": "延时 | 含义 | 主要影响因素"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "处理延时通常为微秒级或更少。排队延时随网络使用情况变化，具有随机性。对于给定的分组长度、链路速率、距离和传播速度，传输延时与传播延时则可以直接计算。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "设分组长度为 \\(L\\) 比特，链路速率为 \\(R\\) bps，则传输延时为"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "\\[ d_{\\text{trans}}=\\frac{L}{R} \\]"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "例如，链路速率是 1 Mbps，发送一个比特需要 \\(1/R\\)，即 1 微秒。如果分组长 100 万比特，把全部比特送入链路需要 1 秒。每个比特的发送也占据"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "设链路长度为 \\(d\\)，信号传播速度为 \\(s\\)，则传播延时为"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "\\[ d_{\\text{prop}}=\\frac{d}{s} \\]"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:23",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "电磁信号在有线介质中的传播速度取决于介质，讲课中采用每秒约 20 万至 25 万公里作为估算值。对于 100 米或 1 公里左右的链路，传播时间相对于许多其他延"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "10:50",
+      "file": "blocks/b019.json",
+      "annotation_count": 3,
+      "preview": "相邻节点之间的一段路径称为一跳（hop）。从源主机到目标主机通常要经过多跳，每一跳都涉及相应的发送和传播，沿途节点还会进行处理和排队。各段链路的技术、速率和拥塞"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "10:50",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "用车队理解传输与传播"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "12:11",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "讲师把一个分组比作由十辆车组成的车队，把每辆车比作一个比特。车队通过第一个收费站后，沿高速公路前往第二个收费站。收费员为每辆车发卡、完成服务的时间，相当于发送一"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "12:11",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "第一种情况中，两站相距 100 公里，车速为 100 公里/小时，每辆车通过收费站需要 12 秒。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "12:11",
+      "file": "blocks/b023.json",
+      "annotation_count": 3,
+      "preview": "十辆车全部通过第一个收费站需要 \\(10\\times12=120\\) 秒，即 2 分钟。这相当于整个分组的传输延时。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "12:11",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "发送和接收是同一比特传送过程的两个方面，计算时不应把同一次传输时间重复计入。这个例子中，车队已经全部驶离第一个收费站，第一辆车仍未到达第二个收费站。讲师用它类比"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "15:09",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "第二种情况仍然相距 100 公里，讲师设想汽车装上火箭发动机，车速达到 1000 公里/小时。同时，每辆车通过第一个收费站的时间变为 1 分钟。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "15:09",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "第一辆车通过收费站后，行驶 100 公里需要 6 分钟。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "15:09",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "这说明发送和传播可以同时进行。发送方尚未把整个分组发送完，接收方就可能已经收到第一个比特。讲师以此类比传播延时相对较小的局域网情形。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "15:09",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "同一时刻可以处在链路上的数据量与速率和传播延时有关，常用带宽时延积 \\(R d_{\\text{prop}}\\) 表示，单位为比特。它描述链路中可能同时在途的数据"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "15:09",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "流量强度与排队延时"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "19:34",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "排队延时与流量强度有关。设分组平均到达速率为 \\(a\\) 个分组/秒，每个分组长 \\(L\\) 比特，输出链路速率为 \\(R\\) bps，则流量强度为"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "19:34",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\rho=\\frac{La}{R} \\]"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "19:34",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "分子 \\(La\\) 是单位时间内到达并希望通过链路发送的比特数，分母 \\(R\\) 是链路每秒能够发送的比特数，两者的单位相同。例如，每秒到达 10 个分组，每个"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "19:34",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "当流量强度较小时，链路通常能够较快处理到达的分组，平均排队延时较小。随着流量强度接近 1，突发到达的分组更难及时清空，平均排队延时会急剧增长。讲师把这一现象比作"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "19:34",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "讲师将“到达速率恰好等于服务速率时，为什么排队延时会变得很大”留作思考题。此前比较线路交换和分组交换时，例子中使用 1 Mbps 链路和每个活跃用户 100 k"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "19:34",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "编者说明：流量强度衡量的是到达需求与链路服务速率之比，可以大于 1。若长期平均到达速率超过链路速率，有限队列会不断发生溢出。平均排队延时在 \\(\\rho\\) 接"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "19:34",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "用 traceroute 观察路径和往返延时"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "24:00",
+      "file": "blocks/b037.json",
+      "annotation_count": 2,
+      "preview": "可以在 Windows 命令行中运行 `tracert` 并指定目标地址，观察从本机到目标的路径和各跳的往返时间（RTT）。讲师介绍的测量方式是对每一跳发送三个"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "24:00",
+      "file": "blocks/b038.json",
+      "annotation_count": 3,
+      "preview": "其工作原理依赖 IP 头部中的 TTL（Time to Live，生存时间）字段，以及互联网控制报文协议 ICMP。IP 头部除了包含用于转发的目标 IP 地址"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "24:00",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "traceroute 利用这一机制逐跳探测。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "24:00",
+      "file": "blocks/b040.json",
+      "annotation_count": 2,
+      "preview": "第一轮把探测分组的 TTL 设为 1。分组到达第一台路由器时 TTL 减为 0，路由器丢弃分组并返回 ICMP 超时报文。源主机由响应获知该路由器的地址，并计算"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "24:00",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 源主机\n    participant R1 as 路由器 1\n    partici"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "24:00",
+      "file": "blocks/b042.json",
+      "annotation_count": 2,
+      "preview": "讲师以一种基于 UDP 的 traceroute 实现说明终止条件。探测分组到达目标主机后，目标端口没有应用进程监听，目标主机返回 ICMP 端口不可达报文。源"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "32:45",
+      "file": "blocks/b043.json",
+      "annotation_count": 3,
+      "preview": "讲师举例说，如果第七跳的 RTT 约为 22 毫秒，第八跳突然增至 100 多毫秒，可能是路径跨越大洋，经过了距离很长的链路，传播延时随之增加。RTT 还包括沿"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "32:45",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "分组丢失后的处理与端到端吞吐量"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "33:28",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "分组可能因为路由器输出队列溢出而在网络核心被丢弃。丢失之后是否重传，取决于各层协议及应用所提供的机制。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "33:28",
+      "file": "blocks/b046.json",
+      "annotation_count": 5,
+      "preview": "链路层重传。某些链路层协议提供确认和重传机制。例如，Wi-Fi 使用链路层确认与重传来应对无线链路上的差错。发送方未收到确认时，可以重新发送帧。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "33:28",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "讲师用“亡羊补牢”形容无线链路的链路层重传。无线介质较容易发生传输差错，在这一段就进行恢复，可以减少差错对整个协议栈的影响。以太网链路层通常不提供这种确认与重传"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "33:28",
+      "file": "blocks/b048.json",
+      "annotation_count": 1,
+      "preview": "编者说明：链路层重传针对该链路上的帧传输失败。分组已经到达路由器、随后因输出队列溢出而被丢弃时，上一跳的链路层确认可能已经完成，不能据此保证该分组得到重传。Wi"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "38:30",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "吞吐量是单位时间内从源端传送并由接收端获得的有效数据量，通常以 bps 表示。瞬时吞吐量观察较短时间内的速率，平均吞吐量则在较长时间内取平均。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "38:30",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "先看一条不与其他通信共享的路径。若源主机 A 到目标主机 B 经过两条链路，速率分别为 \\(R_1\\) 和 \\(R_2\\)，稳定吞吐量受较小的速率限制，可以表示"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "38:30",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "\\[ T=\\min(R_1,R_2) \\]"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "38:30",
+      "file": "blocks/b052.json",
+      "annotation_count": 1,
+      "preview": "讲师把两条链路比作粗细不同的水管。单位时间内能够通过多少水，受最细的一段限制。路径中限制吞吐量的链路称为瓶颈链路。如果路径上有多条独占链路，理想条件下的吞吐量受"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "38:30",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[源主机 A] -->|速率 R₁| X[路由器]\n    X -->|速率 R₂，瓶颈| B[目标主机 B]\n    B --- "
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "38:30",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "实际网络中，一条链路往往由多对主机共享。假设第 \\(i\\) 段链路速率为 \\(R_i\\)，有 \\(N_i\\) 条通信流平均分享它，则 A 到 B 的通信在该段上"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "38:30",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "\\[ T\\approx\\min_i\\left(\\frac{R_i}{N_i}\\right) \\]"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "38:30",
+      "file": "blocks/b056.json",
+      "annotation_count": 1,
+      "preview": "例如，第一跳有 8 条流共享，第二跳有 12 条流共享，第三跳有 10 条流共享。A 到 B 分别获得各段链路速率的约 \\(1/8\\)、\\(1/12\\) 和 \\"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:22+08:00"
+}

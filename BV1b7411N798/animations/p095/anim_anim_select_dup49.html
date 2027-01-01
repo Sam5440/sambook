@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：两个 49 时优先选取靠左者</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #65736c;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --sorted: #eaf4ee;
+    --minimum: #fff2d9;
+    --scanning: #edf4fd;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #edf3ef;
+    --muted: #adbbb3;
+    --accent: #77cba3;
+    --blue: #88baff;
+    --warning: #ffc568;
+    --border: #394b40;
+    --surface: #202c25;
+    --sorted: #263e30;
+    --minimum: #43361f;
+    --scanning: #24374d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  button { font: inherit; }
+  .card {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 23px);
+    line-height: 1.45;
+    font-weight: 750;
+  }
+  .subtitle {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .badge {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress {
+    display: flex;
+    gap: 7px;
+    margin: 18px 0;
+  }
+  .dot {
+    height: 5px;
+    flex: 1;
+    border-radius: 4px;
+    background: var(--border);
+    transition: background .25s;
+  }
+  .dot.done { background: var(--accent); }
+  .dot.current { background: var(--warning); }
+  .stage {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px 18px 0;
+    font-size: 13px;
+  }
+  .rule {
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+  }
+  .rule code { color: var(--warning); font-weight: 700; }
+  .legend { display: flex; flex-wrap: wrap; gap: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .key { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .key.sorted { background: var(--accent); }
+  .key.scan { background: var(--blue); }
+  .key.min { background: var(--warning); }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: inherit; }
+  .cell { transition: transform .65s cubic-bezier(.22,.7,.25,1); }
+  .box {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    transition: fill .3s, stroke .3s;
+  }
+  .cell.sorted .box { fill: var(--sorted); stroke: var(--accent); }
+  .cell.scanned .box { fill: var(--scanning); stroke: var(--blue); stroke-width: 3; }
+  .cell.minimum .box { fill: var(--minimum); stroke: var(--warning); stroke-width: 3; }
+  .number { fill: var(--text); font-size: 28px; font-weight: 700; text-anchor: middle; }
+  .identity { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+  .index { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+  .pointer { transition: transform .45s ease; }
+  .pointer text { text-anchor: middle; font-size: 13px; font-weight: 700; }
+  .range { stroke: var(--accent); stroke-width: 3; transition: x2 .5s; }
+  .range-text { fill: var(--accent); font-size: 13px; text-anchor: middle; }
+  .swap-path {
+    fill: none;
+    stroke: var(--warning);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  .caption {
+    margin-top: 13px;
+    padding: 15px 17px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--surface);
+    min-height: 82px;
+  }
+  .caption-title { margin: 0 0 5px; font-size: 12px; color: var(--muted); }
+  .caption p:last-child { margin: 0; font-size: 16px; line-height: 1.65; }
+  strong { color: var(--warning); font-weight: 750; }
+  .controls { display: flex; gap: 10px; margin-top: 17px; }
+  .controls button {
+    min-height: 43px;
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+  }
+  .controls .primary {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    min-width: 110px;
+  }
+  button:disabled { opacity: .38; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .footnote { margin: 12px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 540px) {
+    .card { padding: 16px 12px; }
+    header { gap: 8px; }
+    .badge { padding: 6px 7px; font-size: 12px; }
+    .stage-top { padding: 12px 12px 0; }
+    .legend { font-size: 12px; gap: 10px; }
+    svg { min-height: 220px; }
+    .controls { gap: 7px; }
+    .controls button { padding: 9px 5px; flex: 1; font-size: 14px; }
+    .controls .primary { min-width: 0; }
+    .caption { min-height: 103px; padding: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div>
+      <h1 id="title">两个 49 时，优先选取靠左者</h1>
+      <p class="subtitle">简单选择排序 · 第 4 趟 · 下标从 0 开始</p>
+    </div>
+    <span id="badge" class="badge">步骤 1 / 7</span>
+  </header>
+
+  <div id="progress" class="progress" aria-label="演示进度"></div>
+
+  <section class="stage" aria-label="选择排序演示舞台">
+    <div class="stage-top">
+      <div class="rule">更新条件 <code>当前值 &lt; 最小值</code></div>
+      <div class="legend">
+        <span><i class="key sorted"></i>有序区</span>
+        <span><i class="key scan"></i>正在比较</span>
+        <span><i class="key min"></i>当前最小</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 800 250" role="img" aria-labelledby="svgTitle svgDescription">
+      <title id="svgTitle">第 4 趟简单选择排序</title>
+      <desc id="svgDescription">初始序列为 13、27、38、97、76、49、65、49，前三项已经有序。</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--warning)"></path>
+        </marker>
+      </defs>
+
+      <path id="swapPath" class="swap-path" d="M 355 91 Q 445 4 535 91" marker-start="url(#arrow)" marker-end="url(#arrow)" visibility="hidden"></path>
+      <g id="minimumPointer" class="pointer">
+        <text x="0" y="53" fill="var(--warning)">当前最小</text>
+        <path d="M -5 64 L 5 64 L 0 72 Z" fill="var(--warning)"></path>
+      </g>
+      <g id="cells"></g>
+      <g id="indices"></g>
+      <g id="scanPointer" class="pointer">
+        <path d="M -5 183 L 5 183 L 0 175 Z" fill="var(--blue)"></path>
+        <text x="0" y="204" fill="var(--blue)">正在比较</text>
+      </g>
+      <line id="sortedRange" class="range" x1="53" x2="287" y1="226" y2="226"></line>
+      <text id="sortedLabel" class="range-text" x="170" y="246">有序区 · 3 项</text>
+    </svg>
+  </section>
+
+  <section class="caption" aria-live="polite" aria-atomic="true">
+    <p id="captionTitle" class="caption-title"></p>
+    <p id="captionText"></p>
+  </section>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+  <p class="footnote">49 A、49 B 标记两个元素的身份。每步约 1.8 秒，也可用左右方向键逐步查看。</p>
+</main>
+
+<script>
+(function () {
+  const values = [13, 27, 38, 97, 76, 49, 65, 49];
+  const steps = [
+    {
+      scan: 3, minimum: 3, title: "开始扫描 · 下标 3",
+      text: "前 3 项已有序，从 97 开始，把<strong>最小值下标暂记为 3</strong>。"
+    },
+    {
+      scan: 4, minimum: 4, title: "比较 76 与 97",
+      text: "76 小于 97，更新记录，<strong>最小值下标变为 4</strong>。"
+    },
+    {
+      scan: 5, minimum: 5, title: "遇到第一个 49",
+      text: "49 A 小于 76，记住<strong>靠左的 49 A，下标为 5</strong>，继续向右扫描。"
+    },
+    {
+      scan: 6, minimum: 5, title: "比较 65 与 49",
+      text: "65 大于 49，保持记录，<strong>当前最小值仍是 49 A</strong>。"
+    },
+    {
+      scan: 7, minimum: 5, title: "遇到第二个 49",
+      text: "49 B <strong>与当前最小值相等，不更新</strong>，继续保留下标 5 的 49 A。"
+    },
+    {
+      scan: null, minimum: 5, swapped: true, title: "扫描结束 · 交换下标 3 和 5",
+      text: "将<strong>靠左的 49 A 与区间首元素 97 交换</strong>，49 B 保留在原位。"
+    },
+    {
+      scan: null, minimum: 5, swapped: true, expanded: true, title: "第 4 趟完成 · 有序区扩大",
+      text: "前 4 项已有序；本趟<strong>相同关键字优先选靠左者</strong>，第 5 趟再处理另一个 49。"
+    }
+  ];
+
+  const byId = id => document.getElementById(id);
+  const ns = "http://www.w3.org/2000/svg";
+  const cellElements = [];
+  const positionX = index => 40 + index * 90;
+  let currentStep = 0;
+  let timer = null;
+
+  values.forEach((value, index) => {
+    const group = document.createElementNS(ns, "g");
+    group.classList.add("cell");
+    group.setAttribute("transform", `translate(${positionX(index)} 90)`);
+    const identity = index === 5 ? "49 A" : index === 7 ? "49 B" : String(value);
+    group.setAttribute("aria-label", identity);
+    group.innerHTML =
+      '<rect class="box" width="72" height="70" rx="10"></rect>' +
+      `<text class="number" x="36" y="${value === 49 ? 36 : 45}">${value}</text>` +
+      (value === 49 ? `<text class="identity" x="36" y="56">${index === 5 ? "A · 原靠左" : "B · 原靠右"}</text>` : "");
+    byId("cells").appendChild(group);
+    cellElements.push(group);
+
+    const indexLabel = document.createElementNS(ns, "text");
+    indexLabel.setAttribute("class", "index");
+    indexLabel.setAttribute("x", positionX(index) + 36);
+    indexLabel.setAttribute("y", "175");
+    indexLabel.textContent = index;
+    byId("indices").appendChild(indexLabel);
+
+    if (index < steps.length) {
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      byId("progress").appendChild(dot);
+    }
+  });
+
+  function render() {
+    const step = steps[currentStep];
+    const sortedCount = step.expanded ? 4 : 3;
+
+    cellElements.forEach((cell, originalIndex) => {
+      let position = originalIndex;
+      if (step.swapped && originalIndex === 3) position = 5;
+      if (step.swapped && originalIndex === 5) position = 3;
+
+      cell.style.transform = `translate(${positionX(position)}px, 90px)`;
+      cell.classList.toggle("sorted", position < sortedCount);
+      cell.classList.toggle("scanned", originalIndex === step.scan);
+      cell.classList.toggle("minimum", originalIndex === step.minimum && !step.expanded);
+    });
+
+    const minimumPosition = step.swapped ? 3 : step.minimum;
+    byId("minimumPointer").style.transform = `translateX(${positionX(minimumPosition) + 36}px)`;
+    byId("minimumPointer").style.visibility = step.expanded ? "hidden" : "visible";
+    byId("scanPointer").style.visibility = step.scan === null ? "hidden" : "visible";
+    if (step.scan !== null) {
+      byId("scanPointer").style.transform = `translateX(${positionX(step.scan) + 36}px)`;
+    }
+    byId("swapPath").setAttribute("visibility", currentStep === 5 ? "visible" : "hidden");
+    const rangeEnd = positionX(sortedCount - 1) + 67;
+    byId("sortedRange").setAttribute("x2", rangeEnd);
+    byId("sortedLabel").setAttribute("x", (53 + rangeEnd) / 2);
+    byId("sortedLabel").textContent = `有序区 · ${sortedCount} 项`;
+    byId("badge").textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    byId("captionTitle").textContent = step.title;
+    byId("captionText").innerHTML = step.text;
+    byId("previous").disabled = currentStep === 0;
+    byId("next").disabled = currentStep === steps.length - 1;
+
+    Array.from(byId("progress").children).forEach((dot, index) => {
+      dot.className = "dot" + (index < currentStep ? " done" : "") + (index === currentStep ? " current" : "");
+    });
+
+    const displayedValues = step.swapped
+      ? "13、27、38、49 A、76、97、65、49 B"
+      : "13、27、38、97、76、49 A、65、49 B";
+    byId("svgDescription").textContent =
+      `当前序列为 ${displayedValues}。前 ${sortedCount} 项有序。` +
+      byId("captionText").textContent;
+    postHeight();
+  }
+
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    byId("play").textContent = "播放";
+    byId("play").setAttribute("aria-pressed", "false");
+  }
+
+  function move(direction) {
+    pause();
+    currentStep = Math.max(0, Math.min(steps.length - 1, currentStep + direction));
+    render();
+  }
+
+  byId("previous").addEventListener("click", () => move(-1));
+  byId("next").addEventListener("click", () => move(1));
+  byId("reset").addEventListener("click", () => {
+    pause();
+    currentStep = 0;
+    render();
+  });
+  byId("play").addEventListener("click", () => {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (currentStep === steps.length - 1) {
+      currentStep = 0;
+      render();
+    }
+    byId("play").textContent = "暂停";
+    byId("play").setAttribute("aria-pressed", "true");
+    timer = setInterval(() => {
+      currentStep += 1;
+      if (currentStep === steps.length - 1) pause();
+      render();
+    }, 1800);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      move(-1);
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      move(1);
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

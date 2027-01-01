@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：头插法依次插入 10、16、27 得到逆序链表</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --muted: #66766e;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --border: #dfe6df;
+  --surface: #f6f9f7;
+  --green-bg: #e7f4ed;
+  --blue-bg: #eaf2fc;
+  --amber-bg: #fff3da;
+  --node: #ffffff;
+  --line: #74867d;
+  --node-border: #9cafa4;
+  --grid: #e4ebe6;
+  --button-text: #ffffff;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17201d;
+  --text: #e6f0eb;
+  --muted: #a1b6aa;
+  --accent: #78d7ad;
+  --blue: #8abdf6;
+  --warn: #f2bd63;
+  --border: #354740;
+  --surface: #1d2a25;
+  --green-bg: #213e32;
+  --blue-bg: #20364c;
+  --amber-bg: #3e3320;
+  --node: #26362f;
+  --line: #9ab0a4;
+  --node-border: #60796b;
+  --grid: #30423a;
+  --button-text: #10291e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.card {
+  max-width: 960px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 22px 18px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.header, .progress, .input-row, .controls, .code-row, .status, .input-list {
+  display: flex;
+  align-items: center;
+}
+.header { justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: 19px; line-height: 1.5; font-weight: 720; letter-spacing: .1px; }
+.badge {
+  flex: none;
+  padding: 6px 11px;
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--green-bg);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.progress { gap: 6px; margin: 12px 0 16px; }
+.dot {
+  padding: 0;
+  position: relative;
+  height: 14px;
+  flex: 1;
+  border: none;
+  background: transparent;
+}
+.dot::before {
+  content: "";
+  display: block;
+  height: 5px;
+  background: var(--border);
+  border-radius: 10px;
+  transition: background .25s, transform .25s;
+}
+.dot.done::before { background: var(--accent); opacity: .45; }
+.dot.current::before { background: var(--accent); transform: scaleY(1.4); }
+.dot:hover::before { background: var(--accent); }
+.stage {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.input-row {
+  padding: 12px 16px;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.small-label { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.input-list { gap: 7px; }
+.input {
+  min-width: 43px;
+  text-align: center;
+  font: 600 15px/29px ui-monospace, SFMono-Regular, Consolas, monospace;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 7px;
+  padding: 0 10px;
+  background: var(--surface);
+  transition: color .2s, border-color .2s, background .2s;
+}
+.input.read { color: var(--accent); background: var(--green-bg); border-color: transparent; }
+.input.active { border-color: var(--accent); background: var(--green-bg); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.input.stop { border-style: dashed; color: var(--warn); }
+.input.stop.active { background: var(--amber-bg); border-style: solid; border-color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+.status { margin-left: auto; gap: 7px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.status.end::before { background: var(--warn); }
+.canvas {
+  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
+  background-size: 17px 17px;
+  position: relative;
+}
+svg.diagram { width: 100%; height: auto; display: block; max-height: 255px; overflow: visible; }
+.diagram text { font-family: inherit; }
+.diagram .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.diagram path, .diagram line, .diagram rect { stroke-linejoin: round; stroke-linecap: round; }
+.code-row {
+  gap: 8px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  min-height: 59px;
+}
+.code-step {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 35px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 6px 8px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 13px;
+  transition: background .2s, color .2s;
+}
+.code-step code {
+  font: 600 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: nowrap;
+}
+.code-step .index {
+  width: 19px;
+  height: 19px;
+  font-size: 12px;
+  font-weight: bold;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  flex: none;
+}
+.code-step.green { background: var(--green-bg); color: var(--accent); }
+.code-step.blue { background: var(--blue-bg); color: var(--blue); }
+.code-step.amber { background: var(--amber-bg); color: var(--warn); }
+.code-step.focus { border-color: currentColor; }
+.explanation {
+  margin: 13px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 61px;
+  border-radius: 10px;
+  padding: 11px 14px;
+  background: var(--green-bg);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.explanation strong { color: var(--accent); }
+.explanation .warning { color: var(--warn); }
+.tip-icon {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  color: var(--accent);
+}
+.controls { gap: 10px; }
+.control {
+  min-height: 43px;
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 12px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  transition: background .18s, transform .18s, border-color .18s;
+  white-space: nowrap;
+}
+.control svg { width: 17px; height: 17px; flex: none; }
+.control:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); }
+.control:active:not(:disabled) { transform: translateY(1px); }
+.control:disabled { opacity: .38; cursor: default; }
+.control.primary { background: var(--accent); color: var(--button-text); border-color: var(--accent); flex: 1.18; }
+.control.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+.control.reset { flex: .73; color: var(--muted); }
+@media (max-width: 600px) {
+  .card { padding: 15px 12px; border-radius: 13px; }
+  h1 { font-size: 16px; }
+  .badge { font-size: 12px; padding: 5px 7px; }
+  .progress { margin: 9px 0 12px; }
+  .input-row { padding: 10px; gap: 8px; flex-wrap: wrap; }
+  .input-list { gap: 5px; }
+  .input { min-width: 35px; padding: 0 7px; font-size: 14px; line-height: 27px; }
+  .status { font-size: 12px; }
+  .code-row { padding: 8px; gap: 5px; flex-wrap: wrap; }
+  .code-step { padding: 5px 4px; gap: 5px; }
+  .code-step code { font-size: 12px; }
+  .code-step .index { width: 16px; height: 16px; font-size: 10px; }
+  .explanation { font-size: 14px; margin: 11px 0 13px; padding: 10px; gap: 8px; }
+  .controls { gap: 6px; }
+  .control { padding: 8px 5px; font-size: 13px; gap: 4px; }
+  .control svg { width: 15px; height: 15px; }
+  .canvas { padding: 12px 0; }
+}
+@media (max-width: 420px) {
+  .status { flex-basis: 100%; margin-left: 0; }
+  .code-step { flex-basis: 100%; }
+  .code-step code { font-size: 13px; }
+  .control svg { width: 13px; }
+  .control { gap: 3px; }
+  .header { align-items: flex-start; }
+  .canvas { padding: 20px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="单链表头插法交互动画">
+  <header class="header">
+    <h1>头插法：依次插入 10、16、27，得到逆序链表</h1>
+    <span class="badge" id="badge">初始 · 0 / 4</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+
+  <section class="stage" aria-label="头插法演示舞台">
+    <div class="input-row">
+      <span class="small-label">输入序列</span>
+      <div class="input-list" aria-label="输入 10、16、27、9999">
+        <span class="input">10</span>
+        <span class="input">16</span>
+        <span class="input">27</span>
+        <span class="input stop">9999</span>
+      </div>
+      <div class="status" id="status">初始化空表</div>
+    </div>
+    <div class="canvas">
+      <svg class="diagram" id="diagram" viewBox="0 0 800 230" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">单链表的头插过程</title>
+        <desc id="svgDesc">头结点 L 的 next 指针指向 NULL。</desc>
+        <defs>
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="var(--blue)"/>
+          </marker>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="var(--accent)"/>
+          </marker>
+          <marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="var(--line)"/>
+          </marker>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+    </div>
+    <div class="code-row" id="codeRow" aria-label="当前执行的代码"></div>
+  </section>
+
+  <div class="explanation" role="status" aria-live="polite" aria-atomic="true">
+    <svg class="tip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5"/>
+      <path d="M12 11v5M12 7.5v.5" stroke-linecap="round"/>
+    </svg>
+    <div id="explain"></div>
+  </div>
+
+  <div class="controls" aria-label="动画控制">
+    <button class="control" id="prev" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      上一步
+    </button>
+    <button class="control primary" id="play" type="button" aria-label="播放">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button class="control" id="next" type="button">
+      下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="control reset" id="reset" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7"/></svg>
+      重置
+    </button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const values = [10, 16, 27];
+  const inputEls = Array.from(document.querySelectorAll('.input'));
+  const labels = ['初始化空表', '插入 10', '插入 16', '插入 27', '输入 9999，结束循环'];
+  const explanations = [
+    '先建立头结点 <strong>L</strong>，将 <strong>L-&gt;next 置为 NULL</strong>，此时链表为空。',
+    '申请新结点 <strong>s</strong> 存入 10，先让它指向 NULL，再让头结点指向 <strong>10</strong>。',
+    '先让 16 指向原首结点 10，再让头结点指向 16，得到 <strong>16 → 10</strong>。',
+    '<strong>新节点总插在头结点之后</strong>，所以 27 插到最前面，得到 <strong>27 → 16 → 10</strong>。',
+    '读到结束标记 <strong class="warning">9999</strong> 就停止插入，返回头指针 L，链表保持 <strong>27 → 16 → 10</strong>。'
+  ];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 1420;
+  const interval = 1850;
+  let step = 0;
+  let playing = false;
+  let frame = 0;
+  let timer = 0;
+  let phase = '';
+  let running = false;
+  let elapsed = 0;
+  let startedAt = 0;
+  let pausedMotion = false;
+  const dots = labels.map((label, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot';
+    b.title = label;
+    b.setAttribute('aria-label', i === 0 ? label : `步骤 ${i}，${label}`);
+    b.addEventListener('click', () => { stop(); show(i, true); });
+    $('progress').appendChild(b);
+    return b;
+  });
+
+  const clamp = n => Math.min(1, Math.max(0, n));
+  const ease = n => { n = clamp(n); return n * n * (3 - 2 * n); };
+  const color = { Blue: 'var(--blue)', Green: 'var(--accent)', Gray: 'var(--line)' };
+  function text(x, y, value, fill, size = 17, weight = 600, cls = '') {
+    return `<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-size="${size}" font-weight="${weight}" class="${cls}">${value}</text>`;
+  }
+  function arrow(d, type, width = 3, opacity = 1, dash = '') {
+    return `<path d="${d}" fill="none" stroke="${color[type]}" stroke-width="${width}" opacity="${opacity}" ${dash ? `stroke-dasharray="${dash}"` : ''} marker-end="url(#arrow${type})"/>`;
+  }
+  function node(x, y, value, type, opacity = 1, active = false) {
+    const head = type === 'head';
+    const fresh = type === 'new';
+    const stroke = head ? 'var(--blue)' : fresh ? 'var(--accent)' : 'var(--node-border)';
+    const fill = head ? 'var(--blue-bg)' : fresh ? 'var(--green-bg)' : 'var(--node)';
+    const ink = head || fresh ? stroke : 'var(--text)';
+    return `<g transform="translate(${x} ${y})" opacity="${opacity}">
+      ${active ? `<rect x="-5" y="-32" width="118" height="64" rx="13" fill="none" stroke="${stroke}" stroke-width="3" opacity=".18"/>` : ''}
+      <rect x="0" y="-27" width="108" height="54" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${head || fresh ? 2.5 : 1.8}"/>
+      <path d="M69 -26V26" stroke="${stroke}" stroke-width="1.6" opacity=".85"/>
+      ${text(34.5, head ? 6 : 8, value, ink, head ? 17 : 24, 700, head ? '' : 'mono')}
+      <circle cx="88" cy="0" r="${active ? 5.5 : 4.5}" fill="${stroke}"/>
+    </g>`;
+  }
+  function nullNode(x, y) {
+    return `<g transform="translate(${x} ${y})">
+      <rect x="0" y="-20" width="83" height="40" rx="8" fill="var(--surface)" stroke="var(--node-border)" stroke-width="1.6" stroke-dasharray="5 4"/>
+      ${text(41.5, 6, 'NULL', 'var(--muted)', 18, 650, 'mono')}
+    </g>`;
+  }
+  function codeItem(num, code, style, focus = false) {
+    return `<div class="code-step ${style} ${focus ? 'focus' : ''}">${num ? `<span class="index">${num}</span>` : ''}<code>${code}</code></div>`;
+  }
+  function setPhase(name) {
+    if (phase === name) return;
+    phase = name;
+    let html = '';
+    let status = '';
+    if (name === 'initial') {
+      html = codeItem('', 'L-&gt;next = NULL;', 'blue', true);
+      status = '初始化空表';
+    } else if (name === 'end') {
+      html = codeItem('', 'x == 9999', 'amber', true) + codeItem('', 'return L;', 'green');
+      status = '循环结束';
+    } else {
+      const first = name === 'link';
+      const second = name === 'switch';
+      const done = name === 'done';
+      html = codeItem('1', 's-&gt;next = L-&gt;next;', first || second || done ? 'green' : '', first)
+           + codeItem('2', 'L-&gt;next = s;', second || done ? 'blue' : '', second);
+      status = name === 'allocate' ? `申请 s，存入 ${values[step - 1]}` :
+               first ? '先接上原链表' : second ? '再修改头指针域' : `已插入 ${values[step - 1]}`;
+    }
+    $('codeRow').innerHTML = html;
+    $('status').textContent = status;
+    $('status').classList.toggle('end', name === 'end');
+    postHeight();
+  }
+
+  function draw(t) {
+    const scene = $('scene');
+    const baseY = 142;
+    const headX = 27;
+    const firstX = 187;
+    const gap = 160;
+    let out = '';
+    const initial = step === 0;
+    const end = step === 4;
+    const inserting = !initial && !end;
+    const count = Math.min(3, step);
+    const oldCount = inserting ? count - 1 : count;
+    const spread = inserting ? ease(t / 330) : 0;
+    const appear = inserting ? ease((t - 100) / 260) : 0;
+    const link = inserting ? ease((t - 360) / 250) : 0;
+    const move = inserting ? ease((t - 860) / 390) : 0;
+    const freshY = 49 + (baseY - 49) * move;
+    const oldX = firstX + gap * spread;
+    const switched = inserting && t >= 820;
+    const completed = inserting && t >= 1250;
+    const oldValues = values.slice(0, oldCount).reverse();
+    const nullX = oldX + gap * oldCount;
+    const headPort = headX + 88;
+    const oldTarget = oldCount > 0 ? oldX : nullX;
+    const newPort = firstX + 88;
+
+    if (initial) setPhase('initial');
+    else if (end) setPhase('end');
+    else if (t < 360) setPhase('allocate');
+    else if (t < 820) setPhase('link');
+    else if (t < 1250) setPhase('switch');
+    else setPhase('done');
+
+    if (initial) {
+      out += text(400, 48, '空表中只有头结点', 'var(--muted)', 19, 600);
+      out += text(400, 77, 'L-&gt;next = NULL', 'var(--blue)', 19, 650, 'mono');
+    }
+    if (end) {
+      out += `<rect x="238" y="21" width="324" height="52" rx="12" fill="var(--green-bg)" stroke="var(--accent)" stroke-width="1.5"/>`;
+      out += text(400, 54, '逆序结果　27 → 16 → 10', 'var(--accent)', 20, 700);
+    }
+    if (completed) {
+      out += text(400, 42, '头插完成', 'var(--accent)', 18, 650);
+      out += text(400, 73, values.slice(0, count).reverse().join(' → '), 'var(--accent)', 23, 750, 'mono');
+    }
+
+    out += node(headX, baseY, '头结点', 'head', 1, initial || (switched && !completed));
+    out += text(headX + 34, baseY - 42, 'L', 'var(--blue)', 23, 750, 'mono');
+    out += arrow(`M${headX + 34} ${baseY - 38}V${baseY - 29}`, 'Blue', 2.2);
+
+    for (let i = 0; i < oldCount; i++) {
+      const x = oldX + gap * i;
+      out += node(x, baseY, oldValues[i], 'old');
+    }
+    out += nullNode(nullX, baseY);
+
+    for (let i = 0; i < oldCount; i++) {
+      const x = oldX + gap * i;
+      out += arrow(`M${x + 88} ${baseY}H${x + gap - 5}`, 'Gray', 2.6);
+    }
+
+    if (!switched) {
+      out += arrow(`M${headPort} ${baseY}H${oldTarget - 5}`, 'Blue', 3.2);
+    }
+
+    if (inserting) {
+      if (appear > 0) {
+        out += node(firstX, freshY, values[step - 1], 'new', appear, !completed);
+        const labelY = freshY - 36;
+        out += `<g opacity="${appear}">${text(firstX + 34, labelY, 's', 'var(--accent)', 21, 750, 'mono')}</g>`;
+      }
+      if (link > 0) {
+        const dy = baseY - freshY;
+        const target = oldTarget - 5;
+        const control = (newPort + target) / 2;
+        const d = `M${newPort} ${freshY} C${control + 12} ${freshY} ${control - 10} ${freshY + dy} ${target} ${baseY}`;
+        out += arrow(d, 'Green', 3.4, link);
+      }
+      if (switched) {
+        const endX = firstX - 5;
+        out += arrow(`M${headPort} ${baseY} C${headPort + 40} ${baseY} ${endX - 35} ${freshY} ${endX} ${freshY}`, 'Blue', 3.4);
+      }
+      if (!completed && t >= 360 && t < 820) {
+        out += text(465, 42, '①  s-&gt;next', 'var(--accent)', 19, 700, 'mono');
+        out += text(465, 69, oldCount ? `指向原首结点 ${oldValues[0]}` : '指向 NULL', 'var(--accent)', 17, 600);
+      }
+      if (switched && !completed) {
+        out += text(465, 42, '②  L-&gt;next', 'var(--blue)', 19, 700, 'mono');
+        out += text(465, 69, '改为指向新结点 s', 'var(--blue)', 17, 600);
+      }
+    }
+
+    out += text(144, 202, 'L-&gt;next', 'var(--blue)', 17, 650, 'mono');
+    if (inserting && link > 0) {
+      out += `<g opacity="${link}">${text(306, 202, 's-&gt;next', 'var(--accent)', 17, 650, 'mono')}</g>`;
+    }
+    if (end) {
+      out += text(400, 204, '共 3 个数据结点', 'var(--muted)', 16, 550);
+    }
+    scene.innerHTML = out;
+  }
+
+  function animate(now) {
+    if (!running) return;
+    elapsed = Math.min(duration, now - startedAt);
+    draw(elapsed);
+    if (elapsed < duration) {
+      frame = requestAnimationFrame(animate);
+    } else {
+      running = false;
+      frame = 0;
+      postHeight();
+    }
+  }
+  function cancelMotion() {
+    cancelAnimationFrame(frame);
+    running = false;
+    frame = 0;
+    pausedMotion = false;
+  }
+  function resumeMotion() {
+    pausedMotion = false;
+    running = true;
+    startedAt = performance.now() - elapsed;
+    frame = requestAnimationFrame(animate);
+  }
+  function updateControls() {
+    $('prev').disabled = step === 0;
+    $('next').disabled = step === 4;
+    $('playText').textContent = playing ? '暂停' : '播放';
+    $('play').setAttribute('aria-label', playing ? '暂停' : step === 4 ? '重新播放' : '播放');
+    $('playIcon').innerHTML = playing
+      ? '<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>'
+      : '<path d="M6 4l14 8-14 8z"/>';
+  }
+  function show(index, motion) {
+    cancelMotion();
+    step = Math.max(0, Math.min(4, index));
+    phase = '';
+    elapsed = 0;
+    $('badge').textContent = step === 0 ? '初始 · 0 / 4' : `步骤 ${step} / 4`;
+    dots.forEach((d, i) => {
+      d.classList.toggle('current', i === step);
+      d.classList.toggle('done', i < step);
+      if (i === step) d.setAttribute('aria-current', 'step');
+      else d.removeAttribute('aria-current');
+    });
+    inputEls.forEach((el, i) => {
+      el.classList.toggle('read', i < step - 1);
+      el.classList.toggle('active', i === step - 1);
+    });
+    $('explain').innerHTML = explanations[step];
+    $('svgDesc').textContent = step === 0
+      ? '头结点 L 的 next 指向 NULL，链表为空。'
+      : `头结点 L 之后依次为 ${values.slice(0, Math.min(step, 3)).reverse().join('、')}，最后指向 NULL。${step === 4 ? '9999 为结束标记。' : ''}`;
+    if (motion && step >= 1 && step <= 3 && !reduceMotion.matches) {
+      draw(0);
+      resumeMotion();
+    } else {
+      elapsed = duration;
+      draw(duration);
+    }
+    updateControls();
+    postHeight();
+  }
+  function schedule(delay = interval) {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(() => {
+      if (!playing) return;
+      if (step < 4) show(step + 1, true);
+      if (step === 4) {
+        playing = false;
+        updateControls();
+      } else {
+        schedule();
+      }
+    }, delay);
+  }
+  function stop(freeze = false) {
+    playing = false;
+    clearTimeout(timer);
+    if (freeze && running) {
+      cancelAnimationFrame(frame);
+      running = false;
+      pausedMotion = true;
+    }
+    updateControls();
+  }
+  $('prev').addEventListener('click', () => {
+    stop();
+    show(step - 1, false);
+  });
+  $('next').addEventListener('click', () => {
+    stop();
+    show(step + 1, true);
+  });
+  $('reset').addEventListener('click', () => {
+    stop();
+    show(0, false);
+  });
+  $('play').addEventListener('click', () => {
+    if (playing) {
+      stop(true);
+      return;
+    }
+    if (step === 4) show(0, false);
+    playing = true;
+    if (pausedMotion) {
+      resumeMotion();
+      schedule(Math.max(550, interval - elapsed));
+    } else if (running) {
+      schedule(Math.max(550, interval - elapsed));
+    } else if (step === 0) {
+      schedule(650);
+    } else {
+      show(step + 1, true);
+      if (step === 4) playing = false;
+      else schedule();
+    }
+    updateControls();
+  });
+  show(0, false);
+})();
+</script>
+</body>
+</html>

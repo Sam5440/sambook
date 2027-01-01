@@ -1,0 +1,196 @@
+{
+  "schema_version": "2.3",
+  "id": "b080",
+  "order": 80,
+  "type": "ordered_list",
+  "section_id": "sec_04",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "",
+  "annotations": [],
+  "items": [
+    {
+      "id": "b080_i01",
+      "index": 1,
+      "text": "备份旧地址：执行 `ElemType *p = L->data;`，让 `p` 和 `data` 暂时指向同一片旧空间。",
+      "annotations": [
+        {
+          "id": "b080_i01_a01",
+          "start": 0,
+          "end": 5,
+          "text": "备份旧地址",
+          "style": "bold",
+          "color": "default",
+          "role": "key_term",
+          "min_level": 2,
+          "source": "explicit"
+        },
+        {
+          "id": "b080_i01_a02",
+          "start": 49,
+          "end": 59,
+          "text": "暂时指向同一片旧空间",
+          "style": "underline",
+          "color": "green",
+          "role": "action_step",
+          "min_level": 2,
+          "source": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "b080_i02",
+      "index": 2,
+      "text": "申请新空间：调用 `malloc` 申请 `(maxSize + len) * sizeof(ElemType)` 字节，即能存 15 个元素 的新连续空间。",
+      "annotations": [
+        {
+          "id": "b080_i02_a01",
+          "start": 0,
+          "end": 5,
+          "text": "申请新空间",
+          "style": "bold",
+          "color": "default",
+          "role": "key_term",
+          "min_level": 2,
+          "source": "explicit"
+        },
+        {
+          "id": "b080_i02_a02",
+          "start": 65,
+          "end": 71,
+          "text": "15 个元素",
+          "style": "highlight",
+          "color": "blue",
+          "role": "metric",
+          "min_level": 4,
+          "source": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "b080_i03",
+      "index": 3,
+      "text": "**切换 `data` 指针**：让 `data` 改指向新空间首地址，此时旧空间仍由 `p` 保存。",
+      "annotations": [
+        {
+          "id": "b080_i03_a01",
+          "start": 26,
+          "end": 35,
+          "text": "改指向新空间首地址",
+          "style": "underline",
+          "color": "green",
+          "role": "action_step",
+          "min_level": 2,
+          "source": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "b080_i04",
+      "index": 4,
+      "text": "复制旧数据：用 `for` 循环把旧空间中的 `length` 个元素逐个复制到新空间。",
+      "annotations": [
+        {
+          "id": "b080_i04_a01",
+          "start": 0,
+          "end": 5,
+          "text": "复制旧数据",
+          "style": "bold",
+          "color": "default",
+          "role": "key_term",
+          "min_level": 2,
+          "source": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "b080_i05",
+      "index": 5,
+      "text": "更新容量：执行 `L->maxSize = L->maxSize + len;`，容量从 10 变为 15。",
+      "annotations": [
+        {
+          "id": "b080_i05_a01",
+          "start": 0,
+          "end": 4,
+          "text": "更新容量",
+          "style": "bold",
+          "color": "default",
+          "role": "key_term",
+          "min_level": 2,
+          "source": "explicit"
+        },
+        {
+          "id": "b080_i05_a02",
+          "start": 45,
+          "end": 47,
+          "text": "10",
+          "style": "highlight",
+          "color": "blue",
+          "role": "metric",
+          "min_level": 4,
+          "source": "explicit"
+        },
+        {
+          "id": "b080_i05_a03",
+          "start": 51,
+          "end": 53,
+          "text": "15",
+          "style": "highlight",
+          "color": "blue",
+          "role": "metric",
+          "min_level": 4,
+          "source": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "b080_i06",
+      "index": 6,
+      "text": "释放旧空间：调用 `free(p)`，把旧空间 归还给系统；局部变量 `p` 随函数结束自动回收。",
+      "annotations": [
+        {
+          "id": "b080_i06_a01",
+          "start": 0,
+          "end": 5,
+          "text": "释放旧空间",
+          "style": "bold",
+          "color": "default",
+          "role": "key_term",
+          "min_level": 2,
+          "source": "explicit"
+        },
+        {
+          "id": "b080_i06_a02",
+          "start": 24,
+          "end": 29,
+          "text": "归还给系统",
+          "style": "underline",
+          "color": "green",
+          "role": "action_step",
+          "min_level": 2,
+          "source": "explicit"
+        },
+        {
+          "id": "b080_i06_a03",
+          "start": 30,
+          "end": 34,
+          "text": "局部变量",
+          "style": "blue_bold",
+          "color": "blue",
+          "role": "core_concept",
+          "min_level": 2,
+          "source": "auto"
+        }
+      ]
+    }
+  ],
+  "headers": [],
+  "rows": [],
+  "language": "",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "1. **备份旧地址**：执行 `ElemType *p = L->data;`，让 `p` 和 `data` {step:暂时指向同一片旧空间}。\n2. **申请新空间**：调用 `malloc` 申请 `(maxSize + len) * sizeof(ElemType)` 字节，即能存 {metric:15 个元素} 的新连续空间。\n3. **切换 `data` 指针**：让 `data` {step:改指向新空间首地址}，此时旧空间仍由 `p` 保存。\n4. **复制旧数据**：用 `for` 循环把旧空间中的 `length` 个元素逐个复制到新空间。\n5. **更新容量**：执行 `L->maxSize = L->maxSize + len;`，容量从 {metric:10} 变为 {metric:15}。\n6. **释放旧空间**：调用 `free(p)`，把旧空间 {step:归还给系统}；局部变量 `p` 随函数结束自动回收。"
+}

@@ -1,0 +1,632 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p049",
+  "title": "3-9 分组交换——原理：速率保证",
+  "source_sha256": "09573f3046ab4e4025fbf4ff",
+  "block_count": 61,
+  "annotation_count": 19,
+  "level_counts": {
+    "2": 15,
+    "3": 0,
+    "4": 0,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 15,
+    "wavy": 4
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3-9 分组交换——原理：速率保证"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 13 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=49)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "FIFO 输出队列的局限"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "回顾输出排队的分组交换机。分组到达后，交换机查找目的地址，将它送往对应的输出端口。假设两个红色分组都要从中间的端口发出，一个蓝色分组要从上方的端口发出，那么两个"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "此前隐含的假设是，输出队列采用 FIFO（先进先出），也称先来先服务。这是路由器中很常见的排队方式，但当多个输入端口的数据流汇聚到同一个输出队列时，它会带来两个"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "第一个问题是缺少数据流之间的带宽隔离。拥塞时，各条流的分组都在同一个队列中等待。发送得越快、进入队列的分组越多，通常就能占据越多的输出链路带宽。如果上方输入不断"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "讲师将这种机制描述为“鼓励不良行为”。如果一条流希望获得更多带宽，它就有动机尽可能快地发送，让自己的分组占满队列。例如，下载网页的数据流可能通过不断增加发送量来"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "第二个问题是无法区分流量的重要性。假设红色分组代表紧急控制流量，绿色分组代表普通流量。只要它们进入同一个 FIFO 队列，就只能按到达顺序发送。即使某个控制分组"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "因此，仅凭共享 FIFO 队列，我们很难为每条流提供明确的服务速率保证。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "02:31",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "先记录一个后面会用到的观察。设队列中需要发送的数据量最多为 \\(B\\) 比特，输出链路速率为 \\(R\\) 比特/秒，则队尾分组等待这些数据发送完所需的时间上界为"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "02:31",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_{\\text{queue}}\\leq \\frac{B}{R}. \\]"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "02:31",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "这里的 \\(B\\) 与 \\(R\\) 必须使用一致的计量单位。这种“数据量除以服务速率”的计算方式，也会用于后面的调度分析。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "02:31",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "严格优先级与带宽分配"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:51",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "替代单个 FIFO 队列的一种方式是严格优先级调度。交换机设置高优先级和低优先级队列，根据分组头部的信息决定分组进入哪个队列。例如，可以利用 IP 头部中的服务"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:51",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "分类规则由网络的需求决定。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "02:51",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "分类依据 | 高优先级流量 | 低优先级流量"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:51",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "调度器始终优先服务高优先级队列，只有它为空时，才从低优先级队列取出分组。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "02:51",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[分组到达] --> B[读取头部并分类]\n    B --> C[高优先级队列]\n    B --> D[低优先级队列]\n    "
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:51",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "讲师用“独立的专用通道”来说明高优先级流量的体验。只要高优先级队列中有分组，调度器就继续为它服务，低优先级队列的积压不会排到它前面。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "02:51",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "编者说明：通常的分组发送采用非抢占方式。高优先级分组到达时，如果链路正在发送一个低优先级分组，仍需等待该分组发送完成。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:51",
+      "file": "blocks/b021.json",
+      "annotation_count": 2,
+      "preview": "严格优先级的风险是低优先级流量饥饿。如果高优先级流量持续占满链路，低优先级流量就可能一直得不到服务。因此，这种机制适用于高优先级流量受到限制的场景，例如数量较少"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:40",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "如果希望两个队列都得到服务，并让其中一个获得另一个两倍的带宽，就需要按权重分配输出链路。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:40",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "设两个队列的权重分别为 \\(2\\) 和 \\(1\\)，输出链路速率为 \\(R\\)。当两个队列都有数据等待发送时，目标服务速率为"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:40",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "\\[ R_1=\\frac{2}{2+1}R=\\frac{2}{3}R, \\qquad R_2=\\frac{1}{2+1}R=\\frac{1}{3}R. \\]"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:40",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "推广到 \\(n\\) 个队列，队列 \\(i\\) 的权重为 \\(w_i\\)，则目标速率为"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:40",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{R_i=\\frac{w_i}{\\sum_{j=1}^{n}w_j}R}. \\]"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:40",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "权重表达各队列应获得的相对服务份额。接下来的问题是，如何通过实际的分组调度实现这个比例。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "04:40",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "从按位轮转到“魔法队列”"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:51",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "先考虑容易处理的情形。如果所有分组等长，就可以通过加权轮转实现比例分配。调度器依次访问所有队列，把这样的一次访问过程称为“一轮”，并按权重决定每轮从各队列发送多"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:51",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "也可以把模型进一步理想化。假设能够逐比特服务，每轮从队列 \\(i\\) 取出 \\(w_i\\) 比特。经过许多轮，队列 \\(i\\) 获得的服务量自然与 \\(w_i\\"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:51",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "实际网络中的分组长度各不相同。例如，以太网中会出现约 64 字节的短帧，也会出现约 1500 字节的长帧，还有更大的巨型帧。若每次轮到一个队列时都发送一个完整分"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:48",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "为了解决这个问题，讲师引入一个思想实验。在各队列与输出链路之间，放置一个“魔法队列”。它只是辅助推理的处理单元。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:48",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "在理想模型中，调度器继续逐轮服务各队列，每轮从队列 \\(i\\) 取出 \\(w_i\\) 比特。魔法队列接收这些比特，等到某个分组的最后一位到达，就把完整分组组装出"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "06:48",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[队列 1] -->|每轮取 w1 比特| M[魔法队列]\n    B[队列 2] -->|每轮取 w2 比特| M\n    C[队"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:48",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "这个思想实验把问题转化为计算分组在理想逐比特服务中的完成次序。只要知道各个分组会在哪一轮完成，就可以据此安排实际的完整分组发送顺序。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "06:48",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "计算虚拟完成时间"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "用轮次衡量理想模型中的时间。设一个分组开始接受服务的轮次为 \\(S\\)，长度为 \\(L\\) 比特，所属队列的权重为 \\(w_i\\)。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "每轮该队列获得 \\(w_i\\) 比特的服务，因此处理这个分组需要 \\(L/w_i\\) 轮，其完成轮次为"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "\\[ F=S+\\frac{L}{w_i}. \\]"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "这里的 \\(F\\) 是理想逐比特模型中的虚拟完成时间，单位是轮次。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "接下来需要确定分组的开始时间。考虑队列 \\(i\\) 的第 \\(k\\) 个分组，记为 \\(p_i^k\\)。它到达时可能遇到两种情况。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "前面仍有分组等待服务，它必须等前一个分组完成。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "设分组到达的实际时刻为 \\(a_i^k\\)，该时刻对应的虚拟轮次为 \\(V(a_i^k)\\)，前一个分组的虚拟完成时间为 \\(F_i^{k-1}\\)，则"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "\\[ S_i^k=\\max\\left(F_i^{k-1},V(a_i^k)\\right). \\]"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "再结合分组长度 \\(L_i^k\\)，得到"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:15",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{ F_i^k= \\max\\left(F_i^{k-1},V(a_i^k)\\right) +\\frac{L_i^k}{w_i} }. \\]"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:52",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "这构成一个递推关系。只要维护每个队列上一个分组的完成时间，并跟踪当前虚拟轮次，就能在新分组到达时计算出它的开始时间和完成时间。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:52",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "分组长度和队列权重共同决定所需的服务轮数。分组越长，需要的轮数越多。权重越大，每轮获得的服务量越多，同样长度的分组就能越早完成。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "09:52",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "按完成时间调度与 WFQ"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:15",
+      "file": "blocks/b050.json",
+      "annotation_count": 1,
+      "preview": "实际调度时，分组到达所属队列后，就带有计算好的虚拟完成时间 \\(F\\)。每当输出链路空闲，调度器检查各个非空队列的队首分组，选出 \\(F\\) 最小的分组，发送整"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "10:15",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[分组到达队列 i] --> B[确定当前虚拟轮次]\n    B --> C[计算虚拟开始时间 S]\n    C --> D[计算虚"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:15",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "这就用完整分组的发送顺序，近似实现了理想逐比特模型的服务顺序。魔法队列可以从实际实现中移除，留下虚拟完成时间的计算和比较。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:56",
+      "file": "blocks/b053.json",
+      "annotation_count": 1,
+      "preview": "实际分组发送与理想逐比特服务之间会存在时间偏差。理想模型可以把服务细分到比特，实际链路则必须把已经开始发送的分组传完。因此，某个在理想模型中已经完成的分组，可能"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:56",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "设最大分组长度为 \\(L_{\\max}\\)，输出链路速率为 \\(R\\)，则这种分组化调度相对于理想模型造成的额外完成延迟，上界为"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:56",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{\\frac{L_{\\max}}{R}}. \\]"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:56",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "也就是说，一个分组相对于理想逐比特服务的完成时刻，最多额外落后一个最大分组的发送时间。短时间内，实际输出会出现一定抖动，但从长期来看，各队列获得的服务份额仍与权"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:56",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "当所有队列持续有数据等待发送时，队列 \\(i\\) 的长期服务速率为"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:56",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "\\[ R_i=\\frac{w_i}{\\sum_{j=1}^{n}w_j}R. \\]"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "10:56",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "编者说明：当部分队列为空时，空闲份额可以供其他有积压的队列使用。上述公式描述所有队列持续有积压时的比例，也给出了相应权重配置下的保证份额。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:20",
+      "file": "blocks/b060.json",
+      "annotation_count": 2,
+      "preview": "这种方法称为 WFQ（Weighted Fair Queueing，加权公平队列），也称分组级广义处理器共享。它通过计算理想逐比特服务中的完成时间，再按完成时间"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:20",
+      "file": "blocks/b061.json",
+      "annotation_count": 1,
+      "preview": "讲师在结尾再次强调了三种机制各自解决的问题。共享 FIFO 按到达顺序服务，激进发送的流可能抢占更多带宽。严格优先级让紧急流量优先获得服务，适合控制流量等负载受"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:52+08:00"
+}

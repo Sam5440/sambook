@@ -1,0 +1,795 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p057",
+  "title": "5.5.2 2 并查集的进一步优化",
+  "source_sha256": "cfc1e26c40ff308cfbe368e7",
+  "block_count": 77,
+  "annotation_count": 153,
+  "level_counts": {
+    "2": 98,
+    "3": 16,
+    "4": 38,
+    "5": 1
+  },
+  "style_counts": {
+    "bold": 27,
+    "blue_bold": 66,
+    "highlight": 45,
+    "wavy": 6,
+    "underline": 9
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5.5.2 并查集的进一步优化"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=57)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 13,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 路径压缩的提出与查找路径"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "union 优化已把树高压到 O(log₂n)，但 find 仍可能走一条较长的链；路径压缩就是让这条链变短。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 为什么还要继续优化 find"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 4,
+      "preview": "上一讲用「小数并入大树」优化 union，使并查集构造的树高不超过 O(log₂n)，这已经相当优秀。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 3,
+      "preview": "但并查集在往年真题中出现得少，出题深度不好预判；为防 出题老师加深考察，本讲补充对 find 的优化。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 3,
+      "preview": "🧭 编者说明：本讲所说的「压缩路径」即教材与竞赛圈常称的「路径压缩」（path compression），二者是同一策略。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 什么是查找路径"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 4,
+      "preview": "find 的工作很朴素：从指定节点出发，依据数组 `s[]` 中记录的父指针一路向上，直到遇到根节点。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "以 11 号节点 l 为例：l → e → b → a，其中 a 是 0 号节点，`s[a]` 为负值，说明它是根。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:01:14",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "从节点 l 沿父指针上行到根 a 的查找路径"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    L[\"l（11号）\"] --> E[\"e（4号）\"]\n    E --> B[\"b（1号）\"]\n    B --> A[\"a（0号，根"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "这条从 l 一路向上走到根 a 的路线，就称为 查找路径。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "1.3 压缩路径：把路径上的节点全挂到根下"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "既然已经确定了根 a，第二轮要做的就是把查找路径上的节点统统挂到 a 下面。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 4,
+      "preview": "l：挂到 a 下面；"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "压缩之后，下次再查 l 所属集合，只需往上走一步就到根，查找路径被显著缩短。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "路径压缩前后对比示意图"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "动态演示：find(l) 的路径压缩全过程"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "2. 路径压缩的代码实现"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "一次 find 干两件事：先用一个 while 找到根 root，再用一个 while 把路径上所有非根节点直接挂到 root 下。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "2.1 两阶段流程"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "find 路径压缩的两阶段流程图"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"Find(s, x)\"]) --> P1[\"root = x\"]\n    P1 --> C1{\"s[root] 非负 "
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b029.json",
+      "annotation_count": 7,
+      "preview": "第一阶段（找根）：`root = x`，只要 `s[root]` 非负就继续 `root = s[root]`，直到 `s[root]` 为负。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "2.2 代码逐行拆解"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "int Find(int s[], int x) {\n    int root = x;\n    while (s[root] >= 0)          /"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b032.json",
+      "annotation_count": 8,
+      "preview": "**`root = x`**：把查找起点当作临时根，准备向上爬。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.3 易错点与细节"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:34",
+      "file": "blocks/b034.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 第二次 while 的条件必须是 `x != root`，不能写成 `s[x] >= 0`：因为 `s[x]` 已被改成 `root`，会原地打转。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:34",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "3. 路径压缩后的复杂度分析"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b037.json",
+      "annotation_count": 1,
+      "preview": "引入路径压缩后树高不超过 O(α(n))，α(n) 增长极慢，常见 n 下 α(n) ≤ 4，find 近似 O(1)。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "3.1 α(n)：增长极慢的反阿克曼函数"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b039.json",
+      "annotation_count": 3,
+      "preview": "引入路径压缩后，树的高度不超过 O(α(n))，这里的 α 是反阿克曼函数。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "它的定义不必深究，只需记住：α(n) 的增长速度远慢于 log₂n。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "log₂n 与 α(n) 增长速度对比曲线"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b042.json",
+      "annotation_count": 3,
+      "preview": "对常见规模（如 n 在 1 万以内、1000 以内），通常有 α(n) ≤ 4，于是 find 的时间开销不超过 O(4)，近似常数时间。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b043.json",
+      "annotation_count": 3,
+      "preview": "元素规模 n | log₂n（约） | α(n)（上界） | find 最坏时间"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.2 两种优化的共同核心"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b045.json",
+      "annotation_count": 10,
+      "preview": "union 优化（小数并入大树）与 find 优化（路径压缩），核心都是 让树变矮。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:04:31",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "📌 408 速记口诀：union 让树矮一半，find 把路压成一条线。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:04:31",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "4. 三种优化策略的时间复杂度对比"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "n 个独立元素经 n−1 次 union 合并为一个集合：无优化 O(n²)，union 优化 O(n log₂n)，再加路径压缩 O(n α(n))。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "4.1 为什么总开销是「n−1 次 × 单次 find」"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b051.json",
+      "annotation_count": 2,
+      "preview": "把 n 个相互独立的元素合并为一个集合，需要 n−1 次 union。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b052.json",
+      "annotation_count": 1,
+      "preview": "每次 union 两个集合前，必须先 find 出两个集合的根，先找两个根再合并。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "每次 union 都包含两次 find 与一次合并"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    U([\"第 i 次 union\"]) --> F1[\"find(x) 找根\"]\n    U --> F2[\"find(y) 找"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b055.json",
+      "annotation_count": 1,
+      "preview": "所以总复杂度 ≈ (n−1) × 单次 find 的最坏复杂度。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "4.2 三种策略对比表"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b057.json",
+      "annotation_count": 12,
+      "preview": "策略 | 树高上界 | find 最坏时间复杂度 | n−1 次 union 总复杂度"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "4.3 三条推导链"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b059.json",
+      "annotation_count": 17,
+      "preview": "无优化：n 个元素可能连成一条长链，树高 O(n) → find 最坏 O(n) → n−1 次 union 总 O(n²)。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b060.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：总复杂度是 n−1 次 union 的累加，不是单次 union；且每次 union 内含两次 find，别漏算。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b061.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：无优化 n 方，union 优化 n log n，路径压缩 n α(n)。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "三种策略下树形态对比：链状、平衡、扁平"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:06:34",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "动态演示：n 个元素 n−1 次 union 的累计开销对比"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:34",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "5. 并查集可视化网站演示"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:46",
+      "file": "blocks/b066.json",
+      "annotation_count": 1,
+      "preview": "用可视化网站勾选 union by rank 与路径压缩，配合暂停 + step forward，像调试代码一样逐步观察 find/union。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:46",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "5.1 界面上的关键开关"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:46",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "课件中提供了可视化网站链接，手机、平板、电脑都能打开，可逐步观察 find 与 union 的操作过程。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:09:04",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "并查集可视化网站：union by rank 与路径压缩选项"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:08:46",
+      "file": "blocks/b070.json",
+      "annotation_count": 2,
+      "preview": "界面控件 | 作用"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:46",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "5.2 推荐的操作流程"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:08:46",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"打开可视化网站\"]) --> B[\"勾选 union by rank\"]\n    B --> C[\"勾选路径压缩\"]\n"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:08:46",
+      "file": "blocks/b073.json",
+      "annotation_count": 6,
+      "preview": "先关后开做对比：不勾选时观察树如何变高，再勾选后观察树如何变矮。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:08:46",
+      "file": "blocks/b074.json",
+      "annotation_count": 4,
+      "preview": "🧭 拓展延伸：该网站几乎涵盖考试大纲要求掌握的全部算法，并查集只是其中一例，值得反复把玩。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:08:46",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:08:46",
+      "file": "blocks/b077.json",
+      "annotation_count": 22,
+      "preview": "查找路径：find 从指定节点沿父指针上行到根的整条路线。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:12+08:00"
+}

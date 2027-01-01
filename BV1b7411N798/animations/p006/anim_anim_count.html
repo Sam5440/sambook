@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：五行代码逐行统计执行次数</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #64736b;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --red: #bc3434;
+  --line: #dfe6df;
+  --panel: #f6f9f7;
+  --green-bg: #eaf5ef;
+  --blue-bg: #edf4fc;
+  --red-bg: #fff0ef;
+  --button-text: #ffffff;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211e;
+  --ink: #e5eee9;
+  --muted: #a7bbb1;
+  --accent: #79d4ae;
+  --blue: #8bbcf5;
+  --warn: #f2bc69;
+  --red: #ff9994;
+  --line: #354940;
+  --panel: #1d2b26;
+  --green-bg: #223d32;
+  --blue-bg: #20364c;
+  --red-bg: #472b2c;
+  --button-text: #10291f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { opacity: .38; cursor: default; }
+.card {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 18px 22px 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.heading, .stage-head, .trace-head, .controls, .progress, .track, .sum, .example {
+  display: flex;
+  align-items: center;
+}
+.heading, .stage-head, .trace-head { justify-content: space-between; gap: 10px; }
+h1 { margin: 0; font-size: clamp(16px, 2.7vw, 21px); line-height: 1.4; letter-spacing: .01em; }
+.badge {
+  flex: none;
+  color: var(--accent);
+  background: var(--green-bg);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.progress { gap: 6px; margin: 9px 0 12px; }
+.dot { position: relative; height: 17px; flex: 1; border: 0; background: none; padding: 0; }
+.dot::after {
+  content: ''; position: absolute; inset: 6px 0;
+  border-radius: 6px; background: var(--line);
+  transition: background .24s, transform .24s;
+}
+.dot.done::after { background: var(--accent); opacity: .4; }
+.dot.current::after { background: var(--accent); transform: scaleY(1.4); }
+.dot:hover::after { background: var(--accent); }
+.stage { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.stage-head {
+  padding: 7px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px; font-weight: 600; color: var(--muted);
+}
+.stage-head span:last-child { width: 96px; text-align: center; }
+.code-list { padding: 6px; }
+.row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 96px;
+  align-items: center;
+  min-height: 37px;
+  padding: 4px 8px 4px 5px;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+  transition: background .25s, border-color .25s;
+}
+.number { color: var(--muted); font-size: 17px; text-align: center; }
+code, .mono, .formula, .value, .cell { font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; }
+code { font-size: clamp(12px, 1.86vw, 15px); font-weight: 500; overflow-wrap: anywhere; line-height: 1.55; }
+.kw { color: var(--blue); font-weight: 700; }
+.str { color: var(--accent); }
+.indent { padding-left: 22px; }
+.brace { color: var(--muted); }
+.count { text-align: center; color: var(--muted); font-weight: 600; font-size: 14px; }
+.row.known .count { color: var(--accent); }
+.row.active { background: var(--green-bg); border-left-color: var(--accent); }
+.row.active .number, .row.active .count { color: var(--accent); font-weight: 800; }
+.row.active .count { font-size: 16px; }
+.row.check.active { background: var(--blue-bg); border-left-color: var(--blue); }
+.row.check.active .number, .row.check.active .count, .row.check.known .count { color: var(--blue); }
+.row.check.active .condition { color: var(--blue); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.row.check.failed .condition, .extra { color: var(--red); }
+.row.check.failed { border-left-color: var(--red); }
+.row.summary .count { background: var(--green-bg); border-radius: 6px; padding: 2px 0; }
+.row.check.summary .count { background: var(--blue-bg); }
+.trace {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 137px;
+  border-top: 1px solid var(--line);
+  padding: 11px 16px 13px;
+  background: var(--panel);
+}
+.trace-head { margin-bottom: 9px; font-size: 13px; }
+.trace-title { font-weight: 700; }
+.sample { color: var(--muted); font-size: 12px; }
+.value { color: var(--accent); font-weight: 800; font-size: 16px; }
+.track { gap: 7px; }
+.cell {
+  flex: 1; min-width: 0; height: 43px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1px dashed var(--line); border-radius: 7px;
+  background: var(--bg); color: var(--muted);
+  font-weight: 600; font-size: 13px; line-height: 1.3;
+  transition: color .18s, background .18s, border-color .18s, transform .18s;
+}
+.cell small { font: 11px/1.35 system-ui, sans-serif; }
+.cell.hit { background: var(--green-bg); color: var(--accent); border: 1px solid var(--accent); }
+.cell.hit.blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue); }
+.cell.hit.fail { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.cell.now { transform: translateY(-3px); box-shadow: 0 3px 0 currentColor; }
+.status { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 20px; text-align: center; }
+.status strong { color: var(--accent); }
+.status .danger { color: var(--red); font-weight: 700; }
+.single { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 48px; }
+.single .box { padding: 8px 15px; background: var(--green-bg); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; font-weight: 700; }
+.single .arrow { color: var(--muted); font-size: 21px; }
+.single .result { color: var(--accent); font-size: 23px; font-weight: 800; }
+.sum { flex-direction: column; justify-content: center; gap: 7px; text-align: center; }
+.formula { font-size: clamp(14px, 2.5vw, 20px); font-weight: 600; line-height: 1.5; }
+.formula b { color: var(--accent); font-size: 1.16em; white-space: nowrap; }
+.formula .term { color: var(--blue); white-space: nowrap; }
+.example { justify-content: center; gap: 10px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
+.example strong { color: var(--accent); font-size: 24px; }
+.explain {
+  margin: 12px 0 14px; padding: 10px 13px;
+  background: var(--green-bg); border-radius: 8px;
+  border-left: 3px solid var(--accent);
+  font-size: 14px; line-height: 1.65;
+}
+.explain strong { color: var(--accent); }
+.explain.pitfall { border-color: var(--red); background: var(--red-bg); }
+.explain.pitfall strong { color: var(--red); }
+.controls { gap: 9px; }
+.control {
+  min-height: 40px; padding: 8px 16px; border: 1px solid var(--line);
+  background: var(--bg); border-radius: 8px; font-weight: 600;
+  display: inline-flex; justify-content: center; align-items: center;
+  gap: 6px; transition: background .2s, transform .15s, border-color .2s;
+}
+.control:hover:not(:disabled) { background: var(--panel); border-color: var(--accent); }
+.control:active:not(:disabled) { transform: translateY(1px); }
+.control.primary { min-width: 103px; background: var(--accent); color: var(--button-text); border-color: var(--accent); }
+.control.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+.control.reset { margin-left: auto; color: var(--muted); }
+.icon { font-size: 15px; line-height: 1; }
+.pulse { animation: pulse .26s ease-out; }
+.enter { animation: enter .3s ease-out; }
+@keyframes pulse { 0% { transform: scale(1); } 45% { transform: scale(1.13); } 100% { transform: scale(1); } }
+@keyframes enter { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 550px) {
+  .card { padding: 13px 10px; border-radius: 12px; }
+  .heading { gap: 6px; }
+  h1 { font-size: 16px; }
+  .badge { font-size: 11px; padding: 4px 7px; }
+  .progress { margin: 6px 0 8px; }
+  .stage-head { padding: 6px 8px; }
+  .stage-head span:last-child { width: 61px; }
+  .code-list { padding: 4px; }
+  .row { grid-template-columns: 23px minmax(0, 1fr) 61px; padding: 5px 3px 5px 0; min-height: 36px; }
+  .number { font-size: 15px; }
+  .count, .row.active .count { font-size: 12px; }
+  code { font-size: 11.5px; }
+  .indent { padding-left: 10px; }
+  .trace { padding: 11px 8px; }
+  .trace-head { font-size: 12px; gap: 4px; }
+  .value { font-size: 14px; }
+  .track { gap: 4px; }
+  .cell { font-size: 12px; }
+  .cell small { font-size: 10px; }
+  .single { gap: 9px; }
+  .single .box { padding: 7px 10px; }
+  .single .result { font-size: 20px; }
+  .status { font-size: 12px; }
+  .explain { font-size: 13px; margin: 10px 0; padding: 9px 10px; }
+  .controls { gap: 5px; }
+  .control { flex: 1; padding: 8px 3px; font-size: 13px; gap: 3px; white-space: nowrap; }
+  .control.primary { min-width: 0; flex: 1.1; }
+  .control.reset { margin-left: 0; flex: .85; }
+  .icon { font-size: 13px; }
+  .example { gap: 6px; font-size: 12px; }
+}
+@media (max-width: 350px) {
+  .control .icon { display: none; }
+  .trace-title { font-size: 11px; }
+  .sample { font-size: 10px; }
+  .cell { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .cell.now { transform: none; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="heading">
+    <h1 id="title">五行代码逐行统计执行次数</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  <section class="stage" aria-label="代码及逐行执行次数">
+    <div class="stage-head"><span>代码 · 按行计数</span><span>执行次数</span></div>
+    <div class="code-list" id="codeList">
+      <div class="row" data-line="1">
+        <span class="number">①</span>
+        <code><span class="kw">int</span> love = 0;</code>
+        <span class="count">—</span>
+      </div>
+      <div class="row check" data-line="2">
+        <span class="number">②</span>
+        <code><span class="kw">for</span> (<span class="kw">int</span> i = 1; <span class="condition">i &lt;= n</span>; i++) <span class="brace">{</span></code>
+        <span class="count">—</span>
+      </div>
+      <div class="row" data-line="3">
+        <span class="number">③</span>
+        <code class="indent">love++;</code>
+        <span class="count">—</span>
+      </div>
+      <div class="row" data-line="4">
+        <span class="number">④</span>
+        <code class="indent">printf(<span class="str">&quot;I love You %d\n&quot;</span>, love); <span class="brace">}</span></code>
+        <span class="count">—</span>
+      </div>
+      <div class="row" data-line="5">
+        <span class="number">⑤</span>
+        <code>printf(<span class="str">&quot;I love You More Than %d\n&quot;</span>, n);</code>
+        <span class="count">—</span>
+      </div>
+    </div>
+    <div class="trace" id="trace" aria-label="执行过程"></div>
+  </section>
+  <div class="explain" id="explain" role="status" aria-live="polite" aria-atomic="true"></div>
+  <footer class="controls" aria-label="动画控制">
+    <button class="control" id="prev" type="button"><span class="icon" aria-hidden="true">‹</span>上一步</button>
+    <button class="control primary" id="play" type="button"><span class="icon" id="playIcon" aria-hidden="true">▶</span><span id="playText">播放</span></button>
+    <button class="control" id="next" type="button">下一步<span class="icon" aria-hidden="true">›</span></button>
+    <button class="control reset" id="reset" type="button"><span class="icon" aria-hidden="true">↻</span>重置</button>
+  </footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rows = Array.from(document.querySelectorAll('.row'));
+  const counts = rows.map(row => row.querySelector('.count'));
+  const totals = ['1 次', 'n<span class="extra">+1</span> 次', 'n 次', 'n 次', '1 次'];
+  const titles = ['初始化', '判断循环条件', '累加 love', '循环内输出', '循环后输出', '汇总执行次数'];
+  const explanations = [
+    '① 进入循环前，把 love 设为 0，这条初始化语句只<strong>执行 1 次</strong>。',
+    '② 前 n 次判断都为真，i 增至 n+1 后还要<strong>再判断 1 次</strong>，条件为假才退出，共 <strong>n+1 次</strong>。',
+    '③ 每轮循环都让 love 加 1，循环 n 轮，love++ 就<strong>执行 n 次</strong>。',
+    '④ 每轮加完 1 就打印一次，循环体里的 printf 也<strong>执行 n 次</strong>。',
+    '⑤ 跳出循环后才打印最后一句，因此这条 printf 只<strong>执行 1 次</strong>。',
+    '五行次数相加得到 <strong>T(n) = 3n + 3</strong>，代入 n = 3000，共执行 <strong>9003 次</strong>。'
+  ];
+  const N = 4;
+  const duration = [1800, 2800, 2100, 2100, 1800, 0];
+  const dots = [];
+  let step = 0;
+  let playing = false;
+  let frozen = false;
+  let elapsed = 0;
+  let lastTime = 0;
+  let frameId = 0;
+  let shown = -1;
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  titles.forEach((title, index) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    dot.title = '步骤 ' + (index + 1) + ' · ' + title;
+    dot.setAttribute('aria-label', dot.title);
+    dot.addEventListener('click', () => manual(index));
+    $('progress').appendChild(dot);
+    dots.push(dot);
+  });
+
+  function pulse(element) {
+    element.classList.remove('pulse');
+    void element.offsetWidth;
+    element.classList.add('pulse');
+  }
+
+  function updateControls() {
+    $('prev').disabled = step === 0;
+    $('next').disabled = step === 5;
+    $('playText').textContent = playing ? '暂停' : '播放';
+    $('playIcon').textContent = playing ? 'Ⅱ' : '▶';
+    $('play').setAttribute('aria-label', playing ? '暂停' : step === 5 ? '从头播放' : '播放');
+    $('play').setAttribute('aria-pressed', String(playing));
+  }
+
+  function renderTrace() {
+    const trace = $('trace');
+    if (step === 0 || step === 4) {
+      const start = step === 0;
+      trace.innerHTML = '<div class="enter">' +
+        '<div class="trace-head"><span class="trace-title">' + (start ? '① 循环开始前' : '⑤ 循环结束后') + '</span><span class="sample">循环外语句</span></div>' +
+        '<div class="single"><span class="box mono">' + (start ? 'love = 0' : 'printf(…)') + '</span><span class="arrow" aria-hidden="true">→</span><span class="result">执行 1 次</span></div>' +
+        '<div class="status">' + (start ? '初始化完成，接下来判断循环条件。' : '最后一次条件判断为假，循环体不再执行。') + '</div></div>';
+      return;
+    }
+    if (step === 5) {
+      trace.innerHTML = '<div class="sum enter">' +
+        '<div class="formula">T(n) = 1 + <span class="term">(n<span class="extra">+1</span>)</span> + n + n + 1 <b>= 3n + 3</b></div>' +
+        '<div class="example"><span>代入 n = 3000</span><span class="mono">3 × 3000 + 3 =</span><strong>9003 次</strong></div>' +
+        '</div>';
+      return;
+    }
+    const check = step === 1;
+    const label = check ? '② 条件判断' : step === 2 ? '③ 每轮加 1' : '④ 每轮打印';
+    let cells = '';
+    for (let i = 1; i <= N + (check ? 1 : 0); i++) {
+      cells += '<div class="cell"><span>i=' + i + '</span><small>待执行</small></div>';
+    }
+    trace.innerHTML = '<div class="trace-head"><span class="trace-title">' + label + '</span>' +
+      '<span class="sample">演示取 n = ' + N + '</span><span class="value" id="liveCount">0 次</span></div>' +
+      '<div class="track" id="track">' + cells + '</div><div class="status" id="status"></div>';
+  }
+
+  function renderFrame() {
+    if (step < 1 || step > 3) return;
+    const check = step === 1;
+    const limit = N + (check ? 1 : 0);
+    const interval = check ? 400 : 370;
+    const k = Math.min(limit, 1 + Math.floor(elapsed / interval));
+    if (k === shown) return;
+    shown = k;
+    const cells = Array.from($('track').children);
+    cells.forEach((cell, index) => {
+      const i = index + 1;
+      const hit = i <= k;
+      const fail = check && i > N;
+      cell.className = 'cell' + (hit ? ' hit' : '') + (check ? ' blue' : '') + (fail ? ' fail' : '') + (i === k ? ' now' : '');
+      cell.querySelector('small').textContent = !hit ? '待执行' : check ? (fail ? '假 · 退出' : '真 ✓') : step === 2 ? 'love=' + i : '打印 ' + i;
+    });
+    const failed = check && k === limit;
+    rows[1].classList.toggle('failed', failed);
+    const live = $('liveCount');
+    live.textContent = (check ? '判断 ' : '执行 ') + k + ' 次';
+    live.style.color = failed ? 'var(--red)' : check ? 'var(--blue)' : 'var(--accent)';
+    pulse(live);
+    const status = $('status');
+    if (check) {
+      status.innerHTML = failed
+        ? '<span class="danger">多出的 1 次</span>　i = n+1，5 ≤ 4 为假，退出循环。'
+        : '<span class="mono">' + k + ' ≤ ' + N + '</span> 为真，进入第 <strong>' + k + '</strong> 轮循环。';
+    } else if (step === 2) {
+      status.innerHTML = '第 ' + k + ' 轮　<span class="mono">love: ' + (k - 1) + ' → <strong>' + k + '</strong></span>' + (k === N ? '，共 n 次。' : '');
+    } else {
+      status.innerHTML = '第 ' + k + ' 轮输出　<strong class="mono">I love You ' + k + '</strong>';
+    }
+    counts[step].innerHTML = k === limit ? totals[step] : k + ' 次';
+    pulse(counts[step]);
+    postHeight();
+  }
+
+  function showStep(index) {
+    cancelAnimationFrame(frameId);
+    step = Math.max(0, Math.min(5, index));
+    elapsed = 0;
+    shown = -1;
+    frozen = false;
+    if (step === 5) playing = false;
+    $('badge').textContent = '步骤 ' + (step + 1) + ' / 6';
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('done', i < step);
+      dot.classList.toggle('current', i === step);
+      if (i === step) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+    rows.forEach((row, i) => {
+      row.classList.toggle('active', i === step);
+      row.classList.toggle('known', i <= step);
+      row.classList.toggle('summary', step === 5);
+      row.classList.remove('failed');
+      counts[i].innerHTML = i <= step ? totals[i] : '—';
+      if (i === step) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+    });
+    $('explain').classList.toggle('pitfall', step === 1);
+    $('explain').innerHTML = explanations[step];
+    renderTrace();
+    renderFrame();
+    updateControls();
+    postHeight();
+    if (playing || (step >= 1 && step <= 3)) startClock();
+  }
+
+  function startClock() {
+    cancelAnimationFrame(frameId);
+    lastTime = performance.now();
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    if (frozen) return;
+    elapsed += Math.max(0, Math.min(100, now - lastTime));
+    lastTime = now;
+    renderFrame();
+    if (playing && elapsed >= duration[step]) {
+      showStep(step + 1);
+      return;
+    }
+    const runningDemo = step >= 1 && step <= 3 && shown < (step === 1 ? N + 1 : N);
+    if (playing || runningDemo) frameId = requestAnimationFrame(tick);
+  }
+
+  function manual(index) {
+    playing = false;
+    showStep(index);
+  }
+
+  $('prev').addEventListener('click', () => manual(step - 1));
+  $('next').addEventListener('click', () => manual(step + 1));
+  $('reset').addEventListener('click', () => manual(0));
+  $('play').addEventListener('click', () => {
+    if (playing) {
+      playing = false;
+      frozen = true;
+      cancelAnimationFrame(frameId);
+      updateControls();
+      return;
+    }
+    playing = true;
+    if (step === 5) {
+      showStep(0);
+      return;
+    }
+    if (!frozen && step >= 1 && step <= 3 && shown === (step === 1 ? N + 1 : N)) {
+      showStep(step);
+      return;
+    }
+    frozen = false;
+    updateControls();
+    startClock();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) lastTime = performance.now();
+  });
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.querySelector('.card'));
+  }
+  showStep(0);
+})();
+</script>
+</body>
+</html>

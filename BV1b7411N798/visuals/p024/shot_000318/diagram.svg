@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="顺序队列的入队操作。板书代码先判满，再写入元素并后移队尾。示例中 front 为 3，rear 为 10，数组前端仍有三个空位。循环队列通过取模让队尾回到下标 0。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="endArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#b45309"/>
+    </marker>
+    <style>
+      text {font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .code,.idx,.val {font-family:'JetBrains Mono',ui-monospace,monospace}
+      .code {font-size:15px}
+      .idx {font-size:13px;fill:#53615b;text-anchor:middle}
+      .val {font-size:18px;fill:#225fa3;text-anchor:middle;font-weight:700}
+      .head {font-size:17px;font-weight:700}
+      .note {font-size:13px;fill:#53615b}
+      .green {fill:#1f6f54}
+      .blue {fill:#225fa3}
+      .amber {fill:#934607}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="41" font-size="22" font-weight="700">入队操作：队尾走到数组末端时，队列满了吗？</text>
+  <text x="32" y="66" class="note">3.2.2　队列的顺序实现　｜　入队只能在队尾进行。先判满，再写入元素，最后更新 rear。</text>
+
+  <rect x="32" y="86" width="425" height="339" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="52" y="116" class="head">板书代码</text>
+  <text x="52" y="145" class="code green">#define MaxSize 10</text>
+  <text x="52" y="168" class="code">typedef struct {</text>
+  <text x="74" y="189" class="code">ElemType data[MaxSize];</text>
+  <text x="74" y="210" class="code">int front, rear;</text>
+  <text x="52" y="231" class="code">} SqQueue;</text>
+  <path d="M52 245 H437" stroke="#d2ddd5"/>
+  <text x="52" y="270" class="code">bool EnQueue(SqQueue &amp;Q, ElemType x) {</text>
+  <text x="74" y="295" class="code">if (<tspan font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif" fill="#934607">队列已满</tspan>) return false;</text>
+  <rect x="63" y="306" width="374" height="29" rx="6" fill="#e3eefb"/>
+  <text x="74" y="326" class="code blue">Q.data[Q.rear] = x;</text>
+  <text x="337" y="326" font-size="13" class="blue">写入队尾</text>
+  <rect x="63" y="340" width="374" height="29" rx="6" fill="#e4f1ea"/>
+  <text x="74" y="360" class="code green">Q.rear = Q.rear + 1;</text>
+  <text x="337" y="360" font-size="13" class="green">后移一位</text>
+  <text x="74" y="389" class="code">return true;</text>
+  <text x="52" y="410" class="code">}</text>
+
+  <rect x="473" y="86" width="455" height="339" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="493" y="116" class="head">把 j 写入 data[9] 后</text>
+  <text x="493" y="140" class="note">数组容量为 10，有效下标为 0～9。</text>
+
+  <rect x="815" y="154" width="94" height="30" rx="15" fill="#fef3c7"/>
+  <text x="862" y="174" text-anchor="middle" class="code amber">rear = 10</text>
+  <path d="M883 184 Q904 190 904 221" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#endArrow)"/>
+  <path d="M904 225 V267" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+  <g class="idx">
+    <text x="516" y="215">0</text><text x="556" y="215">1</text><text x="596" y="215">2</text>
+    <text x="636" y="215">3</text><text x="676" y="215">4</text><text x="716" y="215">5</text>
+    <text x="756" y="215">6</text><text x="796" y="215">7</text><text x="836" y="215">8</text><text x="876" y="215">9</text>
+  </g>
+  <g fill="#fafcfa" stroke="#9aaea2" stroke-dasharray="4 3">
+    <rect x="498" y="225" width="36" height="42" rx="5"/><rect x="538" y="225" width="36" height="42" rx="5"/><rect x="578" y="225" width="36" height="42" rx="5"/>
+  </g>
+  <g fill="#e3eefb" stroke="#b8cde4">
+    <rect x="618" y="225" width="36" height="42" rx="5"/><rect x="658" y="225" width="36" height="42" rx="5"/>
+    <rect x="698" y="225" width="36" height="42" rx="5"/><rect x="738" y="225" width="36" height="42" rx="5"/>
+    <rect x="778" y="225" width="36" height="42" rx="5"/><rect x="818" y="225" width="36" height="42" rx="5"/>
+    <rect x="858" y="225" width="36" height="42" rx="5"/>
+  </g>
+  <g class="val">
+    <text x="636" y="252">d</text><text x="676" y="252">e</text><text x="716" y="252">f</text>
+    <text x="756" y="252">g</text><text x="796" y="252">h</text><text x="836" y="252">i</text><text x="876" y="252">j</text>
+  </g>
+  <path d="M498 275 v5 h116 v-5" fill="none" stroke="#9aaea2"/>
+  <text x="556" y="301" class="note" text-anchor="middle">3 个空位</text>
+  <rect x="624" y="288" width="110" height="29" rx="15" fill="#e4f1ea"/>
+  <text x="679" y="307" class="code green" text-anchor="middle">front = 3</text>
+  <path d="M653 288 Q636 286 636 269" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="493" y="335" width="415" height="73" rx="10" fill="#fef3c7"/>
+  <text x="510" y="362" font-size="16" font-weight="700" class="amber">rear == MaxSize 就判满？</text>
+  <text x="510" y="389" font-size="14">此时只有 7 个元素，下标 0～2 仍然空闲。</text>
+
+  <rect x="32" y="441" width="896" height="77" rx="12" fill="#e4f1ea"/>
+  <text x="52" y="470" class="head green">循环队列的后移方式</text>
+  <text x="265" y="470" class="code green" font-weight="700">Q.rear = (Q.rear + 1) % MaxSize;</text>
+  <text x="52" y="498" font-size="14">写入下标 9 后，(9 + 1) % 10 = 0，下一次入队可写入 data[0]。每次写入前仍需先判满。</text>
+</svg>

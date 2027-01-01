@@ -1,0 +1,695 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p043",
+  "title": "3-3 分组交换——原理：术语、端到端延迟与排队",
+  "source_sha256": "7db3c3477d8c2c624b890aa2",
+  "block_count": 67,
+  "annotation_count": 36,
+  "level_counts": {
+    "2": 20,
+    "3": 6,
+    "4": 4,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 18,
+    "blue_bold": 6,
+    "highlight": 3,
+    "wavy": 7,
+    "italic": 2
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3-3 分组交换——原理：术语、端到端延迟与排队"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 14 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=43)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "传播延迟与发送延迟"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "分组交换是本课程的核心。Internet 的许多特性，都直接源于共享链路、逐跳转发分组的设计选择。要理解分组在网络中需要花费多少时间，首先要区分两种延迟。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "传播延迟（propagation delay）是单个比特从链路一端传播到另一端所需的时间。设链路长度为 \\(l\\)，信号传播速度为 \\(c\\)，则"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "\\[ t_{\\mathrm{prop}}=\\frac{l}{c} \\]"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "这里用 \\(c\\) 表示传播速度，是因为通信链路中的信号传播速度接近光速。例如，双绞线中的传播速度大约是真空光速的 70%。本讲的计算统一采用近似值"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "\\[ c=2\\times10^8\\ \\mathrm{m/s} \\]"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "对于一条长 \\(1000\\ \\mathrm{km}\\) 的光纤，传播延迟为"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "\\[ t_{\\mathrm{prop}} =\\frac{1000\\times10^3}{2\\times10^8} =0.005\\ \\mathrm{s} =5\\ "
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "传播延迟只取决于链路长度和信号传播速度，与链路的数据速率无关。提高每秒发送的比特数，并不会改变一个比特沿电缆传播所需的时间。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "第二种是讲师所说的分组延迟（packetization delay），即从开始向链路发送分组的第一个比特，到完成最后一个比特的发送所需的时间。下文称其为发送延迟"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "设分组长度为 \\(p\\) 比特，链路数据速率为 \\(r\\) 比特每秒，则"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "\\[ t_{\\mathrm{trans}}=\\frac{p}{r} \\]"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "讲师用链路上比特排列的“紧密程度”来帮助理解数据速率。在传播速度相同的情况下，发送速率越高，相邻比特的时间间隔越短，整组比特进入链路所需的时间也越短。例如，\\("
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "一个 \\(64\\) 字节的分组包含 \\(512\\) 比特，在 \\(100\\ \\mathrm{Mbps}\\) 链路上的发送延迟为"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "\\[ t_{\\mathrm{trans}} =\\frac{512}{100\\times10^6} =5.12\\ \\mu\\mathrm{s} \\]"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "讲师还举了一个涉及单位约定的例子。如果分组包含 \\(1024\\) 比特，而链路速率为 \\(1\\ \\mathrm{kbps}=1000\\ \\mathrm{bit/"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "\\[ t_{\\mathrm{trans}}=\\frac{1024}{1000}=1.024\\ \\mathrm{s} \\]"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "编者说明：原字幕把这一例中的分组长度写作“1000 比特”，并将其解释为 1024 比特。这里按计算含义写明为 1024 比特。现代规范中，k 表示 \\(10^"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "两类延迟的决定因素可以并列比较。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "延迟类型 | 计算公式 | 决定因素"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:55",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "发送延迟与链路有多长无关，传播延迟与分组有多长无关。计算端到端延迟时，需要同时考虑两者。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:55",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "从一条链路到端到端延迟"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "本讲将端到端延迟定义为，从源节点开始向第一条链路发送分组的第一个比特，到目的节点收到该分组的最后一个比特之间的时间。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "先看一条链路。发送方需要 \\(p/r\\) 的时间把整个分组送入链路。最后一个比特进入链路后，还要经过 \\(l/c\\) 的传播时间才能到达接收方。因此，完整分组到"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "\\[ T_{\\text{单链路}}=\\frac{p}{r}+\\frac{l}{c} \\]"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "分组前部比特的传播与后部比特的发送可以同时进行。上述公式追踪的是最后一个比特，它在 \\(p/r\\) 时刻完成发送，再经过 \\(l/c\\) 到达接收方。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "现在考虑一条经过四条链路的路径。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"源节点 A\"] -->|\"链路 1，长度 l₁，速率 r₁\"| S1[\"交换机 S₁\"]\n    S1 -->|\"链路 2，长度"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "如果中间设备都采用存储转发，并且暂时忽略排队与设备处理时间，每条链路都会贡献一次发送延迟和一次传播延迟。对路径上的 \\(N\\) 条链路求和，就得到"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{ T=\\sum_{i=1}^{N} \\left( \\frac{p}{r_i}+\\frac{l_i}{c} \\right) } \\]"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "各链路的长度和速率可以不同，因此需要逐项计算。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "存储转发为什么会逐跳累加延迟"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "沿着时间轴观察一个分组，可以看清公式的来源。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "源节点 \\(A\\) 开始发送后，第一个比特经过 \\(l_1/c\\) 到达交换机 \\(S_1\\)。源节点需要 \\(p/r_1\\) 的时间发完整个分组，所以最后一个"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\frac{p}{r_1}+\\frac{l_1}{c} \\]"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "此时，交换机才收齐完整分组。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b039.json",
+      "annotation_count": 2,
+      "preview": "存储转发（store-and-forward）要求交换机完整接收分组后，才把它转发到下一条链路。因此，\\(S_1\\) 收齐分组后，才开始向 \\(S_2\\) 发送"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\frac{p}{r_2}+\\frac{l_2}{c} \\]"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "才能把整个分组交给 \\(S_2\\)。同样的过程持续到目的节点 \\(B\\)，各段时间因此逐跳累加。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 源节点 A\n    participant S1 as 交换机 S₁\n    part"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:08",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "讲师同时提到直通交换（cut-through switching）。设备收到足以确定转发方向的分组头部后，就可以开始发送，无须等到整个分组到齐。直通交换会改变逐"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "05:08",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "共享链路带来的排队延迟"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:45",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "分组交换让多个用户共享链路。当不同输入链路上的分组到达同一台交换机，并且都希望使用同一条输出链路时，这些分组就会竞争输出资源。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:45",
+      "file": "blocks/b046.json",
+      "annotation_count": 2,
+      "preview": "例如，多个分组同时到达 \\(S_2\\)，都要经由 \\(S_2\\) 到 \\(S_3\\) 的链路继续传输。输出链路一次只能发送一个分组，其余分组需要进入队列，也称分"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:45",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"输入链路 A 的分组\"] --> Q[\"S₂ 的输出队列\"]\n    B[\"输入链路 B 的分组\"] --> Q\n    C[\""
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:45",
+      "file": "blocks/b048.json",
+      "annotation_count": 1,
+      "preview": "讲师采用的是先进先出（FIFO）队列，分组按照到达顺序依次离开。当许多分组等待同一条输出链路时，就出现了拥塞。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:45",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "缓冲区可以暂存竞争失败的分组，减少立即丢弃分组的情况。若完全没有缓冲区，两个分组同时争用一条空闲输出链路时，至少有一个无法保留。较大的缓冲区能够容纳更多等待中的"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:00",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "设分组在第 \\(i\\) 条输出链路前等待的时间为 \\(q_i(t)\\)。这里保留时间参数 \\(t\\)，因为队列状态会随其他用户的流量而变化。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:00",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "如果队列为空，等待时间可以为零。如果前面已有三个分组，就必须等前面的分组发送完毕。路径上的每台交换机都可能发生这种等待，因此端到端延迟变为"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:00",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{ T(t)=\\sum_{i=1}^{N} \\left( \\frac{p}{r_i} +\\frac{l_i}{c} +q_i(t) \\righ"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:00",
+      "file": "blocks/b053.json",
+      "annotation_count": 1,
+      "preview": "在分组长度、路径、链路速率及传播速度固定的模型中，\\(p/r_i\\) 和 \\(l_i/c\\) 都是确定的。排队延迟则取决于其他用户何时发送、发送多少流量，因此需"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:00",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "这使得同一路径上的两个分组，即使长度完全相同，也可能经历不同的端到端延迟。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:00",
+      "file": "blocks/b055.json",
+      "annotation_count": 2,
+      "preview": "讲师还补充了一个术语细节。网络文献中常见的拼写是 queueing，也能看到 queuing。他将前一种拼写的沿用追溯到 20 世纪 60 年代 Leonard"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "09:00",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "用 ping 观察往返时间的波动"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "11:08",
+      "file": "blocks/b057.json",
+      "annotation_count": 2,
+      "preview": "讲师使用 ping 演示实际网络中的延迟。ping 发出探测报文，等待对端回应，并测量从发送到收到回应所经历的时间，这就是往返时间（RTT）。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "11:08",
+      "file": "blocks/b058.json",
+      "annotation_count": 1,
+      "preview": "RTT 包含去程和回程的延迟。两段路径上发生的排队，都可能影响测量结果。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "11:08",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 本机\n    participant B as 远端主机\n    A->>B: ICM"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "11:08",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "讲师先从斯坦福附近的电脑探测普林斯顿大学。两地相距约 \\(4000\\ \\mathrm{km}\\)，演示中的 RTT 大约为 \\(100\\ \\mathrm{ms}"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "11:08",
+      "file": "blocks/b061.json",
+      "annotation_count": 1,
+      "preview": "接着，他探测位于北京的清华大学，两地相距约 \\(10000\\ \\mathrm{km}\\)。这组即时测量中的 RTT 大约为 \\(200\\ \\mathrm{ms}"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "11:08",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "探测路径 | 讲师给出的近似距离 | 即时演示中的 RTT"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:19",
+      "file": "blocks/b063.json",
+      "annotation_count": 3,
+      "preview": "为了观察波动，讲师还收集了数百次 RTT 样本，并画出累积分布函数（CDF）。横轴上的某个延迟值，对应纵轴上“不超过该延迟的样本比例”。例如，CDF 达到 90"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:19",
+      "file": "blocks/b064.json",
+      "annotation_count": 1,
+      "preview": "斯坦福到普林斯顿的样本大多集中在较窄区间，约 90% 位于 \\(100\\) 到 \\(120\\ \\mathrm{ms}\\) 之间。讲师指出，主要测量区域仍有约几十"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:19",
+      "file": "blocks/b065.json",
+      "annotation_count": 1,
+      "preview": "斯坦福到清华大学的样本整体 RTT 更高，分布也更宽。讲师在后面的分布图中指出，测量值大约从 \\(320\\ \\mathrm{ms}\\) 延伸到 \\(520\\ \\"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:19",
+      "file": "blocks/b066.json",
+      "annotation_count": 1,
+      "preview": "讲师将这组明显的波动归因于排队延迟。分组跨越太平洋、经过沿途路由器时，会与其他用户的流量竞争输出链路。一旦遇到已有积压的缓冲区，就需要等待。路径经过更多跳，也就"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:19",
+      "file": "blocks/b067.json",
+      "annotation_count": 1,
+      "preview": "在这个刻意选取的高波动案例中，排队造成的额外等待可以接近总延迟的一半。于是，即使链路长度与速率没有变化，应用看到的到达时间仍然可能显著变化。后续课程将讨论这种可"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:51+08:00"
+}

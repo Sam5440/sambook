@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="顺序表的四大特性：连续存放使元素可按位序随机访问，存储密度高，但扩容及插入、删除时可能需要搬移元素。">
+  <title>顺序表的四大特性</title>
+  <desc>上图用五个连续元素说明地址计算，并与含指针域的链式结点对照。下方四项分别说明随机访问、存储密度、扩容和插入删除。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#26736a"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .note{font-size:13px;fill:#53615b}
+      .head{font-size:17px;font-weight:700}
+      .body{font-size:15px}
+      .green{fill:#1f6f54}
+      .amber{fill:#954608}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="40" font-size="22" font-weight="700">顺序表的四大特性</text>
+  <text x="32" y="65" class="note">无论静态分配还是动态分配，顺序表中的元素都按逻辑次序连续存放。</text>
+
+  <rect x="32" y="84" width="552" height="205" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="52" y="115" class="head">顺序存储</text>
+  <text x="52" y="148" class="note">数组下标</text>
+  <g class="mono" font-size="14" text-anchor="middle">
+    <text x="174" y="148">0</text><text x="260" y="148">1</text>
+    <text x="346" y="148" fill="#225fa3">2</text><text x="432" y="148">3</text>
+    <text x="518" y="148">4</text>
+  </g>
+  <text x="52" y="184" class="note">元素</text>
+  <g stroke="#9bb7a8" fill="#e4f1ea">
+    <rect x="131" y="158" width="86" height="40" rx="4"/>
+    <rect x="217" y="158" width="86" height="40" rx="4"/>
+    <rect x="303" y="158" width="86" height="40" rx="4" fill="#e3eefb" stroke="#225fa3" stroke-width="2"/>
+    <rect x="389" y="158" width="86" height="40" rx="4"/>
+    <rect x="475" y="158" width="86" height="40" rx="4"/>
+  </g>
+  <g text-anchor="middle" class="mono" font-size="21">
+    <text x="174" y="185">a₁</text><text x="260" y="185">a₂</text>
+    <text x="346" y="185" fill="#225fa3">a₃</text><text x="432" y="185">a₄</text>
+    <text x="518" y="185">a₅</text>
+  </g>
+  <text x="52" y="221" class="note">起始地址</text>
+  <g class="mono" font-size="14" text-anchor="middle">
+    <text x="174" y="221">B</text><text x="260" y="221">B+s</text>
+    <text x="346" y="221" fill="#225fa3">B+2s</text><text x="432" y="221">B+3s</text>
+    <text x="518" y="221">B+4s</text>
+  </g>
+  <path d="M52 238H564" stroke="#d2ddd5"/>
+  <text x="52" y="266" class="note">首地址 <tspan class="mono">B = LOC(L)</tspan></text>
+  <text x="275" y="266" class="note">元素字节数 <tspan class="mono">s = sizeof(ElemType)</tspan></text>
+
+  <rect x="600" y="84" width="328" height="205" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="620" y="115" class="head">链式存储</text>
+  <g fill="#e4f1ea" stroke="#9bb7a8">
+    <rect x="624" y="147" width="96" height="40" rx="5"/>
+    <rect x="792" y="179" width="96" height="40" rx="5"/>
+  </g>
+  <g fill="#e0f7f5" stroke="#80aaa4">
+    <rect x="682" y="147" width="38" height="40" rx="4"/>
+    <rect x="850" y="179" width="38" height="40" rx="4"/>
+  </g>
+  <g class="mono" font-size="20" text-anchor="middle">
+    <text x="653" y="174">a₁</text><text x="821" y="206">a₂</text>
+  </g>
+  <circle cx="701" cy="167" r="4" fill="#26736a"/>
+  <path d="M705 167H735C757 167 750 199 774 199H790" fill="none" stroke="#26736a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="869" y="204" text-anchor="middle" class="mono" font-size="13">NULL</text>
+  <text x="620" y="243" class="note">结点可以分散存放。</text>
+  <text x="620" y="266" class="note">每个结点还要为指针域分配空间。</text>
+
+  <rect x="32" y="305" width="440" height="99" rx="12" fill="#e4f1ea"/>
+  <text x="52" y="335" class="head green">① 随机访问</text>
+  <text x="52" y="361" class="body">第 <tspan class="mono">i</tspan> 个元素的地址为 <tspan class="mono">B + (i−1) × s</tspan>。</text>
+  <text x="52" y="385" class="body">用 <tspan class="mono" fill="#225fa3">data[i−1]</tspan> 访问，时间复杂度为 <tspan class="mono">O(1)</tspan>。</text>
+
+  <rect x="488" y="305" width="440" height="99" rx="12" fill="#e4f1ea"/>
+  <text x="508" y="335" class="head green">② 存储密度高</text>
+  <text x="508" y="361" class="body">相邻位置已体现元素的先后关系，</text>
+  <text x="508" y="385" class="body">每个数组单元只存放数据元素。</text>
+
+  <rect x="32" y="416" width="440" height="100" rx="12" fill="#fff4df"/>
+  <text x="52" y="447" class="head amber">③ 扩容不便</text>
+  <text x="52" y="473" class="body">静态数组容量固定。动态数组扩容时，</text>
+  <text x="52" y="497" class="body">可能要申请更大的连续空间并复制全部元素。</text>
+
+  <rect x="488" y="416" width="440" height="100" rx="12" fill="#fff4df"/>
+  <text x="508" y="447" class="head amber">④ 插入、删除可能移动大量元素</text>
+  <text x="508" y="473" class="body">插入时，插入位置及其后的元素右移一位。</text>
+  <text x="508" y="497" class="body">删除时，后续元素左移一位，填补空位。</text>
+</svg>

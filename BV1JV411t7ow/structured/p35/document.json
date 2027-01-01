@@ -1,0 +1,3525 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1JV411t7ow",
+  "episode_tag": "p35",
+  "title": "5.2 路由选择算法",
+  "source_sha256": "89c7f3ae5c1da840e429909e",
+  "block_count": 350,
+  "annotation_count": 129,
+  "level_counts": {
+    "2": 74,
+    "3": 6,
+    "4": 27,
+    "5": 22
+  },
+  "style_counts": {
+    "bold": 74,
+    "blue_bold": 5,
+    "wavy": 48,
+    "highlight": 1,
+    "underline": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5.2 路由选择算法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 98 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1JV411t7ow?p=35)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "路由问题：从主机通信到图上的路径计算"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "传统网络的控制平面主要采用分布式工作方式：各台路由器交换路由信息，分别运行路由选择算法，计算分组应当如何转发。本讲先介绍算法，再讨论实现这些算法的路由协议。两者"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "路由选择算法主要有两类："
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b006.json",
+      "annotation_count": 2,
+      "preview": "链路状态算法（Link-State，LS）；"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "理解这两类算法之前，首先需要明确：网络层究竟在解决什么样的路由问题？"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "为什么通常不逐台主机计算路由"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "源主机与目标主机可能位于不同的网络。这些网络通过路由器互联，形成一个网状结构。分组从源主机出发，先到达出口路由器，再经过一系列路由器逐跳转发，最后进入目标主机所"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    S[\"源主机\"] --> R1[\"源子网的出口路由器\"]\n    R1 --> R2[\"中间路由器\"]\n    R2 --> R3[\""
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "在讲师采用的基本场景中，第一段和最后一段没有太大的路径选择悬念："
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "源主机先把分组交给本子网的出口路由器；"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "如果为每一对主机分别计算路径，计算规模会非常大。IPv4 地址空间包含约 43 亿个地址，不能简单地要求每个地址分别维护到其他所有地址的路径。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "子网前缀使这一问题得到显著简化。同一子网中的主机具有相同的网络前缀，路由器通常只需知道“到这个前缀应该怎样走”，而不必为该子网内的每台主机分别计算一条路径。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "例如，某个子网有几百台甚至上千台主机。从外部网络看，只要找到通往该子网的路径，就同时解决了到达其中这些主机的主要路由问题。讲师据此强调：以子网为单位计算路由，能"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "此外，多个合适的网络前缀还可以进行路由聚合（aggregation）。若若干相邻的地址块能够用一个更短的公共前缀表示，就不必逐项向外通告，从而减少路由表项数量，"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "因此，本讲把主机间的路由问题抽象为："
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "在路由器构成的网络中，按照某种代价指标，找到从源节点到目标节点的较好路径。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "这里的节点通常表示路由器；目标子网的可达性则通过相应的接入路由器和网络前缀体现。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "编者说明：路由器与子网并非严格的一一对应关系，一台路由器可以连接多个子网。课堂将两者联系起来，是为了说明“计算到路由器的路径”如何服务于“计算到目标网络前缀的路"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "“较好”由什么决定"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:10",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "一条路径可以表示为一个路由器序列。分组按照这个序列逐跳转发，最终到达目标网络。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:10",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "但什么叫“较好”的路径？这取决于网络运营者采用什么指标。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "04:10",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "路由指标 | 链路代价的含义 | 路径选择希望达到的效果"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:10",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "选择哪一种指标，实际上体现了运营者希望网络在哪个方面表现更好。例如，最少跳数路径不一定是最小时延路径；一条跳数较少但严重拥塞的路径，可能比绕行几跳的路径更慢。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:10",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "讲师特意使用“较好”，而不是一味追求绝对“最好”：为了获得更精确的最优结果，可能需要付出更大的测量、通信和计算代价。路由选择也必须考虑实现成本。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "04:10",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "路由算法的输入与输出"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "把网络抽象为带权图："
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "\\[ G=(V,E) \\]"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "其中："
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "\\(V\\) 是节点集合，节点表示路由器；"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "连接路由器的既可以是点到点链路，也可以是一个多点接入网络。点到点链路可以看作只有两个端点的网络；多点接入网络则可能同时连接多个路由器和多台主机。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "从算法角度看，需要明确三个输入："
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b034.json",
+      "annotation_count": 3,
+      "preview": "网络拓扑：有哪些节点，哪些节点之间相连；"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "算法的输出是："
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "从该源节点到所有其他目标节点的较好路径，以及由这些路径导出的下一跳与输出接口。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "在传统分布式控制平面中，每台路由器都把自己作为源节点，计算到其他目的地的路径。例如，路由器计算出“到目标 A 的下一跳是邻居 B”，便将发往 A 的分组交给 B"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "下一跳就是：在通往目标的选定路径上，当前路由器之后的下一个路由器。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "06:27",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "从路径集合到路由表"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "10:28",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "从同一源节点出发，到所有目标节点的选定最短路径，可以组织成一棵树。课堂将这种结构称为“汇集树”；从以源节点为根的计算方式来看，也可理解为一棵最短路径树。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "10:28",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "树上的每个目标节点，都有一条由源节点到达它的确定路径。沿着路径看第一条边，就能确定源路由器的下一跳和输出接口。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "10:28",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "目标网络 | 前缀长度或子网掩码 | 下一跳 | 输出接口"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "10:28",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "讲师提出的问题是：为什么最终要选成树，而不是保留一个可能有环的图？"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "10:28",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "如果到同一目标存在多条路径，就要比较它们的代价；如果代价相同，在本讲讨论的单路径模型中，可以选择其中一条。这样，每个非根节点只保留一个前驱，所有选定路径就能组成"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "10:28",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "这里必须区分两个动作："
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "10:28",
+      "file": "blocks/b046.json",
+      "annotation_count": 2,
+      "preview": "找到路径、形成路由或转发表，属于控制平面的路由选择；"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "10:28",
+      "file": "blocks/b047.json",
+      "annotation_count": 2,
+      "preview": "编者说明：实际网络可以采用等价多路径转发，保留多个等代价下一跳。因此，“结果是一棵树”对应本讲采用的单路径选择模型，而不是排除所有多路径实现。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "10:28",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "路由算法的设计原则与分类"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "路由算法不是只要能求出一条路径就足够了。它还需要在正确性、开销、适应性和稳定性之间取得平衡。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "路由选择应满足哪些要求"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b051.json",
+      "annotation_count": 7,
+      "preview": "要求 | 含义"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "讲师用交通管理作了一个类比：为了让市民出行顺畅，需要交通警察和调度系统；但如果为了调度交通，竟让警察专用道路占去全部道路的三分之二，就本末倒置了。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b053.json",
+      "annotation_count": 2,
+      "preview": "路由信息交换也一样。不能为了精确计算“最优路径”，让大量带宽都用于传输路由信息，反而挤占真正的数据通信。控制网络的开销，不能压倒网络本身要完成的工作。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "健壮性则要求路由能够跟上网络变化。例如："
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "原来一条链路的时延是 10 ms，后来变为 15 ms；"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "路由结果应当相应调整：代价变大时考虑绕行，链路中断时寻找替代路径，链路恢复时重新评估是否使用它。讲师也指出，“健壮性”和自动控制领域常用的“鲁棒性”，在这里表达"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b057.json",
+      "annotation_count": 1,
+      "preview": "不过，能够适应变化，不等于越频繁变化越好。如果分组一会儿走这条路，一会儿又走另一条路，持续反复切换，同样说明算法存在稳定性问题。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "12:52",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "全局信息与局部信息"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "按照计算所掌握的信息，可以把路由算法分为两类。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "第一类：掌握全局信息的算法。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "每个计算节点知道整个网络的拓扑和各条链路的代价，然后计算从自己到所有目标的最优路径。讲师把这种状态形容为拥有网络的“上帝视角”。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b062.json",
+      "annotation_count": 2,
+      "preview": "但“上帝视角”不是凭空产生的。必须先进行邻居发现、链路测量和信息传播，才能得到完整的网络拓扑。链路状态算法就是这一类算法的代表。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "这里的“全局”描述的是信息范围，不意味着只能由一台中央计算机执行。传统链路状态协议中，各台路由器都可以拥有全局拓扑，并分别运行算法。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b064.json",
+      "annotation_count": 1,
+      "preview": "第二类：只掌握局部信息、通过邻居协作的算法。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "一个路由器最直接知道的是："
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "自己有哪些接口；"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "至于远处的目标，则要通过邻居来了解。讲师将它比作一个“隐居的人”：打开门，只能看见几个邻居，想打听远方的情况，就得向这些邻居询问。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "例如，几个邻居分别声称自己能到北京："
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "邻居甲到北京的代价是 10；"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "如果自己到每个邻居的代价都是 1，那么经过三个邻居到北京的代价分别为："
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "\\[ 1+10=11,\\qquad 1+8=9,\\qquad 1+2=3 \\]"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b072.json",
+      "annotation_count": 1,
+      "preview": "因此，选择邻居丙作为到北京的下一跳。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b073.json",
+      "annotation_count": 1,
+      "preview": "同样的方法可以用于天津、哈尔滨以及其他目的地。每个节点都向邻居打听，再根据邻居提供的信息进行计算，经过多轮交换逐渐得到完整结果。这就是距离矢量算法的基本思路。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "15:48",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "静态与动态"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "19:27",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "从另一个维度，还可以把路由分为："
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "19:27",
+      "file": "blocks/b076.json",
+      "annotation_count": 2,
+      "preview": "静态路由：路径不自动随网络状态变化，通常依靠人工配置和调整；"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "19:27",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "动态算法也称为自适应算法（adaptive algorithm）。这里“适应”的对象主要是："
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "19:27",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "网络拓扑的变化；"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "19:27",
+      "file": "blocks/b079.json",
+      "annotation_count": 1,
+      "preview": "这两个分类维度彼此独立：一个算法既可以使用全局信息，也可以动态适应变化；不能把“全局”直接理解成“静态”，也不能把“局部信息”与“动态”简单画等号。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "19:27",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "链路状态算法：如何获得全网的“上帝视角”"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "20:34",
+      "file": "blocks/b081.json",
+      "annotation_count": 1,
+      "preview": "链路状态路由选择的核心计算工具是Dijkstra 算法。不过，在真正执行 Dijkstra 算法之前，必须先准备好它需要的输入：完整拓扑和链路代价。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "20:34",
+      "file": "blocks/b082.json",
+      "annotation_count": 1,
+      "preview": "因此，链路状态路由可以分成两个主要阶段："
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "20:34",
+      "file": "blocks/b083.json",
+      "annotation_count": 2,
+      "preview": "收集并传播链路状态，建立全网拓扑数据库；"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "20:34",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"发现直接相邻的路由器\"] --> B[\"获得到各邻居的链路代价\"]\n    B --> C[\"生成本节点的链路状态分组\"]\n  "
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "20:34",
+      "file": "blocks/b085.json",
+      "annotation_count": 1,
+      "preview": "讲师反复强调，前面的发现、测量、构造分组和泛洪，都是在为最后的路径计算做准备。不能把“运行 Dijkstra 算法”与“完整的链路状态协议”混为一谈。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "20:34",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "发现邻居并获得代价"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "22:46",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "每台路由器首先了解自己周围的局部情况：通过哪些接口连接了哪些邻居，到这些邻居的代价是多少。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "22:46",
+      "file": "blocks/b088.json",
+      "annotation_count": 1,
+      "preview": "在课堂的示意中，路由器可以向接口发送 Hello 分组，询问是否存在运行相同协议的其他路由器。对方响应后，就能知道该接口上有哪些邻居。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "22:46",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "讲师把这个过程比作开门打招呼：“有活着的路由器吗？”邻居回应，双方就发现了彼此。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "22:46",
+      "file": "blocks/b090.json",
+      "annotation_count": 1,
+      "preview": "如果代价指标采用时延，还可以通过探测和响应来获得相关测量值。例如，发出探测分组，收到回应后测得往返时间。不过，具体协议采用什么代价、如何计算代价，要由协议及其配"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "22:46",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "什么是链路状态分组"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "23:24",
+      "file": "blocks/b092.json",
+      "annotation_count": 1,
+      "preview": "一个节点的链路状态分组，描述该节点周围的局部连接情况，核心信息包括："
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "23:24",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "自己是谁；"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "23:24",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "例如，节点 A 有邻居 B 和 E，到它们的代价分别为 4 和 5，那么 A 发布的信息可以表示为："
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "23:24",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "发布节点 | 邻居 | 链路代价"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "23:24",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "A 不需要在这个分组中描述整个网络。它只负责报告自己的局部情况。其他节点也这样做，把所有局部信息拼接起来，就能还原全网拓扑。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "23:24",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "讲师把这一步称为“拼图”：每个节点提供一块，所有节点的链路状态汇集起来，便形成完整的网络地图。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "23:24",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "泛洪：让局部信息传遍全网"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "24:14",
+      "file": "blocks/b099.json",
+      "annotation_count": 1,
+      "preview": "泛洪（flooding）的基本方法是："
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "24:14",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "节点把自己的链路状态分组发给邻居；"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "24:14",
+      "file": "blocks/b101.json",
+      "annotation_count": 0,
+      "preview": "A 的信息能这样传遍全网，B、C 等其他节点的信息同样可以。反过来说，每个节点最终都能收集到所有其他节点的链路状态，从而建立完整的拓扑数据库。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "24:14",
+      "file": "blocks/b102.json",
+      "annotation_count": 2,
+      "preview": "但网络通常有环。如果只规定“收到就发给所有邻居”，同一个分组就可能绕着环不断传播，形成大量重复消息，甚至造成广播风暴。因此，链路状态信息不能进行无约束的泛洪。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "24:14",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "如何控制重复与过期信息"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "课堂介绍了两类控制手段。"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b105.json",
+      "annotation_count": 1,
+      "preview": "第一类是限制信息的存活范围或时间。"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "可以使用寿命、年龄等字段，使过期信息被删除，避免它无限存在。课堂以类似 TTL 的递减机制帮助理解：达到限制后，不再继续传播。"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b107.json",
+      "annotation_count": 1,
+      "preview": "第二类是序列号。"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b108.json",
+      "annotation_count": 0,
+      "preview": "同一个节点先后生成的链路状态分组具有不同序列号。其他路由器记录已经接收或转发到哪个版本："
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b109.json",
+      "annotation_count": 0,
+      "preview": "已经处理过 A 的第 5 号分组，又收到第 4 号，就不再转发；"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b110.json",
+      "annotation_count": 2,
+      "preview": "因此，序列号既用于区分新旧信息，也用于抑制重复传播。"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b111.json",
+      "annotation_count": 1,
+      "preview": "编者说明：链路状态协议中的年龄字段，不一定就是“每过一跳减一”的 IP TTL。课堂借助 TTL 说明限制信息寿命的思想；实际协议的老化、刷新和泛洪规则需要分别"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "28:15",
+      "file": "blocks/b112.json",
+      "annotation_count": 0,
+      "preview": "可靠泛洪：收到要确认，未确认要重传"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "29:52",
+      "file": "blocks/b113.json",
+      "annotation_count": 0,
+      "preview": "控制重复还不够，链路状态信息还需要可靠到达。"
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "29:52",
+      "file": "blocks/b114.json",
+      "annotation_count": 0,
+      "preview": "假设节点 A 从邻居 B 收到节点 Z 的链路状态分组。A 应当："
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "29:52",
+      "file": "blocks/b115.json",
+      "annotation_count": 0,
+      "preview": "向 B 确认收到；"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "29:52",
+      "file": "blocks/b116.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant B as 邻居 B\n    participant A as 当前节点 A\n    partic"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "29:52",
+      "file": "blocks/b117.json",
+      "annotation_count": 0,
+      "preview": "讲师用“礼貌”来解释这一机制：别人告诉自己消息，要说一声“谢谢”；自己把消息告诉别人，也要求别人确认。如果没有收到“谢谢”，就继续发送。"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "29:52",
+      "file": "blocks/b118.json",
+      "annotation_count": 1,
+      "preview": "这个类比对应的技术含义就是：相邻节点之间使用确认和重传，保证泛洪信息可靠传播。"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "29:52",
+      "file": "blocks/b119.json",
+      "annotation_count": 1,
+      "preview": "经过这一过程，每台路由器都能获得全网的链路状态信息。随后，每台路由器独立计算从自己出发的最短路径。OSPF就是采用链路状态思想的著名路由协议之一。"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "29:52",
+      "file": "blocks/b120.json",
+      "annotation_count": 0,
+      "preview": "Dijkstra 算法：从拓扑数据库生成路由表"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b121.json",
+      "annotation_count": 0,
+      "preview": "有了完整拓扑，接下来才进入路径计算。Dijkstra 算法解决的是：给定一个源节点，求它到所有其他节点的最短路径。这里假定链路代价非负。"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b122.json",
+      "annotation_count": 0,
+      "preview": "节点标记与两个集合"
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b123.json",
+      "annotation_count": 0,
+      "preview": "算法为每个节点维护两个主要量："
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b124.json",
+      "annotation_count": 0,
+      "preview": "符号 | 含义"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b125.json",
+      "annotation_count": 0,
+      "preview": "因此，可以用二元组："
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b126.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\bigl(D(v),p(v)\\bigr) \\]"
+    },
+    {
+      "id": "b127",
+      "order": 127,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b127.json",
+      "annotation_count": 0,
+      "preview": "表示节点当前的标记。"
+    },
+    {
+      "id": "b128",
+      "order": 128,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b128.json",
+      "annotation_count": 0,
+      "preview": "其中，\\(p(v)\\) 是一个向前驱方向指向的“指针”。从目标节点不断追溯："
+    },
+    {
+      "id": "b129",
+      "order": 129,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b129.json",
+      "annotation_count": 0,
+      "preview": "\\[ v,\\ p(v),\\ p(p(v)),\\ldots \\]"
+    },
+    {
+      "id": "b130",
+      "order": 130,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b130.json",
+      "annotation_count": 0,
+      "preview": "最终能够回到源节点，从而重建完整路径。"
+    },
+    {
+      "id": "b131",
+      "order": 131,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b131.json",
+      "annotation_count": 0,
+      "preview": "所有节点分为两类："
+    },
+    {
+      "id": "b132",
+      "order": 132,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b132.json",
+      "annotation_count": 2,
+      "preview": "永久节点：已经确定了最短路径，属于 \\(N'\\)；"
+    },
+    {
+      "id": "b133",
+      "order": 133,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b133.json",
+      "annotation_count": 0,
+      "preview": "临时节点的标记可以在后续计算中降低；永久节点的最短距离则不再变化。"
+    },
+    {
+      "id": "b134",
+      "order": 134,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "33:46",
+      "file": "blocks/b134.json",
+      "annotation_count": 0,
+      "preview": "第一步：初始化"
+    },
+    {
+      "id": "b135",
+      "order": 135,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b135.json",
+      "annotation_count": 0,
+      "preview": "设源节点为 \\(s\\)。"
+    },
+    {
+      "id": "b136",
+      "order": 136,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b136.json",
+      "annotation_count": 1,
+      "preview": "初始化时，唯一已经确定最短路径的节点就是源节点自己，因此："
+    },
+    {
+      "id": "b137",
+      "order": 137,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b137.json",
+      "annotation_count": 0,
+      "preview": "\\[ N'=\\{s\\},\\qquad D(s)=0 \\]"
+    },
+    {
+      "id": "b138",
+      "order": 138,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b138.json",
+      "annotation_count": 0,
+      "preview": "源节点不需要前驱，因为沿路径已经“到家”。"
+    },
+    {
+      "id": "b139",
+      "order": 139,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b139.json",
+      "annotation_count": 0,
+      "preview": "其他节点分两类处理。"
+    },
+    {
+      "id": "b140",
+      "order": 140,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b140.json",
+      "annotation_count": 1,
+      "preview": "与源节点直接相邻的节点："
+    },
+    {
+      "id": "b141",
+      "order": 141,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b141.json",
+      "annotation_count": 0,
+      "preview": "\\[ D(v)=c(s,v),\\qquad p(v)=s \\]"
+    },
+    {
+      "id": "b142",
+      "order": 142,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b142.json",
+      "annotation_count": 1,
+      "preview": "与源节点不相邻的节点："
+    },
+    {
+      "id": "b143",
+      "order": 143,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b143.json",
+      "annotation_count": 0,
+      "preview": "\\[ D(v)=\\infty,\\qquad p(v)=\\text{未知} \\]"
+    },
+    {
+      "id": "b144",
+      "order": 144,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b144.json",
+      "annotation_count": 0,
+      "preview": "这里的 \\(\\infty\\) 表示目前尚未找到可用路径，不等于已经证明该节点最终不可达。"
+    },
+    {
+      "id": "b145",
+      "order": 145,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b145.json",
+      "annotation_count": 0,
+      "preview": "节点类别 | 初始代价 | 初始前驱 | 是否永久"
+    },
+    {
+      "id": "b146",
+      "order": 146,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "37:26",
+      "file": "blocks/b146.json",
+      "annotation_count": 0,
+      "preview": "第二步：选取当前距离最小的临时节点"
+    },
+    {
+      "id": "b147",
+      "order": 147,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "39:53",
+      "file": "blocks/b147.json",
+      "annotation_count": 0,
+      "preview": "从所有临时节点中，选出 \\(D(w)\\) 最小的节点 \\(w\\)，将它加入永久节点集合："
+    },
+    {
+      "id": "b148",
+      "order": 148,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "39:53",
+      "file": "blocks/b148.json",
+      "annotation_count": 0,
+      "preview": "\\[ w=\\arg\\min_{v\\notin N'}D(v) \\]"
+    },
+    {
+      "id": "b149",
+      "order": 149,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "39:53",
+      "file": "blocks/b149.json",
+      "annotation_count": 0,
+      "preview": "在非负链路代价的条件下，这一步能够确定：当前最小的这个距离，不会再被经由其他临时节点的路径降低。"
+    },
+    {
+      "id": "b150",
+      "order": 150,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "39:53",
+      "file": "blocks/b150.json",
+      "annotation_count": 0,
+      "preview": "随后，以 \\(w\\) 为中间节点，检查它的临时邻居，看能否改善到达这些邻居的路径。"
+    },
+    {
+      "id": "b151",
+      "order": 151,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "39:53",
+      "file": "blocks/b151.json",
+      "annotation_count": 0,
+      "preview": "第三步：重新标记，也就是松弛"
+    },
+    {
+      "id": "b152",
+      "order": 152,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b152.json",
+      "annotation_count": 0,
+      "preview": "假设 \\(v\\) 是 \\(w\\) 的一个临时邻居。比较："
+    },
+    {
+      "id": "b153",
+      "order": 153,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b153.json",
+      "annotation_count": 0,
+      "preview": "当前已知到 \\(v\\) 的代价 \\(D(v)\\)；"
+    },
+    {
+      "id": "b154",
+      "order": 154,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b154.json",
+      "annotation_count": 0,
+      "preview": "如果后者更小，就更新："
+    },
+    {
+      "id": "b155",
+      "order": 155,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b155.json",
+      "annotation_count": 0,
+      "preview": "\\[ D(v)\\leftarrow D(w)+c(w,v) \\]"
+    },
+    {
+      "id": "b156",
+      "order": 156,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b156.json",
+      "annotation_count": 0,
+      "preview": "\\[ p(v)\\leftarrow w \\]"
+    },
+    {
+      "id": "b157",
+      "order": 157,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b157.json",
+      "annotation_count": 1,
+      "preview": "这一操作称为松弛（relaxation）。用课堂的说法，就是“试图重新做一个更好的标记”。"
+    },
+    {
+      "id": "b158",
+      "order": 158,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b158.json",
+      "annotation_count": 0,
+      "preview": "例如："
+    },
+    {
+      "id": "b159",
+      "order": 159,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b159.json",
+      "annotation_count": 0,
+      "preview": "\\[ D(v)=23,\\qquad D(w)=18,\\qquad c(w,v)=2 \\]"
+    },
+    {
+      "id": "b160",
+      "order": 160,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b160.json",
+      "annotation_count": 0,
+      "preview": "那么经过 \\(w\\) 到达 \\(v\\) 的代价为："
+    },
+    {
+      "id": "b161",
+      "order": 161,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b161.json",
+      "annotation_count": 0,
+      "preview": "\\[ 18+2=20<23 \\]"
+    },
+    {
+      "id": "b162",
+      "order": 162,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b162.json",
+      "annotation_count": 1,
+      "preview": "因此，把 \\(v\\) 的代价改为 20，前驱改为 \\(w\\)。"
+    },
+    {
+      "id": "b163",
+      "order": 163,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b163.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    S[\"源节点 s\"] -->|\"到 w 的已知代价：18\"| W[\"当前选中的节点 w\"]\n    W -->|\"链路代价：2\"| V"
+    },
+    {
+      "id": "b164",
+      "order": 164,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b164.json",
+      "annotation_count": 0,
+      "preview": "如果另一种情况下："
+    },
+    {
+      "id": "b165",
+      "order": 165,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b165.json",
+      "annotation_count": 0,
+      "preview": "\\[ D(w)=21,\\qquad c(w,v)=2 \\]"
+    },
+    {
+      "id": "b166",
+      "order": 166,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b166.json",
+      "annotation_count": 0,
+      "preview": "则经过 \\(w\\) 的代价也是 23，与原路径相同。在本讲的单路径计算方式中，没有必要为相同代价重新修改前驱，保留原路径即可。"
+    },
+    {
+      "id": "b167",
+      "order": 167,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "40:37",
+      "file": "blocks/b167.json",
+      "annotation_count": 0,
+      "preview": "重复直到所有可达节点都被确定"
+    },
+    {
+      "id": "b168",
+      "order": 168,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "43:03",
+      "file": "blocks/b168.json",
+      "annotation_count": 0,
+      "preview": "处理完 \\(w\\) 的临时邻居后，再从剩余临时节点中选择一个距离最小的节点，重复相同操作。"
+    },
+    {
+      "id": "b169",
+      "order": 169,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "43:03",
+      "file": "blocks/b169.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"初始化距离、前驱与永久节点集合\"] --> B{\"还有未确定的可达节点吗？\"}\n    B -->|\"有\"| C[\"选取距离估计"
+    },
+    {
+      "id": "b170",
+      "order": 170,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "43:03",
+      "file": "blocks/b170.json",
+      "annotation_count": 0,
+      "preview": "在连通网络中，每轮至少确定一个新节点，临时节点集合不断缩小，最终为空。此时，从源节点到所有节点的最短路径都已确定。如果网络不连通，剩余距离为无穷大的节点就是不可"
+    },
+    {
+      "id": "b171",
+      "order": 171,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "43:03",
+      "file": "blocks/b171.json",
+      "annotation_count": 1,
+      "preview": "讲师把每轮操作形象地描述为：从临时节点中挑出“表现最好”的一个，再逐个询问它的邻居——“经过我，你的代价能不能更小？”能更小就降低标记，不能更小就保留原样。"
+    },
+    {
+      "id": "b172",
+      "order": 172,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "43:03",
+      "file": "blocks/b172.json",
+      "annotation_count": 0,
+      "preview": "手工计算时，应当观察什么"
+    },
+    {
+      "id": "b173",
+      "order": 173,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "44:07",
+      "file": "blocks/b173.json",
+      "annotation_count": 1,
+      "preview": "课堂通过板书网络逐步演示了这个过程。重点不是机械地记住节点选择顺序，而是观察三个动作如何反复发生："
+    },
+    {
+      "id": "b174",
+      "order": 174,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "44:07",
+      "file": "blocks/b174.json",
+      "annotation_count": 0,
+      "preview": "从临时节点中找出最小值；"
+    },
+    {
+      "id": "b175",
+      "order": 175,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "44:07",
+      "file": "blocks/b175.json",
+      "annotation_count": 0,
+      "preview": "例如，在以 A 为源的板书演算中，初始邻居中有一个距离为 2 的节点 B。先确定 B 后，通过 B 发现其他节点的路径："
+    },
+    {
+      "id": "b176",
+      "order": 176,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "44:07",
+      "file": "blocks/b176.json",
+      "annotation_count": 0,
+      "preview": "一条候选路径的代价为 \\(2+7=9\\)，比原来的无穷大更小；"
+    },
+    {
+      "id": "b177",
+      "order": 177,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "44:07",
+      "file": "blocks/b177.json",
+      "annotation_count": 0,
+      "preview": "随后选取距离为 4 的节点，又得到："
+    },
+    {
+      "id": "b178",
+      "order": 178,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "44:07",
+      "file": "blocks/b178.json",
+      "annotation_count": 0,
+      "preview": "\\(4+2=6\\)，改善另一个节点的距离；"
+    },
+    {
+      "id": "b179",
+      "order": 179,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "44:07",
+      "file": "blocks/b179.json",
+      "annotation_count": 1,
+      "preview": "这个过程说明，直接链路不一定构成最短路径。即使某节点与源节点直接相连，经过其他路由器绕行，也可能具有更低总代价。"
+    },
+    {
+      "id": "b180",
+      "order": 180,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "44:07",
+      "file": "blocks/b180.json",
+      "annotation_count": 1,
+      "preview": "到演算结束时，沿每个节点的前驱指针回溯，就能得到最短路径树。该例的结果比较特殊：从 A 到其他所有目标的选定路径，第一跳都经过 B。因此，在 A 的路由结果中，"
+    },
+    {
+      "id": "b181",
+      "order": 181,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b181.json",
+      "annotation_count": 0,
+      "preview": "课堂还展示了以 U 为源的另一个例子。初始化时，U 在永久节点集合中，其直接邻居获得有限距离标记，其他节点仍为无穷大。假设首先选出的邻居 W 的距离为 3："
+    },
+    {
+      "id": "b182",
+      "order": 182,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b182.json",
+      "annotation_count": 0,
+      "preview": "经 W 到某节点的代价为 \\(3+4=7\\)，如果原标记为 5，就不更新；"
+    },
+    {
+      "id": "b183",
+      "order": 183,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b183.json",
+      "annotation_count": 0,
+      "preview": "最终得到最短路径树后，还要把树转换成实际可用的路由表。例如："
+    },
+    {
+      "id": "b184",
+      "order": 184,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b184.json",
+      "annotation_count": 0,
+      "preview": "到 X 的下一跳为 X；"
+    },
+    {
+      "id": "b185",
+      "order": 185,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b185.json",
+      "annotation_count": 1,
+      "preview": "路由表不需要保存完整的路径序列。对于逐跳转发，记录目标前缀、下一跳和输出接口就足以指导本地动作。"
+    },
+    {
+      "id": "b186",
+      "order": 186,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "52:21",
+      "file": "blocks/b186.json",
+      "annotation_count": 0,
+      "preview": "复杂度与负载敏感路由的振荡"
+    },
+    {
+      "id": "b187",
+      "order": 187,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b187.json",
+      "annotation_count": 0,
+      "preview": "对于 \\(n\\) 个节点，若每轮线性扫描所有临时节点寻找最小值，Dijkstra 算法的基本实现复杂度为："
+    },
+    {
+      "id": "b188",
+      "order": 188,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b188.json",
+      "annotation_count": 0,
+      "preview": "\\[ O(n^2) \\]"
+    },
+    {
+      "id": "b189",
+      "order": 189,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b189.json",
+      "annotation_count": 0,
+      "preview": "使用合适的优先队列可以改善复杂度。更一般地，使用二叉堆时常写为："
+    },
+    {
+      "id": "b190",
+      "order": 190,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b190.json",
+      "annotation_count": 0,
+      "preview": "\\[ O((|V|+|E|)\\log |V|) \\]"
+    },
+    {
+      "id": "b191",
+      "order": 191,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b191.json",
+      "annotation_count": 1,
+      "preview": "在稀疏图中，可以体现为接近 \\(O(n\\log n)\\) 的量级。"
+    },
+    {
+      "id": "b192",
+      "order": 192,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b192.json",
+      "annotation_count": 2,
+      "preview": "但计算效率不是唯一问题。如果把当前拥塞程度直接作为链路代价，还可能产生路由振荡。"
+    },
+    {
+      "id": "b193",
+      "order": 193,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b193.json",
+      "annotation_count": 0,
+      "preview": "设有两条替代路径："
+    },
+    {
+      "id": "b194",
+      "order": 194,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b194.json",
+      "annotation_count": 0,
+      "preview": "当前路径一负载重，路径二负载轻；"
+    },
+    {
+      "id": "b195",
+      "order": 195,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b195.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"路径一拥塞，路径二空闲\"] --> B[\"计算结果偏向路径二\"]\n    B --> C[\"流量集中切换到路径二\"]\n    C"
+    },
+    {
+      "id": "b196",
+      "order": 196,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "55:16",
+      "file": "blocks/b196.json",
+      "annotation_count": 2,
+      "preview": "讲师希望通过这个例子说明：当链路代价受流量影响，而流量又受路由结果影响时，就形成了反馈。如果测量、更新和切换方式处理不当，动态适应可能变成来回振荡。并不是每次都"
+    },
+    {
+      "id": "b197",
+      "order": 197,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "55:16",
+      "file": "blocks/b197.json",
+      "annotation_count": 0,
+      "preview": "距离矢量算法：通过邻居反复迭代"
+    },
+    {
+      "id": "b198",
+      "order": 198,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b198.json",
+      "annotation_count": 0,
+      "preview": "距离矢量算法不要求每个节点掌握完整拓扑。它的基本做法是："
+    },
+    {
+      "id": "b199",
+      "order": 199,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b199.json",
+      "annotation_count": 0,
+      "preview": "每个节点维护到各个目标的距离估计，把这些估计告诉邻居；再根据邻居提供的距离估计，更新自己的结果。"
+    },
+    {
+      "id": "b200",
+      "order": 200,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b200.json",
+      "annotation_count": 3,
+      "preview": "这是一类基于Bellman–Ford 方程的分布式算法。早期 ARPANET 和 RIP 等路由机制都采用过距离矢量思想。"
+    },
+    {
+      "id": "b201",
+      "order": 201,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b201.json",
+      "annotation_count": 0,
+      "preview": "每个节点维护什么"
+    },
+    {
+      "id": "b202",
+      "order": 202,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b202.json",
+      "annotation_count": 0,
+      "preview": "对每个目标，节点至少需要知道："
+    },
+    {
+      "id": "b203",
+      "order": 203,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b203.json",
+      "annotation_count": 0,
+      "preview": "目标是谁；"
+    },
+    {
+      "id": "b204",
+      "order": 204,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b204.json",
+      "annotation_count": 0,
+      "preview": "在实际路由表中，目标通常用网络前缀表示。"
+    },
+    {
+      "id": "b205",
+      "order": 205,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b205.json",
+      "annotation_count": 0,
+      "preview": "目标 | 当前代价估计 | 下一跳"
+    },
+    {
+      "id": "b206",
+      "order": 206,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b206.json",
+      "annotation_count": 1,
+      "preview": "所谓距离矢量，就是节点到所有目标的代价估计构成的向量。例如，约定目标顺序为 A、B、C、……，节点 X 可以通告："
+    },
+    {
+      "id": "b207",
+      "order": 207,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b207.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_X=\\bigl(D_X(A),D_X(B),D_X(C),\\ldots\\bigr) \\]"
+    },
+    {
+      "id": "b208",
+      "order": 208,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b208.json",
+      "annotation_count": 0,
+      "preview": "不知道如何到达的目标，其代价设为无穷大。"
+    },
+    {
+      "id": "b209",
+      "order": 209,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b209.json",
+      "annotation_count": 1,
+      "preview": "课堂用“先约定目标顺序”解释为什么它叫矢量：各个分量分别对应一个目标的距离。实际协议报文还需要携带目标标识等信息，不能把这一抽象理解为真实报文只传一串没有标识的"
+    },
+    {
+      "id": "b210",
+      "order": 210,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "57:22",
+      "file": "blocks/b210.json",
+      "annotation_count": 0,
+      "preview": "两部分信息相加，再在邻居之间取最小值"
+    },
+    {
+      "id": "b211",
+      "order": 211,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b211.json",
+      "annotation_count": 0,
+      "preview": "节点 A 从邻居 X、Y、Z 收到距离矢量后，还需要知道自己到这些邻居的直接链路代价。"
+    },
+    {
+      "id": "b212",
+      "order": 212,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b212.json",
+      "annotation_count": 0,
+      "preview": "对于某个目标 B，分别计算："
+    },
+    {
+      "id": "b213",
+      "order": 213,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b213.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\text{经 X 到 B 的代价} = c(A,X)+D_X(B) \\]"
+    },
+    {
+      "id": "b214",
+      "order": 214,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b214.json",
+      "annotation_count": 0,
+      "preview": "其他邻居同理。然后在所有候选值中选择最小的一个，将对应邻居作为下一跳。"
+    },
+    {
+      "id": "b215",
+      "order": 215,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b215.json",
+      "annotation_count": 0,
+      "preview": "课堂给出的时延示例如下："
+    },
+    {
+      "id": "b216",
+      "order": 216,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b216.json",
+      "annotation_count": 0,
+      "preview": "候选下一跳 | A 到邻居的代价 | 邻居通告的到 B 代价 | A 经该邻居到 B 的总代价"
+    },
+    {
+      "id": "b217",
+      "order": 217,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b217.json",
+      "annotation_count": 1,
+      "preview": "因此，A 更新到 B 的路由："
+    },
+    {
+      "id": "b218",
+      "order": 218,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b218.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_A(B)=14\\text{ ms} \\]"
+    },
+    {
+      "id": "b219",
+      "order": 219,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b219.json",
+      "annotation_count": 0,
+      "preview": "下一跳选择 Z。"
+    },
+    {
+      "id": "b220",
+      "order": 220,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b220.json",
+      "annotation_count": 0,
+      "preview": "收到发往 B 的分组后，A 把它交给 Z。Z 再按照自己的转发表继续转发。A 不需要知道 Z 后面完整经过哪些节点。"
+    },
+    {
+      "id": "b221",
+      "order": 221,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b221.json",
+      "annotation_count": 0,
+      "preview": "这个计算可以对每一个目标分别进行，从而更新整张距离表及相应路由。"
+    },
+    {
+      "id": "b222",
+      "order": 222,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "59:04",
+      "file": "blocks/b222.json",
+      "annotation_count": 0,
+      "preview": "多邻居计算中的一个例子"
+    },
+    {
+      "id": "b223",
+      "order": 223,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b223.json",
+      "annotation_count": 0,
+      "preview": "课堂进一步用节点 J 演示。J 有四个邻居 A、I、H、K，到它们的直接代价分别为："
+    },
+    {
+      "id": "b224",
+      "order": 224,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b224.json",
+      "annotation_count": 0,
+      "preview": "\\[ c(J,A)=8,\\quad c(J,I)=10,\\quad c(J,H)=12,\\quad c(J,K)=6 \\]"
+    },
+    {
+      "id": "b225",
+      "order": 225,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b225.json",
+      "annotation_count": 0,
+      "preview": "对于目标 G，四个邻居通告的距离分别为："
+    },
+    {
+      "id": "b226",
+      "order": 226,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b226.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_A(G)=18,\\quad D_I(G)=31,\\quad D_H(G)=6,\\quad D_K(G)=31 \\]"
+    },
+    {
+      "id": "b227",
+      "order": 227,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b227.json",
+      "annotation_count": 0,
+      "preview": "于是："
+    },
+    {
+      "id": "b228",
+      "order": 228,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b228.json",
+      "annotation_count": 0,
+      "preview": "候选下一跳 | 计算 | 总代价"
+    },
+    {
+      "id": "b229",
+      "order": 229,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b229.json",
+      "annotation_count": 0,
+      "preview": "最小值是 18，因此："
+    },
+    {
+      "id": "b230",
+      "order": 230,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b230.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_J(G)=18,\\qquad \\text{下一跳}=H \\]"
+    },
+    {
+      "id": "b231",
+      "order": 231,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "65:07",
+      "file": "blocks/b231.json",
+      "annotation_count": 1,
+      "preview": "同样的方法可以计算到 A、B 等其他目标的距离，但有一个目标必须单独处理：J 自己。"
+    },
+    {
+      "id": "b232",
+      "order": 232,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "67:39",
+      "file": "blocks/b232.json",
+      "annotation_count": 0,
+      "preview": "讲师故意让大家计算“J 经过邻居到 J 的最小代价”，以提醒一个容易出现的机械计算错误。"
+    },
+    {
+      "id": "b233",
+      "order": 233,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "67:39",
+      "file": "blocks/b233.json",
+      "annotation_count": 2,
+      "preview": "即使四条绕行路径加出来分别是 17、21、19、16，也不能因此得出“J 到 J 的最短距离是 16”。因为当前节点本来就是 J："
+    },
+    {
+      "id": "b234",
+      "order": 234,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "67:39",
+      "file": "blocks/b234.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_J(J)=0 \\]"
+    },
+    {
+      "id": "b235",
+      "order": 235,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "67:39",
+      "file": "blocks/b235.json",
+      "annotation_count": 1,
+      "preview": "不需要经过任何邻居，更不存在下一跳。若分组的目标网络就在本地，应当进行本地交付，而不是先绕到邻居，再让邻居传回来。"
+    },
+    {
+      "id": "b236",
+      "order": 236,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "67:39",
+      "file": "blocks/b236.json",
+      "annotation_count": 1,
+      "preview": "讲师用“已经到家了”强调这一点：计算表格时不能只顾着逐项相加，忘记当前节点的语义。"
+    },
+    {
+      "id": "b237",
+      "order": 237,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "67:39",
+      "file": "blocks/b237.json",
+      "annotation_count": 0,
+      "preview": "Bellman–Ford 方程"
+    },
+    {
+      "id": "b238",
+      "order": 238,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b238.json",
+      "annotation_count": 0,
+      "preview": "上述过程可以写成统一的数学形式。设："
+    },
+    {
+      "id": "b239",
+      "order": 239,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b239.json",
+      "annotation_count": 0,
+      "preview": "\\(x\\) 是当前节点；"
+    },
+    {
+      "id": "b240",
+      "order": 240,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b240.json",
+      "annotation_count": 0,
+      "preview": "则："
+    },
+    {
+      "id": "b241",
+      "order": 241,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b241.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{ d_x(y)= \\min_{v\\in N(x)} \\left\\{c(x,v)+d_v(y)\\right\\} } \\]"
+    },
+    {
+      "id": "b242",
+      "order": 242,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b242.json",
+      "annotation_count": 1,
+      "preview": "这就是 Bellman–Ford 方程。"
+    },
+    {
+      "id": "b243",
+      "order": 243,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b243.json",
+      "annotation_count": 1,
+      "preview": "它表达了最短路径的递归结构：从 \\(x\\) 出发到 \\(y\\)，第一步一定先到某个邻居 \\(v\\)；经过 \\(v\\) 的总代价等于“到 \\(v\\) 的代价”加上"
+    },
+    {
+      "id": "b244",
+      "order": 244,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b244.json",
+      "annotation_count": 1,
+      "preview": "在实际分布式计算过程中，节点还没有掌握真实的 \\(d_v(y)\\)，使用的是邻居通告的估计值 \\(D_v(y)\\)，因此更新式为："
+    },
+    {
+      "id": "b245",
+      "order": 245,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b245.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_x(y)\\leftarrow \\min_{v\\in N(x)} \\left\\{c(x,v)+D_v(y)\\right\\} \\]"
+    },
+    {
+      "id": "b246",
+      "order": 246,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "70:12",
+      "file": "blocks/b246.json",
+      "annotation_count": 0,
+      "preview": "从 U 到 Z 的计算"
+    },
+    {
+      "id": "b247",
+      "order": 247,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b247.json",
+      "annotation_count": 0,
+      "preview": "设 U 有三个邻居 V、X、W："
+    },
+    {
+      "id": "b248",
+      "order": 248,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b248.json",
+      "annotation_count": 0,
+      "preview": "\\[ c(U,V)=2,\\qquad c(U,X)=1,\\qquad c(U,W)=5 \\]"
+    },
+    {
+      "id": "b249",
+      "order": 249,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b249.json",
+      "annotation_count": 0,
+      "preview": "邻居分别通告自己到 Z 的距离："
+    },
+    {
+      "id": "b250",
+      "order": 250,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b250.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_V(Z)=5,\\qquad D_X(Z)=3,\\qquad D_W(Z)=3 \\]"
+    },
+    {
+      "id": "b251",
+      "order": 251,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b251.json",
+      "annotation_count": 0,
+      "preview": "因此："
+    },
+    {
+      "id": "b252",
+      "order": 252,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b252.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_U(Z) = \\min\\{2+5,\\ 1+3,\\ 5+3\\} = \\min\\{7,4,8\\} = 4 \\]"
+    },
+    {
+      "id": "b253",
+      "order": 253,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b253.json",
+      "annotation_count": 0,
+      "preview": "对应的下一跳为 X。"
+    },
+    {
+      "id": "b254",
+      "order": 254,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b254.json",
+      "annotation_count": 1,
+      "preview": "于是，U 收到发往 Z 所在子网的分组后，应当从连接 X 的接口发送，并把 X 作为下一跳，而不是交给 V 或 W。"
+    },
+    {
+      "id": "b255",
+      "order": 255,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b255.json",
+      "annotation_count": 2,
+      "preview": "注意，这只是 U 的一次局部更新。U 的结果依赖邻居通告的估计，而邻居的估计又依赖它们各自的邻居。因此，一次计算通常不等于整个网络已经收敛。"
+    },
+    {
+      "id": "b256",
+      "order": 256,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "72:01",
+      "file": "blocks/b256.json",
+      "annotation_count": 0,
+      "preview": "分布式、异步、迭代式"
+    },
+    {
+      "id": "b257",
+      "order": 257,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "74:20",
+      "file": "blocks/b257.json",
+      "annotation_count": 0,
+      "preview": "距离矢量算法具有三个重要特征："
+    },
+    {
+      "id": "b258",
+      "order": 258,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "74:20",
+      "file": "blocks/b258.json",
+      "annotation_count": 3,
+      "preview": "分布式：每个节点计算自己的距离矢量；"
+    },
+    {
+      "id": "b259",
+      "order": 259,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "74:20",
+      "file": "blocks/b259.json",
+      "annotation_count": 0,
+      "preview": "每个节点主要等待两类事件："
+    },
+    {
+      "id": "b260",
+      "order": 260,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "74:20",
+      "file": "blocks/b260.json",
+      "annotation_count": 2,
+      "preview": "本地链路代价变化；"
+    },
+    {
+      "id": "b261",
+      "order": 261,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "74:20",
+      "file": "blocks/b261.json",
+      "annotation_count": 0,
+      "preview": "事件发生后，节点使用 Bellman–Ford 方程重新计算。如果自己的距离矢量发生变化，就把新结果通告给邻居；邻居再进行计算，变化由此一跳一跳向外传播。"
+    },
+    {
+      "id": "b262",
+      "order": 262,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "74:20",
+      "file": "blocks/b262.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"等待事件\"] --> B{\"发生了什么变化？\"}\n    B -->|\"本地链路代价变化\"| C[\"更新本地链路信息\"]\n   "
+    },
+    {
+      "id": "b263",
+      "order": 263,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "74:20",
+      "file": "blocks/b263.json",
+      "annotation_count": 1,
+      "preview": "实际协议还可能采用周期性更新。因此，“周期性通告”和“变化触发通告”可以同时存在。课堂这里着重解释的是事件驱动的核心计算过程。"
+    },
+    {
+      "id": "b264",
+      "order": 264,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "74:20",
+      "file": "blocks/b264.json",
+      "annotation_count": 0,
+      "preview": "三节点网络中的信息传播"
+    },
+    {
+      "id": "b265",
+      "order": 265,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b265.json",
+      "annotation_count": 0,
+      "preview": "考虑一个三节点网络，链路代价为："
+    },
+    {
+      "id": "b266",
+      "order": 266,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b266.json",
+      "annotation_count": 0,
+      "preview": "\\[ c(X,Y)=2,\\qquad c(Y,Z)=1,\\qquad c(X,Z)=7 \\]"
+    },
+    {
+      "id": "b267",
+      "order": 267,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b267.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    X[\"X\"] ---|\"2\"| Y[\"Y\"]\n    Y ---|\"1\"| Z[\"Z\"]\n    X ---|\"7\"| Z"
+    },
+    {
+      "id": "b268",
+      "order": 268,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b268.json",
+      "annotation_count": 0,
+      "preview": "初始化时，各节点只根据直接链路填写自己的距离矢量："
+    },
+    {
+      "id": "b269",
+      "order": 269,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b269.json",
+      "annotation_count": 0,
+      "preview": "节点 | 到 X | 到 Y | 到 Z"
+    },
+    {
+      "id": "b270",
+      "order": 270,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b270.json",
+      "annotation_count": 0,
+      "preview": "最初，X 还没有收到 Y、Z 的距离矢量。收到后，X 开始比较候选路径。"
+    },
+    {
+      "id": "b271",
+      "order": 271,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b271.json",
+      "annotation_count": 0,
+      "preview": "到 Y："
+    },
+    {
+      "id": "b272",
+      "order": 272,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b272.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\min\\{2+0,\\ 7+1\\}=2 \\]"
+    },
+    {
+      "id": "b273",
+      "order": 273,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b273.json",
+      "annotation_count": 0,
+      "preview": "因此，直达 Y 仍然最好。"
+    },
+    {
+      "id": "b274",
+      "order": 274,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b274.json",
+      "annotation_count": 0,
+      "preview": "到 Z："
+    },
+    {
+      "id": "b275",
+      "order": 275,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b275.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\min\\{2+1,\\ 7+0\\}=3 \\]"
+    },
+    {
+      "id": "b276",
+      "order": 276,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b276.json",
+      "annotation_count": 0,
+      "preview": "于是，X 把到 Z 的距离从 7 更新为 3，下一跳改为 Y。Z 也会对称地发现，经 Y 到 X 的代价为 3。"
+    },
+    {
+      "id": "b277",
+      "order": 277,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b277.json",
+      "annotation_count": 0,
+      "preview": "更新后的信息继续交换，直到再没有节点改变自己的距离估计。课堂用“时空图”展示这一过程：一个方向表示时间推进，另一个方向区分不同节点，箭头表示距离矢量在节点间的传"
+    },
+    {
+      "id": "b278",
+      "order": 278,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "89:05",
+      "file": "blocks/b278.json",
+      "annotation_count": 1,
+      "preview": "这里的关键认识是：前面手工计算的一张表，只是整个分布式迭代过程中的一个节点、一个时刻、一次更新。"
+    },
+    {
+      "id": "b279",
+      "order": 279,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "89:05",
+      "file": "blocks/b279.json",
+      "annotation_count": 0,
+      "preview": "距离矢量的收敛问题与两类算法的比较"
+    },
+    {
+      "id": "b280",
+      "order": 280,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b280.json",
+      "annotation_count": 0,
+      "preview": "距离矢量算法有一个著名特点："
+    },
+    {
+      "id": "b281",
+      "order": 281,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b281.json",
+      "annotation_count": 1,
+      "preview": "好消息传播得快，坏消息传播得慢。"
+    },
+    {
+      "id": "b282",
+      "order": 282,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b282.json",
+      "annotation_count": 1,
+      "preview": "讲师用学生向家长报告成绩作类比：成绩特别好，往往立即打电话报喜；某门课有挂科风险，则可能迟迟不说。当然，网络中的原因不是“故意隐瞒”，而是各节点掌握的信息存在依"
+    },
+    {
+      "id": "b283",
+      "order": 283,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b283.json",
+      "annotation_count": 0,
+      "preview": "好消息为什么容易传播"
+    },
+    {
+      "id": "b284",
+      "order": 284,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b284.json",
+      "annotation_count": 0,
+      "preview": "考虑一条链式网络："
+    },
+    {
+      "id": "b285",
+      "order": 285,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b285.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"A\"] --- B[\"B\"]\n    B --- C[\"C\"]\n    C --- D[\"D\"]\n    D --- E[\"E\""
+    },
+    {
+      "id": "b286",
+      "order": 286,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b286.json",
+      "annotation_count": 0,
+      "preview": "假设每条链路代价为 1，A—B 原来断开，B、C、D、E 都认为 A 不可达。"
+    },
+    {
+      "id": "b287",
+      "order": 287,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b287.json",
+      "annotation_count": 0,
+      "preview": "当 A—B 恢复时："
+    },
+    {
+      "id": "b288",
+      "order": 288,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b288.json",
+      "annotation_count": 0,
+      "preview": "B 首先发现 A 可达，代价为 1；"
+    },
+    {
+      "id": "b289",
+      "order": 289,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b289.json",
+      "annotation_count": 0,
+      "preview": "变化传播阶段 | 新获得的信息"
+    },
+    {
+      "id": "b290",
+      "order": 290,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b290.json",
+      "annotation_count": 1,
+      "preview": "新出现的低代价路径可以直接改善原来的无穷大估计，因此好消息沿链路逐跳推进，不需要反复推翻互相矛盾的旧信息。"
+    },
+    {
+      "id": "b291",
+      "order": 291,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "78:48",
+      "file": "blocks/b291.json",
+      "annotation_count": 0,
+      "preview": "坏消息为什么会形成环路"
+    },
+    {
+      "id": "b292",
+      "order": 292,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b292.json",
+      "annotation_count": 0,
+      "preview": "反过来，假设网络原来连通："
+    },
+    {
+      "id": "b293",
+      "order": 293,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b293.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_B(A)=1,\\quad D_C(A)=2,\\quad D_D(A)=3,\\quad D_E(A)=4 \\]"
+    },
+    {
+      "id": "b294",
+      "order": 294,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b294.json",
+      "annotation_count": 0,
+      "preview": "此时 A—B 断开。"
+    },
+    {
+      "id": "b295",
+      "order": 295,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b295.json",
+      "annotation_count": 0,
+      "preview": "B 通过本地检测发现直达 A 的链路已经失效；但 C 还没有得知这一变化，仍然通告“我到 A 的距离是 2”。"
+    },
+    {
+      "id": "b296",
+      "order": 296,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b296.json",
+      "annotation_count": 0,
+      "preview": "B 可能据此认为："
+    },
+    {
+      "id": "b297",
+      "order": 297,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b297.json",
+      "annotation_count": 0,
+      "preview": "\\[ D_B(A)=c(B,C)+D_C(A)=1+2=3 \\]"
+    },
+    {
+      "id": "b298",
+      "order": 298,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b298.json",
+      "annotation_count": 0,
+      "preview": "于是，B 选择 C 为下一跳。"
+    },
+    {
+      "id": "b299",
+      "order": 299,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b299.json",
+      "annotation_count": 1,
+      "preview": "问题在于：C 原来那条到 A 的路径，本来就是经过 B 的。"
+    },
+    {
+      "id": "b300",
+      "order": 300,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b300.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"A\"] -. \"链路已断\" .- B[\"B：误以为可经 C 到 A\"]\n    B -->|\"发往 A 的分组\"| C[\"C：原"
+    },
+    {
+      "id": "b301",
+      "order": 301,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b301.json",
+      "annotation_count": 2,
+      "preview": "B 以为 C 有路，C 又以为 B 有路，便形成局部转发环路。它们交换的是距离估计，而不是完整路径，因此不容易发现对方提供的信息其实依赖自己。"
+    },
+    {
+      "id": "b302",
+      "order": 302,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b302.json",
+      "annotation_count": 0,
+      "preview": "后续更新中，距离还可能逐渐增大："
+    },
+    {
+      "id": "b303",
+      "order": 303,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b303.json",
+      "annotation_count": 0,
+      "preview": "B 根据 C 的旧距离得到 3；"
+    },
+    {
+      "id": "b304",
+      "order": 304,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b304.json",
+      "annotation_count": 2,
+      "preview": "这就是计数到无穷（count-to-infinity）问题。本质上，目标早已不可达，但节点需要经过多次错误估计，才能最终认识到这一点。"
+    },
+    {
+      "id": "b305",
+      "order": 305,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b305.json",
+      "annotation_count": 0,
+      "preview": "课堂以“不停地互相吹嘘可达”来形容：大家都声称可以把分组交给自己，实际上却只是转交给另一个同样没有真实路径的节点。"
+    },
+    {
+      "id": "b306",
+      "order": 306,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b306.json",
+      "annotation_count": 1,
+      "preview": "如果协议没有定义有限的“无穷大”，这种增长在抽象模型中可以持续下去；实际协议通常定义不可达阈值，以限制这一过程。例如，RIP 将 16 视为无穷大。"
+    },
+    {
+      "id": "b307",
+      "order": 307,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "80:08",
+      "file": "blocks/b307.json",
+      "annotation_count": 0,
+      "preview": "TTL 能做什么，不能做什么"
+    },
+    {
+      "id": "b308",
+      "order": 308,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "81:30",
+      "file": "blocks/b308.json",
+      "annotation_count": 0,
+      "preview": "转发环路可能来自路由配置错误，也可能来自路由收敛过程中的暂时不一致。"
+    },
+    {
+      "id": "b309",
+      "order": 309,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "81:30",
+      "file": "blocks/b309.json",
+      "annotation_count": 2,
+      "preview": "IP 分组中的 TTL 每经过一个路由器就递减；减到零后，分组被丢弃。它的作用是防止某个分组永远在环路中循环。"
+    },
+    {
+      "id": "b310",
+      "order": 310,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "81:30",
+      "file": "blocks/b310.json",
+      "annotation_count": 0,
+      "preview": "但必须注意："
+    },
+    {
+      "id": "b311",
+      "order": 311,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "81:30",
+      "file": "blocks/b311.json",
+      "annotation_count": 2,
+      "preview": "TTL 可以限制数据分组在环路中存活的时间；"
+    },
+    {
+      "id": "b312",
+      "order": 312,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "81:30",
+      "file": "blocks/b312.json",
+      "annotation_count": 0,
+      "preview": "修复路由仍然需要依靠控制平面后续的更新和收敛。"
+    },
+    {
+      "id": "b313",
+      "order": 313,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "81:30",
+      "file": "blocks/b313.json",
+      "annotation_count": 0,
+      "preview": "水平分裂与毒性逆转"
+    },
+    {
+      "id": "b314",
+      "order": 314,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b314.json",
+      "annotation_count": 0,
+      "preview": "怎样减轻“你依赖我，我又依赖你”的问题？"
+    },
+    {
+      "id": "b315",
+      "order": 315,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b315.json",
+      "annotation_count": 0,
+      "preview": "仍考虑 A—B—C—D。若 C 到 A 的下一跳是 B，那么 C 已经知道：自己到 A 的能力依赖 B。此时再向 B 声称“我能到 A”，就可能误导 B。"
+    },
+    {
+      "id": "b316",
+      "order": 316,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b316.json",
+      "annotation_count": 0,
+      "preview": "讲师把这一点比作“关公面前不卖大刀”：这条路本来就是从 B 那里学来的，没有必要再反过来向 B 夸耀自己有路。"
+    },
+    {
+      "id": "b317",
+      "order": 317,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b317.json",
+      "annotation_count": 0,
+      "preview": "这里有两种相关方法："
+    },
+    {
+      "id": "b318",
+      "order": 318,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b318.json",
+      "annotation_count": 2,
+      "preview": "水平分裂（split horizon）：从某个邻居学到的路由，不再向该邻居通告；"
+    },
+    {
+      "id": "b319",
+      "order": 319,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b319.json",
+      "annotation_count": 0,
+      "preview": "课堂具体演示的是第二种方式。C 向不同邻居发送的内容不同："
+    },
+    {
+      "id": "b320",
+      "order": 320,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b320.json",
+      "annotation_count": 0,
+      "preview": "C 通告的接收者 | C 到 A 的下一跳是否为接收者 | 通告内容"
+    },
+    {
+      "id": "b321",
+      "order": 321,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b321.json",
+      "annotation_count": 1,
+      "preview": "这样，A—B 断开时，B 一方面发现本地链路失效，另一方面从 C 得到的也是“不能经过我到 A”，便不会误把 C 当作绕行出口。"
+    },
+    {
+      "id": "b322",
+      "order": 322,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b322.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant B as B\n    participant C as C\n    participant D "
+    },
+    {
+      "id": "b323",
+      "order": 323,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b323.json",
+      "annotation_count": 0,
+      "preview": "在这种链式拓扑中，不可达信息就能够较顺利地向外传播，不再出现 B、C 两个节点相互误导的情况。"
+    },
+    {
+      "id": "b324",
+      "order": 324,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b324.json",
+      "annotation_count": 0,
+      "preview": "编者说明：课堂将水平分裂和毒性逆转放在一起讲解。严格区分时，“不反向通告”是水平分裂，“反向通告为无穷大”是毒性逆转。"
+    },
+    {
+      "id": "b325",
+      "order": 325,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "82:48",
+      "file": "blocks/b325.json",
+      "annotation_count": 0,
+      "preview": "为什么仍不能彻底解决问题"
+    },
+    {
+      "id": "b326",
+      "order": 326,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "87:02",
+      "file": "blocks/b326.json",
+      "annotation_count": 1,
+      "preview": "水平分裂和毒性逆转能够阻止某些两节点之间的相互依赖，但不能保证消除所有路由环路。"
+    },
+    {
+      "id": "b327",
+      "order": 327,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "87:02",
+      "file": "blocks/b327.json",
+      "annotation_count": 0,
+      "preview": "在包含多个节点的环状拓扑中，错误可达信息可能沿更长的依赖链传播："
+    },
+    {
+      "id": "b328",
+      "order": 328,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "87:02",
+      "file": "blocks/b328.json",
+      "annotation_count": 0,
+      "preview": "\\[ B\\rightarrow C\\rightarrow D\\rightarrow B \\]"
+    },
+    {
+      "id": "b329",
+      "order": 329,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "87:02",
+      "file": "blocks/b329.json",
+      "annotation_count": 0,
+      "preview": "每个节点都可能认为自己的下一跳拥有真实路径，而这个“真实路径”最终又绕回自己。即使没有直接把信息通告回原来的下一跳，仍可能通过第三个、第四个节点形成循环依赖。"
+    },
+    {
+      "id": "b330",
+      "order": 330,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "87:02",
+      "file": "blocks/b330.json",
+      "annotation_count": 1,
+      "preview": "因此，对这些机制应当形成准确认识："
+    },
+    {
+      "id": "b331",
+      "order": 331,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "87:02",
+      "file": "blocks/b331.json",
+      "annotation_count": 1,
+      "preview": "能够改善坏消息传播；"
+    },
+    {
+      "id": "b332",
+      "order": 332,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "87:02",
+      "file": "blocks/b332.json",
+      "annotation_count": 0,
+      "preview": "链路状态与距离矢量的比较"
+    },
+    {
+      "id": "b333",
+      "order": 333,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "92:47",
+      "file": "blocks/b333.json",
+      "annotation_count": 0,
+      "preview": "课堂从消息开销、收敛速度和健壮性三个角度比较两类算法。"
+    },
+    {
+      "id": "b334",
+      "order": 334,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "92:47",
+      "file": "blocks/b334.json",
+      "annotation_count": 0,
+      "preview": "比较维度 | 链路状态 LS | 距离矢量 DV"
+    },
+    {
+      "id": "b335",
+      "order": 335,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "92:47",
+      "file": "blocks/b335.json",
+      "annotation_count": 2,
+      "preview": "消息开销方面，讲师强调：链路状态算法需要让每个节点发布的信息传遍全网；距离矢量则只在邻居之间直接交换信息。因此，从传播范围看，链路状态泛洪的开销更显著。"
+    },
+    {
+      "id": "b336",
+      "order": 336,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "92:47",
+      "file": "blocks/b336.json",
+      "annotation_count": 1,
+      "preview": "但这个比较不能只数“一条消息发给多少人”。距离矢量包含多个目标的估计，也可能经过多轮更新；总体开销还取决于拓扑、报文大小、周期与触发策略，以及收敛所需轮数。"
+    },
+    {
+      "id": "b337",
+      "order": 337,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "92:47",
+      "file": "blocks/b337.json",
+      "annotation_count": 1,
+      "preview": "收敛方面，链路状态算法一旦获得一致的拓扑数据库，就可以在本地完成最短路径计算。距离矢量则必须通过邻居反复交换，把变化逐跳传播出去，尤其在坏消息场景中，可能需要较"
+    },
+    {
+      "id": "b338",
+      "order": 338,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "92:47",
+      "file": "blocks/b338.json",
+      "annotation_count": 0,
+      "preview": "这里也要区分“本地算法算完”和“整个网络收敛”：链路状态协议仍然需要时间检测故障、传播状态和同步数据库，并非网络变化后瞬间完成所有工作。"
+    },
+    {
+      "id": "b339",
+      "order": 339,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "92:47",
+      "file": "blocks/b339.json",
+      "annotation_count": 0,
+      "preview": "错误路由器造成的影响"
+    },
+    {
+      "id": "b340",
+      "order": 340,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b340.json",
+      "annotation_count": 0,
+      "preview": "最后考虑一种异常情况：某个路由器出现配置错误，或者发布了严重错误的路由信息。"
+    },
+    {
+      "id": "b341",
+      "order": 341,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b341.json",
+      "annotation_count": 0,
+      "preview": "对于链路状态算法，一个节点通常通告的是自己周围的链路。例如，它错误地宣称某条相邻链路的代价为零，就会污染拓扑数据库中的相应部分。其他节点仍然拥有其余拓扑信息，并"
+    },
+    {
+      "id": "b342",
+      "order": 342,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b342.json",
+      "annotation_count": 1,
+      "preview": "讲师把它比作“一张大饼中有一块坏了”：错误信息影响的是地图中的某一部分，其他部分的信息并没有因此自动全部失效。当然，若大量最短路径恰好经过错误链路，影响也可能很"
+    },
+    {
+      "id": "b343",
+      "order": 343,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b343.json",
+      "annotation_count": 0,
+      "preview": "对于距离矢量算法，错误节点则可能直接宣称："
+    },
+    {
+      "id": "b344",
+      "order": 344,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b344.json",
+      "annotation_count": 0,
+      "preview": "我到所有目标的代价都是零，把分组都交给我。"
+    },
+    {
+      "id": "b345",
+      "order": 345,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b345.json",
+      "annotation_count": 0,
+      "preview": "邻居收到后，可能认为经该节点到各目标都很便宜，于是把它作为下一跳；邻居又把更新后的低代价估计通告给自己的邻居，错误信息便继续扩散。"
+    },
+    {
+      "id": "b346",
+      "order": 346,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b346.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    F[\"错误路由器：声称到所有目标的代价都是 0\"] --> A[\"邻居 A 采用错误的低代价路由\"]\n    F --> B[\"邻居 "
+    },
+    {
+      "id": "b347",
+      "order": 347,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b347.json",
+      "annotation_count": 0,
+      "preview": "讲师将这种现象形容为形成了一个“洼地”：各处的分组都被吸引过来，但错误节点并没有能力把它们正确送往目标，最终可能引发大范围故障。"
+    },
+    {
+      "id": "b348",
+      "order": 348,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b348.json",
+      "annotation_count": 1,
+      "preview": "两类算法的一个重要差别因此显现出来："
+    },
+    {
+      "id": "b349",
+      "order": 349,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b349.json",
+      "annotation_count": 1,
+      "preview": "链路状态中，各节点基于共享的拓扑信息，独立计算自己的结果；"
+    },
+    {
+      "id": "b350",
+      "order": 350,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "95:27",
+      "file": "blocks/b350.json",
+      "annotation_count": 1,
+      "preview": "这并不意味着链路状态天然免疫错误，也不意味着距离矢量没有应用价值。两类算法各有代价、优势和适用范围，理解它们的信息依赖方式，才能进一步理解具体路由协议的行为。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:33+08:00"
+}

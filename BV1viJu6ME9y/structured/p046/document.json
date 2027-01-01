@@ -1,0 +1,572 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p046",
+  "title": "3-6 分组交换——原理：排队模型特性",
+  "source_sha256": "885d738a5167c2fc38055134",
+  "block_count": 55,
+  "annotation_count": 21,
+  "level_counts": {
+    "2": 15,
+    "3": 0,
+    "4": 2,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 15,
+    "wavy": 6
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3-6 分组交换——原理：排队模型特性"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 12 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=46)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从随机到达到队列的演化"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "网络可以看作由链路互联的一组队列。链路承载来自许多用户的分组，统计复用使这些分组的整体到达过程变得复杂。尽管每个分组都有确定的到达时刻，分析时仍可以把整个到达序"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "研究随机到达条件下队列行为的学问称为排队论。它的数学推导可能很复杂，但一些直观性质足以帮助我们理解网络的动态变化，以及缓冲区占用与排队时延之间的关系。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "排队论通常把进入系统的对象称为“顾客”。在网络中，顾客就是分组，服务器则对应发送分组的链路。用 \\(q(t)\\) 表示时刻 \\(t\\) 的队列占用量，每次到达使"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "讲师用蓝色箭头表示到达，用红色箭头表示服务机会。若链路每秒能发送 \\(r\\) 个分组，相邻服务机会的间隔就是 \\(1/r\\)。分组到达后，占用量从 0 升为 1"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"分组到达\"] --> B[\"队列占用量增加 1\"]\n    C[\"服务机会到来\"] --> D{\"队列是否为空\"}\n    D "
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "02:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "队列为空时，服务机会无法完成实际发送。讲师把这种机会称为影子服务，并在图中用虚线表示。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "02:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "这揭示了队列的一项重要约束，占用量不能小于零，闲置的服务能力也无法储存起来供以后使用。讲师将其形容为，队列表现好时“不会加分”。一段时间内没有分组到达，队列只能"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "突发性增加时延，确定性通常降低时延"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "先考虑最有规律的情况。每秒恰好到达一个分组，链路也每秒提供一次服务机会。到达与服务按固定节奏交替发生，队列占用量便在 0 和 1 之间变化。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "调整到达与服务的相对时刻，会改变队列停留在 0 或 1 的时间，但这个模式始终重复。因此，平均占用量介于 0 和 1 之间，队列也不会超过一个分组。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "现在保持平均到达率不变，让分组成批到达。每隔 \\(N\\) 秒，一次到达 \\(N\\) 个分组，平均到达率仍为每秒一个。服务过程保持原样，每秒发送一个分组。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "以 \\(N=5\\) 为例，每隔 5 秒突然到达 5 个分组。队列占用量立即升到 5，随后随着服务依次降为 4、3、2、1、0，下一批到来时又升到 5。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "到达方式 | 平均到达率 | 服务能力 | 占用量的变化范围"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "平均速率相同，成批到达却使队列的平均占用量和波动幅度都增大。同一批中靠后的分组必须等待前面的分组发送，平均时延也随之增加。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "这个例子提供了直观解释。突发到达通常使排队时延增加，单凭平均到达率无法充分描述队列的表现。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:56",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "与之对应，在其他条件相当时，确定性、周期性的到达通常有利于降低时延。随机到达会造成疏密不均，有时服务能力闲置，有时多个分组同时等待。规律到达则更容易与服务能力配"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "04:56",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "利特尔法则连接平均数量与平均时延"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:12",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "排队系统虽然复杂，却存在一个形式简洁、适用范围很广的关系，即利特尔法则（Little’s Law）。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:12",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "设平均到达率为 \\(\\lambda\\)，系统中的平均顾客数为 \\(L\\)，顾客在系统内停留的平均时间为 \\(D\\)，则"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:12",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{L=\\lambda D} \\]"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:12",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "知道其中任意两个量，就能计算第三个。例如，根据平均占用量与到达率，可以求出平均时延"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:12",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "\\[ D=\\frac{L}{\\lambda}. \\]"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:12",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "这个关系无需指定具体的到达分布。到达可以规律，也可以非常突发。讲师先以没有顾客丢失、没有分组丢弃的系统说明它的适用性。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "05:12",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "编者说明：应用利特尔法则时，需要系统处于稳定状态，相关长期平均值存在。对于有丢弃的系统，也可以选择适当的系统边界，并使用实际进入该系统的有效到达率。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:26",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "使用公式时，必须统一“数量”与“时间”的统计范围。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "06:26",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "统计范围 | 平均数量 \\(L\\) | 平均时间 \\(D\\)"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:26",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "两种口径都满足利特尔法则。若把正在发送的分组计入 \\(L\\)，就要把发送所需的服务时间计入 \\(D\\)。这个关系将反复用于分析网络中的缓冲区与时延。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "06:26",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "泊松过程及其在网络中的适用范围"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:08",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "泊松过程是排队论中常见的到达模型。对于到达率为 \\(\\lambda\\) 的齐次泊松过程，长度为 \\(t\\) 的时间区间内发生 \\(k\\) 次到达的概率为"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:08",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\Pr\\{N(t)=k\\} = \\frac{(\\lambda t)^k}{k!}e^{-\\lambda t}, \\qquad k=0,1,2,\\ldots"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:08",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "该区间内的期望到达数为 \\(\\lambda t\\)。互不重叠时间区间内的到达数相互独立，相邻两次到达的时间间隔则独立且服从指数分布。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:08",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "讲师强调这里的独立性。一次到达不会让后续到达因为与它相关联而集中出现。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "07:08",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "编者说明：泊松到达仍会随机出现短时间内的密集到达。这里强调的是独立性，以及缺少由事件间相关性引起的持续突发。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:08",
+      "file": "blocks/b037.json",
+      "annotation_count": 1,
+      "preview": "泊松过程适合描述大量独立随机事件的汇聚。讲师列举了电话交换机收到的新呼叫、独立核粒子的衰变，以及电路中的散粒噪声。这些模型也往往便于数学处理，因此得到广泛应用。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:51",
+      "file": "blocks/b038.json",
+      "annotation_count": 2,
+      "preview": "实际网络中的分组到达通常具有明显的突发性与相关性。 分组经常成批出现，网络中的多种机制还会使这种成批到达持续下去。因此，直接把分组到达视为泊松过程，需要格外谨慎"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:51",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "泊松模型有时适合近似描述某些更高层事件，例如新通信流、Web 请求或电子邮件发送事件的到达。即使新流的到达可以采用这种近似，一条流内部的分组到达仍可能高度相关。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:51",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "我们可以借助泊松到达队列的结论建立直觉，但在用于实际网络时，必须检查模型假设是否合适。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "08:51",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "M/M/1 队列与高负载下的时延增长"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:33",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "一个最常见的简单排队模型是 M/M/1 队列。它采用泊松到达、指数分布服务时间，并且只有一个服务器。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "09:33",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "记号 | 含义"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:33",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "其中 \\(M\\) 表示马尔可夫性，与指数分布的无记忆性有关。这个模型假设简单，数学处理方便，也能给出直观的结果。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:33",
+      "file": "blocks/b045.json",
+      "annotation_count": 1,
+      "preview": "设平均到达率为 \\(\\lambda\\)，平均服务率为 \\(\\mu\\)，定义负载强度"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:33",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\rho=\\frac{\\lambda}{\\mu}. \\]"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:33",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "在稳定条件 \\(\\lambda<\\mu\\)，也就是 \\(\\rho<1\\) 下，分组从到达到完成服务的平均时间为"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:33",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\boxed{ D=\\frac{1}{\\mu-\\lambda} =\\frac{1/\\mu}{1-\\rho} } \\]"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:33",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "这里的 \\(D\\) 包括等待时间和服务时间。随着到达率逐渐接近服务率，分母越来越小，平均时延迅速上升。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:57",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "再利用利特尔法则，可以得到系统中的平均分组数"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:57",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "\\[ L=\\lambda D =\\frac{\\lambda}{\\mu-\\lambda} =\\boxed{\\frac{\\rho}{1-\\rho}}. \\]"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:57",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "当 \\(\\rho\\) 从下方趋近于 1 时，平均分组数和平均时延都趋于无穷大。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "10:57",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"平均到达率增加\"] --> B[\"负载强度 ρ 接近 1\"]\n    B --> C[\"剩余服务能力减小\"]\n    C -->"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:57",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "讲师强调，许多排队系统都会呈现类似形态。负载较低时，系统容易消化短时积压。负载接近服务能力时，消化积压所需的时间显著增加，队列和时延便可能急剧增长。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:57",
+      "file": "blocks/b055.json",
+      "annotation_count": 2,
+      "preview": "M/M/1 的价值在于帮助建立这种直觉。 实际网络分组的到达与服务过程未必符合它的假设，因此具体的平均占用量和时延仍需结合实际流量特征分析。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:52+08:00"
+}

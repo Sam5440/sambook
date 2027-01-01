@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：j=1 失配时 next[1]=0 的统一处理</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --muted: #647169;
+  --accent: #1f6f54;
+  --secondary: #225fa3;
+  --warning: #b36b00;
+  --border: #dfe6df;
+  --surface: #f5f8f5;
+  --green-soft: #e9f4ed;
+  --blue-soft: #edf4fc;
+  --red: #bd3838;
+  --red-soft: #fff0ef;
+  --purple: #7844b5;
+  --purple-soft: #f3edfc;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17201c;
+  --text: #edf4ef;
+  --muted: #a6b6ac;
+  --accent: #7bcba4;
+  --secondary: #89baff;
+  --warning: #efb75d;
+  --border: #394a40;
+  --surface: #202c25;
+  --green-soft: #233d30;
+  --blue-soft: #22344a;
+  --red: #ff8b87;
+  --red-soft: #442b2b;
+  --purple: #c29aff;
+  --purple-soft: #352b46;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+button { font: inherit; }
+.card {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 22px 26px 18px;
+}
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+h1 { margin: 0; font-size: clamp(18px, 2.8vw, 23px); line-height: 1.45; font-weight: 750; }
+.subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.badge {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.progress { display: flex; gap: 7px; margin: 16px 0 12px; }
+.dot { height: 5px; flex: 1; background: var(--border); border-radius: 4px; transition: background .25s; }
+.dot.done { background: var(--accent); opacity: .4; }
+.dot.current { background: var(--accent); opacity: 1; }
+.stage { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.statebar { display: flex; align-items: center; gap: 9px; padding: 12px 15px 0; flex-wrap: wrap; }
+.state {
+  font: 600 13px ui-monospace, SFMono-Regular, Consolas, monospace;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 5px 9px;
+  transition: color .25s, border-color .25s, background .25s;
+}
+.state.zero { color: var(--purple); border-color: var(--purple); background: var(--purple-soft); }
+.state-label { margin-left: auto; font-size: 12px; color: var(--muted); }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: inherit; fill: var(--text); }
+svg .label { font-size: 16px; font-weight: 650; }
+svg .index { font-size: 12px; fill: var(--muted); }
+svg .letter { font: 600 24px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.cell { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.cell.active { fill: var(--green-soft); stroke: var(--accent); stroke-width: 2.5; }
+.cell.bad { fill: var(--red-soft); stroke: var(--red); }
+.cell.match { fill: var(--green-soft); stroke: var(--accent); }
+.moving { transition: transform .45s ease; }
+.pointer-line { stroke: var(--accent); stroke-width: 2.5; }
+.pointer-text { fill: var(--accent); font-size: 15px; font-weight: 750; }
+.j-line { stroke: var(--secondary); stroke-width: 2.5; transition: stroke .25s; }
+.j-text { fill: var(--secondary); font-size: 15px; font-weight: 750; transition: fill .25s; }
+.is-zero .j-line { stroke: var(--purple); }
+.is-zero .j-text { fill: var(--purple); }
+.ghost { fill: var(--purple-soft); stroke: var(--purple); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.appear { opacity: 0; transition: opacity .25s; }
+.appear.visible { opacity: 1; }
+.code {
+  display: flex;
+  gap: 7px 14px;
+  flex-wrap: wrap;
+  padding: 11px 15px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.code span { border-radius: 4px; padding: 2px 6px; color: var(--muted); }
+.code .selected { color: var(--accent); background: var(--green-soft); font-weight: 700; }
+.code .selected.purple { color: var(--purple); background: var(--purple-soft); }
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-left: 4px solid var(--accent);
+  background: var(--green-soft);
+  border-radius: 0 8px 8px 0;
+  min-height: 66px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.caption strong { color: var(--accent); }
+.caption .purple { color: var(--purple); }
+.caption .red { color: var(--red); }
+.note { min-height: 37px; margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.note.warn { color: var(--warning); }
+.controls { display: flex; justify-content: center; gap: 9px; padding-top: 6px; }
+button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px 17px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 42px;
+  touch-action: manipulation;
+  transition: background .2s, opacity .2s;
+}
+button:hover:not(:disabled) { background: var(--surface); }
+button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 106px; }
+button.primary:hover { background: var(--accent); filter: brightness(1.08); }
+button:disabled { opacity: .35; cursor: default; }
+button:focus-visible { outline: 3px solid var(--secondary); outline-offset: 3px; }
+@media (max-width: 520px) {
+  .card { padding: 16px 12px; }
+  .header { gap: 8px; }
+  .badge { padding: 6px 7px; font-size: 12px; }
+  .state-label { width: 100%; margin-left: 0; }
+  .caption { font-size: 14px; min-height: 74px; }
+  .controls { gap: 6px; }
+  button { padding: 10px 11px; font-size: 13px; }
+  button.primary { min-width: 94px; }
+  .code { font-size: 11px; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="KMP 边界处理交互动画">
+  <header class="header">
+    <div>
+      <h1>j=1 失配时，next[1]=0 如何处理？</h1>
+      <p class="subtitle">KMP 算法 · 字符下标从 1 开始</p>
+    </div>
+    <div class="badge" id="stepBadge">步骤 1 / 6</div>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <span class="dot current"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <section class="stage" aria-label="主串和模式串指针演示">
+    <div class="statebar">
+      <span class="state" id="iState">i = 2</span>
+      <span class="state" id="jState">j = 1</span>
+      <span class="state">next[1] = 0</span>
+      <span class="state-label" id="phase">准备比较首字符</span>
+    </div>
+
+    <svg viewBox="0 0 800 260" role="img" aria-labelledby="svgTitle svgDesc">
+      <title id="svgTitle">KMP 首字符失配的统一处理</title>
+      <desc id="svgDesc">主串为 a b g a b，模式串为 g a b。初始 i 等于 2，j 等于 1。</desc>
+
+      <text x="35" y="92" class="label">主串 S</text>
+      <text x="35" y="192" class="label">模式串 T</text>
+
+      <g text-anchor="middle">
+        <text x="230" y="58" class="index">1</text>
+        <text x="310" y="58" class="index">2</text>
+        <text x="390" y="58" class="index">3</text>
+        <text x="470" y="58" class="index">4</text>
+        <text x="550" y="58" class="index">5</text>
+
+        <rect x="200" y="68" width="60" height="48" rx="8" class="cell"/>
+        <rect id="s2" x="280" y="68" width="60" height="48" rx="8" class="cell active"/>
+        <rect id="s3" x="360" y="68" width="60" height="48" rx="8" class="cell"/>
+        <rect x="440" y="68" width="60" height="48" rx="8" class="cell"/>
+        <rect x="520" y="68" width="60" height="48" rx="8" class="cell"/>
+
+        <text x="230" y="100" class="letter">a</text>
+        <text x="310" y="100" class="letter">b</text>
+        <text x="390" y="100" class="letter">g</text>
+        <text x="470" y="100" class="letter">a</text>
+        <text x="550" y="100" class="letter">b</text>
+      </g>
+
+      <g id="iPointer" class="moving" transform="translate(310 0)" text-anchor="middle">
+        <text y="23" class="pointer-text">i</text>
+        <path d="M0 29 V48 M-5 42 L0 48 L5 42" class="pointer-line" fill="none"/>
+      </g>
+
+      <g id="pattern" class="moving" transform="translate(310 0)" text-anchor="middle">
+        <g id="zeroSlot" class="appear">
+          <rect x="-110" y="168" width="60" height="48" rx="8" class="ghost"/>
+          <text x="-80" y="157" class="index" style="fill:var(--purple)">0</text>
+          <text x="-80" y="197" style="fill:var(--purple);font-size:13px;font-weight:650">哨兵</text>
+        </g>
+        <text x="0" y="157" class="index">1</text>
+        <text x="80" y="157" class="index">2</text>
+        <text x="160" y="157" class="index">3</text>
+        <rect id="t1" x="-30" y="168" width="60" height="48" rx="8" class="cell active"/>
+        <rect x="50" y="168" width="60" height="48" rx="8" class="cell"/>
+        <rect x="130" y="168" width="60" height="48" rx="8" class="cell"/>
+        <text x="0" y="200" class="letter">g</text>
+        <text x="80" y="200" class="letter">a</text>
+        <text x="160" y="200" class="letter">b</text>
+      </g>
+
+      <g id="jPointer" class="moving" transform="translate(310 0)" text-anchor="middle">
+        <path d="M0 237 V223 M-5 229 L0 223 L5 229" class="j-line" fill="none"/>
+        <text id="jPointerLabel" y="254" class="j-text">j = 1</text>
+      </g>
+
+      <g id="mismatch" class="appear" transform="translate(310 133)">
+        <path d="M-6 -6 L6 6 M6 -6 L-6 6" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
+        <text x="24" y="5" style="fill:var(--red);font-size:14px;font-weight:700">b ≠ g</text>
+      </g>
+      <g id="match" class="appear" transform="translate(390 133)">
+        <path d="M-8 0 L-2 6 L8 -6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+        <text x="24" y="5" style="fill:var(--accent);font-size:14px;font-weight:700">g = g</text>
+      </g>
+      <g id="advance" class="appear" transform="translate(610 87)">
+        <text style="fill:var(--accent);font-size:16px;font-weight:700">i++ → 3</text>
+        <text y="27" style="fill:var(--secondary);font-size:16px;font-weight:700">j++ → 1</text>
+      </g>
+    </svg>
+
+    <div class="code" aria-label="KMP 核心逻辑">
+      <span id="codeAdvance">if (j == 0 || S[i] == T[j]) { i++; j++; }</span>
+      <span id="codeFallback">else { j = next[j]; }</span>
+    </div>
+  </section>
+
+  <div class="caption" id="caption" aria-live="polite" aria-atomic="true"></div>
+  <p class="note" id="note"></p>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button" disabled>上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var steps = [
+    {
+      i: 2, j: 1, phase: '准备比较首字符',
+      caption: '现在 <strong>i=2、j=1</strong>，准备比较主串的 b 和模式串首字符 g。',
+      note: '示例主串 S = abgab，模式串 T = gab。先观察首字符失配时的处理。'
+    },
+    {
+      i: 2, j: 1, phase: '首字符失配',
+      caption: '<strong class="red">b ≠ g，匹配失败。</strong>接下来按 next 数组调整 j。',
+      note: '此时 i 仍为 2，j 仍为 1。',
+      mismatch: true
+    },
+    {
+      i: 2, j: 0, phase: '执行 j = next[1] = 0',
+      caption: '执行 <strong class="purple">j = next[1] = 0</strong>，i 暂时停在原处。',
+      note: '紫色 0 表示特殊控制状态，不对应模式串字符，也不访问 T[0]。',
+      zero: true, fallback: true
+    },
+    {
+      i: 3, j: 1, phase: '检测到 j == 0 → i++、j++',
+      caption: '下一轮遇到 <strong class="purple">j==0</strong>，执行 <strong>i++、j++</strong>。',
+      note: '两个指针一起更新：i 从 2 变成 3，j 从 0 回到 1。',
+      advance: true, branch: true
+    },
+    {
+      i: 3, j: 1, phase: '在新位置继续比较',
+      caption: 'i 已右移一格，j 回到 1；新一轮比较 <strong>S[3]=g 与 T[1]=g</strong>。',
+      note: '这次两个字符相等。画面停在比较结果处，后续可继续按 KMP 规则推进。',
+      match: true, branch: true
+    },
+    {
+      i: 3, j: 1, phase: '统一边界处理',
+      caption: '<strong class="purple">j=0 是让 i 前进的信号。</strong>随后 j 回到 1，从首字符重新比较。',
+      note: '易错提醒：j==0 时必须同时执行 i++ 和 j++。只写 j++ 会让本例反复比较同一个失配字符，陷入死循环。',
+      match: true, branch: true, warning: true
+    }
+  ];
+
+  var current = 0;
+  var timer = null;
+  var byId = function (id) { return document.getElementById(id); };
+  var dots = document.querySelectorAll('.dot');
+  var prev = byId('prev');
+  var next = byId('next');
+  var play = byId('play');
+
+  function setVisible(id, visible) {
+    byId(id).classList.toggle('visible', !!visible);
+  }
+
+  function stop() {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+    play.textContent = '播放';
+    play.setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    var step = steps[current];
+    var position = step.i === 2 ? 310 : 390;
+    var jPosition = step.j === 0 ? position - 80 : position;
+
+    byId('stepBadge').textContent = '步骤 ' + (current + 1) + ' / ' + steps.length;
+    dots.forEach(function (dot, index) {
+      dot.classList.toggle('done', index < current);
+      dot.classList.toggle('current', index === current);
+    });
+
+    byId('iState').textContent = 'i = ' + step.i;
+    byId('jState').textContent = 'j = ' + step.j;
+    byId('jState').classList.toggle('zero', !!step.zero);
+    byId('phase').textContent = step.phase;
+    byId('caption').innerHTML = step.caption;
+    byId('note').textContent = step.note;
+    byId('note').classList.toggle('warn', !!step.warning);
+
+    byId('iPointer').style.transform = 'translate(' + position + 'px, 0px)';
+    byId('pattern').style.transform = 'translate(' + position + 'px, 0px)';
+    byId('jPointer').style.transform = 'translate(' + jPosition + 'px, 0px)';
+    byId('jPointer').classList.toggle('is-zero', !!step.zero);
+    byId('jPointerLabel').textContent = 'j = ' + step.j;
+
+    byId('s2').setAttribute('class', step.i === 2 ? 'cell active' + (step.mismatch ? ' bad' : '') : 'cell');
+    byId('s3').setAttribute('class', step.i === 3 ? 'cell active' : 'cell');
+    byId('t1').setAttribute('class', step.zero ? 'cell' : 'cell active' + (step.mismatch ? ' bad' : ''));
+
+    setVisible('zeroSlot', step.zero);
+    setVisible('mismatch', step.mismatch);
+    setVisible('match', step.match);
+    setVisible('advance', step.advance);
+
+    byId('codeFallback').className = step.fallback ? 'selected purple' : '';
+    byId('codeAdvance').className = step.branch ? 'selected' : '';
+    byId('svgDesc').textContent = '主串为 a b g a b，模式串为 g a b。当前 i=' + step.i + '，j=' + step.j + '。' + step.phase + '。';
+
+    prev.disabled = current === 0;
+    next.disabled = current === steps.length - 1;
+    if (current === steps.length - 1) stop();
+    postHeight();
+  }
+
+  prev.addEventListener('click', function () {
+    stop();
+    current = Math.max(0, current - 1);
+    render();
+  });
+
+  next.addEventListener('click', function () {
+    stop();
+    current = Math.min(steps.length - 1, current + 1);
+    render();
+  });
+
+  play.addEventListener('click', function () {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (current === steps.length - 1) {
+      current = 0;
+      render();
+    }
+    play.textContent = '暂停';
+    play.setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(function () {
+      current = Math.min(steps.length - 1, current + 1);
+      render();
+    }, 1800);
+  });
+
+  byId('reset').addEventListener('click', function () {
+    stop();
+    current = 0;
+    render();
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop();
+  });
+
+  render();
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(function () { postHeight(); }).observe(document.body);
+  }
+})();
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+</script>
+</body>
+</html>

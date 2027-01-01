@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：静态链表的概念与游标寻址原理</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--muted:#61716a;--surface:#f6f9f7;--greenwash:#e8f4ee;--bluewash:#eaf2fc;--amberwash:#fff4dc;--onaccent:#fff;--shadow:0 2px 5px #153c2510}
+:root.dark{color-scheme:dark;--bg:#18211e;--ink:#e6eee9;--accent:#70d3a8;--blue:#8ebeff;--warn:#ffc36b;--line:#354a40;--muted:#a8bbb1;--surface:#202d27;--greenwash:#233e33;--bluewash:#233a52;--amberwash:#443621;--onaccent:#10291f;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.36;cursor:default}
+.card{max-width:940px;margin:auto;padding:18px 22px 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(16px,2.5vw,20px);font-weight:720;letter-spacing:.1px;margin:0;line-height:1.45}
+.badge{flex:none;border-radius:7px;background:var(--greenwash);color:var(--accent);padding:5px 11px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:7px;margin:9px 0 12px}
+.dot{display:grid;place-items:center;border:0;padding:0;background:none;width:19px;height:20px;transition:width .3s}
+.dot:before{content:'';display:block;width:8px;height:8px;border-radius:9px;background:var(--line);transition:background .3s,width .3s}
+.dot.past:before{background:var(--accent);opacity:.46}
+.dot.current{width:30px}
+.dot.current:before{width:28px;background:var(--accent)}
+#stepName{margin-left:5px;color:var(--accent);font-weight:650;font-size:13px}
+.stage{border:1px solid var(--line);border-radius:14px;padding:15px 20px 14px;background:var(--surface);overflow:hidden}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}
+.section-title small{font-size:12px;font-weight:450;color:var(--muted)}
+.section-title span{display:flex;align-items:center;gap:7px}
+.section-title span:before{content:'';width:3px;height:13px;background:var(--accent);border-radius:3px}
+.memory{display:grid;grid-template-columns:57px minmax(0,1fr);margin-top:8px;align-items:start}
+.rowlabels{display:grid;grid-template-rows:26px 34px 34px 26px;text-align:left;align-items:center;color:var(--muted);font-size:12px}
+.array{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.slot{display:grid;grid-template-rows:26px 34px 34px 26px;position:relative;min-width:0;text-align:center;align-items:stretch}
+.index,.addr,.data,.cursor{display:flex;align-items:center;justify-content:center;gap:5px;transition:background .35s,color .35s,box-shadow .35s}
+.index{font-size:13px;color:var(--muted);font-weight:600}
+.index b{font-size:14px;font-family:ui-monospace,Consolas,monospace}
+.index small{font-size:11px;font-weight:500}
+.data,.cursor{background:var(--bg);border:1px solid var(--line);border-right:0;font-size:18px;font-weight:700;font-family:ui-monospace,Consolas,monospace}
+.cursor{border-top:0;color:var(--blue);font-size:17px}
+.slot:first-child .data{border-radius:8px 0 0 0}
+.slot:first-child .cursor{border-radius:0 0 0 8px}
+.slot:last-of-type .data,.slot:last-of-type .cursor{border-right:1px solid var(--line)}
+.slot:last-of-type .data{border-radius:0 8px 0 0}
+.slot:last-of-type .cursor{border-radius:0 0 8px 0}
+.addr{font:12px ui-monospace,Consolas,monospace;color:var(--muted)}
+.slot:first-child .data{color:var(--muted);font-size:15px}
+.slot:last-of-type .cursor{color:var(--warn)}
+.slot.active .index,.slot.active .addr{color:var(--accent);font-weight:750}
+.slot.active .data,.slot.active .cursor{background:var(--greenwash)}
+.slot .cursor.read{background:var(--bluewash);color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);border-radius:5px}
+.slot .cursor.stop{background:var(--amberwash);color:var(--warn);box-shadow:inset 0 0 0 2px var(--warn);border-radius:5px}
+.slot .addr.located{color:var(--blue);font-weight:750;background:var(--bluewash);border-radius:0 0 6px 6px}
+#focusBox{position:absolute;pointer-events:none;top:26px;left:0;height:68px;width:25%;border:2px solid var(--accent);border-radius:8px;z-index:2;transition:transform .5s cubic-bezier(.2,.75,.25,1),width .4s,border-color .3s}
+#focusBox.all{width:100%;border-color:var(--accent)}
+#focusBox.end{border-color:var(--warn)}
+.formula{display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:6px 10px;margin:8px 0 15px;border-radius:8px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:13px;line-height:1.6}
+.formula b{color:var(--blue);font-weight:750}
+.formula .equal{color:var(--accent);font-weight:750}
+.formula .warning{color:var(--warn);font-weight:750}
+.formula code{font-family:ui-monospace,Consolas,monospace;font-size:14px;font-weight:650;white-space:nowrap}
+.formula.changed{animation:appear .38s ease-out}
+@keyframes appear{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.flow{display:grid;grid-template-columns:1.1fr 1fr 1.1fr 1fr 1.1fr 1fr 1.1fr 1fr;align-items:center;gap:4px;margin:13px 0 3px}
+.node{min-width:0;position:relative;text-align:center;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 0;box-shadow:var(--shadow);transition:background .35s,border-color .35s,transform .35s;color:var(--muted)}
+.node strong{display:block;font-size:15px;font-weight:750;line-height:1.4}
+.node small{display:block;font-size:11px;white-space:nowrap}
+.node.visited{background:var(--greenwash);border-color:var(--accent);color:var(--accent)}
+.node.now{background:var(--accent);color:var(--onaccent);border-color:var(--accent);transform:translateY(-3px);box-shadow:0 3px 0 var(--line)}
+.edge{min-width:0;color:var(--muted);text-align:center;font-size:11px;white-space:nowrap;font-weight:600;transition:color .35s}
+.edge svg{display:block;width:100%;height:14px;overflow:visible;margin:0 auto}
+.edge path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.edge.done{color:var(--accent)}
+.edge.running{color:var(--blue);font-weight:750}
+.edge.running .line{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .65s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.terminal{font-size:12px;line-height:1.4;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:8px;padding:6px 0;transition:background .3s,color .3s,border-color .3s}
+.terminal b{font-size:15px;display:block;font-family:ui-monospace,Consolas,monospace}
+.terminal.on{background:var(--amberwash);color:var(--warn);border-color:var(--warn);font-weight:700}
+.caption{display:flex;align-items:center;gap:12px;min-height:64px;margin:12px 0 14px;padding:11px 14px;background:var(--greenwash);border-left:4px solid var(--accent);border-radius:0 9px 9px 0;font-size:15px;line-height:1.7}
+.caption strong{color:var(--accent)}
+.caption .blue{color:var(--blue)}
+.caption .warning{color:var(--warn)}
+.num{flex:none;font:700 15px ui-monospace,Consolas,monospace;color:var(--accent);border-right:1px solid var(--line);padding-right:12px}
+.controls{display:flex;justify-content:center;align-items:center;gap:10px}
+.control{height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 20px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-weight:600;font-size:14px;white-space:nowrap;transition:background .2s,transform .2s,border-color .2s}
+.control svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.control:not(:disabled):hover{background:var(--surface);border-color:var(--accent)}
+.control:not(:disabled):active{transform:scale(.97)}
+#play{background:var(--accent);color:var(--onaccent);border-color:var(--accent);min-width:116px}
+#play:hover{background:var(--accent);filter:brightness(1.07)}
+#play svg{fill:currentColor;stroke:none}
+#reset{color:var(--muted)}
+@media(max-width:570px){.card{padding:13px 11px}.stage{padding:12px 10px}.memory{grid-template-columns:40px minmax(0,1fr)}.index{gap:2px}.index small{font-size:10px}.addr{font-size:11px}.flow{gap:2px;grid-template-columns:1.15fr 1fr 1.15fr 1fr 1.15fr 1fr 1.15fr .9fr}.node strong{font-size:13px}.node small,.edge{font-size:10px}.terminal{font-size:10px}.terminal b{font-size:14px}.formula{font-size:12px;gap:4px;flex-wrap:wrap;margin-bottom:12px}.formula code{font-size:13px}.controls{gap:6px}.control{padding:0 10px;gap:3px;flex:1;font-size:13px}.control svg{width:15px;height:15px}#play{min-width:0;flex:1.15}.caption{font-size:14px;padding:10px;gap:9px}.num{padding-right:9px}.badge{padding:4px 8px;font-size:12px}.section-title small{font-size:11px}.progress{margin:7px 0 10px}}
+@media(max-width:365px){.control{padding:0 5px}.control svg{width:13px}.stage{padding:11px 7px}.memory{grid-template-columns:35px minmax(0,1fr)}.rowlabels{font-size:11px}.index small{display:none}.node small{font-size:9px}.node strong{font-size:12px}.edge{font-size:9px}.section-title small{font-size:10px}.num{display:none}.flow{gap:1px}.badge{padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.edge.running .line{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+<header><h1 id="title">动态演示：静态链表的概念与游标寻址原理</h1><span class="badge" id="badge">步骤 1 / 6</span></header>
+<nav class="progress" aria-label="选择演示步骤" id="progress"><span id="stepName"></span></nav>
+<section class="stage" aria-label="静态链表的物理存储和逻辑连接">
+<div class="section-title"><span>物理存储 · 连续数组</span><small>示例起址 1000，每个节点 8 字节</small></div>
+<div class="memory">
+<div class="rowlabels" aria-hidden="true"><span>下标</span><span>数据</span><span>游标</span><span>地址</span></div>
+<div class="array" role="group" aria-label="数组各节点">
+<div class="slot" role="group" aria-label="下标0，头节点，无数据，游标2，地址1000"><div class="index"><b>0</b><small>头节点</small></div><div class="data">—</div><div class="cursor">2</div><div class="addr">1000</div></div>
+<div class="slot" role="group" aria-label="下标1，数据B，游标3，地址1008"><div class="index"><b>1</b></div><div class="data">B</div><div class="cursor">3</div><div class="addr">1008</div></div>
+<div class="slot" role="group" aria-label="下标2，数据A，游标1，地址1016"><div class="index"><b>2</b></div><div class="data">A</div><div class="cursor">1</div><div class="addr">1016</div></div>
+<div class="slot" role="group" aria-label="下标3，数据C，游标负1，地址1024"><div class="index"><b>3</b><small>表尾</small></div><div class="data">C</div><div class="cursor">-1</div><div class="addr">1024</div></div>
+<i id="focusBox" class="all" aria-hidden="true"></i>
+</div>
+</div>
+<div class="formula" id="formula"></div>
+<div class="section-title"><span>逻辑顺序 · 沿游标访问</span><small>箭头上标出游标值</small></div>
+<div class="flow" role="img" aria-label="头节点0经游标2到节点2，再经游标1到节点1，再经游标3到节点3，游标负1表示结束">
+<div class="node"><strong>头节点</strong><small>下标 0</small></div>
+<div class="edge">游标 2<svg viewBox="0 0 72 14" preserveAspectRatio="none" aria-hidden="true"><path class="line" pathLength="100" d="M3 7H68"/><path d="M60 2L69 7 60 12"/></svg></div>
+<div class="node"><strong>A</strong><small>下标 2</small></div>
+<div class="edge">游标 1<svg viewBox="0 0 72 14" preserveAspectRatio="none" aria-hidden="true"><path class="line" pathLength="100" d="M3 7H68"/><path d="M60 2L69 7 60 12"/></svg></div>
+<div class="node"><strong>B</strong><small>下标 1</small></div>
+<div class="edge">游标 3<svg viewBox="0 0 72 14" preserveAspectRatio="none" aria-hidden="true"><path class="line" pathLength="100" d="M3 7H68"/><path d="M60 2L69 7 60 12"/></svg></div>
+<div class="node"><strong>C</strong><small>下标 3</small></div>
+<div class="terminal" id="terminal"><span>表尾</span><b>-1</b></div>
+</div>
+</section>
+<section class="caption" aria-live="polite" aria-atomic="true"><span class="num" id="num" aria-hidden="true">01</span><div id="explanation"></div></section>
+<div class="controls" role="group" aria-label="动画播放控制">
+<button class="control" id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button class="control" id="play" type="button" aria-label="播放" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 3L21 12 6 21Z"/></svg><span id="playText">播放</span></button>
+<button class="control" id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="control" id="reset" type="button" aria-label="重置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const slots=Array.from(document.querySelectorAll('.slot'));
+const nodes=Array.from(document.querySelectorAll('.node'));
+const edges=Array.from(document.querySelectorAll('.edge'));
+const steps=[
+ {name:'分配连续空间',slot:-1,position:-1,read:-1,edge:-1,
+ formula:'<span>普通单链表存指针地址</span><span>→</span><span>静态链表存<b>下一节点的数组下标</b></span>',
+ text:'先分配一整片<strong>连续内存</strong>，每个节点分成数据和<span class="blue"><b>游标</b></span>两部分。'},
+ {name:'读取头节点',slot:0,position:0,read:0,edge:-1,
+ formula:'<span>头节点</span><code>S[0].cur = <b>2</b></code><span>→</span><span>首个数据节点在<b>下标 2</b></span>',
+ text:'下标 <strong>0</strong> 是头节点，不存实际数据，读出游标 <strong class="blue">2</strong> 就知道下一站。'},
+ {name:'把游标换算成地址',slot:2,position:1,read:-1,edge:0,address:2,
+ formula:'<span>起址 + 节点大小 × 下标</span><code>1000 + 8 × <b>2</b> = <span class="equal">1016</span></code>',
+ text:'从起始地址跨过 <strong>2 个节点</strong>，就能在地址 <strong class="blue">1016</strong> 读到第一个元素 A。'},
+ {name:'从 A 找到 B',slot:1,position:2,read:2,edge:1,address:1,
+ formula:'<code>S[2].cur = <b>1</b></code><span>→</span><code>1000 + 8 × <b>1</b> = <span class="equal">1008</span></code>',
+ text:'A 的游标是 <strong class="blue">1</strong>，所以要往数组左边跳，去下标 <strong>1</strong> 读取 B。'},
+ {name:'从 B 找到 C',slot:3,position:3,read:1,edge:2,address:3,
+ formula:'<code>S[1].cur = <b>3</b></code><span>→</span><code>1000 + 8 × <b>3</b> = <span class="equal">1024</span></code>',
+ text:'B 的游标是 <strong class="blue">3</strong>，跳到下标 <strong>3</strong> 读取 C，逻辑顺序就是 A → B → C。'},
+ {name:'遇到 -1，停止访问',slot:3,position:3,read:3,edge:-1,end:true,
+ formula:'<code>S[3].cur = <span class="warning">-1</span></code><span>→</span><span class="warning">无后继，遍历结束</span>',
+ text:'C 的游标为 <strong class="warning">-1</strong>，表示已经到达表尾，不能再把它当作数组下标。'}
+];
+let current=0,timer=null;
+const dots=steps.map((s,i)=>{
+ const b=document.createElement('button');
+ b.type='button';b.className='dot';b.title='步骤 '+(i+1)+' · '+s.name;
+ b.setAttribute('aria-label',b.title);
+ b.addEventListener('click',()=>{pause();render(i)});
+ $('progress').insertBefore(b,$('stepName'));return b;
+});
+function render(i){
+ current=Math.max(0,Math.min(steps.length-1,i));
+ const s=steps[current];
+ $('badge').textContent='步骤 '+(current+1)+' / '+steps.length;
+ $('stepName').textContent=s.name;
+ $('num').textContent=String(current+1).padStart(2,'0');
+ $('explanation').innerHTML=s.text;
+ const formula=$('formula');
+ formula.classList.remove('changed');formula.innerHTML=s.formula;
+ void formula.offsetWidth;formula.classList.add('changed');
+ dots.forEach((b,n)=>{
+  b.classList.toggle('current',n===current);b.classList.toggle('past',n<current);
+  if(n===current)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+ });
+ slots.forEach((slot,n)=>{
+  slot.classList.toggle('active',n===s.slot);
+  slot.querySelector('.cursor').classList.toggle('read',n===s.read&&!s.end);
+  slot.querySelector('.cursor').classList.toggle('stop',n===s.read&&!!s.end);
+  slot.querySelector('.addr').classList.toggle('located',n===s.address);
+ });
+ const box=$('focusBox');
+ box.classList.toggle('all',s.slot<0);box.classList.toggle('end',!!s.end);
+ box.style.transform='translateX('+Math.max(0,s.slot)*100+'%)';
+ nodes.forEach((node,n)=>{
+  node.classList.toggle('visited',n<s.position||(s.end&&n===s.position));
+  node.classList.toggle('now',n===s.position&&!s.end);
+ });
+ edges.forEach((edge,n)=>{
+  edge.classList.toggle('done',n<s.position);edge.classList.toggle('running',n===s.edge);
+ });
+ $('terminal').classList.toggle('on',!!s.end);
+ $('prev').disabled=current===0;$('next').disabled=current===steps.length-1;
+ if(current===steps.length-1)pause();
+ postHeight();
+}
+function playState(running){
+ const label=running?'暂停':'播放';
+ $('playText').textContent=label;$('play').setAttribute('aria-label',label);
+ $('play').setAttribute('aria-pressed',String(running));
+ $('playIcon').setAttribute('d',running?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3L21 12 6 21Z');
+}
+function pause(){if(timer!==null){clearInterval(timer);timer=null}playState(false)}
+function play(){
+ if(timer!==null){pause();return}
+ if(current===steps.length-1)render(0);
+ playState(true);timer=setInterval(()=>render(current+1),1800);
+}
+$('prev').addEventListener('click',()=>{pause();render(current-1)});
+$('next').addEventListener('click',()=>{pause();render(current+1)});
+$('play').addEventListener('click',play);
+$('reset').addEventListener('click',()=>{pause();render(0)});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();pause();render(current+(e.key==='ArrowLeft'?-1:1));
+ }else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){
+  e.preventDefault();if(!e.repeat)play();
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+render(0);
+})();
+</script>
+</body>
+</html>

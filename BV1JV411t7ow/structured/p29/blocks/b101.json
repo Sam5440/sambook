@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.2",
+  "id": "b101",
+  "order": 101,
+  "type": "mermaid",
+  "section_id": "sec_04",
+  "timestamp": "28:25",
+  "level": 0,
+  "callout_kind": "",
+  "text": "graph TD\n    A[慢启动] -->|新数据 ACK，cwnd 增加 1 MSS| A\n    A -->|窗口达到阈值| B[拥塞避免]\n    B -->|新数据 ACK，每 RTT 约增加 1 MSS| B\n    A -->|三个重复 ACK| C[快速恢复]\n    B -->|三个重复 ACK| C\n    C --> D[阈值减半，快速重传缺失段<br/>cwnd 暂设为阈值加 3 MSS]\n    D -->|后续重复 ACK| E[适当增加窗口，允许时继续发送]\n    E -->|后续重复 ACK| E\n    D -->|新 ACK 推进累积确认| F[cwnd 调整为阈值]\n    E -->|新 ACK 推进累积确认| F\n    F --> B\n    A -->|超时| G[阈值减半，cwnd 设为 1 MSS]\n    B -->|超时| G\n    C -->|超时| G\n    D -->|超时| G\n    E -->|超时| G\n    G --> A",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "mermaid",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```mermaid\ngraph TD\n    A[慢启动] -->|新数据 ACK，cwnd 增加 1 MSS| A\n    A -->|窗口达到阈值| B[拥塞避免]\n    B -->|新数据 ACK，每 RTT 约增加 1 MSS| B\n    A -->|三个重复 ACK| C[快速恢复]\n    B -->|三个重复 ACK| C\n    C --> D[阈值减半，快速重传缺失段<br/>cwnd 暂设为阈值加 3 MSS]\n    D -->|后续重复 ACK| E[适当增加窗口，允许时继续发送]\n    E -->|后续重复 ACK| E\n    D -->|新 ACK 推进累积确认| F[cwnd 调整为阈值]\n    E -->|新 ACK 推进累积确认| F\n    F --> B\n    A -->|超时| G[阈值减半，cwnd 设为 1 MSS]\n    B -->|超时| G\n    C -->|超时| G\n    D -->|超时| G\n    E -->|超时| G\n    G --> A\n```"
+}

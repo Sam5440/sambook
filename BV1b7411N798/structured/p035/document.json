@@ -1,0 +1,1085 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p035",
+  "title": "4.2 1 朴素模式匹配算法",
+  "source_sha256": "367eee0fc0a88c1bd6fb7f49",
+  "block_count": 106,
+  "annotation_count": 152,
+  "level_counts": {
+    "2": 122,
+    "3": 11,
+    "4": 16,
+    "5": 3
+  },
+  "style_counts": {
+    "bold": 17,
+    "blue_bold": 100,
+    "highlight": 19,
+    "wavy": 6,
+    "underline": 10
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4.2.1 朴素模式匹配算法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 17 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=35)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 18,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 模式匹配与三个核心术语"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "模式匹配就是在主串中寻找与模式串相同的子串，并返回其起始位置。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 从 Word 查找与搜索引擎说起"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "日常有两个场景，本质是同一件事："
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 4,
+      "preview": "Word 文档查找：输入一段文字，在整篇文档里搜索这段文字；"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 3,
+      "preview": "这两个动作，就是字符串的模式匹配。说白了，就是在字符串里搜索某一段内容。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 主串、模式串、子串的三角关系"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "为了后续描述方便，统一三个术语："
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 5,
+      "preview": "主串：被搜索的那一整段字符串，长度记为 n；"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "主串、模式串与子串关系示意图"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "1.3 子串 ≠ 模式串：一个必考的区分"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "两个概念容易混，关键看“是否一定存在”："
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 3,
+      "preview": "术语 | 是否一定存在 | 说明"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：子串一定属于主串；模式串只是“待搜索内容”，可能根本不在主串中，此时匹配失败。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "2. 朴素模式匹配的暴力思想"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "朴素算法的本质是暴力枚举：把主串中所有长度为 m 的子串依次与模式串逐字符比较。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2.1 408 要掌握的两种算法"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b023.json",
+      "annotation_count": 3,
+      "preview": "朴素模式匹配算法：本讲内容，暴力解法；"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "408 必考两种模式匹配算法，朴素算法是理解 KMP 的起点。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.2 暴力枚举：所有长度为 m 的子串"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "设主串长 n、模式串长 m。做法非常直接："
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b027.json",
+      "annotation_count": 7,
+      "preview": "从主串第 1 个位置起，取出长度为 m 的子串；"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "这种做法虽然笨，但 不遗漏任何候选子串。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"开始：主串 S 长 n，模式串 T 长 m\"]) --> B[\"取第 1 个长度为 m 的子串\"]\n    B -->"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "2.3 子串个数为什么是 n-m+1"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "候选子串的个数，取决于窗口能滑到哪里："
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b032.json",
+      "annotation_count": 7,
+      "preview": "起始位置可以是 1, 2, ..., n-m+1；"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "长度为 m 的子串滑动窗口示意图"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "2.4 匹配成功与失败的两种出口"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "枚举完所有子串后，只有两种结果："
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b036.json",
+      "annotation_count": 4,
+      "preview": "匹配成功：返回第一个完全匹配子串的起始位置；"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:12",
+      "file": "blocks/b037.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：朴素匹配就是“拿着模式串，在主串上从左到右一格一格地试”，试到对上为止。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:12",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "3. 从 index 定位操作到数组下标实现"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "上一节的 index 定位操作，本质上就是朴素模式匹配，只是换了个名字。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "3.1 index 函数：换了马甲的定位操作"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "回头看上一小节的 index 函数，它要做的正是："
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b043.json",
+      "annotation_count": 8,
+      "preview": "定位操作：在主串 S 中找与串 T 值相同的子串；"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.2 用取子串 + 比较两个基本操作实现"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b045.json",
+      "annotation_count": 1,
+      "preview": "上一小节的代码，已经用两个基本操作完成了朴素匹配："
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "int Index(SString S, SString T) {\n    int i = 1, n = StrLength(S), m = StrLength"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b047.json",
+      "annotation_count": 4,
+      "preview": "`i`：当前尝试匹配的子串起始位置；"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "3.3 为什么还要换一种写法"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b049.json",
+      "annotation_count": 7,
+      "preview": "取子串、比较字符串是两个基本操作，调用开销较大；"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:04:47",
+      "file": "blocks/b050.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记：定位操作 = 模式匹配；index 函数 = 朴素匹配的“基本操作版”。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:04:47",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "4. 双指针扫描与失配回退规则"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b053.json",
+      "annotation_count": 1,
+      "preview": "用两个指针 i、j 逐字符扫描，失配时 i 回退到下一个子串首位置、j 回到 1。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "4.1 两个扫描指针 i 和 j"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b055.json",
+      "annotation_count": 3,
+      "preview": "不使用取子串和比较操作，改用数组下标直接比较字符："
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b056.json",
+      "annotation_count": 2,
+      "preview": "`i`：扫描主串 S，指向当前正在比较的字符；"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "双指针 i、j 逐字符比较示意图"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "4.2 字符相等：i、j 同时后移"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "比较开始后，规则只有一条："
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b060.json",
+      "annotation_count": 2,
+      "preview": "若 `S[i] == T[j]`，则 `i++`、`j++`；"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b061.json",
+      "annotation_count": 1,
+      "preview": "只要相等就继续往后走，同步后移两个指针。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.3 失配回退：i = i - j + 2 的推导"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b063.json",
+      "annotation_count": 3,
+      "preview": "失配时，主串指针要跳到下一个子串的首位置："
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b064.json",
+      "annotation_count": 3,
+      "preview": "当前已匹配到子串的第 `j` 个字符；"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "失配回退 i=i-j+2 推导示意图"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "4.4 匹配成功：返回 i - m"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "匹配成功时，两个指针的状态很关键："
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b068.json",
+      "annotation_count": 3,
+      "preview": "当 `j > m` 时，说明整个模式串都匹配成功；"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "动态演示：双指针扫描与失配回退全过程"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:06:42",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"i=1, j=1\"]) --> B{\"i<=n 且 j<=m ?\"}\n    B -- \"否\" --> C{\"j>m "
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "5. 王道书代码实现梳理"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b073.json",
+      "annotation_count": 1,
+      "preview": "王道书代码就是双指针扫描的直接翻译：相等则同移，失配则回退。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "5.1 代码逐行读"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b075.json",
+      "annotation_count": 1,
+      "preview": "王道书对朴素模式匹配的实现如下："
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "int Index(SString S, SString T) {\n    int i = 1, j = 1;\n    while (i <= S.length"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:11:15",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "王道书朴素模式匹配代码"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "5.2 循环终止条件与返回值"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "循环有两个终止原因，对应两种返回值："
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "终止原因 | 条件 | 返回值 | 含义"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b081.json",
+      "annotation_count": 1,
+      "preview": "判断返回值时，先看 `j` 是否超出模式串长度，再决定返回位置还是 0。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "5.3 手写代码的三个易错点"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b083.json",
+      "annotation_count": 4,
+      "preview": "回退公式写错：必须是 `i = i - j + 2`，不是 `i = i - j + 1`；"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:11:11",
+      "file": "blocks/b084.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：`i - j + 2` 中的“+2”来自“先回到子串前一个位置，再前进到下一个子串首位置”，少加 1 就会漏掉候选子串。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:11:11",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "6. 最坏时间复杂度 O(nm) 的推导"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b087.json",
+      "annotation_count": 1,
+      "preview": "最坏情况下，每个子串都要比较 m 次才在最后一个字符失配，总开销 O(nm)。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "6.1 最坏情况构造：全 a 末尾 b"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b089.json",
+      "annotation_count": 1,
+      "preview": "构造一个让算法“最费劲”的例子："
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b090.json",
+      "annotation_count": 4,
+      "preview": "主串：前 n-1 个字符全是 `a`，最后一个是 `b`；"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "最坏情况全 a 末尾 b 示意图"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "6.2 比较次数统计"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b093.json",
+      "annotation_count": 1,
+      "preview": "把每个子串的比较次数累加起来："
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b094.json",
+      "annotation_count": 4,
+      "preview": "每个子串比较 m 次；"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "$$O((n-m+1)\\times m) = O(nm - m^2 + m)$$"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "其中 `n` 是主串长度，`m` 是模式串长度。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "6.3 为什么可以丢掉 m² 和 m"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "化简的依据是实际场景中 n 与 m 的数量级关系："
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b099.json",
+      "annotation_count": 3,
+      "preview": "主串远长于模式串：实际应用中 n 的数量级远大于 m；"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b100.json",
+      "annotation_count": 3,
+      "preview": "所以最坏时间复杂度为 O(nm)。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "animation",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b101.json",
+      "annotation_count": 0,
+      "preview": "动态演示：最坏情况逐子串比较 m 次"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:12:25",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"最坏情况：主串全 a 末尾 b，模式串全 a 末尾 b\"] --> B[\"每个子串比较 m 次才失配\"]\n    B -"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:12:25",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:12:25",
+      "file": "blocks/b105.json",
+      "annotation_count": 5,
+      "preview": "要点 | 内容"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:12:25",
+      "file": "blocks/b106.json",
+      "annotation_count": 5,
+      "preview": "📌 408 速记口诀：暴力枚举 n-m+1 个子串，逐字符比到失配就回退；全 a 末尾 b 最费劲，复杂度 O(nm) 记心间。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:53+08:00"
+}

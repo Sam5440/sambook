@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：例四失衡向上传导与循环调整</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #ffffff;
+      --surface: #f7f9f7;
+      --text: #1c2622;
+      --muted: #53615a;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --danger: #b43c36;
+      --border: #dfe6df;
+      --soft-green: #e8f3ed;
+      --soft-blue: #eaf1f9;
+      --soft-orange: #fff3dd;
+      --soft-red: #fff0ed;
+      --shadow: 0 12px 32px rgba(28, 38, 34, 0.08);
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --page: #151b18;
+      --surface: #1d2621;
+      --text: #edf3ef;
+      --muted: #b6c3ba;
+      --accent: #70c49c;
+      --blue: #83b6f0;
+      --warning: #ffc16b;
+      --danger: #ff8b80;
+      --border: #39463e;
+      --soft-green: #20382c;
+      --soft-blue: #202f40;
+      --soft-orange: #3a2d1c;
+      --soft-red: #3b2422;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    body {
+      padding: 18px;
+    }
+
+    .card {
+      width: min(100%, 920px);
+      margin: 0 auto;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--page);
+      box-shadow: var(--shadow);
+    }
+
+    .topline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 27px);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+    }
+
+    .step-badge {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .progress {
+      display: flex;
+      gap: 7px;
+      margin: 0 0 14px;
+    }
+
+    .progress button {
+      width: 100%;
+      height: 7px;
+      padding: 0;
+      border: 0;
+      border-radius: 99px;
+      background: var(--border);
+      cursor: pointer;
+      transition: background-color 220ms ease, transform 220ms ease;
+    }
+
+    .progress button.active {
+      background: var(--accent);
+      transform: scaleY(1.35);
+    }
+
+    .stage {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:
+        linear-gradient(var(--surface) 1px, transparent 1px),
+        linear-gradient(90deg, var(--surface) 1px, transparent 1px),
+        var(--page);
+      background-size: 24px 24px;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 250px;
+    }
+
+    .edge {
+      fill: none;
+      stroke: #87958c;
+      stroke-width: 2.5;
+      transition: opacity 350ms ease, stroke 350ms ease, stroke-width 350ms ease;
+    }
+
+    :root.dark .edge {
+      stroke: #718078;
+    }
+
+    .node {
+      fill: var(--page);
+      stroke: #728078;
+      stroke-width: 2;
+      transition: fill 350ms ease, stroke 350ms ease, stroke-width 350ms ease, opacity 350ms ease;
+    }
+
+    .node-text {
+      fill: var(--text);
+      font-size: 15px;
+      font-weight: 750;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .node-group {
+      transition: transform 650ms cubic-bezier(.2, .75, .25, 1), opacity 350ms ease;
+    }
+
+    .node-group.focus .node {
+      fill: var(--soft-green);
+      stroke: var(--accent);
+      stroke-width: 3.5;
+    }
+
+    .node-group.warning .node {
+      fill: var(--soft-red);
+      stroke: var(--danger);
+      stroke-width: 4;
+      animation: pulse 700ms ease-in-out infinite alternate;
+    }
+
+    .node-group.orange .node {
+      fill: var(--soft-orange);
+      stroke: var(--warning);
+      stroke-width: 3.5;
+    }
+
+    .node-group.blue .node {
+      fill: var(--soft-blue);
+      stroke: var(--blue);
+      stroke-width: 3.5;
+    }
+
+    .node-group.dim {
+      opacity: 0.42;
+    }
+
+    .label {
+      fill: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .callout {
+      fill: var(--soft-red);
+      stroke: var(--danger);
+      stroke-width: 1.5;
+    }
+
+    .callout-text {
+      fill: var(--danger);
+      font-size: 14px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .height-pill {
+      fill: var(--soft-blue);
+      stroke: var(--blue);
+      stroke-width: 1.3;
+    }
+
+    .height-text {
+      fill: var(--blue);
+      font-size: 13px;
+      font-weight: 750;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .scan {
+      fill: none;
+      stroke: var(--warning);
+      stroke-width: 4;
+      stroke-dasharray: 8 7;
+      marker-end: url(#arrow);
+      animation: dash 800ms linear infinite;
+    }
+
+    .rotation-arrow {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      marker-end: url(#greenArrow);
+    }
+
+    .step-caption {
+      fill: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .explain {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 66px;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .explain-mark {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .explain strong {
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    button.control {
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--page);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    button.control:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: var(--soft-green);
+    }
+
+    button.control.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.control.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    button.control:focus-visible,
+    .progress button:focus-visible {
+      outline: 3px solid var(--warning);
+      outline-offset: 3px;
+    }
+
+    .control-hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @keyframes pulse {
+      from { filter: drop-shadow(0 0 0 rgba(180, 60, 54, 0)); }
+      to { filter: drop-shadow(0 0 8px rgba(180, 60, 54, 0.5)); }
+    }
+
+    @keyframes dash {
+      to { stroke-dashoffset: -30; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .topline { gap: 8px; }
+      .step-badge { padding: 7px 9px; font-size: 12px; }
+      svg { min-height: 205px; }
+      .explain { font-size: 15px; }
+      .controls { align-items: stretch; }
+      .button-group { width: 100%; }
+      button.control { flex: 1 1 auto; padding-inline: 10px; }
+      .control-hint { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="平衡二叉树删除调整交互动画">
+    <header class="topline">
+      <div>
+        <p class="eyebrow">数据结构 · 平衡二叉树删除</p>
+        <h1>动态演示：例四失衡向上传导与循环调整</h1>
+      </div>
+      <div class="step-badge" id="stepBadge" aria-live="polite">步骤 1 / 7</div>
+    </header>
+
+    <nav class="progress" id="progress" aria-label="动画步骤"></nav>
+
+    <section class="stage" aria-label="平衡二叉树旋转过程">
+      <svg viewBox="0 0 800 320" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">例四失衡向上传导与循环调整</title>
+        <desc id="svgDesc">通过七步展示AVL树删除后高度变化、失衡传导和LR双旋。</desc>
+        <defs>
+          <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 Z" fill="#b36b00"></path>
+          </marker>
+          <marker id="greenArrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 Z" fill="#1f6f54"></path>
+          </marker>
+        </defs>
+        <g id="tree"></g>
+        <g id="overlays"></g>
+      </svg>
+    </section>
+
+    <div class="explain" aria-live="polite">
+      <span class="explain-mark" aria-hidden="true">●</span>
+      <div id="explanation"></div>
+    </div>
+
+    <footer class="controls">
+      <div class="button-group">
+        <button class="control" id="prevButton" type="button">← 上一步</button>
+        <button class="control primary" id="playButton" type="button" aria-pressed="false">▶ 播放</button>
+        <button class="control" id="nextButton" type="button">下一步 →</button>
+        <button class="control" id="resetButton" type="button">重置</button>
+      </div>
+      <span class="control-hint">播放时每步约 1.8 秒，也可点进度点跳转</span>
+    </footer>
+  </main>
+
+  <script>
+    const positions = {
+      33: [400, 44],
+      10: [235, 132],
+      50: [565, 132],
+      20: [315, 220],
+      15: [270, 292],
+      25: [365, 292],
+      40: [505, 220],
+      60: [625, 220]
+    };
+
+    const edgePairs = [
+      [33, 10], [33, 50],
+      [10, 20], [20, 15], [20, 25],
+      [50, 40], [50, 60]
+    ];
+
+    const tree = document.getElementById("tree");
+    const overlays = document.getElementById("overlays");
+    const progress = document.getElementById("progress");
+    const stepBadge = document.getElementById("stepBadge");
+    const explanation = document.getElementById("explanation");
+    const playButton = document.getElementById("playButton");
+
+    const steps = [
+      {
+        text: "例三刚调整完，<strong>50 子树高度从 4 降到 3</strong>，这次变矮可能影响上层。",
+        focus: [50],
+        overlay: "subtree"
+      },
+      {
+        text: "镜头拉远后看到 33：左子树高 5、右子树高 3，<strong>失衡向上传导</strong>。",
+        focus: [33],
+        warning: [33],
+        overlay: "imbalance"
+      },
+      {
+        text: "沿路径回到第 2 步，<strong>从 50 子树向上检查到 33</strong>，找到新的最小不平衡子树。",
+        focus: [33, 50],
+        overlay: "scan"
+      },
+      {
+        text: "在 33 的左侧，10 是<strong>最高儿子</strong>，20 是<strong>最高孙子</strong>，因此属于 LR 位置。",
+        focus: [10, 20],
+        overlay: "lr"
+      },
+      {
+        text: "第一次左旋：<strong>20 升到 10 的位置</strong>；10 成为 20 左孩子，15 转到 10 右侧。",
+        focus: [10, 20, 15],
+        rotate: 1,
+        overlay: "leftRotate"
+      },
+      {
+        text: "第二次右旋：<strong>20 升到 33 的位置</strong>；33 成为 20 右孩子，25 转到 33 左侧。",
+        focus: [20, 25, 33],
+        rotate: 2,
+        overlay: "rightRotate"
+      },
+      {
+        text: "旋转后 20 两侧高度均为 4，33 两侧均为 3。<strong>子树已平衡且不再变矮，算法结束；若树更高则继续循环。</strong>",
+        focus: [20, 33],
+        overlay: "balanced"
+      }
+    ];
+
+    const progressButtons = steps.map((step, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", "跳到步骤 " + (index + 1));
+      button.addEventListener("click", () => showStep(index));
+      progress.appendChild(button);
+      return button;
+    });
+
+    function point(nodeId, rotation) {
+      if (rotation >= 1 && nodeId === 10) return [235, 220];
+      if (rotation >= 1 && nodeId === 20) return [235, 132];
+      if (rotation >= 2 && nodeId === 20) return [400, 44];
+      if (rotation >= 2 && nodeId === 33) return [400, 132];
+      if (rotation >= 2 && nodeId === 25) return [400, 220];
+      if (rotation >= 2 && nodeId === 10) return [315, 220];
+      if (rotation >= 2 && nodeId === 15) return [270, 292];
+      return positions[nodeId];
+    }
+
+    function drawTree(rotation, focused, warning) {
+      tree.replaceChildren();
+
+      edgePairs.forEach(([parentId, childId]) => {
+        const parentPoint = point(parentId, rotation);
+        const childPoint = point(childId, rotation);
+        const edge = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const parentIsThirtyThree = parentId === 33;
+        const childIsTen = childId === 10;
+        const childIsFifty = childId === 50;
+        const childIsTwenty = childId === 20;
+        const childIsFifteen = childId === 15;
+        const childIsTwentyFive = childId === 25;
+
+        let visible = true;
+        if (rotation >= 1) {
+          if (parentIsThirtyThree && childIsTen) visible = false;
+          if (parentId === 20 && childIsFifteen) visible = false;
+          if (parentId === 20 && childIsTwentyFive) visible = false;
+        }
+        if (rotation >= 2) {
+          if (parentIsThirtyThree && childIsFifty) visible = true;
+          if (parentIsThirtyThree && childIsTwenty) visible = false;
+          if (parentId === 20 && childIsTen) visible = false;
+          if (parentId === 20 && childIsTwentyFive) visible = false;
+        }
+
+        let actualParent = parentPoint;
+        let actualChild = childPoint;
+        if (rotation >= 1 && childIsTwenty && parentId === 10) {
+          actualParent = point(20, rotation);
+          actualChild = point(10, rotation);
+        }
+        if (rotation >= 2 && parentIsThirtyThree && childIsFifty) {
+          actualParent = point(20, rotation);
+          actualChild = point(33, rotation);
+        }
+        if (rotation >= 2 && parentIsThirtyThree && childId === 40) {
+          actualParent = point(33, rotation);
+        }
+        if (rotation >= 2 && parentIsThirtyThree && childId === 60) {
+          actualParent = point(33, rotation);
+        }
+        if (rotation >= 2 && parentId === 50 && childIsTwenty) visible = false;
+
+        if (rotation >= 1 && parentId === 20 && childIsTwentyFive) {
+          actualParent = point(10, rotation);
+          actualChild = point(25, rotation);
+          visible = true;
+        }
+        if (rotation >= 2 && parentId === 20 && childIsTwentyFive) {
+          actualParent = point(33, rotation);
+          actualChild = point(25, rotation);
+          visible = true;
+        }
+        if (rotation >= 1 && parentId === 20 && childIsFifteen) {
+          actualParent = point(10, rotation);
+          actualChild = point(15, rotation);
+          visible = true;
+        }
+
+        edge.setAttribute("class", "edge");
+        edge.setAttribute("d", "M " + actualParent[0] + " " + (actualParent[1] + 20) +
+          " L " + actualChild[0] + " " + (actualChild[1] - 20));
+        edge.style.opacity = visible ? "1" : "0";
+        tree.appendChild(edge);
+      });
+
+      Object.keys(positions).forEach((id) => {
+        const nodeId = Number(id);
+        const [x, y] = point(nodeId, rotation);
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.setAttribute("class", "node-group");
+        group.setAttribute("transform", "translate(" + x + " " + y + ")");
+        if (focused.includes(nodeId)) group.classList.add("focus");
+        if (warning.includes(nodeId)) group.classList.add("warning");
+        if (focused.length && !focused.includes(nodeId) && !warning.includes(nodeId)) {
+          group.classList.add("dim");
+        }
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("class", "node");
+        circle.setAttribute("r", "20");
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("class", "node-text");
+        label.textContent = id;
+
+        group.append(circle, label);
+        tree.appendChild(group);
+      });
+    }
+
+    function addText(parent, x, y, text, className, anchor) {
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", x);
+      label.setAttribute("y", y);
+      label.setAttribute("class", className);
+      if (anchor) label.setAttribute("text-anchor", anchor);
+      label.textContent = text;
+      parent.appendChild(label);
+    }
+
+    function addPill(parent, x, y, text) {
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", x - 43);
+      rect.setAttribute("y", y - 13);
+      rect.setAttribute("width", "86");
+      rect.setAttribute("height", "26");
+      rect.setAttribute("rx", "13");
+      rect.setAttribute("class", "height-pill");
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", x);
+      label.setAttribute("y", y);
+      label.setAttribute("class", "height-text");
+      label.textContent = text;
+      group.append(rect, label);
+      parent.appendChild(group);
+    }
+
+    function drawOverlay(type) {
+      overlays.replaceChildren();
+
+      if (type === "subtree") {
+        addPill(overlays, 565, 76, "高度 4 → 3");
+        addText(overlays, 565, 100, "50 子树变矮", "label", "middle");
+      }
+
+      if (type === "imbalance") {
+        addPill(overlays, 290, 111, "左子树高 5");
+        addPill(overlays, 510, 111, "右子树高 3");
+        const box = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        box.setAttribute("x", "323");
+        box.setAttribute("y", "12");
+        box.setAttribute("width", "154");
+        box.setAttribute("height", "28");
+        box.setAttribute("rx", "14");
+        box.setAttribute("class", "callout");
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", "400");
+        text.setAttribute("y", "26");
+        text.setAttribute("class", "callout-text");
+        text.textContent = "失衡向上传导";
+        overlays.append(box, text);
+      }
+
+      if (type === "scan") {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M 565 110 C 535 75 480 52 420 44");
+        path.setAttribute("class", "scan");
+        overlays.appendChild(path);
+        addText(overlays, 594, 72, "找到新的最小", "label", "middle");
+        addText(overlays, 594, 91, "不平衡子树", "label", "middle");
+      }
+
+      if (type === "lr") {
+        addPill(overlays, 218, 170, "最高儿子");
+        addPill(overlays, 328, 254, "最高孙子");
+        addText(overlays, 400, 190, "LR 位置", "label", "middle");
+      }
+
+      if (type === "leftRotate") {
+        addText(overlays, 236, 81, "左旋", "step-caption", "middle");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M 278 172 Q 290 130 302 145");
+        path.setAttribute("class", "rotation-arrow");
+        overlays.appendChild(path);
+        addText(overlays, 222, 260, "15", "step-caption", "middle");
+      }
+
+      if (type === "rightRotate") {
+        addText(overlays, 400, 12, "右旋", "step-caption", "middle");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M 350 105 Q 375 73 392 83");
+        path.setAttribute("class", "rotation-arrow");
+        overlays.appendChild(path);
+        addText(overlays, 400, 253, "25 转为 33 左孩子", "step-caption", "middle");
+      }
+
+      if (type === "balanced") {
+        addPill(overlays, 250, 78, "高 4 = 高 4");
+        addPill(overlays, 550, 78, "高 3 = 高 3");
+        const box = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        box.setAttribute("x", "242");
+        box.setAttribute("y", "270");
+        box.setAttribute("width", "316");
+        box.setAttribute("height", "32");
+        box.setAttribute("rx", "16");
+        box.setAttribute("fill", "var(--soft-green)");
+        box.setAttribute("stroke", "var(--accent)");
+        box.setAttribute("stroke-width", "1.5");
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", "400");
+        text.setAttribute("y", "286");
+        text.setAttribute("class", "height-text");
+        text.setAttribute("fill", "var(--accent)");
+        text.textContent = "不再上传 · 算法结束";
+        overlays.append(box, text);
+      }
+    }
+
+    let currentStep = 0;
+    let timer = null;
+
+    function showStep(index) {
+      currentStep = Math.max(0, Math.min(steps.length - 1, index));
+      const step = steps[currentStep];
+      stepBadge.textContent = "步骤 " + (currentStep + 1) + " / " + steps.length;
+      explanation.innerHTML = step.text;
+      progressButtons.forEach((button, buttonIndex) => {
+        button.classList.toggle("active", buttonIndex === currentStep);
+        button.setAttribute("aria-current", buttonIndex === currentStep ? "step" : "false");
+      });
+      drawTree(step.rotate || 0, step.focus || [], step.warning || []);
+      drawOverlay(step.overlay);
+      document.getElementById("prevButton").disabled = currentStep === 0;
+      document.getElementById("nextButton").disabled = currentStep === steps.length - 1;
+      postHeight();
+    }
+
+    function stopPlayback() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      playButton.textContent = "▶ 播放";
+      playButton.setAttribute("aria-pressed", "false");
+    }
+
+    function startPlayback() {
+      if (currentStep === steps.length - 1) showStep(0);
+      playButton.textContent = "Ⅱ 暂停";
+      playButton.setAttribute("aria-pressed", "true");
+      timer = window.setInterval(() => {
+        if (currentStep >= steps.length - 1) {
+          stopPlayback();
+          return;
+        }
+        showStep(currentStep + 1);
+      }, 1800);
+    }
+
+    document.getElementById("prevButton").addEventListener("click", () => {
+      stopPlayback();
+      showStep(currentStep - 1);
+    });
+
+    document.getElementById("nextButton").addEventListener("click", () => {
+      stopPlayback();
+      showStep(currentStep + 1);
+    });
+
+    document.getElementById("resetButton").addEventListener("click", () => {
+      stopPlayback();
+      showStep(0);
+    });
+
+    playButton.addEventListener("click", () => {
+      if (timer === null) startPlayback();
+      else stopPlayback();
+    });
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    showStep(0);
+  </script>
+</body>
+</html>

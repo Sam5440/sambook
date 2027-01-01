@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="朴素模式匹配的最坏情况。主串为七个a和一个b，模式串为四个a和一个b。前三个窗口均在第五个字符失配，最后一个窗口完全匹配。每个子串比较m次，共n-m+1个子串。">
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#225fa3"/>
+    </marker>
+    <g id="cell-a">
+      <rect width="54" height="36" rx="6" fill="#f2f6f3" stroke="#d2ddd5"/>
+      <text x="27" y="25" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="21" font-weight="600" fill="#1c2622">a</text>
+    </g>
+    <g id="cell-b">
+      <rect width="54" height="36" rx="6" fill="#fef3c7" stroke="#d6ad66"/>
+      <text x="27" y="25" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="21" font-weight="700" fill="#92400e">b</text>
+    </g>
+    <g id="check">
+      <path d="M-6 0 L-2 4 L6 -5" fill="none" stroke="#1f6f54" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="cross">
+      <path d="M-5 -5 L5 5 M5 -5 L-5 5" fill="none" stroke="#be123c" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+    <g id="matched-a">
+      <rect width="54" height="48" rx="6" fill="#e4f1ea"/>
+      <text x="27" y="21" text-anchor="middle" fill="#1f6f54" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="19" font-weight="600">a</text>
+      <use href="#check" x="27" y="35"/>
+    </g>
+    <g id="matched-b">
+      <rect width="54" height="48" rx="6" fill="#e4f1ea"/>
+      <text x="27" y="21" text-anchor="middle" fill="#1f6f54" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="19" font-weight="700">b</text>
+      <use href="#check" x="27" y="35"/>
+    </g>
+    <g id="mismatch">
+      <rect width="54" height="48" rx="6" fill="#ffe4e6"/>
+      <text x="27" y="21" text-anchor="middle" fill="#be123c" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="19" font-weight="700">a</text>
+      <use href="#cross" x="27" y="35"/>
+    </g>
+    <g id="prefix">
+      <use href="#matched-a"/>
+      <use href="#matched-a" x="62"/>
+      <use href="#matched-a" x="124"/>
+      <use href="#matched-a" x="186"/>
+    </g>
+    <g id="failed-window">
+      <rect x="-5" y="-5" width="312" height="58" rx="9" fill="#fff" stroke="#225fa3" stroke-width="2"/>
+      <use href="#prefix"/>
+      <use href="#mismatch" x="248"/>
+    </g>
+    <g id="empty-cell">
+      <rect width="54" height="48" rx="6" fill="#f7f9f8" stroke="#e1e9e4" stroke-dasharray="3 4"/>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="28" y="35" font-size="22" font-weight="700">朴素模式匹配的最坏情况：只有末尾是 b</text>
+    <text x="29" y="59" font-size="13" fill="#53615b">主串与模式串的前缀全为 a，每次都要比较到模式串的最后一个字符。</text>
+    <rect x="784" y="20" width="148" height="32" rx="16" fill="#e3eefb"/>
+    <text x="858" y="41" text-anchor="middle" font-size="14" font-weight="600" fill="#225fa3">示例　n = 8，m = 5</text>
+
+    <rect x="24" y="76" width="628" height="442" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <g font-size="12" fill="#53615b" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace">
+      <text x="164" y="97">1</text><text x="226" y="97">2</text><text x="288" y="97">3</text><text x="350" y="97">4</text>
+      <text x="412" y="97">5</text><text x="474" y="97">6</text><text x="536" y="97">7</text><text x="598" y="97">8</text>
+    </g>
+    <text x="43" y="97" font-size="12" fill="#53615b">字符位置</text>
+    <text x="43" y="129" font-size="16" font-weight="700">主串 S</text>
+    <g transform="translate(137 105)">
+      <use href="#cell-a"/><use href="#cell-a" x="62"/><use href="#cell-a" x="124"/><use href="#cell-a" x="186"/>
+      <use href="#cell-a" x="248"/><use href="#cell-a" x="310"/><use href="#cell-a" x="372"/><use href="#cell-b" x="434"/>
+    </g>
+    <text x="43" y="176" font-size="16" font-weight="700">模式串 T</text>
+    <g transform="translate(137 152)">
+      <use href="#cell-a"/><use href="#cell-a" x="62"/><use href="#cell-a" x="124"/><use href="#cell-a" x="186"/><use href="#cell-b" x="248"/>
+    </g>
+    <path d="M459 170 H490" fill="none" stroke="#225fa3" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="503" y="175" font-size="13" fill="#225fa3" font-weight="600">每次右移一格</text>
+    <path d="M42 202 H634" stroke="#d2ddd5"/>
+    <text x="43" y="223" font-size="13" font-weight="600" fill="#225fa3">主串窗口</text>
+    <rect x="137" y="211" width="19" height="13" rx="3" fill="#fff" stroke="#225fa3" stroke-width="1.7"/>
+    <text x="164" y="223" font-size="12.5" fill="#53615b">当前子串</text>
+    <use href="#check" x="261" y="218"/>
+    <text x="274" y="223" font-size="12.5" fill="#1f6f54">匹配</text>
+    <use href="#cross" x="332" y="218"/>
+    <text x="345" y="223" font-size="12.5" fill="#be123c">失配</text>
+    <text x="625" y="223" text-anchor="end" font-size="12" fill="#53615b">与模式串 T 逐字符比较</text>
+
+    <g stroke="#d2ddd5" stroke-width="1" stroke-dasharray="3 5">
+      <path d="M195 237 V502 M257 237 V502 M319 237 V502 M381 237 V502 M443 237 V502 M505 237 V502 M567 237 V502"/>
+    </g>
+    <g font-size="14" font-weight="600">
+      <text x="43" y="261">第 1 个</text>
+      <text x="43" y="329">第 2 个</text>
+      <text x="43" y="397">第 3 个</text>
+      <text x="43" y="465">第 4 个</text>
+    </g>
+    <g font-size="12.5" font-weight="600" fill="#be123c">
+      <text x="43" y="280">末位失配</text>
+      <text x="43" y="348">末位失配</text>
+      <text x="43" y="416">末位失配</text>
+    </g>
+    <text x="43" y="484" font-size="12.5" font-weight="600" fill="#1f6f54">完全匹配</text>
+    <g transform="translate(137 241)">
+      <use href="#failed-window"/>
+      <use href="#empty-cell" x="310"/><use href="#empty-cell" x="372"/><use href="#empty-cell" x="434"/>
+    </g>
+    <g transform="translate(137 309)">
+      <use href="#empty-cell"/>
+      <use href="#failed-window" x="62"/>
+      <use href="#empty-cell" x="372"/><use href="#empty-cell" x="434"/>
+    </g>
+    <g transform="translate(137 377)">
+      <use href="#empty-cell"/><use href="#empty-cell" x="62"/>
+      <use href="#failed-window" x="124"/>
+      <use href="#empty-cell" x="434"/>
+    </g>
+    <g transform="translate(137 445)">
+      <use href="#empty-cell"/><use href="#empty-cell" x="62"/><use href="#empty-cell" x="124"/>
+      <g transform="translate(186 0)">
+        <rect x="-5" y="-5" width="312" height="58" rx="9" fill="#fff" stroke="#225fa3" stroke-width="2"/>
+        <use href="#prefix"/><use href="#matched-b" x="248"/>
+      </g>
+    </g>
+
+    <rect x="668" y="76" width="268" height="442" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="688" y="106" font-size="17" font-weight="700">比较次数统计</text>
+    <rect x="686" y="122" width="232" height="75" rx="10" fill="#e3eefb"/>
+    <text x="702" y="146" font-size="14" fill="#225fa3" font-weight="600">每个子串比较 m 次</text>
+    <text x="702" y="179" font-size="25" font-weight="700" fill="#225fa3" font-family="'JetBrains Mono',ui-monospace,monospace">m = 5</text>
+    <text x="899" y="178" font-size="13" text-anchor="end" fill="#225fa3">次 / 子串</text>
+    <rect x="686" y="207" width="232" height="75" rx="10" fill="#e3eefb"/>
+    <text x="702" y="231" font-size="14" fill="#225fa3" font-weight="600">共 n − m + 1 个子串</text>
+    <text x="702" y="264" font-size="21" font-weight="700" fill="#225fa3" font-family="'JetBrains Mono',ui-monospace,monospace">8 − 5 + 1 = 4</text>
+    <text x="899" y="264" font-size="13" text-anchor="end" fill="#225fa3">个</text>
+    <path d="M688 301 H916" stroke="#d2ddd5"/>
+    <text x="688" y="326" font-size="14" font-weight="600">最坏情况下的总比较次数</text>
+    <rect x="686" y="340" width="232" height="87" rx="10" fill="#e4f1ea"/>
+    <text x="802" y="370" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="21" font-weight="700" fill="#1f6f54">m(n − m + 1)</text>
+    <text x="802" y="406" text-anchor="middle" font-size="24" font-weight="700" fill="#1f6f54">5 × 4 = 20 次</text>
+    <circle cx="694" cy="450" r="4" fill="#be123c"/>
+    <text x="706" y="455" font-size="13" fill="#53615b">前 3 个窗口在末位失配。</text>
+    <circle cx="694" cy="475" r="4" fill="#1f6f54"/>
+    <text x="706" y="480" font-size="13" fill="#53615b">最后一个窗口的 b 与 b 匹配，</text>
+    <text x="706" y="500" font-size="13" fill="#53615b">同样需要比较 5 次。</text>
+  </g>
+</svg>

@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：红黑树判定四步过筛</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f5f8f5;
+      --text: #1c2622;
+      --muted: #5e6d65;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --danger: #b42332;
+      --line: #dfe6df;
+      --red-node: #c63845;
+      --black-node: #26312d;
+      --node-text: #ffffff;
+      --shadow: 0 12px 32px rgba(28, 38, 34, 0.08);
+      font-family: "Atkinson Hyperlegible Next", "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --page: #111714;
+      --surface: #19221d;
+      --surface-soft: #202b25;
+      --text: #edf4ef;
+      --muted: #a6b5aa;
+      --accent: #71c49d;
+      --blue: #82b7f4;
+      --warning: #edb75f;
+      --danger: #ff7580;
+      --line: #35443b;
+      --red-node: #db5661;
+      --black-node: #080d0b;
+      --node-text: #ffffff;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--page);
+      color: var(--text);
+    }
+
+    body {
+      padding: 18px;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .card {
+      width: min(100%, 900px);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 3vw, 24px);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    .subheading {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .step-meta {
+      display: grid;
+      justify-items: end;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .step-badge {
+      padding: 6px 10px;
+      border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line));
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line);
+      transition: background-color 180ms ease, transform 180ms ease;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.35);
+    }
+
+    .dot.passed {
+      background: color-mix(in srgb, var(--accent) 55%, var(--line));
+    }
+
+    .stage {
+      position: relative;
+      padding: 10px 16px 2px;
+      background:
+        radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 57%),
+        var(--surface);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 365px;
+      overflow: visible;
+    }
+
+    .edge {
+      stroke: var(--muted);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      opacity: 0.78;
+      transition: stroke 220ms ease, stroke-width 220ms ease, opacity 220ms ease;
+    }
+
+    .edge.path-one {
+      stroke: var(--blue);
+      stroke-width: 3.5;
+      opacity: 1;
+    }
+
+    .edge.path-two {
+      stroke: var(--accent);
+      stroke-width: 3.5;
+      opacity: 1;
+    }
+
+    .edge.path-three {
+      stroke: var(--warning);
+      stroke-width: 3.5;
+      opacity: 1;
+    }
+
+    .node {
+      transition: fill 240ms ease, stroke 240ms ease, filter 240ms ease;
+      stroke: var(--surface);
+      stroke-width: 3;
+    }
+
+    .node.black {
+      fill: var(--black-node);
+    }
+
+    .node.red {
+      fill: var(--red-node);
+    }
+
+    .node.focus {
+      stroke: var(--warning);
+      stroke-width: 5;
+      filter: drop-shadow(0 0 5px color-mix(in srgb, var(--warning) 60%, transparent));
+    }
+
+    .node.bad {
+      stroke: var(--danger);
+      stroke-width: 5;
+      filter: drop-shadow(0 0 5px color-mix(in srgb, var(--danger) 58%, transparent));
+    }
+
+    .node.good {
+      stroke: var(--accent);
+      stroke-width: 5;
+    }
+
+    .node-label {
+      fill: var(--node-text);
+      font-size: 16px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .nil-pill {
+      fill: var(--surface-soft);
+      stroke: var(--line);
+      stroke-width: 1.5;
+    }
+
+    .nil-text {
+      fill: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .path-bubble {
+      fill: var(--surface);
+      stroke: var(--blue);
+      stroke-width: 2;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+    }
+
+    .path-bubble.bubble-two {
+      stroke: var(--accent);
+    }
+
+    .path-bubble.bubble-three {
+      stroke: var(--warning);
+    }
+
+    .bubble-text {
+      fill: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .red-ring {
+      fill: none;
+      stroke: var(--danger);
+      stroke-width: 4;
+      stroke-dasharray: 6 4;
+      transform-origin: 400px 75px;
+      animation: pulse 900ms ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .tree-caption {
+      fill: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
+    }
+
+    .legend-swatch.black {
+      background: var(--black-node);
+    }
+
+    .legend-swatch.red {
+      background: var(--red-node);
+    }
+
+    .explanation {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 0 18px 16px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      min-height: 58px;
+    }
+
+    .explanation.warning {
+      border-left-color: var(--danger);
+    }
+
+    .explanation.pass {
+      border-left-color: var(--accent);
+    }
+
+    .explanation-icon {
+      display: grid;
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .warning .explanation-icon {
+      background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+      color: var(--danger);
+    }
+
+    .explanation p {
+      margin: 1px 0 0;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .explanation strong {
+      color: var(--accent);
+    }
+
+    .warning strong {
+      color: var(--danger);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 0 18px 18px;
+    }
+
+    button {
+      min-height: 40px;
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      outline-offset: 2px;
+    }
+
+    .play-button {
+      min-width: 126px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .play-button:hover {
+      background: color-mix(in srgb, var(--accent) 87%, #000000);
+      color: #ffffff;
+    }
+
+    .control-spacer {
+      width: 8px;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 8px;
+      }
+
+      .topbar {
+        padding: 15px 14px 12px;
+      }
+
+      .subheading {
+        font-size: 12px;
+      }
+
+      .stage {
+        padding: 4px 6px 0;
+      }
+
+      .explanation {
+        margin: 0 12px 13px;
+      }
+
+      .controls {
+        padding: 0 12px 14px;
+        gap: 7px;
+      }
+
+      button {
+        padding: 8px 11px;
+        font-size: 13px;
+      }
+
+      .play-button {
+        min-width: 112px;
+      }
+
+      .control-spacer {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="红黑树判定交互演示">
+    <header class="topbar">
+      <div class="title-wrap">
+        <h1>动态演示：红黑树判定四步过筛</h1>
+        <p class="subheading">看颜色、数黑节点，再检查左根右</p>
+      </div>
+      <div class="step-meta">
+        <span id="stepBadge" class="step-badge" aria-live="polite">步骤 1 / 6</span>
+        <div id="dots" class="dots" aria-label="演示进度"></div>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="红黑树可视化舞台">
+      <svg id="treeSvg" viewBox="0 0 800 320" role="img" aria-labelledby="svgTitle svgDescription">
+        <title id="svgTitle">红黑树判定示意图</title>
+        <desc id="svgDescription">通过六个步骤检查红黑树的颜色、黑路径和键值顺序。</desc>
+        <g id="drawing"></g>
+      </svg>
+      <div class="legend" aria-hidden="true">
+        <span class="legend-item"><i class="legend-swatch black"></i>黑节点</span>
+        <span class="legend-item"><i class="legend-swatch red"></i>红节点</span>
+      </div>
+    </section>
+
+    <section id="explanation" class="explanation" aria-live="polite">
+      <span id="explanationIcon" class="explanation-icon">!</span>
+      <p id="explanationText"></p>
+    </section>
+
+    <nav class="controls" aria-label="动画控制">
+      <button id="prevButton" type="button" aria-label="上一步">← 上一步</button>
+      <button id="playButton" class="play-button" type="button" aria-label="播放动画">▶ 播放</button>
+      <button id="nextButton" type="button" aria-label="下一步">下一步 →</button>
+      <span class="control-spacer"></span>
+      <button id="resetButton" type="button" aria-label="重置动画">↺ 重置</button>
+    </nav>
+  </main>
+
+  <script>
+    const steps = [
+      {
+        title: "反例一：连续红节点",
+        message: "父子两个红节点挨在一起，<strong>违反“不红红”</strong>，判定失败。",
+        tone: "warning",
+        tree: "double-red"
+      },
+      {
+        title: "反例二：红色根节点",
+        message: "根节点必须是黑色；根变红，<strong>违反“根叶黑”</strong>，判定失败。",
+        tone: "warning",
+        tree: "red-root"
+      },
+      {
+        title: "反例三：黑路不相同",
+        message: "从节点 1 到三个 NIL，黑节点数是 <strong>1、2、2</strong>，违反“黑路同”。",
+        tone: "warning",
+        tree: "unequal-paths"
+      },
+      {
+        title: "修正颜色：黑路相同",
+        message: "把节点 6 改成红色后，三条路径都经过 <strong>1 个黑节点</strong>，黑路同通过。",
+        tone: "pass",
+        tree: "equal-paths"
+      },
+      {
+        title: "检查左根右",
+        message: "节点 7 出现在节点 8 的右侧，<strong>违反“左根右”</strong>，仍不是红黑树。",
+        tone: "warning",
+        tree: "wrong-order"
+      },
+      {
+        title: "四句口诀全部通过",
+        message: "把 7 改为 11 后，结构、颜色、黑路和顺序都合格：<strong>这是一棵标准红黑树。</strong>",
+        tone: "pass",
+        tree: "valid"
+      }
+    ];
+
+    const drawing = document.getElementById("drawing");
+    const dots = document.getElementById("dots");
+    const stepBadge = document.getElementById("stepBadge");
+    const explanation = document.getElementById("explanation");
+    const explanationIcon = document.getElementById("explanationIcon");
+    const explanationText = document.getElementById("explanationText");
+    const playButton = document.getElementById("playButton");
+    let currentStep = 0;
+    let timer = null;
+
+    function svgElement(name, attributes = {}, text = "") {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function addLine(x1, y1, x2, y2, className = "edge") {
+      drawing.appendChild(svgElement("line", { x1, y1, x2, y2, class: className }));
+    }
+
+    function addNode(x, y, label, color, extraClass = "") {
+      drawing.appendChild(svgElement("circle", {
+        cx: x, cy: y, r: 22, class: `node ${color} ${extraClass}`.trim()
+      }));
+      drawing.appendChild(svgElement("text", {
+        x, y, class: "node-label"
+      }, String(label)));
+    }
+
+    function addNil(x, y, label = "NIL") {
+      drawing.appendChild(svgElement("rect", {
+        x: x - 23, y: y - 11, width: 46, height: 22, rx: 11, class: "nil-pill"
+      }));
+      drawing.appendChild(svgElement("text", {
+        x, y, class: "nil-text"
+      }, label));
+    }
+
+    function addCaption(text) {
+      drawing.appendChild(svgElement("text", {
+        x: 400, y: 302, class: "tree-caption"
+      }, text));
+    }
+
+    function addBubble(x, y, number, kind = "") {
+      drawing.appendChild(svgElement("circle", {
+        cx: x, cy: y, r: 16, class: `path-bubble ${kind}`.trim()
+      }));
+      drawing.appendChild(svgElement("text", {
+        x, y, class: "bubble-text"
+      }, String(number)));
+    }
+
+    function drawDoubleRed() {
+      addLine(400, 75, 290, 142);
+      addLine(400, 75, 510, 142);
+      addLine(290, 142, 235, 215);
+      addLine(290, 142, 345, 215);
+      addNode(400, 75, 10, "black");
+      addNode(290, 142, 5, "red", "bad");
+      addNode(510, 142, 15, "black");
+      addNode(235, 215, 2, "black");
+      addNode(345, 215, 7, "red", "bad");
+      addNil(455, 215);
+      addNil(565, 215);
+      addCaption("树 A · 红色父节点下面又接了红色子节点");
+    }
+
+    function drawRedRoot() {
+      addLine(400, 75, 290, 150);
+      addLine(400, 75, 510, 150);
+      addLine(290, 150, 235, 220);
+      addLine(290, 150, 345, 220);
+      addNode(400, 75, 8, "red");
+      drawing.appendChild(svgElement("circle", {
+        cx: 400, cy: 75, r: 34, class: "red-ring"
+      }));
+      addNode(290, 150, 4, "black");
+      addNode(510, 150, 12, "black");
+      addNode(235, 220, 2, "red");
+      addNil(345, 220);
+      addNil(455, 220);
+      addNil(565, 220);
+      addCaption("树 B · 根节点必须是黑色");
+    }
+
+    function drawPathTree(equalPaths, wrongOrder = false, valid = false) {
+      const rightValue = valid ? 11 : 7;
+      const nodeSixColor = equalPaths ? "red" : "black";
+      addLine(400, 58, 285, 116);
+      addLine(400, 58, 515, 116);
+      addLine(285, 116, 225, 180, equalPaths ? "edge path-one" : "edge");
+      addLine(285, 116, 345, 180, equalPaths ? "edge path-two" : "edge");
+      addLine(515, 116, 455, 180, equalPaths ? "edge path-three" : "edge");
+      addLine(515, 116, 575, 180);
+      addLine(225, 180, 195, 238);
+      addLine(225, 180, 255, 238);
+      addLine(345, 180, 315, 238);
+      addLine(345, 180, 375, 238);
+
+      addNode(400, 58, 8, "black");
+      addNode(285, 116, 4, "black");
+      addNode(515, 116, 12, "black");
+      addNode(225, 180, 2, "black");
+      addNode(345, 180, 6, nodeSixColor, equalPaths ? "good" : "");
+      addNode(455, 180, wrongOrder ? 7 : rightValue, "red", wrongOrder ? "bad" : (valid ? "good" : ""));
+      addNode(575, 180, 14, "black");
+      addNil(195, 270);
+      addNil(255, 270);
+      addNil(315, 270);
+      addNil(375, 270);
+      addNil(455, 238);
+      addNil(575, 238);
+
+      if (equalPaths) {
+        addBubble(195, 254, 1);
+        addBubble(315, 254, 1, "bubble-two");
+        addBubble(455, 215, 1, "bubble-three");
+      } else {
+        addBubble(195, 254, 1);
+        addBubble(315, 254, 2, "bubble-two");
+        addBubble(455, 215, 2, "bubble-three");
+      }
+
+      if (valid) {
+        addCaption("检查结果 · 四句口诀全部通过");
+      } else if (wrongOrder) {
+        addCaption("节点 7 大于 8，却出现在 8 的左子树");
+      } else if (equalPaths) {
+        addCaption("节点 6 变红后，三条路径的黑节点数都是 1");
+      } else {
+        addCaption("从节点 1 出发，三条路径的黑节点数分别为 1、2、2");
+      }
+    }
+
+    function render() {
+      drawing.replaceChildren();
+      const step = steps[currentStep];
+
+      if (step.tree === "double-red") drawDoubleRed();
+      if (step.tree === "red-root") drawRedRoot();
+      if (step.tree === "unequal-paths") drawPathTree(false);
+      if (step.tree === "equal-paths") drawPathTree(true);
+      if (step.tree === "wrong-order") drawPathTree(true, true);
+      if (step.tree === "valid") drawPathTree(true, false, true);
+
+      stepBadge.textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+      explanation.className = `explanation ${step.tone}`;
+      explanationIcon.textContent = step.tone === "pass" ? "✓" : "!";
+      explanationText.innerHTML = step.message;
+
+      [...dots.children].forEach((dot, index) => {
+        dot.className = `dot${index === currentStep ? " active" : index < currentStep ? " passed" : ""}`;
+      });
+
+      document.getElementById("prevButton").disabled = currentStep === 0;
+      document.getElementById("nextButton").disabled = currentStep === steps.length - 1;
+      postHeight();
+    }
+
+    function stopPlayback() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      playButton.textContent = "▶ 播放";
+      playButton.setAttribute("aria-label", "播放动画");
+    }
+
+    function advance() {
+      if (currentStep >= steps.length - 1) {
+        stopPlayback();
+        return;
+      }
+      currentStep += 1;
+      render();
+      if (currentStep >= steps.length - 1) stopPlayback();
+    }
+
+    function togglePlayback() {
+      if (timer !== null) {
+        stopPlayback();
+        return;
+      }
+      if (currentStep >= steps.length - 1) {
+        currentStep = 0;
+        render();
+      }
+      playButton.textContent = "❚❚ 暂停";
+      playButton.setAttribute("aria-label", "暂停动画");
+      timer = window.setInterval(advance, 1800);
+    }
+
+    steps.forEach((_, index) => {
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.setAttribute("aria-hidden", "true");
+      dots.appendChild(dot);
+    });
+
+    document.getElementById("prevButton").addEventListener("click", () => {
+      stopPlayback();
+      currentStep = Math.max(0, currentStep - 1);
+      render();
+    });
+
+    document.getElementById("nextButton").addEventListener("click", () => {
+      stopPlayback();
+      currentStep = Math.min(steps.length - 1, currentStep + 1);
+      render();
+    });
+
+    document.getElementById("resetButton").addEventListener("click", () => {
+      stopPlayback();
+      currentStep = 0;
+      render();
+    });
+
+    playButton.addEventListener("click", togglePlayback);
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+        postHeight();
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：业务需求如何决定数据元素与数据项的划分</title>
+<style>
+:root{--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--green:#1f6f54;--blue:#225fa3;--orange:#b36b00;--line:#dfe6df;--muted:#63746b;--stage:#f6f9f7;--gsoft:#e9f5ee;--bsoft:#eaf2fc;--osoft:#fff4df;--shadow:0 5px 16px #1c39230a;color-scheme:light}
+:root.dark{--bg:#18231f;--ink:#e9f1ed;--accent:#83d5b1;--green:#83d5b1;--blue:#91bfff;--orange:#ffc16b;--line:#364a41;--muted:#a8bcb1;--stage:#121c18;--gsoft:#203e31;--bsoft:#20364c;--osoft:#41301b;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:960px;margin:auto;padding:20px 22px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.7vw,22px);line-height:1.45;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{white-space:nowrap;background:var(--gsoft);color:var(--green);font-size:13px;font-weight:700;border-radius:20px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:5px;margin:8px 0 12px}
+.dot{width:28px;height:22px;border:0;padding:0;background:none;display:grid;place-items:center;border-radius:8px}
+.dot:before{content:'';width:9px;height:9px;border-radius:9px;background:var(--line);transition:width .3s,background .3s}
+.dot.done:before{background:var(--accent);opacity:.45}
+.dot[aria-current=step]:before{background:var(--accent);width:26px}
+.stepname{color:var(--muted);font-size:13px;margin-left:7px}
+.stage{background:var(--stage);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;padding:16px 18px 12px;min-height:312px;display:flex;flex-direction:column}
+.scene{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700}
+.scene-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--accent)}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scene-note{margin-left:auto;color:var(--muted);font-weight:400;font-size:13px}
+.canvas{flex:1;display:grid;place-items:center;position:relative;min-height:244px}
+.visual{width:min(100%,640px);display:flex;flex-direction:column;align-items:center;transition:opacity .2s}
+.record{width:100%;position:relative;border:2px solid var(--green);border-radius:16px;padding:29px 18px 19px;background:var(--bg);box-shadow:var(--shadow);transition:background .4s,border-color .4s,padding .4s,box-shadow .4s}
+.tag{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:7px;padding:4px 14px;font-weight:700;font-size:14px;white-space:nowrap;line-height:1.5;background:var(--green);color:var(--bg);transition:opacity .25s,transform .35s}
+.record-title{text-align:center;font-size:14px;font-weight:600;color:var(--green);margin-bottom:15px;transition:color .3s,margin .3s}
+.fields,.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.field{position:relative;text-align:center;border:2px solid transparent;border-radius:11px;padding:13px 2px 12px;background:var(--stage);transition:background .35s,border-color .35s,transform .4s,padding .4s,opacity .3s}
+.key{font-size:13px;color:var(--muted);display:block;white-space:nowrap}
+.value{font-size:clamp(20px,3.6vw,30px);display:block;font-weight:750;line-height:1.35;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.02em}
+.field .tag{background:var(--blue);font-size:12px;opacity:0;transform:translate(-50%,-20%);padding:3px 10px}
+[data-step='1'] .record{background:transparent;border-color:transparent;box-shadow:none;padding:12px 0}
+[data-step='1'] .record>.tag,[data-step='3'] .record>.tag{opacity:0;transform:translate(-50%,-80%)}
+[data-step='1'] .record-title{color:var(--muted);margin-bottom:27px}
+[data-step='1'] .field{background:var(--bsoft);border-color:var(--blue);padding:22px 2px 16px;transform:translateY(-3px)}
+[data-step='1'] .field .tag{opacity:1;transform:translate(-50%,-50%);transition-delay:.16s}
+[data-step='1'] .value{color:var(--blue)}
+[data-step='2'] .field:last-child .value,[data-step='3'] .field:last-child .value{font-size:clamp(14px,2.7vw,23px);letter-spacing:0}
+[data-step='2'] .field,[data-step='3'] .field{display:flex;flex-direction:column;justify-content:center}
+[data-step='3'] .record{padding:0 0 4px;background:transparent;box-shadow:none;border-color:transparent}
+[data-step='3'] .record-title{display:none}
+[data-step='3'] .field{padding:7px 1px;background:var(--bg);border-color:var(--line)}
+[data-step='3'] .field:not(:last-child){opacity:.62}
+[data-step='3'] .field:last-child{border-color:var(--orange);background:var(--osoft);color:var(--orange)}
+[data-step='3'] .field:last-child .key{color:var(--orange);font-weight:700}
+[data-step='3'] .value{font-size:19px}
+.breakdown{display:none;width:100%;position:relative}
+[data-step='3'] .breakdown{display:block;animation:unfold .45s ease both;transform-origin:top right}
+.connector{width:100%;height:32px;color:var(--orange);stroke-width:1.8;overflow:visible}
+.combo{border:2px solid var(--orange);border-radius:13px;background:var(--osoft);padding:18px 12px 10px;position:relative}
+.combo .tag{background:var(--orange);font-size:13px;padding:3px 13px}
+.parts{gap:9px}
+.part{border:1px solid var(--line);background:var(--bg);border-radius:8px;display:flex;align-items:baseline;justify-content:center;gap:5px;padding:7px 0;font-size:13px;color:var(--muted)}
+.part strong{color:var(--ink);font-size:21px;font-variant-numeric:tabular-nums}
+.summary{width:min(100%,650px);display:none}
+[data-step='4'] .visual{display:none}
+[data-step='4'] .summary{display:block;animation:enter .4s ease both}
+.summary-title{text-align:center;font-size:15px;font-weight:700;margin-bottom:14px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.case{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:13px 12px;text-align:center}
+.case h3{font-size:15px;margin:0 0 9px}
+.case p{font-size:12px;color:var(--muted);margin:0 0 11px}
+.mini{border:2px solid var(--green);background:var(--gsoft);color:var(--green);border-radius:9px;font-weight:700;font-size:14px;padding:9px 5px}
+.mini small{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.chips{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.chips span{flex:1;background:var(--bsoft);color:var(--blue);border-radius:6px;padding:6px 1px;font-size:12px;white-space:nowrap;font-weight:600}
+.case:last-child .chips span:last-child{color:var(--orange);background:var(--osoft)}
+.caption{display:flex;align-items:center;gap:12px;min-height:65px;padding:13px 16px;border-radius:11px;background:var(--gsoft);margin-top:11px;font-size:15px;line-height:1.65}
+.caption svg{color:var(--green);width:22px;height:22px}
+.caption strong{color:var(--green)}
+[data-step='1'] .caption{background:var(--bsoft)}
+[data-step='1'] .caption strong,[data-step='1'] .caption svg{color:var(--blue)}
+[data-step='3'] .caption{background:var(--osoft)}
+[data-step='3'] .caption strong,[data-step='3'] .caption svg{color:var(--orange)}
+.controls{display:flex;justify-content:center;gap:10px;margin-top:17px}
+.controls button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-weight:600;font-size:14px;min-height:43px;padding:0 18px;transition:background .2s,transform .2s,border-color .2s}
+.controls svg{width:17px;height:17px}
+.controls button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.controls button:active:not(:disabled){transform:scale(.97)}
+.controls button:disabled{opacity:.36;cursor:default}
+.controls #play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:110px}
+.dark .controls #play{color:#10241c}
+.controls #reset{color:var(--muted)}
+.enter{animation:enter .4s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes unfold{from{opacity:0;transform:translateY(-12px) scaleY(.7)}to{opacity:1;transform:translateY(0) scaleY(1)}}
+@media(max-width:580px){.card{padding:14px 12px;border-radius:13px}.header{align-items:flex-start;gap:7px}.badge{font-size:12px;padding:4px 8px}.stage{padding:12px 10px 8px;min-height:290px}.scene{font-size:14px;gap:6px}.scene-note{font-size:11px}.scene-icon{width:28px;height:28px}.canvas{min-height:236px}.record{padding:25px 8px 13px}.fields{gap:5px}.field{padding:11px 0}.key{font-size:12px}.value{font-size:21px}.tag{font-size:13px}.field .tag{font-size:11px;padding:3px 7px}.controls{gap:6px}.controls button{font-size:13px;gap:3px;padding:0 9px;flex:1;white-space:nowrap}.controls #play{min-width:0;flex:1.15}.controls svg{width:15px;height:15px}.caption{font-size:14px;padding:11px 12px;gap:8px}.caption svg{width:19px;height:19px}.compare{gap:6px}.case{padding:11px 5px}.case h3{font-size:14px}.case p{font-size:11px}.mini{font-size:13px}.chips{gap:2px}.chips span{font-size:11px}.part strong{font-size:18px}.parts{gap:6px}.combo{padding:17px 7px 8px}.stepname{font-size:12px}.dot{width:24px}}
+@media(max-width:380px){.scene-note{display:none}.controls button{padding:0 5px}.controls #reset svg{display:none}.card{padding:12px 8px}.stage{padding-inline:7px}.field .value{font-size:18px}[data-step='2'] .field:last-child .value,[data-step='3'] .field:last-child .value{font-size:12px}.chips{flex-wrap:wrap}.chips span{flex:auto}.part{gap:2px}.part strong{font-size:16px}.caption{min-height:75px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" id="card" data-step="0">
+  <header class="header">
+    <h1>动态演示：业务需求如何决定数据元素与数据项的划分</h1>
+    <span class="badge" id="badge">步骤 1 / 5</span>
+  </header>
+  <nav class="progress" aria-label="选择演示步骤" id="progress"></nav>
+  <section class="stage" aria-label="数据划分演示舞台">
+    <div class="scene">
+      <span class="scene-icon" id="sceneIcon" aria-hidden="true"></span>
+      <span id="sceneTitle">海底捞排号系统</span>
+      <span class="scene-note" id="sceneNote">一次叫号，叫一波顾客</span>
+    </div>
+    <div class="canvas">
+      <div class="visual" id="visual">
+        <div class="record">
+          <span class="tag" id="elementTag">数据元素</span>
+          <div class="record-title" id="recordTitle">一波顾客的排队信息</div>
+          <div class="fields">
+            <div class="field"><span class="tag">数据项</span><span class="key">号数</span><strong class="value">003</strong></div>
+            <div class="field"><span class="tag">数据项</span><span class="key">取号时间</span><strong class="value">18:30</strong></div>
+            <div class="field"><span class="tag">数据项</span><span class="key">就餐人数</span><strong class="value">4</strong></div>
+          </div>
+        </div>
+        <div class="breakdown">
+          <svg class="connector" viewBox="0 0 600 32" preserveAspectRatio="none" aria-hidden="true"><path d="M501 0 V9 Q501 14 496 14 H306 Q300 14 300 20 V27" vector-effect="non-scaling-stroke"/><path d="M293 22 L300 29 L307 22" vector-effect="non-scaling-stroke"/></svg>
+          <div class="combo">
+            <span class="tag">生日 · 组合项</span>
+            <div class="parts">
+              <div class="part"><strong>2002</strong>年</div>
+              <div class="part"><strong>05</strong>月</div>
+              <div class="part"><strong>16</strong>日</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="summary">
+        <div class="summary-title">先看系统要处理什么，再决定怎样拆分</div>
+        <div class="compare">
+          <article class="case">
+            <h3>餐厅叫号</h3><p>按一波顾客安排座位</p>
+            <div class="mini">一波顾客的排队信息<small>数据元素</small></div>
+            <div class="chips"><span>号数</span><span>取号时间</span><span>就餐人数</span></div>
+          </article>
+          <article class="case">
+            <h3>微博账号管理</h3><p>按账号管理个人资料</p>
+            <div class="mini">一个账号<small>数据元素</small></div>
+            <div class="chips"><span>昵称</span><span>性别</span><span>生日</span></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="caption" role="status" aria-live="polite" aria-atomic="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M8 15c0-3-3-3.6-3-7a7 7 0 0 1 14 0c0 3.4-3 4-3 7Z"/><path d="M12 15v-5m-2-2 2 2 2-2"/></svg>
+    <span id="explain"></span>
+  </div>
+  <div class="controls" aria-label="动画控制">
+    <button id="prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>上一步</button>
+    <button id="play" type="button" aria-pressed="false"></button>
+    <button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>重置</button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+  const $=id=>document.getElementById(id);
+  const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+  const icons=[
+    icon('<path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Z"/><path d="M15 5v2m0 4v2m0 4v2M7 12h4"/>'),
+    icon('<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>'),
+    icon('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>')
+  ];
+  const steps=[
+    {name:'圈出整体',scene:0,note:'一次叫号，叫一波顾客',text:'叫号时，系统把<strong>一波顾客的完整排队信息</strong>作为一个<strong>数据元素</strong>。'},
+    {name:'拆出数据项',scene:0,note:'这条记录包含哪些信息？',text:'拆开这条排队记录，<strong>号数、取号时间、就餐人数</strong>各是一个<strong>数据项</strong>。'},
+    {name:'切换业务场景',scene:1,note:'一次管理一个账号',text:'管理微博资料时，系统把<strong>一个账号</strong>作为一个<strong>数据元素</strong>。'},
+    {name:'展开组合项',scene:1,note:'生日提醒需要单独读取月和日',text:'需要分别使用年、月、日时，就把生日拆开，这三个数据项合起来构成<strong>组合项“生日”</strong>。'},
+    {name:'归纳划分依据',scene:2,note:'业务需求决定划分方式',text:'同一份现实信息，<strong>业务需求不同 → 数据元素与数据项的划分也不同</strong>。'}
+  ];
+  const records=[
+    [['号数','003'],['取号时间','18:30'],['就餐人数','4']],
+    [['昵称','小满'],['性别','女'],['生日','2002-05-16']]
+  ];
+  const scenes=['海底捞排号系统','微博账号系统','两个系统对照'];
+  const fields=Array.from(document.querySelectorAll('.field'));
+  const dots=steps.map((s,i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='dot';b.setAttribute('aria-label','步骤 '+(i+1)+'，'+s.name);b.title=s.name;
+    b.addEventListener('click',()=>manual(i));$('progress').appendChild(b);return b;
+  });
+  const label=document.createElement('span');label.className='stepname';$('progress').appendChild(label);
+  let index=0,timer=null,lastScene=-1;
+  function updatePlay(){
+    const playing=timer!==null;
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('play').innerHTML=playing?icon('<path d="M8 5v14M16 5v14" stroke-width="3"/>')+'暂停':icon('<path d="M6 4 20 12 6 20Z" fill="currentColor"/>')+'播放';
+    $('play').setAttribute('aria-label',playing?'暂停自动播放':index===4?'从头播放':'自动播放');
+  }
+  function stop(){if(timer!==null){clearInterval(timer);timer=null;}updatePlay();}
+  function show(i){
+    index=Math.max(0,Math.min(4,i));
+    const s=steps[index];
+    $('card').dataset.step=String(index);
+    $('badge').textContent='步骤 '+(index+1)+' / 5';label.textContent=s.name;
+    dots.forEach((d,n)=>{d.classList.toggle('done',n<index);if(n===index)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');});
+    $('sceneTitle').textContent=scenes[s.scene];$('sceneNote').textContent=s.note;$('sceneIcon').innerHTML=icons[s.scene];
+    if(s.scene<2){
+      $('recordTitle').textContent=s.scene===0?'一波顾客的排队信息':'一个微博账号的资料';
+      fields.forEach((f,n)=>{
+        f.querySelector('.key').textContent=records[s.scene][n][0];
+        f.querySelector('.value').textContent=records[s.scene][n][1];
+        f.querySelector('.tag').setAttribute('aria-hidden',String(index!==1));
+      });
+      $('elementTag').setAttribute('aria-hidden',String(index===1||index===3));
+      if(lastScene!==s.scene){$('visual').classList.remove('enter');void $('visual').offsetWidth;$('visual').classList.add('enter');}
+    }
+    lastScene=s.scene;
+    $('explain').innerHTML=s.text;
+    $('prev').disabled=index===0;$('next').disabled=index===4;
+    if(index===4)stop();else updatePlay();
+    postHeight();requestAnimationFrame(postHeight);
+  }
+  function manual(i){stop();show(i);}
+  $('prev').addEventListener('click',()=>manual(index-1));
+  $('next').addEventListener('click',()=>manual(index+1));
+  $('reset').addEventListener('click',()=>manual(0));
+  $('play').addEventListener('click',()=>{
+    if(timer!==null){stop();return;}
+    if(index===4)show(0);
+    timer=setInterval(()=>show(index+1),1800);updatePlay();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  if('ResizeObserver' in window){new ResizeObserver(postHeight).observe($('card'));}
+  show(0);
+})();
+</script>
+</body>
+</html>

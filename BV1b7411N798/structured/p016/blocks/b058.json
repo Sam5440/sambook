@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b058",
+  "order": 58,
+  "type": "code",
+  "section_id": "sec_04",
+  "timestamp": "00:05:06",
+  "level": 0,
+  "callout_kind": "",
+  "text": "bool DeleteNextDNode(DNode *p) {\n    if (p == NULL) return false;      // 参数非法\n    DNode *q = p->next;               // 找到 p 的后继\n    if (q == NULL) return false;      // p 没有后继，删除失败\n    p->next = q->next;                // ① 越过 q\n    if (q->next != NULL)              // ② 判空加固\n        q->next->prior = p;           //    q 的后继回指 p\n    free(q);                          // ③ 释放 q\n    return true;\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\nbool DeleteNextDNode(DNode *p) {\n    if (p == NULL) return false;      // 参数非法\n    DNode *q = p->next;               // 找到 p 的后继\n    if (q == NULL) return false;      // p 没有后继，删除失败\n    p->next = q->next;                // ① 越过 q\n    if (q->next != NULL)              // ② 判空加固\n        q->next->prior = p;           //    q 的后继回指 p\n    free(q);                          // ③ 释放 q\n    return true;\n}\n```"
+}

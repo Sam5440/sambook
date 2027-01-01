@@ -1,0 +1,543 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1JV411t7ow",
+  "episode_tag": "p50",
+  "title": "8.3 认证",
+  "source_sha256": "694daf5b840153bc9cd2910c",
+  "block_count": 52,
+  "annotation_count": 27,
+  "level_counts": {
+    "2": 18,
+    "3": 3,
+    "4": 4,
+    "5": 2
+  },
+  "style_counts": {
+    "bold": 18,
+    "blue_bold": 3,
+    "wavy": 6
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8.3 认证"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 16 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1JV411t7ow?p=50)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "身份声明、IP 地址与口令的局限"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "身份认证的目的是让通信双方确认对方的身份，防止攻击者冒充合法通信者。本讲以鲍勃（Bob）认证爱丽丝（Alice）的身份为例。反方向的认证可以沿用同样的思路，因而"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "假设爱丽丝向鲍勃发送“我是爱丽丝”。鲍勃能否仅凭这句话确认她的身份？攻击者特鲁迪（Trudy）也能够发送同样的声明。身份声明表达了发送者希望被识别为什么人，还需"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b006.json",
+      "annotation_count": 4,
+      "preview": "一种改进思路是在报文中携带爱丽丝的 IP 地址。鲍勃同时检查身份声明和源 IP 地址，是否就足够了？仍然存在问题。讲师提醒，攻击者可以生成新的报文，也可以修改截"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:43",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "再增加一个口令。爱丽丝发送身份声明、自己的 IP 地址以及口令，鲍勃检查口令是否正确。若口令以明文传输，特鲁迪便可以截获并记录它，随后冒充爱丽丝向鲍勃发送同样的"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:43",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "这种先记录、再回放的攻击称为重放攻击（replay attack，讲课中也称 playback attack）。攻击者保存一次合法通信中的认证信息，在之后的认证"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:43",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "那么，把口令加密后再传送，情况会怎样？加密可以使攻击者难以直接读出口令，但特鲁迪仍然可以把加密后的内容原样记录下来，随后再次发送。只要鲍勃把同一份加密结果继续视"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "01:43",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "认证尝试 | 攻击者可以采取的做法 | 暴露的问题"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:43",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "这一系列尝试引出了认证协议需要解决的一个问题。鲍勃必须能够判断，收到的认证证据是否针对当前这一次认证产生。固定不变的凭据即使经过加密，也可能被攻击者重复利用。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:43",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "对称密钥认证与挑战—响应"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:28",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "现在假设爱丽丝和鲍勃已经共享一个对称密钥 \\(K_{AB}\\)，并且只有他们两人知道这个密钥。在这一前提下，可以采用挑战—响应机制进行身份认证。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:28",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "爱丽丝首先声明“我是爱丽丝”。鲍勃不立即接受这个声明，而是发送一个整数 \\(R\\)，要求对方给出相应的响应。讲师把这个过程类比为“你说你是爱丽丝，我考考你”。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:28",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "这个整数称为挑战码，也称 nonce。本讲强调它的一次性要求，即此前没有使用过，本次使用后也不再重复使用。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:28",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "爱丽丝收到 \\(R\\) 后，使用双方共享的密钥加密它，得到 \\(E_{K_{AB}}(R)\\)，再把结果发回鲍勃。鲍勃用同一个密钥解密，并检查是否还原出刚才发送"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "03:28",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 爱丽丝\n    participant B as 鲍勃\n    A->>B: 声明“我"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:14",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "每次认证使用不同的挑战码，使先前记录的响应失去了重放价值。特鲁迪即使记录了针对 \\(R_1\\) 的密文，下一次鲍勃发送 \\(R_2\\) 时，原样回放旧密文，解密"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:14",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "鲍勃据此认证对方的推理链如下。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "04:14",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "收到的响应能够用 \\(K_{AB}\\) 解密，并还原出本次挑战码 \\(R\\)。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "04:14",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "编者说明：实际协议中的 nonce 通常还需要具有足够的随机性或不可预测性，防止攻击者提前获取响应。本节的推导以共享密钥保密、密码算法安全为前提。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "05:43",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "这套方案对应讲课中的 ap4.0。它建立在双方已经拥有共享密钥的条件之上。至于爱丽丝和鲍勃最初如何获得同一个 \\(K_{AB}\\)，以及如何保证其他人不知道这个"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "05:43",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "因此，对称密钥方案已经给出了一个条件明确的认证方法。只要双方安全地共享了密钥，就能够用它对新的挑战作出响应，从而支持身份认证。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "05:43",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "公钥体系中的身份认证"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "既然共享对称密钥可以用于认证，自然也可以考虑公开密钥加密体系。设爱丽丝拥有公钥 \\(K_A^+\\) 和私钥 \\(K_A^-\\)，私钥仅由她自己掌握。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "认证仍从身份声明和挑战开始。爱丽丝声明自己的身份，鲍勃发送一个只使用一次的挑战码 \\(R\\)。爱丽丝用自己的私钥处理 \\(R\\)，再把结果返回。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "在讲课给出的流程中，鲍勃随后请求爱丽丝的公钥，爱丽丝把公钥发给他。鲍勃使用这个公钥验证响应，检查是否能够还原出原来的 \\(R\\)。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 爱丽丝\n    participant B as 鲍勃\n    A->>B: 声明“我"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "如果鲍勃使用的确实是爱丽丝的公钥，并且验证成功，就可以据此判断响应者掌握爱丽丝的私钥。在私钥只有爱丽丝知道的前提下，响应者便可以被认证为爱丽丝。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "编者说明：讲师沿用 RSA 的教学表述，将这一过程称为“私钥加密、公钥解密”。在规范的认证协议中，通常使用数字签名算法，由私钥对挑战及相关上下文签名，再由公钥验"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "08:27",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "字幕在这里衔接了一次课堂回顾，再次强调认证目标与上述推理。通信双方希望确认彼此的身份，单向认证可以先独立讨论。新鲜的挑战码用于防止旧响应被重放，私钥响应则用于证"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "08:27",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "不过，这里还有一个必须检查的环节。鲍勃通过向通信对方索取公钥来完成验证，那么，他收到的公钥究竟属于谁？"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "08:27",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "公钥替换与中间人攻击"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:30",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "特鲁迪能够截获通信，也能够生成和发送自己的报文。她可以利用这些能力，替换认证过程中传递的公钥。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:30",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "爱丽丝发出“我是爱丽丝”的声明后，特鲁迪截获相关通信，并向鲍勃冒充爱丽丝。鲍勃发送挑战码 \\(R\\)，特鲁迪使用自己的私钥处理这个挑战码，再把结果发给鲍勃。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:30",
+      "file": "blocks/b036.json",
+      "annotation_count": 1,
+      "preview": "当鲍勃请求公钥时，特鲁迪把自己的公钥交给他，并让他相信这是爱丽丝的公钥。鲍勃用收到的公钥验证响应，当然能够成功，因为这份响应和这把公钥本来就属于同一对密钥。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "10:30",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 爱丽丝\n    participant T as 特鲁迪\n    participan"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "11:25",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "与此同时，特鲁迪可以把挑战码转发给爱丽丝。爱丽丝用自己的私钥生成响应，并在被请求时发送自己的公钥。特鲁迪获得这些信息，却没有把爱丽丝的真实公钥交给鲍勃。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "11:25",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "从鲍勃一侧看，挑战、响应和公钥验证都能顺利完成。从爱丽丝一侧看，她也只是正常接收挑战并作出响应。攻击者就这样插入了双方之间的通信过程。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "12:09",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "公钥被替换之后，后续加密通信也会受到影响。鲍勃以为自己持有爱丽丝的公钥，实际上持有的是特鲁迪的公钥。当他用这把公钥加密消息时，特鲁迪可以截获密文，用自己的私钥解"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "12:09",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant B as 鲍勃\n    participant T as 特鲁迪\n    participant"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "12:09",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "爱丽丝仍然能够解密并收到消息，鲍勃也可能认为通信一切正常，而消息内容已经被中途读取。这种攻击称为中间人攻击（man-in-the-middle attack，M"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "12:09",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "认证依赖的密钥信任基础"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "13:07",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "中间人攻击成功的根本原因在于，鲍勃没有可靠地获得爱丽丝的公钥。他把特鲁迪的公钥当成了爱丽丝的公钥，于是，验证成功只能证明响应者掌握了与特鲁迪公钥对应的私钥。鲍勃"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "13:07",
+      "file": "blocks/b045.json",
+      "annotation_count": 1,
+      "preview": "如果鲍勃能够可靠地获得爱丽丝的真实公钥，那么特鲁迪用自己私钥生成的响应，就无法通过这把公钥的验证，上述公钥替换攻击也就失去了成立的条件。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "13:07",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "这里涉及两个相互衔接的问题。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "13:07",
+      "file": "blocks/b047.json",
+      "annotation_count": 2,
+      "preview": "可靠获得实体的公钥，确认公钥与所声称的身份之间的对应关系。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "13:07",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "本讲已经讨论了第二个问题，第一个问题将在后续继续处理。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "14:25",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "对称密钥方案也保留了一个相应的前提。爱丽丝和鲍勃需要安全地共享同一个密钥，使双方都拥有它，同时保证其他人无法获得它。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "14:25",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "认证体系 | 本讲讨论的认证方法 | 后续需要解决的密钥问题"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "15:39",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "讲师最后用一个生活化场景说明中间人攻击的后果。爱丽丝和鲍勃可能在一个月后仍甜蜜地回忆此前的谈话，却从未意识到通信内容曾被特鲁迪截获。通信表面上能够正常进行，使这"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "15:39",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "当被截获的内容涉及交易信息、账号、口令，乃至游戏装备等数字资产时，后果便可能转化为直接的经济损失。认证过程中公钥与身份之间的可信对应关系，会直接影响后续通信的保"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:38+08:00"
+}

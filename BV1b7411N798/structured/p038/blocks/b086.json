@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b086",
+  "order": 86,
+  "type": "code",
+  "section_id": "sec_06",
+  "timestamp": "00:21:07",
+  "level": 0,
+  "callout_kind": "",
+  "text": "int Index_KMP(SString S, SString T, int next[]) {\n    int i = 1, j = 1;                       // 从主串和模式串的第1位开始\n    while (i <= S.length && j <= T.length) {\n        if (j == 0 || S.ch[i] == T.ch[j]) {\n            ++i;                            // 字符相等，或 j=0 的特殊情况\n            ++j;                            // 主串和模式串指针同时后移\n        } else {\n            j = next[j];                    // 失配：只修改模式串指针\n        }\n    }\n    if (j > T.length) return i - T.length;  // 匹配成功，返回起始位置\n    else return 0;                          // 匹配失败\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\nint Index_KMP(SString S, SString T, int next[]) {\n    int i = 1, j = 1;                       // 从主串和模式串的第1位开始\n    while (i <= S.length && j <= T.length) {\n        if (j == 0 || S.ch[i] == T.ch[j]) {\n            ++i;                            // 字符相等，或 j=0 的特殊情况\n            ++j;                            // 主串和模式串指针同时后移\n        } else {\n            j = next[j];                    // 失配：只修改模式串指针\n        }\n    }\n    if (j > T.length) return i - T.length;  // 匹配成功，返回起始位置\n    else return 0;                          // 匹配失败\n}\n```"
+}

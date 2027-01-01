@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：j=6 失败后模式串右移选择最长前缀</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #64736b;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --red: #bd3439;
+  --line: #dfe6df;
+  --surface: #f6f9f7;
+  --green-bg: #e6f4ed;
+  --blue-bg: #eaf2fc;
+  --red-bg: #fcebed;
+  --amber-bg: #fff4df;
+  --green-line: #85bea4;
+  --red-line: #e4a1a5;
+  --button-text: #ffffff;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211e;
+  --ink: #e7f0eb;
+  --muted: #a2b5ab;
+  --accent: #7dd5ac;
+  --blue: #91bff5;
+  --amber: #ffc66c;
+  --red: #ff9299;
+  --line: #364a40;
+  --surface: #1d2b25;
+  --green-bg: #203f33;
+  --blue-bg: #203750;
+  --red-bg: #472b30;
+  --amber-bg: #41351f;
+  --green-line: #467d64;
+  --red-line: #97565e;
+  --button-text: #10251c;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+button:disabled { opacity: .38; cursor: default; }
+.card {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 21px 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(17px, 2.75vw, 22px);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -.35px;
+}
+.badge {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--green-bg);
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0 14px;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  width: 20px;
+  height: 20px;
+  position: relative;
+}
+.dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--line);
+  border-radius: 10px;
+  transition: width .25s, background .25s;
+}
+.dot.past::before { background: var(--green-line); }
+.dot.current::before { width: 20px; background: var(--accent); }
+.progress-label {
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: 7px;
+}
+.stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 0;
+}
+.stage-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.shift {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: var(--blue);
+  background: var(--blue-bg);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.shift svg { width: 16px; height: 16px; }
+.board {
+  display: block;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  overflow: visible;
+}
+.board text {
+  fill: var(--ink);
+  font-family: inherit;
+  text-anchor: middle;
+}
+.board .row-label {
+  font-size: 17px;
+  font-weight: 650;
+  fill: var(--muted);
+}
+.board .index {
+  font-size: 15px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.board .letter {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 28px;
+  font-weight: 650;
+}
+.cell rect {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 1.5;
+  transition: fill .25s, stroke .25s;
+}
+.cell text { transition: fill .25s; }
+.cell.match rect {
+  fill: var(--green-bg);
+  stroke: var(--green-line);
+}
+.cell.match .letter { fill: var(--accent); }
+.cell.focus rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.cell.focus .letter { fill: var(--button-text); }
+.cell.fail rect {
+  fill: var(--red-bg);
+  stroke: var(--red);
+  stroke-width: 2.2;
+}
+.cell.fail .letter { fill: var(--red); }
+.cell.next rect {
+  fill: var(--blue-bg);
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+.cell.next .letter { fill: var(--blue); }
+.cell.dim .letter { fill: var(--muted); }
+.cell.unknown rect {
+  fill: transparent;
+  stroke: var(--line);
+  stroke-dasharray: 4 5;
+}
+.cell.unknown .letter { fill: var(--muted); font-size: 20px; }
+.cell .index { font-size: 14px; }
+#pattern {
+  transition: transform .48s cubic-bezier(.22,.8,.27,1);
+}
+#pattern.no-motion { transition: none; }
+.board .symbol {
+  font-size: 23px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+.board .symbol.bad { fill: var(--red); }
+.board .symbol.pending { fill: var(--blue); }
+.board .pointer-label {
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--blue);
+}
+.board .pointer-label.error { fill: var(--red); }
+.board .bracket-label {
+  font-size: 16px;
+  font-weight: 650;
+  fill: var(--accent);
+}
+.board .guide {
+  stroke: var(--blue);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+  opacity: .42;
+}
+.board .bracket {
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#comparisons, #bottomInfo { transition: opacity .18s ease; }
+.result {
+  min-height: 61px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.result .formula {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+.good { color: var(--accent); }
+.bad { color: var(--red); }
+.blue { color: var(--blue); }
+.warn { color: var(--amber); }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-weight: 650;
+  background: var(--green-bg);
+  color: var(--accent);
+}
+.pill.bad { background: var(--red-bg); color: var(--red); }
+.pill.warn { background: var(--amber-bg); color: var(--amber); }
+.divider { width: 1px; height: 20px; background: var(--line); }
+.explain {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 14px 0 16px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: var(--green-bg);
+  border-left: 4px solid var(--accent);
+  line-height: 1.75;
+  font-size: 15px;
+}
+.explain strong { color: var(--accent); font-weight: 750; }
+.explain .bad { color: var(--red); }
+.explain-icon {
+  flex: 0 0 21px;
+  height: 21px;
+  margin-top: 3px;
+  color: var(--accent);
+}
+#explanation { margin: 0; }
+.controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.control {
+  min-height: 43px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background .2s, transform .15s, border-color .2s;
+}
+.control svg { width: 17px; height: 17px; flex-shrink: 0; }
+.control:not(:disabled):active { transform: scale(.97); }
+.control:not(:disabled):hover { border-color: var(--accent); }
+#play {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--button-text);
+  min-width: 112px;
+}
+#reset { margin-left: auto; color: var(--muted); }
+[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .card { padding: 16px 14px; border-radius: 12px; }
+  .header { align-items: flex-start; gap: 8px; }
+  .badge { font-size: 12px; padding: 5px 8px; margin-top: 1px; }
+  .stage-top { padding: 12px 12px 2px; gap: 5px; }
+  .stage-title { font-size: 14px; }
+  .shift { font-size: 12px; padding: 4px 7px; }
+  .board { margin: 5px 0; }
+  .result { font-size: 13px; min-height: 63px; gap: 5px 9px; }
+  .result .formula { font-size: 15px; }
+  .explain { margin: 12px 0; padding: 11px; font-size: 14px; gap: 8px; }
+  .controls { gap: 7px; }
+  .control { padding: 10px 8px; font-size: 13px; gap: 4px; flex: 1; }
+  .control svg { width: 15px; height: 15px; }
+  #play { min-width: 0; flex: 1.1; }
+  #reset { margin-left: 0; flex: .8; }
+}
+@media (max-width: 390px) {
+  .card { padding: 13px 10px; }
+  .control { padding: 9px 4px; }
+  .controls { gap: 5px; }
+  .control svg { width: 13px; height: 13px; }
+  .explain-icon { display: none; }
+  .progress { gap: 3px; }
+  .progress-label { font-size: 12px; }
+  .result .divider { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="header">
+    <h1 id="title">j=6 失败后，怎样右移保留最长前缀？</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+  <nav class="progress" aria-label="选择演示步骤" id="progress">
+    <span class="progress-label" id="progressLabel">初始匹配</span>
+  </nav>
+
+  <section class="stage" aria-label="KMP 模式串右移演示">
+    <div class="stage-top">
+      <div class="stage-title" id="stageTitle">第 6 个字符失配</div>
+      <div class="shift">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10H17M12 5L17 10L12 15"/>
+        </svg>
+        <span id="shiftText">右移 0 格</span>
+      </div>
+    </div>
+
+    <svg class="board" id="board" viewBox="0 0 760 275" role="img" aria-labelledby="svgTitle svgDesc" xmlns="http://www.w3.org/2000/svg">
+      <title id="svgTitle">主串与模式串逐格对齐</title>
+      <desc id="svgDesc">主串前五个字符 ABCAB 已匹配，在第六个字符 A 与模式串 C 处失配。</desc>
+      <g id="topInfo">
+        <path class="bracket" d="M103 37V30H435V37"/>
+        <text class="bracket-label" x="269" y="21">已匹配 5 个字符</text>
+        <text x="477" y="21" class="pointer-label">i = 6</text>
+        <path d="M477 27V42 M472 37L477 42L482 37" stroke="var(--blue)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <line class="guide" x1="477" x2="477" y1="44" y2="207"/>
+      <text class="row-label" x="48" y="86">主串</text>
+      <text class="row-label" x="48" y="182">模式串</text>
+      <g id="mainRow"></g>
+      <g id="comparisons"></g>
+      <g id="pattern"></g>
+      <g id="bottomInfo"></g>
+    </svg>
+
+    <div class="result" id="result" aria-live="polite"></div>
+  </section>
+
+  <section class="explain" aria-label="当前步骤解说">
+    <svg class="explain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8.5 16c0-3-3.5-3.5-3.5-8a7 7 0 0 1 14 0c0 4.5-3.5 5-3.5 8"/>
+      <path d="M8.5 17h7M9.5 20h5M11 23h2M12 16v-5M9.5 8.5 12 11l2.5-2.5"/>
+    </svg>
+    <p id="explanation" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <div class="controls" role="group" aria-label="动画播放控制">
+    <button class="control" id="prev" type="button" aria-label="上一步">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>
+      上一步
+    </button>
+    <button class="control" id="play" type="button" aria-label="播放动画">
+      <svg id="playIcon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3.7a1 1 0 0 1 1.5-.86l10.1 6.3a1 1 0 0 1 0 1.72l-10.1 6.3A1 1 0 0 1 5 16.3Z"/></svg>
+      <svg id="pauseIcon" hidden viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg>
+      <span id="playLabel">播放</span>
+    </button>
+    <button class="control" id="next" type="button" aria-label="下一步">
+      下一步
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg>
+    </button>
+    <button class="control" id="reset" type="button" aria-label="重置动画">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9a6.6 6.6 0 1 1 1.7 5.8M3.5 4v5h5"/></svg>
+      重置
+    </button>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const ns = 'http://www.w3.org/2000/svg';
+  const pitch = 69;
+  const startX = 132;
+  const x = i => startX + pitch * i;
+  const patternText = 'ABCABC';
+  const mainText = 'ABCABA';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const steps = [
+    {
+      name: '初始匹配',
+      title: '第 6 个字符失配',
+      shift: 0,
+      result: '<span class="formula good">ABCAB</span><span>已匹配</span><span class="divider"></span><span class="formula bad">A ≠ C</span><span class="pill bad">j = 6 失配</span>',
+      explanation: '前五个字符 <strong>ABCAB</strong> 都匹配，第 6 个字符以 A 为例，<strong class="bad">A 和 C 对不上</strong>。',
+      description: '主串前五个字符 ABCAB 与模式串相同。主串第六个字符 A 与模式串第六个字符 C 不同，j 等于 6，匹配失败。'
+    },
+    {
+      name: '尝试右移 1 格',
+      title: '右移 1 格，检查重叠的 4 个字符',
+      shift: 1,
+      result: '<span>主串后缀</span><span class="formula bad">BCAB</span><span class="formula bad">≠</span><span class="formula bad">ABCA</span><span>模式串前缀</span><span class="pill bad">排除</span>',
+      explanation: '右移 1 格，主串的 <strong class="bad">B</strong> 对上模式串的 <strong class="bad">A</strong>，第一个字符就不相等。',
+      description: '模式串右移一格。主串已匹配部分的后缀 BCAB 与模式串前缀 ABCA 不相等，排除此位置。'
+    },
+    {
+      name: '尝试右移 2 格',
+      title: '右移 2 格，检查重叠的 3 个字符',
+      shift: 2,
+      result: '<span>主串后缀</span><span class="formula bad">CAB</span><span class="formula bad">≠</span><span class="formula bad">ABC</span><span>模式串前缀</span><span class="pill bad">排除</span>',
+      explanation: '从原位置右移 2 格，主串的 <strong class="bad">C</strong> 对上模式串的 <strong class="bad">A</strong>，仍然不匹配。',
+      description: '模式串累计右移两格。主串已匹配部分的后缀 CAB 与模式串前缀 ABC 不相等，排除此位置。'
+    },
+    {
+      name: '找到匹配前缀',
+      title: '右移 3 格，两个 AB 正好对齐',
+      shift: 3,
+      result: '<span class="formula good">AB = AB</span><span class="pill">保留 2 个字符</span><span class="divider"></span><span class="formula blue">next[6] = 3</span>',
+      explanation: '主串末尾已匹配的 <strong>AB</strong> 正好等于模式串前缀，前两位不用重比，<strong>j 跳到 3</strong>。',
+      description: '模式串右移三格，前缀 AB 与主串第四、第五个字符 AB 对齐。主串指针 i 保持在 6，模式串指针 j 改为 3，next[6] 等于 3。'
+    },
+    {
+      name: '为什么选择最长',
+      title: '继续右移，能保留更多字符吗？',
+      shift: 3,
+      result: '<span class="pill">移 3 格：保留 AB</span><span class="divider"></span><span class="warn">移 4 格：B ≠ A</span><span class="divider"></span><span class="warn">移 5 格：保留 0 个</span>',
+      explanation: '再往右移，即使有新字符能对上，也会丢掉已匹配的 <strong>AB</strong>，所以优先保留最长前缀。',
+      description: '右移三格保留最长前缀 AB。右移四格时 B 与 A 不同。右移五格时可能重新匹配主串第六个字符 A，但原来匹配的五个字符一个也没有保留。'
+    },
+    {
+      name: '得出结论',
+      title: '最长相等前后缀的长度为 2',
+      shift: 3,
+      result: '<span class="formula good">next[6] = 2 + 1 = 3</span><span class="divider"></span><span class="pill">i 不变，j 回退到 3</span>',
+      explanation: '下标从 1 开始，保留长度为 <strong>2</strong> 的前缀后，从第 3 位继续比较，因此 <strong>next[6] = 3</strong>。',
+      description: 'ABCAB 的最长相等真前缀和真后缀为 AB，长度为二。采用从一开始的下标，next[6] 等于二加一，即三。'
+    }
+  ];
+
+  let current = 0;
+  let timer = null;
+  let revealTimer = null;
+  let lastShift = 0;
+
+  function svgElement(tag, attrs, text) {
+    const el = document.createElementNS(ns, tag);
+    Object.entries(attrs || {}).forEach(([key, value]) => el.setAttribute(key, value));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function makeCell(parent, position, y, letter, index) {
+    const g = svgElement('g', {
+      class: 'cell',
+      transform: `translate(${x(position)} ${y})`
+    });
+    g.appendChild(svgElement('rect', {
+      x: -29, y: -27, width: 58, height: 54, rx: 8
+    }));
+    g.appendChild(svgElement('text', {class: 'letter', x: 0, y: 9}, letter));
+    if (index !== null) {
+      g.appendChild(svgElement('text', {class: 'index', x: 0, y: 45}, index));
+    }
+    parent.appendChild(g);
+    return g;
+  }
+
+  const mainCells = [];
+  const patternCells = [];
+  for (let i = 0; i < 9; i++) {
+    mainCells.push(makeCell($('mainRow'), i, 80, mainText[i] || '·', null));
+  }
+  for (let i = 0; i < patternText.length; i++) {
+    patternCells.push(makeCell($('pattern'), i, 176, patternText[i], i + 1));
+  }
+
+  const dots = steps.map((step, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    dot.setAttribute('aria-label', `步骤 ${i + 1}，${step.name}`);
+    dot.title = step.name;
+    dot.addEventListener('click', () => {
+      stop();
+      render(i);
+    });
+    $('progress').insertBefore(dot, $('progressLabel'));
+    return dot;
+  });
+
+  function mark(cell, style) {
+    cell.setAttribute('class', 'cell ' + style);
+  }
+
+  function drawSymbol(column, content, style) {
+    $('comparisons').appendChild(svgElement('text', {
+      x: x(column), y: 136, class: 'symbol ' + (style || '')
+    }, content));
+  }
+
+  function drawPointer(column, label, error) {
+    const px = x(column);
+    const color = error ? 'var(--red)' : 'var(--blue)';
+    $('bottomInfo').appendChild(svgElement('path', {
+      d: `M${px} 246V228 M${px - 5} 233L${px} 228L${px + 5} 233`,
+      stroke: color, 'stroke-width': 1.9,
+      fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    }));
+    $('bottomInfo').appendChild(svgElement('text', {
+      x: px, y: 265, class: 'pointer-label' + (error ? ' error' : '')
+    }, label));
+  }
+
+  function drawBracket(first, last, label, color) {
+    const a = x(first) - 27;
+    const b = x(last) + 27;
+    const path = svgElement('path', {
+      d: `M${a} 230V237H${b}V230`, class: 'bracket'
+    });
+    const text = svgElement('text', {
+      x: (a + b) / 2, y: 260, class: 'bracket-label'
+    }, label);
+    if (color) {
+      path.style.stroke = color;
+      text.style.fill = color;
+    }
+    $('bottomInfo').append(path, text);
+  }
+
+  function paintBoard(index) {
+    const shift = steps[index].shift;
+    $('comparisons').replaceChildren();
+    $('bottomInfo').replaceChildren();
+    mainCells.forEach((cell, i) => {
+      mark(cell, i >= 6 ? 'unknown' : i === 5 ? 'next' : 'dim');
+    });
+    patternCells.forEach(cell => mark(cell, ''));
+
+    if (index === 0) {
+      for (let i = 0; i < 5; i++) {
+        mark(mainCells[i], 'match');
+        mark(patternCells[i], 'match');
+        drawSymbol(i, '=');
+      }
+      mark(mainCells[5], 'fail');
+      mark(patternCells[5], 'fail');
+      drawSymbol(5, '≠', 'bad');
+      drawPointer(5, 'j = 6', true);
+      drawBracket(0, 4, '已匹配部分 ABCAB');
+    } else if (index === 1 || index === 2) {
+      const count = 5 - shift;
+      for (let i = 0; i < count; i++) {
+        const column = i + shift;
+        const same = mainText[column] === patternText[i];
+        mark(mainCells[column], same ? 'match' : 'fail');
+        mark(patternCells[i], same ? 'match' : 'fail');
+        drawSymbol(column, same ? '=' : '≠', same ? '' : 'bad');
+      }
+      drawBracket(shift, 4, `重叠 ${count} 个字符，无法保留`, 'var(--red)');
+    } else {
+      for (let i = 0; i < 2; i++) {
+        mark(mainCells[i + 3], 'focus');
+        mark(patternCells[i], 'focus');
+        drawSymbol(i + 3, '=');
+      }
+      mark(mainCells[5], 'next');
+      mark(patternCells[2], 'next');
+      drawSymbol(5, '?', 'pending');
+      drawBracket(3, 4, index === 4 ? '最长前缀 AB' : '保留 AB');
+      drawPointer(5, 'j = 3', false);
+      const text = svgElement('text', {
+        x: 617, y: 260, class: 'pointer-label'
+      }, index === 5 ? 'next[6] = 3' : '下一次比较');
+      $('bottomInfo').appendChild(text);
+    }
+  }
+
+  function render(index, instant) {
+    current = Math.max(0, Math.min(steps.length - 1, index));
+    const step = steps[current];
+    $('badge').textContent = `步骤 ${current + 1} / ${steps.length}`;
+    $('progressLabel').textContent = step.name;
+    $('stageTitle').textContent = step.title;
+    $('shiftText').textContent = `右移 ${step.shift} 格`;
+    $('result').innerHTML = step.result;
+    $('explanation').innerHTML = step.explanation;
+    $('svgDesc').textContent = step.description;
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('past', i < current);
+      dot.classList.toggle('current', i === current);
+      if (i === current) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+
+    clearTimeout(revealTimer);
+    const moving = !instant && !reducedMotion.matches && step.shift !== lastShift;
+    const pattern = $('pattern');
+    pattern.classList.toggle('no-motion', !!instant);
+    pattern.style.transform = `translateX(${step.shift * pitch}px)`;
+    if (instant) {
+      pattern.getBoundingClientRect();
+      pattern.classList.remove('no-motion');
+    }
+
+    if (moving) {
+      $('comparisons').style.opacity = '0';
+      $('bottomInfo').style.opacity = '0';
+      mainCells.forEach((cell, i) => mark(cell, i >= 6 ? 'unknown' : i === 5 ? 'next' : 'dim'));
+      patternCells.forEach(cell => mark(cell, ''));
+      revealTimer = setTimeout(() => {
+        paintBoard(current);
+        $('comparisons').style.opacity = '1';
+        $('bottomInfo').style.opacity = '1';
+      }, 350);
+    } else {
+      paintBoard(current);
+      $('comparisons').style.opacity = '1';
+      $('bottomInfo').style.opacity = '1';
+    }
+    lastShift = step.shift;
+    $('prev').disabled = current === 0;
+    $('next').disabled = current === steps.length - 1;
+    if (current === steps.length - 1) stop();
+    postHeight();
+  }
+
+  function updatePlayButton() {
+    const playing = timer !== null;
+    $('playIcon').hidden = playing;
+    $('pauseIcon').hidden = !playing;
+    $('playIcon').toggleAttribute('hidden', playing);
+    $('pauseIcon').toggleAttribute('hidden', !playing);
+    $('playLabel').textContent = playing ? '暂停' : '播放';
+    $('play').setAttribute('aria-label', playing ? '暂停动画' : '播放动画');
+    $('play').setAttribute('aria-pressed', String(playing));
+  }
+
+  function stop() {
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    updatePlayButton();
+  }
+
+  function play() {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (current === steps.length - 1) render(0, true);
+    timer = setInterval(() => {
+      if (current < steps.length - 1) render(current + 1);
+      else stop();
+    }, 1800);
+    updatePlayButton();
+  }
+
+  $('prev').addEventListener('click', () => {
+    stop();
+    render(current - 1);
+  });
+  $('next').addEventListener('click', () => {
+    stop();
+    render(current + 1);
+  });
+  $('play').addEventListener('click', play);
+  $('reset').addEventListener('click', () => {
+    stop();
+    render(0, true);
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      stop();
+      render(current + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+
+  updatePlayButton();
+  render(0, true);
+})();
+</script>
+</body>
+</html>

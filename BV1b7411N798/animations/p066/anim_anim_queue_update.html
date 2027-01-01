@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：队列出队与 d/path 数组更新</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warn: #b36b00;
+    --border: #dfe6df;
+    --muted: #65736c;
+    --surface: #f5f8f5;
+    --green-soft: #e8f4ed;
+    --blue-soft: #edf4fb;
+    --warn-soft: #fff3dc;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #e8efe9;
+    --accent: #79d3ab;
+    --blue: #92bff4;
+    --warn: #f2bd61;
+    --border: #3b4b41;
+    --muted: #acbbb0;
+    --surface: #202c25;
+    --green-soft: #253e31;
+    --blue-soft: #23384c;
+    --warn-soft: #403422;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+  }
+  button { font: inherit; }
+  .card {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 22px;
+    background: var(--bg);
+  }
+  .topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: clamp(18px, 2.6vw, 23px); line-height: 1.45; }
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--green-soft);
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .dot {
+    height: 7px;
+    width: 26px;
+    border-radius: 6px;
+    background: var(--border);
+    transition: background .25s, width .25s;
+  }
+  .dot.done { background: var(--accent); opacity: .45; }
+  .dot.active { width: 42px; background: var(--accent); opacity: 1; }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(225px, .85fr) minmax(0, 1.6fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .panel {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 17px;
+    min-width: 0;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+  h2 { margin: 0; font-size: 15px; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .outgoing {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 49px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .outgoing strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .queue-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .queue {
+    display: flex;
+    gap: 7px;
+    min-height: 63px;
+    align-items: center;
+    padding: 9px 0;
+  }
+  .node {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--blue);
+    border-radius: 8px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 20px;
+    font-weight: 700;
+    transition: background .25s, border-color .25s, transform .25s;
+  }
+  .node.new {
+    background: var(--green-soft);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    animation: enter .3s ease-out;
+  }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
+  .queue-text { color: var(--muted); font-size: 12px; min-height: 18px; }
+  .table-wrap { overflow-x: auto; }
+  table {
+    border-collapse: separate;
+    border-spacing: 4px 8px;
+    width: 100%;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td { text-align: center; height: 41px; border-radius: 6px; padding: 3px 0; }
+  th { color: var(--muted); font-weight: 500; }
+  th:first-child { width: 43px; text-align: left; font-size: 12px; }
+  td {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 17px;
+    transition: background .3s, color .3s, border-color .3s;
+  }
+  th.current {
+    background: var(--warn-soft);
+    color: var(--warn);
+    box-shadow: inset 0 0 0 2px var(--warn);
+    font-weight: 800;
+  }
+  td.updated {
+    color: var(--accent);
+    background: var(--green-soft);
+    border: 2px solid var(--accent);
+    font-weight: 800;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 9px; color: var(--muted); font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 9px; height: 9px; border-radius: 2px; background: var(--warn); }
+  .swatch.green { background: var(--accent); }
+  .explanation {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--surface);
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 83px;
+  }
+  .explanation strong { color: var(--accent); }
+  .explanation .focus { color: var(--warn); font-weight: 800; }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin-top: 17px;
+  }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    min-height: 41px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); background: var(--green-soft); }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; min-width: 94px; }
+  button.primary:hover { background: var(--accent); filter: brightness(.95); }
+  button:disabled { opacity: .4; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .timing { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .definition { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  @keyframes enter {
+    from { transform: translateY(6px); opacity: .3; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @media (max-width: 660px) {
+    .card { padding: 16px 12px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+    .panel { padding: 12px; }
+    .panel-header { margin-bottom: 7px; }
+    .queue-label { margin-top: 8px; }
+    .queue { min-height: 49px; padding: 5px 0; }
+    .outgoing { min-height: 39px; padding: 5px 10px; }
+    .queue-text { display: none; }
+    table { border-spacing: 3px 5px; }
+    th, td { height: 33px; }
+    .explanation { min-height: 0; margin-top: 10px; padding: 10px 12px; font-size: 14px; }
+    .footer { margin-top: 12px; }
+    .timing { display: none; }
+    button { padding: 8px 11px; }
+    .definition { margin-top: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="BFS 队列与数组更新交互演示">
+  <header>
+    <div class="topline">
+      <h1>队列出队与 d/path 数组更新</h1>
+      <span class="badge" id="stepBadge">初始 · 0 / 7</span>
+    </div>
+    <div class="progress" id="progress" aria-label="共 7 步，当前为初始状态"></div>
+  </header>
+
+  <section class="stage" aria-label="当前队列和数组">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>FIFO 队列</h2>
+        <span class="hint" id="queueCount">1 个顶点</span>
+      </div>
+      <div class="outgoing">
+        <span id="outLabel">当前出队</span>
+        <strong id="outValue">—</strong>
+      </div>
+      <div class="queue-label"><span>队头 · 先出</span><span>队尾 · 后进</span></div>
+      <div class="queue" id="queue" aria-label="队列内容"></div>
+      <div class="queue-text" id="queueText"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>距离与前驱数组</h2>
+        <span class="hint" id="updateStatus">源点已初始化</span>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="每个顶点的最短距离和前驱">
+          <thead><tr id="vertexRow"><th scope="col">顶点</th></tr></thead>
+          <tbody>
+            <tr id="distanceRow"><th scope="row">d</th></tr>
+            <tr id="pathRow"><th scope="row">path</th></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" aria-hidden="true"></i>本步出队</span>
+        <span><i class="swatch green" aria-hidden="true"></i>本步写入</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="explanation" id="explanation" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="footer">
+    <div class="controls" aria-label="动画控制">
+      <button type="button" id="prev">上一步</button>
+      <button type="button" id="play" class="primary" aria-pressed="false">播放</button>
+      <button type="button" id="next">下一步</button>
+      <button type="button" id="reset">重置</button>
+    </div>
+    <span class="timing">自动播放 · 每步 1.8 秒</span>
+  </footer>
+  <p class="definition">d[v] 表示从源点 2 到 v 的最少边数，∞ 表示尚未发现；path[v] 记录首次发现 v 的前驱，−1 表示无前驱。</p>
+</main>
+
+<script>
+  const operations = [
+    { out: [2], found: [1, 6], text: '出队 <span class="focus">2</span>，首次发现 <strong>1、6</strong>，距离都写为 <strong>1</strong>、前驱都写为 <strong>2</strong>，再依次入队。' },
+    { out: [1], found: [5], text: '出队 <span class="focus">1</span>，首次发现 <strong>5</strong>，写入 <strong>d[5] = 2、path[5] = 1</strong>，将 5 加入队尾。' },
+    { out: [6], found: [3, 7], text: '出队 <span class="focus">6</span>，首次发现 <strong>3、7</strong>，距离都写为 <strong>2</strong>、前驱都写为 <strong>6</strong>，再依次入队。' },
+    { out: [5], found: [], text: '出队 <span class="focus">5</span>，没有首次发现的顶点，<strong>d 与 path 保持不变</strong>。' },
+    { out: [3], found: [4], text: '出队 <span class="focus">3</span>，首次发现 <strong>4</strong>，写入 <strong>d[4] = 3、path[4] = 3</strong>，将 4 加入队尾。' },
+    { out: [7], found: [8], text: '出队 <span class="focus">7</span>，首次发现 <strong>8</strong>，写入 <strong>d[8] = 3、path[8] = 7</strong>，将 8 加入队尾。' },
+    { out: [4, 8], found: [], text: '依次出队 <span class="focus">4、8</span>，均无新顶点，数组保持不变，<strong>队列清空，BFS 结束</strong>。' }
+  ];
+
+  const initialDistance = Array(9).fill(Infinity);
+  initialDistance[2] = 0;
+  const states = [{
+    queue: [2],
+    distance: initialDistance,
+    path: Array(9).fill(-1),
+    out: [],
+    found: [],
+    text: '源点 <strong>2</strong> 入队，设置 <strong>d[2] = 0</strong>，其余距离为 ∞，所有前驱为 −1。'
+  }];
+
+  operations.forEach(operation => {
+    const previous = states[states.length - 1];
+    const queue = previous.queue.slice();
+    const distance = previous.distance.slice();
+    const path = previous.path.slice();
+    operation.out.forEach(vertex => {
+      queue.shift();
+      operation.found.forEach(neighbor => {
+        distance[neighbor] = distance[vertex] + 1;
+        path[neighbor] = vertex;
+        queue.push(neighbor);
+      });
+    });
+    states.push({ queue, distance, path, ...operation });
+  });
+
+  const element = id => document.getElementById(id);
+  const vertexCells = [];
+  const distanceCells = [];
+  const pathCells = [];
+  const dots = [];
+
+  for (let vertex = 1; vertex <= 8; vertex++) {
+    const heading = document.createElement('th');
+    heading.scope = 'col';
+    heading.textContent = vertex;
+    element('vertexRow').appendChild(heading);
+    vertexCells[vertex] = heading;
+
+    const distanceCell = document.createElement('td');
+    element('distanceRow').appendChild(distanceCell);
+    distanceCells[vertex] = distanceCell;
+
+    const pathCell = document.createElement('td');
+    element('pathRow').appendChild(pathCell);
+    pathCells[vertex] = pathCell;
+  }
+
+  for (let step = 1; step <= 7; step++) {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.setAttribute('aria-hidden', 'true');
+    element('progress').appendChild(dot);
+    dots.push(dot);
+  }
+
+  let current = 0;
+  let timer = null;
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  function stopPlayback() {
+    clearInterval(timer);
+    timer = null;
+    element('play').textContent = '播放';
+    element('play').setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    const state = states[current];
+    element('stepBadge').textContent = current === 0 ? '初始 · 0 / 7' : `步骤 ${current} / 7`;
+    element('progress').setAttribute('aria-label', `共 7 步，已完成 ${current} 步`);
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('done', index + 1 < current);
+      dot.classList.toggle('active', index + 1 === current);
+    });
+
+    element('queueCount').textContent = `${state.queue.length} 个顶点`;
+    element('outLabel').textContent = current === 7 ? '依次出队' : '当前出队';
+    element('outValue').textContent = state.out.length ? state.out.join(' → ') : '—';
+
+    const queueElement = element('queue');
+    queueElement.replaceChildren();
+    state.queue.forEach(vertex => {
+      const node = document.createElement('span');
+      node.className = 'node';
+      node.classList.toggle('new', state.found.includes(vertex));
+      node.textContent = vertex;
+      queueElement.appendChild(node);
+    });
+    if (!state.queue.length) {
+      const empty = document.createElement('span');
+      empty.className = 'empty';
+      empty.textContent = '∅ 队列为空';
+      queueElement.appendChild(empty);
+    }
+    queueElement.setAttribute('aria-label', `当前队列 ${state.queue.length ? state.queue.join('、') : '为空'}`);
+    element('queueText').textContent = `[${state.queue.join(', ')}]`;
+
+    for (let vertex = 1; vertex <= 8; vertex++) {
+      const updated = current === 0 ? vertex === 2 : state.found.includes(vertex);
+      vertexCells[vertex].classList.toggle('current', state.out.includes(vertex));
+      distanceCells[vertex].textContent = Number.isFinite(state.distance[vertex]) ? state.distance[vertex] : '∞';
+      pathCells[vertex].textContent = state.path[vertex] === -1 ? '−1' : state.path[vertex];
+      distanceCells[vertex].classList.toggle('updated', updated);
+      pathCells[vertex].classList.toggle('updated', current > 0 && updated);
+    }
+
+    element('updateStatus').textContent = current === 0
+      ? '源点已初始化'
+      : state.found.length ? `更新 ${state.found.length} 个顶点` : '数组无更新';
+    element('explanation').innerHTML = state.text;
+    element('prev').disabled = current === 0;
+    element('next').disabled = current === 7;
+    if (current === 7) stopPlayback();
+    postHeight();
+  }
+
+  element('prev').addEventListener('click', () => {
+    stopPlayback();
+    current = Math.max(0, current - 1);
+    render();
+  });
+
+  element('next').addEventListener('click', () => {
+    stopPlayback();
+    current = Math.min(7, current + 1);
+    render();
+  });
+
+  element('reset').addEventListener('click', () => {
+    stopPlayback();
+    current = 0;
+    render();
+  });
+
+  element('play').addEventListener('click', () => {
+    if (timer !== null) {
+      stopPlayback();
+      return;
+    }
+    if (current === 7) {
+      current = 0;
+      render();
+    }
+    element('play').textContent = '暂停';
+    element('play').setAttribute('aria-pressed', 'true');
+    timer = setInterval(() => {
+      current = Math.min(7, current + 1);
+      render();
+    }, 1800);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPlayback();
+  });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+</script>
+</body>
+</html>

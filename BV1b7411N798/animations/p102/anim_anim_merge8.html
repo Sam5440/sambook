@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八路归并输出与路径调整</title>
+<style>
+  :root {
+    color-scheme: light;
+    --background: #ffffff;
+    --text: #1c2622;
+    --muted: #63716a;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --green-soft: #eaf4ee;
+    --blue-soft: #edf4fc;
+    --warning-soft: #fff3db;
+    --line: #acb9b0;
+    --button-text: #ffffff;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --background: #151d19;
+    --text: #e5eee8;
+    --muted: #a7b7ac;
+    --accent: #71c5a0;
+    --blue: #82b8f3;
+    --warning: #efbc62;
+    --border: #35473b;
+    --surface: #1d2922;
+    --green-soft: #213c2e;
+    --blue-soft: #203449;
+    --warning-soft: #42351e;
+    --line: #5c7163;
+    --button-text: #101c15;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+  }
+
+  body { padding: 12px; }
+
+  button {
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+  }
+
+  .card {
+    max-width: 920px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--background);
+  }
+
+  .heading {
+    padding: 18px 22px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .eyebrow {
+    margin: 0 0 5px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(19px, 3.6vw, 24px);
+    line-height: 1.35;
+    font-weight: 750;
+    letter-spacing: -.03em;
+  }
+
+  .step-navigation {
+    flex-shrink: 0;
+    display: grid;
+    justify-items: end;
+    gap: 8px;
+  }
+
+  .badge {
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: var(--green-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .dots { display: flex; gap: 5px; }
+
+  .dot {
+    width: 16px;
+    height: 16px;
+    padding: 4px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .dot::after {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background .25s, transform .25s;
+  }
+
+  .dot.past::after { background: var(--accent); opacity: .45; }
+  .dot[aria-current="step"]::after {
+    background: var(--accent);
+    transform: scale(1.35);
+    opacity: 1;
+  }
+
+  .status {
+    margin: 0 22px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 45px;
+  }
+
+  .operation {
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 650;
+  }
+
+  .counter {
+    display: flex;
+    gap: 9px;
+    align-items: baseline;
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .counter strong {
+    min-width: 15px;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--warning);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage {
+    margin: 8px 12px 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .stage svg {
+    display: block;
+    width: 100%;
+    min-width: 660px;
+    height: 300px;
+    overflow: visible;
+  }
+
+  svg text {
+    font-family: inherit;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: var(--text);
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.7;
+    transition: opacity .3s, stroke .3s, stroke-width .3s;
+  }
+
+  .edge.dimmed { opacity: .22; }
+  .edge.path {
+    stroke: var(--blue);
+    stroke-width: 3;
+    opacity: .6;
+  }
+  .edge.traveled {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+    opacity: 1;
+  }
+
+  .node {
+    transition: opacity .3s;
+  }
+
+  .node rect {
+    fill: var(--background);
+    stroke: var(--border);
+    stroke-width: 1.6;
+    transition: fill .3s, stroke .3s, stroke-width .3s;
+  }
+
+  .node text { font-size: 15px; font-weight: 650; }
+  .node.dimmed { opacity: .28; }
+  .node.on-path rect {
+    fill: var(--blue-soft);
+    stroke: var(--blue);
+  }
+  .node.active rect {
+    fill: var(--warning-soft);
+    stroke: var(--warning);
+    stroke-width: 3;
+  }
+  .node.changed rect {
+    fill: var(--green-soft);
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+
+  .leaf .segment-label {
+    font-size: 11px;
+    font-weight: 500;
+    fill: var(--muted);
+  }
+
+  .leaf .key {
+    font-size: 22px;
+    font-weight: 750;
+  }
+
+  .leaf .key.empty { font-size: 12px; fill: var(--muted); }
+  .leaf.next rect {
+    fill: var(--green-soft);
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .leaf.next .key { fill: var(--accent); }
+
+  .svg-label { font-size: 12px; fill: var(--muted); }
+  .svg-note { font-size: 11px; fill: var(--muted); }
+
+  .champion rect {
+    fill: var(--green-soft);
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    transition: fill .3s, stroke .3s;
+  }
+
+  .champion.pending rect {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-dasharray: 4 3;
+  }
+
+  .champion .champion-label { font-size: 10px; fill: var(--muted); }
+  .champion .champion-value { font-size: 16px; font-weight: 750; }
+  .champion.pending .champion-value { font-size: 13px; fill: var(--muted); }
+  .champion.ready .champion-value { fill: var(--accent); }
+
+  .output-box {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1.2;
+  }
+
+  #outputToken {
+    transition: transform .65s cubic-bezier(.22,.65,.3,1), opacity .2s;
+  }
+
+  #outputToken rect { fill: var(--accent); }
+  #outputToken text { fill: var(--button-text); font-size: 18px; font-weight: 750; }
+  #candidate {
+    transition: transform .6s cubic-bezier(.22,.65,.3,1), opacity .25s;
+    pointer-events: none;
+  }
+
+  #candidate rect { fill: var(--blue); stroke: var(--background); stroke-width: 2; }
+  #candidate text { fill: var(--button-text); font-size: 12px; font-weight: 700; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 22px 10px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .legend-icon {
+    width: 16px;
+    height: 11px;
+    border: 1.5px solid var(--line);
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .mobile-hint { display: none; }
+
+  .narration {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 67px;
+    margin: 0 22px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--green-soft);
+  }
+
+  .narration p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .narration strong { color: var(--accent); font-weight: 750; }
+
+  .controls {
+    padding: 15px 22px 17px;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+  }
+
+  .control {
+    min-height: 40px;
+    padding: 8px 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s, opacity .2s, border-color .2s;
+    white-space: nowrap;
+  }
+
+  .control:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--muted);
+  }
+
+  .control.primary {
+    background: var(--accent);
+    color: var(--button-text);
+    border-color: var(--accent);
+    min-width: 100px;
+  }
+
+  .control.primary:hover { filter: brightness(1.08); background: var(--accent); }
+  .control:disabled { opacity: .35; cursor: default; }
+  #reset { margin-left: auto; }
+  .play-icon { display: inline-block; width: 16px; margin-right: 5px; font-size: 12px; }
+
+  @media (max-width: 600px) {
+    body { padding: 6px; }
+    .heading { padding: 15px 14px 12px; gap: 8px; }
+    .eyebrow { font-size: 11px; }
+    .status { margin: 0 14px; padding: 9px 10px; }
+    .operation { font-size: 12px; }
+    .counter { gap: 5px; font-size: 11px; }
+    .counter strong { font-size: 22px; }
+    .stage { margin-left: 6px; margin-right: 6px; }
+    .legend { margin-left: 14px; margin-right: 14px; flex-wrap: wrap; }
+    .mobile-hint { display: inline; font-size: 11px; margin-left: auto; }
+    .narration { margin: 0 14px; padding: 10px 12px; min-height: 74px; }
+    .narration p { font-size: 14px; }
+    .controls { padding: 14px; gap: 6px; }
+    .control { padding: 8px 10px; font-size: 13px; flex: 1; }
+    .control.primary { min-width: 88px; }
+    #reset { margin-left: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="八路归并输出与路径调整交互演示">
+  <header class="heading">
+    <div>
+      <p class="eyebrow">王道计算机考研 · 数据结构 · 8.7.3 败者树</p>
+      <h1>八路归并输出与路径调整</h1>
+    </div>
+    <div class="step-navigation">
+      <span class="badge" id="stepBadge">步骤 0 / 5</span>
+      <nav class="dots" id="progress" aria-label="选择演示步骤"></nav>
+    </div>
+  </header>
+
+  <div class="status">
+    <span class="operation" id="operation">初始冠军为段3的1</span>
+    <span class="counter">本轮调整比较 <strong id="comparisonCount">0</strong> 次</span>
+  </div>
+
+  <div class="stage" tabindex="0" role="region" aria-label="败者树舞台，窄屏可左右滚动">
+    <svg viewBox="0 0 800 320" role="img" aria-labelledby="diagramTitle diagramDescription">
+      <title id="diagramTitle">八路归并败者树</title>
+      <desc id="diagramDescription">八个段的当前关键字依次为27、12、1、17、2、9、11、4。冠军为段3的1。</desc>
+
+      <text x="18" y="25" class="svg-label" style="text-anchor:start">较小关键字沿路径上行</text>
+
+      <rect class="output-box" x="665" y="4" width="119" height="54" rx="10"></rect>
+      <text x="701" y="19" class="svg-label">已输出</text>
+      <text id="outputEmpty" x="754" y="36" class="svg-label">空</text>
+
+      <g id="edges"></g>
+      <g id="internalNodes"></g>
+      <g id="leaves"></g>
+
+      <g class="champion ready" id="champion" transform="translate(400 25)">
+        <rect x="-70" y="-23" width="140" height="46" rx="10"></rect>
+        <text class="champion-label" x="0" y="-10">冠军 · 下一待输出</text>
+        <text class="champion-value" id="championValue" x="0" y="9">段3 · 1</text>
+      </g>
+
+      <g id="candidate" transform="translate(270 248)" opacity="0" aria-hidden="true">
+        <rect x="-34" y="-14" width="68" height="28" rx="14"></rect>
+        <text x="0" y="1">段3 · 6</text>
+      </g>
+
+      <g id="outputToken" transform="translate(250 280)" opacity="0" aria-hidden="true">
+        <rect x="-14" y="-14" width="28" height="28" rx="7"></rect>
+        <text x="0" y="1">1</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span class="legend-icon" aria-hidden="true"></span>
+    <span>内部节点保存落败段及其关键字</span>
+    <span class="mobile-hint">左右滑动查看全树</span>
+  </div>
+
+  <section class="narration" aria-live="polite" aria-atomic="true">
+    <p id="narration">八段当前关键字中，<strong>段3的1最小</strong>，冠军位置记录段3。</p>
+  </section>
+
+  <footer class="controls" aria-label="动画控制">
+    <button type="button" class="control" id="previous" disabled>上一步</button>
+    <button type="button" class="control primary" id="play" aria-label="播放动画">
+      <span class="play-icon" id="playIcon" aria-hidden="true">▶</span><span id="playLabel">播放</span>
+    </button>
+    <button type="button" class="control" id="next">下一步</button>
+    <button type="button" class="control" id="reset">重置</button>
+  </footer>
+</main>
+<noscript><p>请启用 JavaScript，以使用逐步播放和路径调整演示。</p></noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const initialKeys = [27, 12, 1, 17, 2, 9, 11, 4];
+  const internalDefinitions = [
+    { id: "root", x: 400, y: 88, segment: 5 },
+    { id: "left", x: 200, y: 150, segment: 2 },
+    { id: "right", x: 600, y: 150, segment: 8 },
+    { id: "pair12", x: 100, y: 212, segment: 1 },
+    { id: "pair34", x: 300, y: 212, segment: 4 },
+    { id: "pair56", x: 500, y: 212, segment: 6 },
+    { id: "pair78", x: 700, y: 212, segment: 7 }
+  ];
+
+  const edgeDefinitions = [
+    { id: "toChampion", x1: 400, y1: 70, x2: 400, y2: 48 },
+    { id: "leftRoot", x1: 200, y1: 132, x2: 400, y2: 106 },
+    { id: "rightRoot", x1: 600, y1: 132, x2: 400, y2: 106 },
+    { id: "pair12Left", x1: 100, y1: 194, x2: 200, y2: 168 },
+    { id: "pair34Left", x1: 300, y1: 194, x2: 200, y2: 168 },
+    { id: "pair56Right", x1: 500, y1: 194, x2: 600, y2: 168 },
+    { id: "pair78Right", x1: 700, y1: 194, x2: 600, y2: 168 }
+  ];
+
+  for (let index = 0; index < 8; index += 1) {
+    edgeDefinitions.push({
+      id: "leaf" + (index + 1),
+      x1: 50 + index * 100,
+      y1: 259,
+      x2: 100 + Math.floor(index / 2) * 200,
+      y2: 230
+    });
+  }
+
+  const pathNodeIds = new Set(["pair34", "left", "root"]);
+  const pathEdgeIds = new Set(["leaf3", "pair34Left", "leftRoot", "toChampion"]);
+
+  const states = [
+    {
+      name: "初始败者树",
+      operation: "初始冠军为段3的1",
+      comparisons: 0,
+      narration: "八段当前关键字中，<strong>段3的1最小</strong>，冠军位置记录段3。",
+      description: "初始关键字为27、12、1、17、2、9、11、4。底层败者依次是段1、段4、段6、段7，中层败者是段2、段8，最高败者是段5，冠军是段3。输出区为空。"
+    },
+    {
+      name: "输出冠军1",
+      operation: "取出段3的1，写入输出区",
+      comparisons: 0,
+      narration: "把冠军段3的<strong>1移入已输出区</strong>，段3的当前位置等待补位。",
+      description: "段3的1已写入输出区，段3叶子等待补位，冠军位置暂空。尚未进行路径调整比较。"
+    },
+    {
+      name: "段3补入6",
+      operation: "段3补入6，标亮叶子到冠军的路径",
+      comparisons: 0,
+      narration: "段3用下一个关键字<strong>6补位</strong>，接下来沿高亮路径依次比较。",
+      description: "段3叶子从1替换为6。段3叶子、段4所在节点、段2所在节点、最高败者节点和冠军位置之间的路径已高亮。输出区只有1。"
+    },
+    {
+      name: "比较6和17",
+      operation: "6 < 17，节点保留段4，6继续上行",
+      comparisons: 1,
+      activeNode: "pair34",
+      narration: "<strong>6小于17</strong>，节点保存落败的段4，段3的6继续上行。",
+      description: "第一次比较，段3的6与段4的17比较，段4保留在底层败者节点，段3继续上行。比较次数为1，输出区只有1。"
+    },
+    {
+      name: "比较6和12",
+      operation: "6 < 12，节点保留段2，6继续上行",
+      comparisons: 2,
+      activeNode: "left",
+      narration: "<strong>6小于12</strong>，节点保存落败的段2，段3的6继续上行。",
+      description: "第二次比较，段3的6与段2的12比较，段2保留在中层败者节点，段3继续上行。比较次数为2，输出区只有1。"
+    },
+    {
+      name: "比较6和2",
+      operation: "6 > 2，最高败者改为段3，冠军改为段5",
+      comparisons: 3,
+      activeNode: "root",
+      narration: "<strong>段5的2成为下一待输出元素</strong>，最高败者节点改存段3，已输出区仍只有1。",
+      description: "第三次比较，段3的6与段5的2比较，段3落败，最高败者节点由段5改为段3，冠军由段3改为段5。下一待输出元素是段5的2，已输出区仍只有1，2尚未输出。"
+    }
+  ];
+
+  const elements = {
+    stepBadge: document.getElementById("stepBadge"),
+    progress: document.getElementById("progress"),
+    operation: document.getElementById("operation"),
+    count: document.getElementById("comparisonCount"),
+    narration: document.getElementById("narration"),
+    description: document.getElementById("diagramDescription"),
+    champion: document.getElementById("champion"),
+    championValue: document.getElementById("championValue"),
+    outputEmpty: document.getElementById("outputEmpty"),
+    outputToken: document.getElementById("outputToken"),
+    candidate: document.getElementById("candidate"),
+    previous: document.getElementById("previous"),
+    play: document.getElementById("play"),
+    playIcon: document.getElementById("playIcon"),
+    playLabel: document.getElementById("playLabel"),
+    next: document.getElementById("next"),
+    reset: document.getElementById("reset")
+  };
+
+  const internalNodes = new Map();
+  const leaves = [];
+  const edges = new Map();
+  const progressButtons = [];
+  let currentStep = 0;
+  let timer = null;
+
+  function svgElement(tag, attributes, text) {
+    const element = document.createElementNS(svgNamespace, tag);
+    Object.entries(attributes).forEach(function (entry) {
+      element.setAttribute(entry[0], entry[1]);
+    });
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  edgeDefinitions.forEach(function (definition) {
+    const line = svgElement("line", {
+      x1: definition.x1,
+      y1: definition.y1,
+      x2: definition.x2,
+      y2: definition.y2,
+      class: "edge"
+    });
+    document.getElementById("edges").appendChild(line);
+    edges.set(definition.id, line);
+  });
+
+  internalDefinitions.forEach(function (definition) {
+    const group = svgElement("g", {
+      class: "node",
+      transform: "translate(" + definition.x + " " + definition.y + ")"
+    });
+    const rectangle = svgElement("rect", {
+      x: -51, y: -18, width: 102, height: 36, rx: 9
+    });
+    const label = svgElement("text", { x: 0, y: 1 });
+    group.append(rectangle, label);
+    document.getElementById("internalNodes").appendChild(group);
+    internalNodes.set(definition.id, { group: group, label: label });
+  });
+
+  initialKeys.forEach(function (key, index) {
+    const group = svgElement("g", {
+      class: "node leaf",
+      transform: "translate(" + (50 + index * 100) + " 282)"
+    });
+    const rectangle = svgElement("rect", {
+      x: -35, y: -23, width: 70, height: 51, rx: 10
+    });
+    const segmentLabel = svgElement("text", {
+      x: 0, y: -10, class: "segment-label"
+    }, "段" + (index + 1));
+    const keyLabel = svgElement("text", {
+      x: 0, y: 10, class: "key"
+    }, key);
+    group.append(rectangle, segmentLabel, keyLabel);
+    document.getElementById("leaves").appendChild(group);
+    leaves.push({ group: group, key: keyLabel });
+  });
+
+  states.forEach(function (state, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dot";
+    button.setAttribute("aria-label", (index === 0 ? "初始" : "第" + index + "步") + "，" + state.name);
+    button.title = state.name;
+    button.addEventListener("click", function () {
+      pause();
+      render(index);
+    });
+    elements.progress.appendChild(button);
+    progressButtons.push(button);
+  });
+
+  function updatePlaybackButton() {
+    const playing = timer !== null;
+    elements.playLabel.textContent = playing ? "暂停" : "播放";
+    elements.playIcon.textContent = playing ? "Ⅱ" : "▶";
+    elements.play.setAttribute("aria-label", playing ? "暂停动画" : "播放动画");
+    elements.play.setAttribute("aria-pressed", String(playing));
+  }
+
+  function pause() {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+    updatePlaybackButton();
+  }
+
+  function render(step) {
+    currentStep = step;
+    const state = states[step];
+    const adjusting = step >= 2;
+    const finished = step === 5;
+
+    elements.stepBadge.textContent = "步骤 " + step + " / 5";
+    elements.operation.textContent = state.operation;
+    elements.count.textContent = state.comparisons;
+    elements.narration.innerHTML = state.narration;
+    elements.description.textContent = state.description;
+    elements.previous.disabled = step === 0;
+    elements.next.disabled = finished;
+
+    progressButtons.forEach(function (button, index) {
+      button.classList.toggle("past", index < step);
+      if (index === step) {
+        button.setAttribute("aria-current", "step");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
+
+    internalDefinitions.forEach(function (definition) {
+      const node = internalNodes.get(definition.id);
+      const segment = finished && definition.id === "root" ? 3 : definition.segment;
+      const key = segment === 3 ? 6 : initialKeys[segment - 1];
+
+      node.label.textContent = "段" + segment + " · " + key;
+      node.group.classList.toggle("dimmed", adjusting && !pathNodeIds.has(definition.id));
+      node.group.classList.toggle("on-path", adjusting && pathNodeIds.has(definition.id));
+      node.group.classList.toggle("active", definition.id === state.activeNode && !finished);
+      node.group.classList.toggle("changed", finished && definition.id === "root");
+    });
+
+    leaves.forEach(function (leaf, index) {
+      const isReplacedLeaf = index === 2;
+      const isNextChampion = finished && index === 4;
+      const awaitingReplacement = step === 1 && isReplacedLeaf;
+
+      leaf.key.textContent = initialKeys[index];
+      if (isReplacedLeaf && step >= 1) {
+        leaf.key.textContent = step === 1 ? "待补位" : "6";
+      }
+
+      leaf.key.classList.toggle("empty", awaitingReplacement);
+      leaf.group.classList.toggle("dimmed", adjusting && !isReplacedLeaf && !isNextChampion);
+      leaf.group.classList.toggle("on-path", adjusting && isReplacedLeaf);
+      leaf.group.classList.toggle("active", step === 2 && isReplacedLeaf);
+      leaf.group.classList.toggle("next", isNextChampion);
+    });
+
+    edges.forEach(function (edge, id) {
+      edge.classList.toggle("dimmed", adjusting && !pathEdgeIds.has(id));
+      edge.classList.toggle("path", adjusting && pathEdgeIds.has(id));
+
+      const traveled =
+        (id === "leaf3" && step >= 3) ||
+        (id === "pair34Left" && step >= 4) ||
+        (id === "leftRoot" && finished) ||
+        (id === "toChampion" && finished);
+      edge.classList.toggle("traveled", traveled);
+    });
+
+    elements.champion.classList.toggle("pending", step > 0 && !finished);
+    elements.champion.classList.toggle("ready", step === 0 || finished);
+    if (step === 0) {
+      elements.championValue.textContent = "段3 · 1";
+    } else if (finished) {
+      elements.championValue.textContent = "段5 · 2";
+    } else {
+      elements.championValue.textContent = step === 1 ? "等待补位" : "路径调整中";
+    }
+
+    elements.outputEmpty.style.opacity = step === 0 ? "1" : "0";
+    elements.outputToken.style.opacity = step === 0 ? "0" : "1";
+    elements.outputToken.style.transform =
+      step === 0 ? "translate(250px, 282px)" : "translate(754px, 36px)";
+
+    const candidatePositions = {
+      2: "translate(270px, 246px)",
+      3: "translate(250px, 181px)",
+      4: "translate(300px, 119px)"
+    };
+
+    elements.candidate.style.opacity = step >= 2 && step <= 4 ? "1" : "0";
+    elements.candidate.style.transform =
+      candidatePositions[step] || (finished ? "translate(400px, 57px)" : "translate(270px, 246px)");
+
+    if (finished) pause();
+    requestAnimationFrame(postHeight);
+  }
+
+  elements.previous.addEventListener("click", function () {
+    pause();
+    render(Math.max(0, currentStep - 1));
+  });
+
+  elements.next.addEventListener("click", function () {
+    pause();
+    render(Math.min(states.length - 1, currentStep + 1));
+  });
+
+  elements.reset.addEventListener("click", function () {
+    pause();
+    render(0);
+  });
+
+  elements.play.addEventListener("click", function () {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (currentStep === states.length - 1) render(0);
+    timer = window.setInterval(function () {
+      render(Math.min(states.length - 1, currentStep + 1));
+    }, 1800);
+    updatePlaybackButton();
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pause();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      pause();
+      render(Math.max(0, currentStep - 1));
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      pause();
+      render(Math.min(states.length - 1, currentStep + 1));
+    }
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      requestAnimationFrame(postHeight);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(postHeight);
+    resizeObserver.observe(document.body);
+  }
+
+  render(0);
+})();
+</script>
+</body>
+</html>

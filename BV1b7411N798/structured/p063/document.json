@@ -1,0 +1,1305 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p063",
+  "title": "6.3.1 图的广度优先遍历",
+  "source_sha256": "436f0df0dd1052d5e86f7b03",
+  "block_count": 128,
+  "annotation_count": 277,
+  "level_counts": {
+    "2": 225,
+    "3": 20,
+    "4": 27,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 67,
+    "blue_bold": 154,
+    "highlight": 26,
+    "underline": 11,
+    "wavy": 19
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6.3.1 图的广度优先遍历"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 25 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=63)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 22,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 从树的层序遍历到图的 BFS"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "图的广度优先遍历本质上是“按层横向扩展”的搜索，借助队列逐层访问，并用访问标记避免环路重复。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 树的层序遍历：横向扩展的直觉"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "树的层序遍历从根出发，先访问根，再访问根的所有孩子，然后逐层向下。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    subgraph L1[\"第 1 层\"]\n        A[\"1\"]\n    end\n    subgraph L2[\"第 "
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 8,
+      "preview": "逐层扩展：先访问根 `1`，再访问第 2 层 `2、3、4`，最后访问第 3 层 `5、6、7、8`。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "“尽可能往横向找，这就是广度优先的原因。” —— 本讲课程"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "1.2 图的 BFS 演示：从 2 号顶点出发"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "图的 BFS 与树层序相似，但图存在环路，访问前必须判断顶点是否已访问。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "无向图从 2 号顶点出发的 BFS 层次扩展示意图"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "从 `2` 号顶点出发，BFS 的访问层次如下："
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 4,
+      "preview": "第 1 层：访问起点 `2`。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 3,
+      "preview": "访问序列：`2, 1, 6, 5, 3, 7, 4, 8`。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "1.3 树与图 BFS 的两个关键差异"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 3,
+      "preview": "树中不存在回路，图中可能存在环路；无向边还可双向通行，因此必须处理重复访问。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 4,
+      "preview": "对比项 | 树 | 图"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：无向边可正向走也可逆向走。例如从 `6` 能找到 `2`，但 `2` 已访问，必须用 重复访问 标记跳过。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "408 高频考点：树与图 BFS 的差异、`visit` 数组的作用，常以选择题和手写代码题出现。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "2. 辅助队列与 BFS 代码实现"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "计算机只能逐个处理顶点，必须用辅助队列保存“已发现但未扩展”的顶点；`visit` 数组保证每个顶点只入队一次。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "2.1 为什么需要辅助队列"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "人眼可以同时看到一整层顶点，计算机却只能逐个处理。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b028.json",
+      "annotation_count": 7,
+      "preview": "待处理顶点：已经发现但尚未扩展邻接点的顶点，需要暂存。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b029.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：辅助队列就像“待办清单”，当前顶点处理完，就从清单头部取下一个。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "2.2 两个基本操作与 visit 数组"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b031.json",
+      "annotation_count": 2,
+      "preview": "图需要两个基本操作来枚举某个顶点的全部邻接点。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "基本操作 | 作用 | 找不到时"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b033.json",
+      "annotation_count": 7,
+      "preview": "枚举邻接点：先用 `FirstNeighbor` 找第一个，再用 `NextNeighbor` 逐个向后找。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "2.3 代码逐行拆解"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "以下代码以 `2` 号顶点为起点，展示 BFS 的核心循环。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "bool visit[MAX_VERTEX_NUM]; // 访问标记数组，初始全为 false\n\nvoid BFS(Graph G, int v) {\n   "
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:04:46",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "visit 数组与辅助队列的 BFS 代码示意"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b038.json",
+      "annotation_count": 12,
+      "preview": "起点处理：先 `Visit(v)`，再置 `visit[v] = true`，最后 起点入队。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b039.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：`visit[w] = true` 必须在入队前完成，否则同一层多个顶点可能重复发现 `w`。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "2.4 执行轨迹与遍历序列"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "动态演示：从 2 号顶点出发的 BFS 队列变化"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "出队顶点 | 检查邻接点 | 新访问并入队 | 队列状态（队头→队尾）"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:28",
+      "file": "blocks/b043.json",
+      "annotation_count": 2,
+      "preview": "最终序列：`2, 1, 6, 5, 3, 7, 4, 8`。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:28",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3. 遍历序列与存储结构：唯一性从哪来"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "邻接矩阵表示唯一，BFS 序列唯一；邻接表链边次序可变，BFS 序列不唯一。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "3.1 从 1 号和 3 号出发的序列"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "同一张图从不同起点出发，会得到不同的 BFS 序列。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b049.json",
+      "annotation_count": 2,
+      "preview": "**从 `1` 出发**：`1, 2, 5, 6, 3, 7, 4, 8`。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "3.2 邻接矩阵 vs 邻接表"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b051.json",
+      "annotation_count": 5,
+      "preview": "存储结构 | 邻接点顺序 | BFS 序列 | 生成树"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b052.json",
+      "annotation_count": 7,
+      "preview": "邻接矩阵：矩阵表示方式唯一，因此从同一顶点出发找到邻接点的顺序固定。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "3.3 邻接表次序改变的例子"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "邻接表链边次序改变导致 BFS 序列不同"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b055.json",
+      "annotation_count": 5,
+      "preview": "左表：`2` 的邻接点先存 `1` 后存 `6`，序列为 `2, 1, 6, ...`。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b056.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：题目若问“BFS 序列是否唯一”，必须先看存储结构；邻接矩阵唯一，邻接表可能不唯一。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:08:33",
+      "file": "blocks/b057.json",
+      "annotation_count": 4,
+      "preview": "选择题常考：存储结构对遍历序列唯一性的影响，是 408 图论选择题的高频点。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:08:33",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "4. 非连通图：外层循环与 BFS 调用次数"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b060.json",
+      "annotation_count": 2,
+      "preview": "非连通图必须在外层扫描 `visit` 数组，对每个未访问顶点调用一次 BFS；无向图 BFS 调用次数等于连通分量数。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "4.1 原代码的盲区：9、10、11 访问不到"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b062.json",
+      "annotation_count": 2,
+      "preview": "原 `BFS` 函数只从一个起点出发，无法跨越不连通区域。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b063.json",
+      "annotation_count": 5,
+      "preview": "新增顶点：在图外再加入 `9、10、11`，它们与原图不连通。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "4.2 外层函数 `BFSTraverse`"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b065.json",
+      "annotation_count": 1,
+      "preview": "增加外层函数，先初始化，再扫描 `visit` 数组补调用。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "void BFSTraverse(Graph G) {\n    for (int i = 0; i < G.vexnum; ++i)\n        visit"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b067.json",
+      "annotation_count": 6,
+      "preview": "初始化：`visit` 全置 `false`，辅助队列清空。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "编者说明：示例顶点编号从 `1` 开始，而教材代码下标常从 `0` 开始；理解“扫描 `visit` 找第一个 `false`”这一原理即可。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "4.3 执行过程与连通分量"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"开始\"]) --> A[\"visit 全置 false\"]\n    A --> B[\"初始化辅助队列\"]\n    B "
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b071.json",
+      "annotation_count": 5,
+      "preview": "第一次扫描：找到 `1` 号顶点，`visit[1]` 为 `false`，调用 `BFS(G, 1)`。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b072.json",
+      "annotation_count": 9,
+      "preview": "调用次数：共调用 `2` 次 `BFS`。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:11:31",
+      "file": "blocks/b073.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：非连通图，外层 `for` 扫 `visit`；调用次数等于连通分量数。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:31",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "5. 复杂度：空间 O(V)，时间看存储结构"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b076.json",
+      "annotation_count": 1,
+      "preview": "空间复杂度来自辅助队列，最坏 O(V)；时间复杂度拆成“访问顶点 O(V) + 探索边”，邻接矩阵 O(V^2)，邻接表 O(V+E)。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "5.1 空间复杂度：队列最坏有多大"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b078.json",
+      "annotation_count": 2,
+      "preview": "空间开销主要来自辅助队列，最坏情况是所有顶点同时排队。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "星形图导致辅助队列达到最坏规模"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b080.json",
+      "annotation_count": 8,
+      "preview": "最坏情形：起点与其余所有顶点相邻，访问起点后全部邻接点入队。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "5.2 时间复杂度：拆成两笔账"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "BFS 的时间开销可拆为“访问顶点”和“探索边”两部分。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "$$T(V,E)=O(|V|)+O(|E|)$$"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    T[\"BFS 总时间\"] --> V[\"访问顶点：O(V)\"]\n    T --> E[\"探索边\"]\n    E --> M["
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b085.json",
+      "annotation_count": 8,
+      "preview": "存储结构 | 访问顶点 | 探索边 | 总时间复杂度"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b086.json",
+      "annotation_count": 9,
+      "preview": "邻接矩阵：找某顶点的邻接点必须扫描对应整行，每行 `V` 个元素，共 `V` 行。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "5.3 为什么不能只数最深层循环"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "若只数最深层 `for` 循环次数，会漏掉访问顶点本身的开销。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b089.json",
+      "annotation_count": 5,
+      "preview": "反例：所有顶点之间都没有边，且用邻接表存储。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b090.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：不要陷入代码循环次数细节；BFS/DFS 时间复杂度应按“访问顶点 + 探索边”结合存储结构拆分。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:57",
+      "file": "blocks/b091.json",
+      "annotation_count": 3,
+      "preview": "408 高频考点：邻接矩阵 `O(V^2)`、邻接表 `O(V+E)` 的推导与对比，是图论复杂度题的必考结论。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:14:57",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "6. 广度优先生成树与生成森林"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b094.json",
+      "annotation_count": 1,
+      "preview": "每个顶点首次被访问时经过的边共 n-1 条，保留它们、删去其余边，得到广度优先生成树；非连通图各分量生成树组成生成森林。"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "6.1 标红“首次访问边”"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b096.json",
+      "annotation_count": 1,
+      "preview": "BFS 过程中，每个顶点第一次被访问时只经过一条边，这些边构成生成树。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "BFS 首次访问边标红形成广度优先生成树"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b098.json",
+      "annotation_count": 5,
+      "preview": "标红规则：顶点首次被访问时经过的边标红，例如 `4` 首次由 `3` 访问，标红 `3-4`。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b099.json",
+      "annotation_count": 1,
+      "preview": "从 `2` 出发的生成树边为：`2-1、2-6、1-5、6-3、6-7、3-4、7-8`。"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "6.2 邻接表次序改变会改变生成树"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b101.json",
+      "annotation_count": 2,
+      "preview": "邻接表中 `3` 与 `7` 的次序调换，会改变入队顺序，从而改变生成树。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "邻接表次序改变导致两棵不同的广度优先生成树"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b103.json",
+      "annotation_count": 8,
+      "preview": "左树：`6` 先找到 `3`，`3` 先入队，`3` 发现 `4`，树边含 `3-4`。"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "animation",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "动态演示：首次访问边标红与邻接表调换后的生成树变化"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b105.json",
+      "annotation_count": 0,
+      "preview": "6.3 生成森林"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b106.json",
+      "annotation_count": 3,
+      "preview": "非连通图的每个连通分量各自生成一棵树，合起来就是生成森林。"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b107.json",
+      "annotation_count": 9,
+      "preview": "概念 | 适用对象 | 构造方式 | 唯一性"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b108.json",
+      "annotation_count": 3,
+      "preview": "两个分量：原图 `1~8` 生成一棵树，`9~11` 生成另一棵树。"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:19:36",
+      "file": "blocks/b109.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：首次访问边标红，`n-1` 条成树；非连通各成树，合起来成森林。"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b110.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:19:36",
+      "file": "blocks/b111.json",
+      "annotation_count": 0,
+      "preview": "7. 有向图拓展与全讲收束"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b112.json",
+      "annotation_count": 1,
+      "preview": "有向图的可达性受方向限制，从不同起点调用 BFS 可能一次遍历不完；BFS 也可用于单源最短路径，留待最短路径小节。"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b113.json",
+      "annotation_count": 0,
+      "preview": "7.1 有向图：从不同起点出发"
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b114.json",
+      "annotation_count": 2,
+      "preview": "把无向图改为有向图后，起点选择会显著影响一次 BFS 的可达范围。"
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "mermaid",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b115.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"1\"] --> B[\"5\"]\n    C[\"2\"] --> A\n    C --> D[\"6\"]\n    D --> E"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b116.json",
+      "annotation_count": 5,
+      "preview": "**从 `1` 出发**：只能沿 `1→5` 到达 `5`，无法一次遍历全图，需多次调用 `BFS`。"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b117.json",
+      "annotation_count": 2,
+      "preview": "编者说明：有向图外层循环仍按 `visit` 扫描补调用，但调用次数不一定等于强连通分量数，需结合具体可达性判断。"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b118.json",
+      "annotation_count": 0,
+      "preview": "7.2 全讲收束：BFS 的五件事"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b119.json",
+      "annotation_count": 3,
+      "preview": "要点 | 核心内容 | 关键提醒"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b120.json",
+      "annotation_count": 6,
+      "preview": "生成树/森林：首次访问边构成生成树，非连通图构成生成森林。"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b121.json",
+      "annotation_count": 5,
+      "preview": "📌 408 速记口诀：BFS 像层序，队列来排队；`visit` 防重访，外层扫连通；时间拆顶点与边，矩阵平方表 `V+E`；首次访问边成树，非连通成森林。"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b122.json",
+      "annotation_count": 0,
+      "preview": "7.3 单源最短路径预告"
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b123.json",
+      "annotation_count": 1,
+      "preview": "BFS 的层次扩展天然对应“最少边数”路径。"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b124.json",
+      "annotation_count": 5,
+      "preview": "无权图：从起点出发，BFS 首次到达某顶点时经过的边数最少。"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:22:52",
+      "file": "blocks/b125.json",
+      "annotation_count": 3,
+      "preview": "🧭 拓展延伸：BFS 求单源最短路径的关键是“按层扩展 + 首次访问即最短”，与生成树的首次访问边思想一致。"
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b126.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b127",
+      "order": 127,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:22:52",
+      "file": "blocks/b127.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b128",
+      "order": 128,
+      "type": "table",
+      "section_id": "sec_08",
+      "timestamp": "00:22:52",
+      "file": "blocks/b128.json",
+      "annotation_count": 18,
+      "preview": "主题 | 必记结论"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:17+08:00"
+}

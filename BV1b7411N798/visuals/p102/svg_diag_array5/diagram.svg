@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="五路败者树的数组与虚拟叶子映射。ls[0] 保存冠军段号 3，ls[1] 至 ls[4] 对应四个比赛节点。叶子 5、6、7 补位时比较两次，叶子 8、9 补位时比较三次。">
+  <title>五路败者树的数组与虚拟叶子映射</title>
+  <desc>节点 1 的孩子为 2、3，节点 2 的孩子为 4、5，节点 3 的孩子为 6、7，节点 4 的孩子为 8、9。实心圆中的数字为比赛节点编号，虚线框中的数字为虚拟叶子编号。虚拟叶子与归并段的对应由实现约定决定。</desc>
+  <defs>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .mono { font-family: 'JetBrains Mono',ui-monospace,monospace; }
+      .note { fill: #53615b; font-size: 13px; }
+      .heading { font-size: 16px; font-weight: 700; }
+      .index { font-size: 17px; font-weight: 600; }
+      .cell { fill: #e8eef3; stroke: #b8c8d3; }
+      .mapping { fill: none; stroke: #81939e; stroke-width: 1.4; }
+      .branch { fill: none; stroke-width: 4; stroke-linecap: round; }
+      .node { fill: #334c5d; }
+      .number { font-size: 19px; font-weight: 700; text-anchor: middle; }
+      .leaf { stroke-width: 1.8; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">五路败者树的数组与虚拟叶子映射</text>
+  <text x="32" y="65" class="note">当最小元素来自 b3 时，冠军段号为 3。补位后，从所在叶子向根重赛，每经过一个比赛节点就比较一次。</text>
+  <path d="M32 80H928" stroke="#d2ddd5"/>
+
+  <text x="32" y="109" class="heading">败者树数组 <tspan class="mono">ls</tspan></text>
+  <text x="391" y="109" class="heading">完全二叉比赛树</text>
+  <text x="928" y="109" text-anchor="end" class="note">圆内为比赛节点编号</text>
+
+  <!-- 细线表示数组格与比赛节点的对应，金色虚线表示冠军来自树顶。 -->
+  <g class="mapping">
+    <path d="M302 151 C405 151 509 129 616 138" stroke="#b45309" stroke-dasharray="6 5"/>
+    <path d="M302 204 C407 204 505 160 616 147"/>
+    <path d="M302 257 C367 257 407 228 476 222"/>
+    <path d="M302 310 C385 310 411 272 476 262 H717 Q746 262 758 239"/>
+    <path d="M302 363 C342 363 355 318 399 304"/>
+  </g>
+
+  <g>
+    <rect x="32" y="129" width="270" height="44" rx="8" fill="#fef3c7" stroke="#c89040"/>
+    <rect x="32" y="182" width="270" height="44" rx="8" class="cell"/>
+    <rect x="32" y="235" width="270" height="44" rx="8" class="cell"/>
+    <rect x="32" y="288" width="270" height="44" rx="8" class="cell"/>
+    <rect x="32" y="341" width="270" height="44" rx="8" class="cell"/>
+    <path d="M115 136V166" stroke="#cfac68"/>
+    <path d="M115 189V219 M115 242V272 M115 295V325 M115 348V378" stroke="#b8c8d3"/>
+    <g class="mono index" text-anchor="middle">
+      <text x="74" y="157">ls[0]</text>
+      <text x="74" y="210">ls[1]</text>
+      <text x="74" y="263">ls[2]</text>
+      <text x="74" y="316">ls[3]</text>
+      <text x="74" y="369">ls[4]</text>
+    </g>
+    <text x="133" y="157" font-size="15" font-weight="600">冠军段号</text>
+    <text x="267" y="159" class="mono" font-size="24" font-weight="700" style="fill:#874005">3</text>
+    <g font-size="15">
+      <text x="133" y="210">失败者段号待定</text>
+      <text x="133" y="263">失败者段号待定</text>
+      <text x="133" y="316">失败者段号待定</text>
+      <text x="133" y="369">失败者段号待定</text>
+    </g>
+  </g>
+
+  <!-- 2 到 1 的比赛边由两类补位路径共用，以并行双色显示。 -->
+  <g class="branch">
+    <path d="M517 208 L618 148" stroke="#225fa3"/>
+    <path d="M520 213 L621 153" stroke="#1f6f54"/>
+    <path d="M652 151 L753 210 M515 235 L565 283 M754 236 L710 283 M786 235 L850 283" stroke="#225fa3"/>
+    <path d="M485 237 L434 285 M405 317 L371 360 M435 317 L470 360" stroke="#1f6f54"/>
+  </g>
+  <g class="node">
+    <circle cx="635" cy="141" r="20"/>
+    <circle cx="500" cy="222" r="24"/>
+    <circle cx="770" cy="222" r="24"/>
+    <circle cx="420" cy="300" r="22"/>
+  </g>
+  <g class="mono number" style="fill:white">
+    <text x="635" y="148" style="fill:white">1</text>
+    <text x="500" y="229" style="fill:white">2</text>
+    <text x="770" y="229" style="fill:white">3</text>
+    <text x="420" y="307" style="fill:white">4</text>
+  </g>
+  <g class="leaf" fill="#e3eefb" stroke="#225fa3">
+    <rect x="537" y="283" width="64" height="36" rx="9"/>
+    <rect x="675" y="283" width="64" height="36" rx="9"/>
+    <rect x="822" y="283" width="64" height="36" rx="9"/>
+  </g>
+  <g class="leaf" fill="#e4f1ea" stroke="#1f6f54">
+    <rect x="334" y="360" width="64" height="36" rx="9"/>
+    <rect x="442" y="360" width="64" height="36" rx="9"/>
+  </g>
+  <g class="mono number">
+    <text x="569" y="308" style="fill:#225fa3">5</text>
+    <text x="707" y="308" style="fill:#225fa3">6</text>
+    <text x="854" y="308" style="fill:#225fa3">7</text>
+    <text x="366" y="385" style="fill:#1f6f54">8</text>
+    <text x="474" y="385" style="fill:#1f6f54">9</text>
+  </g>
+
+  <rect x="32" y="416" width="438" height="54" rx="12" fill="#e3eefb"/>
+  <rect x="486" y="416" width="442" height="54" rx="12" fill="#e4f1ea"/>
+  <text x="50" y="449" font-size="16" font-weight="600" style="fill:#225fa3">叶子 5、6、7</text>
+  <text x="185" y="449" font-size="14">经过 2 个比赛节点</text>
+  <text x="450" y="449" text-anchor="end" font-size="17" font-weight="700" style="fill:#225fa3">比较 2 次</text>
+  <text x="504" y="449" font-size="16" font-weight="600" style="fill:#1f6f54">叶子 8、9</text>
+  <text x="634" y="449" font-size="14">经过 3 个比赛节点</text>
+  <text x="908" y="449" text-anchor="end" font-size="17" font-weight="700" style="fill:#1f6f54">比较 3 次</text>
+
+  <text x="32" y="496" class="note">虚线框中的 5～9 是展示树形的虚拟叶子编号。数组 ls 的有效下标仅为 0～4。</text>
+  <text x="32" y="518" class="note">虚拟叶子与具体归并段 b0～b4 的对应关系取决于实现约定。</text>
+</svg>

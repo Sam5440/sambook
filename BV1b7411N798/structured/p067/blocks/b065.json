@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b065",
+  "order": 65,
+  "type": "code",
+  "section_id": "sec_05",
+  "timestamp": "00:11:24",
+  "level": 0,
+  "callout_kind": "",
+  "text": "// 邻接矩阵存储的带权图，顶点编号 0 ~ n-1，源点为 v0\nvoid Dijkstra(MGraph G, int v0) {\n    int final[MAXV];   // 是否已确定最短路径\n    int dist[MAXV];    // 当前最短路径长度\n    int path[MAXV];    // 直接前驱顶点编号\n\n    // 第一步：初始化三个数组\n    for (int i = 0; i < G.vexnum; i++) {\n        final[i] = 0;\n        dist[i]  = G.edge[v0][i];              // 无弧则为 INF\n        path[i]  = (dist[i] < INF) ? v0 : -1;  // 有弧则前驱为 v0\n    }\n    final[v0] = 1;\n    dist[v0]  = 0;\n    path[v0]  = -1;\n\n    // 第二步：共执行 n-1 轮\n    for (int round = 1; round < G.vexnum; round++) {\n        int min = INF, u = -1;\n        for (int i = 0; i < G.vexnum; i++)          // 选 distance 最小的未确定顶点\n            if (!final[i] && dist[i] < min) { min = dist[i]; u = i; }\n        if (u == -1) break;                          // 剩余顶点不可达\n        final[u] = 1;                                // 确定 u 的最短路径\n\n        for (int w = 0; w < G.vexnum; w++)           // 松弛 u 的所有出边\n            if (!final[w] && G.edge[u][w] < INF\n                && dist[u] + G.edge[u][w] < dist[w]) {\n                dist[w] = dist[u] + G.edge[u][w];\n                path[w] = u;\n            }\n    }\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\n// 邻接矩阵存储的带权图，顶点编号 0 ~ n-1，源点为 v0\nvoid Dijkstra(MGraph G, int v0) {\n    int final[MAXV];   // 是否已确定最短路径\n    int dist[MAXV];    // 当前最短路径长度\n    int path[MAXV];    // 直接前驱顶点编号\n\n    // 第一步：初始化三个数组\n    for (int i = 0; i < G.vexnum; i++) {\n        final[i] = 0;\n        dist[i]  = G.edge[v0][i];              // 无弧则为 INF\n        path[i]  = (dist[i] < INF) ? v0 : -1;  // 有弧则前驱为 v0\n    }\n    final[v0] = 1;\n    dist[v0]  = 0;\n    path[v0]  = -1;\n\n    // 第二步：共执行 n-1 轮\n    for (int round = 1; round < G.vexnum; round++) {\n        int min = INF, u = -1;\n        for (int i = 0; i < G.vexnum; i++)          // 选 distance 最小的未确定顶点\n            if (!final[i] && dist[i] < min) { min = dist[i]; u = i; }\n        if (u == -1) break;                          // 剩余顶点不可达\n        final[u] = 1;                                // 确定 u 的最短路径\n\n        for (int w = 0; w < G.vexnum; w++)           // 松弛 u 的所有出边\n            if (!final[w] && G.edge[u][w] < INF\n                && dist[u] + G.edge[u][w] < dist[w]) {\n                dist[w] = dist[u] + G.edge[u][w];\n                path[w] = u;\n            }\n    }\n}\n```"
+}

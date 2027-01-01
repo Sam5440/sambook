@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="分块查找中折半失败的两种情况。以 key 等于 25 为例，最后比较 20 时 low 右移，最后比较 30 时 high 左移。两种情况下 high 最终指向 20，low 指向 30，应继续查找 30 对应的块。">
+  <title>折半失败时 low 指向表项必大于目标关键字</title>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .muted { fill:#53615b; font-size:13px }
+      .case { font-size:17px; font-weight:700 }
+      .value { font-size:23px; font-weight:700; text-anchor:middle }
+      .pointer { font-size:14px; text-anchor:middle; font-weight:600 }
+      .result { fill:#1f6f54; font-size:16px; font-weight:700 }
+      .warning { fill:#941332; font-size:17px; font-weight:650 }
+    </style>
+    <marker id="greenArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="blueArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#225fa3"/>
+    </marker>
+    <g id="finalTable">
+      <text x="45" y="84" class="muted">下标</text>
+      <text x="45" y="117" class="muted">块内最大值</text>
+      <g class="mono muted" text-anchor="middle">
+        <text x="146" y="84">0</text><text x="225" y="84">1</text>
+        <text x="304" y="84">2</text><text x="383" y="84">3</text><text x="462" y="84">4</text>
+      </g>
+      <g stroke="#d2ddd5" fill="#fafcfa">
+        <rect x="115" y="92" width="62" height="39" rx="7"/>
+        <rect x="194" y="92" width="62" height="39" rx="7" fill="#e3eefb" stroke="#225fa3"/>
+        <rect x="273" y="92" width="62" height="39" rx="7" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+        <rect x="352" y="92" width="62" height="39" rx="7"/>
+        <rect x="431" y="92" width="62" height="39" rx="7"/>
+      </g>
+      <g class="mono value">
+        <text x="146" y="120">10</text><text x="225" y="120" style="fill:#225fa3">20</text>
+        <text x="304" y="120" style="fill:#1f6f54">30</text><text x="383" y="120">40</text><text x="462" y="120">50</text>
+      </g>
+      <text x="45" y="166" class="muted">更新后</text>
+      <g fill="none" stroke-width="1.8">
+        <path d="M225 148 V133" stroke="#225fa3" marker-end="url(#blueArrow)"/>
+        <path d="M304 148 V133" stroke="#1f6f54" marker-end="url(#greenArrow)"/>
+      </g>
+      <rect x="195" y="148" width="60" height="25" rx="12" fill="#e3eefb"/>
+      <rect x="278" y="148" width="52" height="25" rx="12" fill="#e4f1ea"/>
+      <text x="225" y="165" class="mono pointer" style="fill:#225fa3">high</text>
+      <text x="304" y="165" class="mono pointer" style="fill:#1f6f54">low</text>
+      <rect x="658" y="44" width="257" height="107" rx="12" fill="#fff5f6" stroke="#be123c" stroke-width="1.5"/>
+      <text x="677" y="69" class="muted">折半结束 · low 在表内</text>
+      <text x="677" y="101" class="warning"><tspan class="mono">low &gt; high</tspan> 时，</text>
+      <text x="677" y="128" class="warning">low 所指表项必大于 key</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="27" y="38" font-size="22" font-weight="700">折半失败时 low 指向表项必大于目标关键字</text>
+  <text x="28" y="62" class="muted">7.2.3 分块查找　｜　取 key = 25，观察索引表中最后一次比较前后的指针位置。</text>
+
+  <g transform="translate(0 78)">
+    <rect x="24" width="912" height="189" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="45" y="29" class="case">情况一　20 &lt; key</text>
+    <text x="270" y="29" font-size="16">low 右移一格</text>
+    <text x="45" y="57" class="muted">比较前</text>
+    <rect x="148" y="39" width="154" height="25" rx="12" fill="#e3eefb"/>
+    <text x="225" y="56" class="mono pointer" style="fill:#225fa3">mid=low=high</text>
+    <path d="M200 64 C195 75 204 81 211 91" fill="none" stroke="#225fa3" stroke-width="1.8" marker-end="url(#blueArrow)"/>
+    <use href="#finalTable"/>
+    <path d="M256 111 H271" fill="none" stroke="#1f6f54" stroke-width="1.7" marker-end="url(#greenArrow)"/>
+    <text x="350" y="166" class="result">新 low 表项 30 &gt; key</text>
+  </g>
+
+  <g transform="translate(0 278)">
+    <rect x="24" width="912" height="189" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="45" y="29" class="case">情况二　30 &gt; key</text>
+    <text x="270" y="29" font-size="16">high 左移一格，low 保持原位</text>
+    <text x="45" y="57" class="muted">比较前</text>
+    <rect x="227" y="39" width="154" height="25" rx="12" fill="#e3eefb"/>
+    <text x="304" y="56" class="mono pointer" style="fill:#225fa3">mid=low=high</text>
+    <path d="M279 64 C274 75 283 81 290 91" fill="none" stroke="#225fa3" stroke-width="1.8" marker-end="url(#blueArrow)"/>
+    <use href="#finalTable"/>
+    <path d="M272 111 H258" fill="none" stroke="#225fa3" stroke-width="1.7" marker-end="url(#blueArrow)"/>
+    <text x="350" y="166" class="result">low 表项 30 仍 &gt; key</text>
+  </g>
+
+  <rect x="24" y="481" width="912" height="42" rx="10" fill="#e4f1ea"/>
+  <text x="45" y="508" font-size="16" font-weight="700" style="fill:#1f6f54">下一步</text>
+  <text x="117" y="508" font-size="16">在表项 30 对应的块内查找 25。</text>
+  <path d="M507 490 V514" stroke="#b7cdbf"/>
+  <text x="529" y="507" font-size="14" style="fill:#53615b">若 low 已越过表尾（如查 54），则查找失败。</text>
+</svg>

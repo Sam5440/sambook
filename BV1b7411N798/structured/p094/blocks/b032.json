@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b032",
+  "order": 32,
+  "type": "code",
+  "section_id": "sec_02",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "// 快速排序主函数（对应王道书行号 96~98）\nvoid QuickSort(ElemType A[], int low, int high) {\n    if (low < high) {                              // 递归出口：区间长度 <= 1\n        int pivotpos = Partition(A, low, high);    // 96 行：一次划分\n        QuickSort(A, low, pivotpos - 1);           // 97 行：递归左子表\n        QuickSort(A, pivotpos + 1, high);          // 98 行：递归右子表\n    }\n}\n\n// 一次划分：把 A[low..high] 以枢轴为界切成两半，返回枢轴最终位置\nint Partition(ElemType A[], int low, int high) {\n    ElemType pivot = A[low];                       // 首元素作枢轴，low 处成空坑\n    while (low < high) {                           // 外层大循环：两指针未相遇\n        while (low < high && A[high] >= pivot) high--;  // high 左移找小元素\n        A[low] = A[high];                          // 小的搬到左坑，坑位转到 high\n        while (low < high && A[low] <= pivot) low++;    // low 右移找大元素\n        A[high] = A[low];                          // 大的搬到右坑，坑位转到 low\n    }\n    A[low] = pivot;                                // 枢轴归位\n    return low;                                    // 返回枢轴最终位置\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\n// 快速排序主函数（对应王道书行号 96~98）\nvoid QuickSort(ElemType A[], int low, int high) {\n    if (low < high) {                              // 递归出口：区间长度 <= 1\n        int pivotpos = Partition(A, low, high);    // 96 行：一次划分\n        QuickSort(A, low, pivotpos - 1);           // 97 行：递归左子表\n        QuickSort(A, pivotpos + 1, high);          // 98 行：递归右子表\n    }\n}\n\n// 一次划分：把 A[low..high] 以枢轴为界切成两半，返回枢轴最终位置\nint Partition(ElemType A[], int low, int high) {\n    ElemType pivot = A[low];                       // 首元素作枢轴，low 处成空坑\n    while (low < high) {                           // 外层大循环：两指针未相遇\n        while (low < high && A[high] >= pivot) high--;  // high 左移找小元素\n        A[low] = A[high];                          // 小的搬到左坑，坑位转到 high\n        while (low < high && A[low] <= pivot) low++;    // low 右移找大元素\n        A[high] = A[low];                          // 大的搬到右坑，坑位转到 low\n    }\n    A[low] = pivot;                                // 枢轴归位\n    return low;                                    // 返回枢轴最终位置\n}\n```"
+}

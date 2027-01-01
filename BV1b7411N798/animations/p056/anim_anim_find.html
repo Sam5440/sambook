@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：find 沿父链逐级向上找根</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--border:#dfe6df;--soft:#f5f8f5;--trail:#e1eee6;--muted:#617168;--focus:#e9f3ed}
+:root.dark{color-scheme:dark;--bg:#16201c;--text:#e7efe9;--accent:#76cba3;--blue:#8abcf2;--warn:#efbc66;--border:#35483e;--soft:#1e2b24;--trail:#294638;--muted:#a6b9ad;--focus:#233e30}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.card{max-width:940px;margin:auto;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg)}
+header{padding:18px 22px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:20px;line-height:1.4;margin:0;font-weight:750}
+.step-meta{display:flex;align-items:center;gap:12px;white-space:nowrap}
+#badge{font-size:13px;font-weight:700;color:var(--accent);background:var(--focus);padding:6px 10px;border-radius:7px}
+.dots{display:flex;gap:5px}.dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:background .3s,transform .3s}.dot.done{background:var(--accent)}.dot.active{transform:scale(1.35)}
+.status{margin:0 22px;padding:10px 12px;background:var(--soft);border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}#operation{color:var(--accent);font-weight:700}#pointerText{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+.stage{padding:8px 14px 0;overflow-x:auto}
+svg{width:100%;min-width:570px;display:block;height:auto;max-height:370px}
+svg text{font-family:inherit;fill:var(--text);text-anchor:middle;font-size:15px}
+.array-index{fill:var(--muted);font-size:12px}.array-cell rect{fill:var(--bg);stroke:var(--border);stroke-width:1.5;transition:fill .35s,stroke .35s}.array-cell.visited rect{fill:var(--trail);stroke:var(--accent)}.array-cell.active rect{fill:var(--accent);stroke:var(--accent)}.array-cell.active .value{fill:var(--bg);font-weight:800}.array-cell.root rect{stroke:var(--warn);stroke-width:3}
+.edge{stroke:var(--border);stroke-width:2;fill:none;transition:stroke .35s,stroke-width .35s}.edge.traced{stroke:var(--accent);stroke-width:3}
+.node circle{fill:var(--bg);stroke:var(--border);stroke-width:2;transition:fill .35s,stroke .35s}.node .letter{font-size:17px;font-weight:700}.node .index{fill:var(--muted);font-size:11px}.node.visited circle{fill:var(--trail);stroke:var(--accent)}.node.active circle{fill:var(--accent);stroke:var(--accent)}.node.active .letter{fill:var(--bg)}.node.destination circle{stroke:var(--blue);stroke-width:3}.node.root circle{stroke:var(--warn);stroke-width:4}
+#arrayPointer{transition:transform .45s ease}#arrayPointer path{fill:var(--blue)}#arrayPointer text{fill:var(--blue);font-size:12px;font-weight:750}
+.tree-label{fill:var(--muted);font-size:12px;text-anchor:start}.legend{margin:0 22px 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:10px;height:10px;border-radius:50%;background:var(--accent)}.swatch.trace{background:var(--trail);border:1px solid var(--accent)}.swatch.pointer{background:var(--blue)}
+.explanation{margin:0 22px;padding:13px 15px;background:var(--focus);border-left:4px solid var(--accent);border-radius:5px;min-height:64px;display:flex;align-items:center;font-size:16px;line-height:1.65}.explanation p{margin:0}.explanation strong{color:var(--accent)}
+footer{display:flex;align-items:center;gap:9px;padding:16px 22px}button{font:inherit;font-size:14px;font-weight:650;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:10px 16px;cursor:pointer;min-height:42px;transition:background .2s,opacity .2s}button:hover:not(:disabled){background:var(--soft)}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.38;cursor:default}#play{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:100px}#play:hover{filter:brightness(.95)}#reset{margin-left:auto}.note{margin:0 22px 15px;color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:600px){body{padding:8px}header{padding:15px 14px 10px}h1{font-size:17px}.status{margin:0 14px;align-items:flex-start;flex-direction:column;gap:5px}.stage{padding-left:4px;padding-right:4px}.legend{margin:4px 14px 10px;gap:10px}.explanation{margin:0 14px;font-size:15px;min-height:82px}footer{padding:14px;gap:6px}button{padding:10px 11px}#play{min-width:88px}.note{margin:0 14px 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="并查集 find 查找根节点动画">
+  <header>
+    <h1>find 沿父链逐级向上找根</h1>
+    <div class="step-meta"><span id="badge">步骤 0 / 5</span><div class="dots" id="dots" aria-hidden="true"></div></div>
+  </header>
+  <div class="status"><code id="operation">find(S, 11)</code><span id="pointerText">当前指针 i = 11</span></div>
+  <div class="stage" tabindex="0" role="region" aria-label="父节点数组和对应树结构，小屏可横向滚动">
+    <svg viewBox="0 0 800 382" role="img" aria-labelledby="svgTitle svgDesc">
+      <title id="svgTitle">沿 11 → 4 → 1 → 0 查找根</title>
+      <desc id="svgDesc">数组记录父节点下标，树上 l 的父节点是 e，e 的父节点是 b，b 的父节点是 a，a 对应数组值负一。</desc>
+      <defs>
+        <marker id="parentArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--border)"/></marker>
+        <marker id="traceArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker>
+      </defs>
+      <text x="23" y="48" class="tree-label">下标</text>
+      <text x="23" y="78" class="tree-label">S</text>
+      <g id="array"></g>
+      <g id="arrayPointer"><text x="0" y="12">i</text><path d="M -5 17 L 5 17 L 0 25 Z"/></g>
+      <text x="24" y="122" class="tree-label">箭头指向父节点</text>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+  </div>
+  <div class="legend"><span><i class="swatch"></i>本步读取 / 最终路径</span><span><i class="swatch trace"></i>已走过</span><span><i class="swatch pointer"></i>指针到达</span></div>
+  <div class="explanation" aria-live="polite" aria-atomic="true"><p id="explanation"></p></div>
+  <footer aria-label="动画控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+  <p class="note">初始状态为步骤 0。下标 0、1、4、11 的父节点值按题设给出，其余节点为演示补全。此处 find 仅沿父链查找，数组值全程保持不变。</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  const parents = [-1, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 6];
+  const positions = [
+    [400, 139], [250, 205], [570, 205], [120, 271],
+    [330, 271], [520, 271], [680, 271], [64, 337],
+    [170, 337], [260, 337], [330, 337], [400, 337], [680, 337]
+  ];
+  const path = [11, 4, 1, 0];
+  const steps = [
+    { read: null, pointer: 11, visited: [], edges: [], operation: 'find(S, 11)', text: '从 <strong>l（下标 11）</strong> 出发，顺着父节点向上找根。' },
+    { read: 11, pointer: 4, visited: [11], edges: [11], operation: 'S[11] = 4  →  i = 4', text: '读到 <strong>S[11] = 4</strong>，l 的父节点是 e，指针从 11 跳到 4。' },
+    { read: 4, pointer: 1, visited: [11, 4], edges: [11, 4], operation: 'S[4] = 1  →  i = 1', text: '读到 <strong>S[4] = 1</strong>，e 的父节点是 b，指针从 4 跳到 1。' },
+    { read: 1, pointer: 0, visited: [11, 4, 1], edges: [11, 4, 1], operation: 'S[1] = 0  →  i = 0', text: '读到 <strong>S[1] = 0</strong>，b 的父节点是 a，指针从 1 跳到 0。' },
+    { read: 0, pointer: 0, visited: path, edges: [11, 4, 1], operation: 'S[0] = -1  →  找到根', text: '读到 <strong>S[0] = -1</strong>，负值表示这里就是根，停止向上查找。' },
+    { read: 0, pointer: 0, visited: path, edges: [11, 4, 1], operation: 'return 0  ·  l → e → b → a', text: '返回根下标 <strong>0</strong>，完整路径为 l → e → b → a，<strong>l 属于以 a 为根的集合</strong>。' }
+  ];
+  const namespace = 'http://www.w3.org/2000/svg';
+  function svgElement(tag, attributes, text) {
+    const element = document.createElementNS(namespace, tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+  const cells = [];
+  const nodes = [];
+  const edges = [];
+  const arrayGroup = document.getElementById('array');
+  const nodeGroup = document.getElementById('nodes');
+  const edgeGroup = document.getElementById('edges');
+  parents.forEach((parent, index) => {
+    const x = 65 + index * 52;
+    const cell = svgElement('g', { class: 'array-cell' });
+    cell.append(
+      svgElement('text', { x: x + 25, y: 47, class: 'array-index' }, index),
+      svgElement('rect', { x, y: 56, width: 50, height: 34, rx: 5 }),
+      svgElement('text', { x: x + 25, y: 79, class: 'value' }, parent)
+    );
+    arrayGroup.append(cell);
+    cells.push(cell);
+    const [nodeX, nodeY] = positions[index];
+    if (parent >= 0) {
+      const [parentX, parentY] = positions[parent];
+      const distance = Math.hypot(parentX - nodeX, parentY - nodeY);
+      const dx = (parentX - nodeX) / distance;
+      const dy = (parentY - nodeY) / distance;
+      const line = svgElement('path', {
+        d: `M ${nodeX + dx * 20} ${nodeY + dy * 20} L ${parentX - dx * 23} ${parentY - dy * 23}`,
+        class: 'edge', 'marker-end': 'url(#parentArrow)'
+      });
+      edges[index] = line;
+      edgeGroup.append(line);
+    }
+    const node = svgElement('g', { class: 'node' });
+    node.append(
+      svgElement('circle', { cx: nodeX, cy: nodeY, r: 20 }),
+      svgElement('text', { x: nodeX, y: nodeY + 6, class: 'letter' }, String.fromCharCode(97 + index)),
+      svgElement('text', { x: nodeX, y: nodeY + 35, class: 'index' }, index)
+    );
+    nodeGroup.append(node);
+    nodes.push(node);
+  });
+  const dots = steps.map(() => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    document.getElementById('dots').append(dot);
+    return dot;
+  });
+  const previousButton = document.getElementById('previous');
+  const nextButton = document.getElementById('next');
+  const playButton = document.getElementById('play');
+  let current = 0;
+  let timer = null;
+  function stop() {
+    window.clearInterval(timer);
+    timer = null;
+    playButton.textContent = '播放';
+    playButton.setAttribute('aria-pressed', 'false');
+  }
+  function render() {
+    const state = steps[current];
+    const complete = current === 5;
+    document.getElementById('badge').textContent = `步骤 ${current} / 5`;
+    document.getElementById('operation').textContent = state.operation;
+    document.getElementById('pointerText').textContent = complete ? '返回值 = 0（a）' : `当前指针 i = ${state.pointer}`;
+    document.getElementById('explanation').innerHTML = state.text;
+    document.getElementById('arrayPointer').setAttribute('transform', `translate(${90 + state.pointer * 52}, 0)`);
+    parents.forEach((_, index) => {
+      const visited = state.visited.includes(index);
+      const active = complete ? path.includes(index) : index === state.read;
+      cells[index].classList.toggle('visited', visited);
+      cells[index].classList.toggle('active', active);
+      cells[index].classList.toggle('root', current >= 4 && index === 0);
+      nodes[index].classList.toggle('visited', visited);
+      nodes[index].classList.toggle('active', active);
+      nodes[index].classList.toggle('destination', !complete && current < 4 && index === state.pointer);
+      nodes[index].classList.toggle('root', current >= 4 && index === 0);
+      if (edges[index]) {
+        const traced = state.edges.includes(index);
+        edges[index].classList.toggle('traced', traced);
+        edges[index].setAttribute('marker-end', traced ? 'url(#traceArrow)' : 'url(#parentArrow)');
+      }
+    });
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('done', index <= current);
+      dot.classList.toggle('active', index === current);
+    });
+    previousButton.disabled = current === 0;
+    nextButton.disabled = current === steps.length - 1;
+    if (current === steps.length - 1) stop();
+    postHeight();
+  }
+  previousButton.addEventListener('click', () => {
+    stop();
+    current = Math.max(0, current - 1);
+    render();
+  });
+  nextButton.addEventListener('click', () => {
+    stop();
+    current = Math.min(steps.length - 1, current + 1);
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    stop();
+    current = 0;
+    render();
+  });
+  playButton.addEventListener('click', () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (current === steps.length - 1) {
+      current = 0;
+      render();
+    }
+    playButton.textContent = '暂停';
+    playButton.setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(() => {
+      current += 1;
+      render();
+    }, 1800);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  render();
+})();
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    requestAnimationFrame(postHeight);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(postHeight).observe(document.body);
+}
+</script>
+</body>
+</html>

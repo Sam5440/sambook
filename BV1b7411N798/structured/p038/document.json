@@ -1,0 +1,1065 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p038",
+  "title": "4.2.2 1 KMP算法（新版）",
+  "source_sha256": "c120965b624ac38ee3e3bb25",
+  "block_count": 104,
+  "annotation_count": 375,
+  "level_counts": {
+    "2": 306,
+    "3": 24,
+    "4": 38,
+    "5": 7
+  },
+  "style_counts": {
+    "bold": 76,
+    "blue_bold": 221,
+    "underline": 19,
+    "highlight": 49,
+    "wavy": 10
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4.2.2 KMP算法（新版）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 25 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=38)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 18,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 从朴素模式匹配到KMP算法"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "KMP 算法不是凭空出现的新算法，而是对朴素模式匹配“失配后主串指针回溯”的针对性优化。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 名字来源与本节目标"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "KMP 这个名字看起来吓人，其实只是三位发明者名字的首字母组合，不必被名字劝退。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 12,
+      "preview": "本节目标：基于上一节的 朴素模式匹配算法，利用模式串自身信息做优化，得到 KMP算法。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "1.2 朴素模式匹配的回顾"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 5,
+      "preview": "朴素模式匹配算法 的做法很直接：把 主串 中所有与 模式串 等长的子串，依次拿来和模式串比较。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 12,
+      "preview": "比较对象：主串中每一个与模式串等长的子串。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([开始匹配]) --> B[\"取主串中与模式串等长的子串\"]\n    B --> C[\"从子串头部开始逐字符比较\"]\n  "
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "1.3 朴素算法的瓶颈：主串字符未知"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 3,
+      "preview": "为什么失配后必须回到下一个子串的头部？因为主串里这些字符到底是什么，我们一开始并不知道。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 11,
+      "preview": "未知信息：主串中尚未比较的字符内容未知。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "朴素模式匹配失配后主串指针回溯示意图"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：朴素算法的问题不在于“比较”，而在于“失配后把已经知道的信息全部丢掉，让主串指针 `i` 回头重来”。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "2. 利用已匹配前缀跳过无效比较"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "失配位置之前的主串字符一定与模式串前缀一致，这部分信息已知，可以用来跳过不可能匹配的子串和已确定匹配的前缀。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2.1 失配时我们知道了什么"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b023.json",
+      "annotation_count": 4,
+      "preview": "换一个思路看刚才的过程：如果模式串匹配到最后一个字符才发现失配，那么主串前面这些字符其实已经“暴露”了。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b024.json",
+      "annotation_count": 8,
+      "preview": "示例模式串：`a b a a b c`。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.2 跳过无效子串：从主串第 2、3 位开头都不行"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b026.json",
+      "annotation_count": 3,
+      "preview": "既然主串前 5 个字符已知，就可以直接判断：下一个子串、再下一个子串，还有没有必要检查。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b027.json",
+      "annotation_count": 29,
+      "preview": "以主串第 2 位开头的子串：主串第 2 位是 `b`，模式串第 1 位是 `a`，第一个字符就不匹配，直接跳过。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "失配后跳过无效子串的对比示意图"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.3 KMP 的核心思想"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "KMP 的核心不是“更聪明地比较”，而是“利用模式串本身隐含的信息，提前排除不可能的情况”。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b031.json",
+      "annotation_count": 13,
+      "preview": "利用已知前缀：失配位置之前的主串字符与模式串前缀一致。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b032.json",
+      "annotation_count": 8,
+      "preview": "对比项 | 朴素模式匹配算法 | KMP 优化思路"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b033.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：失配不是“全盘重来”，而是“已知前面一段是对的，只需找一个能让模式串前缀继续对上的新起点”。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:09",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "3. 失配位置与跳转规则的通用性分析"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b036.json",
+      "annotation_count": 2,
+      "preview": "失配后的 `j` 跳转值只取决于模式串本身，与主串内容及匹配位置无关。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "3.1 通用性验证：换一个主串位置也一样"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b038.json",
+      "annotation_count": 2,
+      "preview": "假设不是从主串第 1 位开始，而是从主串第 5 位开始尝试匹配，结论仍然一样。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b039.json",
+      "annotation_count": 13,
+      "preview": "前提：前面这些主串字符是什么，我们仍然不知道。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b040.json",
+      "annotation_count": 2,
+      "preview": "这说明：跳转规则不依赖主串，只依赖模式串的内容。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "3.2 六种失配情况逐一分析"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "对模式串 `a b a a b c`，把第 6、5、4、3、2、1 个元素失配的情况全部列出来。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b043.json",
+      "annotation_count": 20,
+      "preview": "失配位置 | 已知前缀 | 跳过的子串 | `j` 的新值 | 说明"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.3 第一个元素失配的特殊处理"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b045.json",
+      "annotation_count": 4,
+      "preview": "第一个元素就失配时，当前子串已经没有任何已知前缀可用，只能尝试下一个子串。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b046.json",
+      "annotation_count": 8,
+      "preview": "朴素做法：让 `i` 指向下一个子串头部，`j=1`。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:07:14",
+      "file": "blocks/b047.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：`next[1]=0` 不是“模式串第 0 位有字符”，而是为了让第一个元素失配时能统一执行“`j=0` 后 `i`、`j` 同时加加”的特殊标"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:07:14",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "4. 优化策略下的匹配过程演示"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b050.json",
+      "annotation_count": 3,
+      "preview": "优化后主串指针 `i` 全程不回溯，只让模式串指针 `j` 按规则跳转，匹配效率大幅提高。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "4.1 原例重跑：第 6 位失配后 `j=3`"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "用模式串 `a b a a b c` 和主串 `a b a a b a a b c` 重跑上一节的例子。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b053.json",
+      "annotation_count": 15,
+      "preview": "初始对齐：`i=1`、`j=1`，前 5 个字符依次匹配成功。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "动态演示：KMP 原例匹配过程"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant I as 主串指针 i\n    participant J as 模式串指针 j\n    Not"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "4.2 修改模式串：连续失配与连续跳转"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b057.json",
+      "annotation_count": 2,
+      "preview": "为了体会 KMP 的威力，把模式串第 5 个元素改成 `c`，得到 `a b a a c c`，再构造一个连续失配的例子。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b058.json",
+      "annotation_count": 14,
+      "preview": "主串：`a b a a d a a b d a b a a c c`。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "动态演示：连续失配下的 KMP 跳转"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "4.3 为什么值得先分析模式串"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b061.json",
+      "annotation_count": 3,
+      "preview": "在模式匹配的实际场景中，模式串通常很短，而主串可能非常非常长。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b062.json",
+      "annotation_count": 12,
+      "preview": "模式串短：预处理成本低，适合先分析模式串。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:13:26",
+      "file": "blocks/b063.json",
+      "annotation_count": 7,
+      "preview": "💡 核心直觉：KMP 把“每次失配都重新猜主串”改成了“先研究模式串，失配时查表跳转”，用少量预处理换大量重复比较的节省。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:26",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "5. next数组的引入与KMP整体流程"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b066.json",
+      "annotation_count": 3,
+      "preview": "next 数组把“模式串第 `j` 位失配后 `j` 应改成多少”提前存好，KMP 匹配时直接查表。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "5.1 next 数组的定义"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b068.json",
+      "annotation_count": 4,
+      "preview": "刚才分析模式串得到的六种结论，可以很方便地用一个数组存起来，这个数组就叫 next数组。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b069.json",
+      "annotation_count": 11,
+      "preview": "定义：`next[j]` 表示模式串第 `j` 个元素失配后，模式串指针 `j` 应该修改为的值。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "下标 `j` | 1 | 2 | 3 | 4 | 5 | 6"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "next数组定义与赋值示意图"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "5.2 用代码表达跳转逻辑"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b073.json",
+      "annotation_count": 1,
+      "preview": "有了 next 数组，匹配时的判断就可以写得很紧凑。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b074.json",
+      "annotation_count": 9,
+      "preview": "比较当前字符：判断主串 `i` 所指元素与模式串 `j` 所指元素是否相等。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "// KMP 匹配核心判断（简化示意）\nif (j == 0 || S.ch[i] == T.ch[j]) {\n    ++i;\n    ++j;\n} else"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "5.3 KMP 的两阶段流程"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "KMP 的整体流程可以分成“预处理”和“匹配”两个阶段。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A([开始]) --> B[\"分析模式串 T\"]\n    B --> C[\"求 next 数组\"]\n    C --> D[\""
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b079.json",
+      "annotation_count": 11,
+      "preview": "第一阶段：预处理：分析模式串，求出对应的 next数组。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:18:04",
+      "file": "blocks/b080.json",
+      "annotation_count": 6,
+      "preview": "📌 408 速记口诀：先分析模式串，求出 next 数组；再拿 next 数组去匹配主串；主串指针 `i` 一路向前不回头。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:18:04",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "6. KMP模式匹配代码与复杂度分析"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b083.json",
+      "annotation_count": 6,
+      "preview": "KMP 匹配部分只比朴素算法改动两处：失配时 `j=next[j]`，以及 `j=0` 时 `i`、`j` 同时加加；总时间复杂度 `O(m+n)`。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "6.1 KMP 模式匹配代码"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b085.json",
+      "annotation_count": 3,
+      "preview": "KMP 的模式匹配部分需要传入主串 `S`、模式串 `T` 以及对应的 next 数组。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "int Index_KMP(SString S, SString T, int next[]) {\n    int i = 1, j = 1;         "
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:21:13",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "KMP模式匹配代码片段"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "6.2 与朴素算法的差异"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b089.json",
+      "annotation_count": 1,
+      "preview": "把 KMP 匹配部分和上一节的朴素模式匹配算法对比，改动其实并不多。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b090.json",
+      "annotation_count": 4,
+      "preview": "对比项 | 朴素模式匹配算法 | KMP 模式匹配算法"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b091.json",
+      "annotation_count": 6,
+      "preview": "改动一：失配时不再修改 `i`，只执行 `j=next[j]`。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "6.3 复杂度分析"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b093.json",
+      "annotation_count": 4,
+      "preview": "朴素模式匹配算法最坏情况下是 O(nm)，因为主串指针 `i` 可能反复回溯。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b094.json",
+      "annotation_count": 17,
+      "preview": "最坏场景：每个子串都匹配到最后一个字符才发现失败，然后 `i` 疯狂回溯到下一个子串头部。"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "$$T_{\\text{KMP}} = O(m) + O(n) = O(m+n)$$"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b096.json",
+      "annotation_count": 5,
+      "preview": "算法 | 预处理 | 匹配过程 | 最坏总复杂度"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b097.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：KMP 的匹配阶段之所以是 `O(n)`，关键就在于主串指针 `i` 不回溯；`i` 最多从主串头走到尾，所以匹配过程线性。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "6.4 408 考试提示"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b099.json",
+      "annotation_count": 2,
+      "preview": "在 408 考研中，KMP 的考查重点并不是手写完整代码，而是理解思想与手算 next 数组。"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b100.json",
+      "annotation_count": 11,
+      "preview": "高频考法：手算 next 数组，通常以选择题形式出现。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:21:07",
+      "file": "blocks/b101.json",
+      "annotation_count": 7,
+      "preview": "⚠️ 易错排雷：不要把 next 数组和主串绑定。next 数组只由模式串决定；换一个主串，next 数组不变。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:21:07",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:21:07",
+      "file": "blocks/b104.json",
+      "annotation_count": 10,
+      "preview": "主题 | 一句话速记"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:56+08:00"
+}

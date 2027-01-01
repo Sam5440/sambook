@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：顶点下标如何定位矩阵元素</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #1c2622;
+  --muted: #59675f;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --line: #dfe6df;
+  --panel: #f6f8f5;
+  --row: #d8eee3;
+  --col: #dceafb;
+  --hit: #ffe1a3;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #19201d;
+  --ink: #edf4ef;
+  --muted: #afbeb5;
+  --accent: #87d6b0;
+  --blue: #98c6ff;
+  --amber: #ffc16b;
+  --line: #414e46;
+  --panel: #212b25;
+  --row: #244c3a;
+  --col: #293f5c;
+  --hit: #634618;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+main { max-width: 870px; margin: auto; padding: clamp(14px, 3vw, 26px); }
+header, .status, footer, .section-label {
+  display: flex; align-items: center; gap: 10px;
+}
+header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+.lesson, .section-label { font-size: 13px; color: var(--muted); }
+h1 { margin: 4px 0 0; font-size: clamp(20px, 3vw, 27px); line-height: 1.3; }
+.status { flex-direction: column; gap: 5px; }
+#badge {
+  border: 1px solid var(--line); border-radius: 20px; padding: 3px 10px;
+  color: var(--accent); font-size: 13px; font-weight: 700;
+}
+#dots { display: flex; gap: 4px; }
+#dots i { width: 6px; height: 6px; border-radius: 9px; background: var(--line); }
+#dots i.current { width: 16px; background: var(--accent); }
+.stage {
+  border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel); padding: 14px clamp(12px, 3vw, 24px);
+}
+.section-label { justify-content: space-between; margin-bottom: 7px; }
+code, td, th, .vertex { font-family: "IBM Plex Mono", Consolas, monospace; }
+.section-label code { color: var(--ink); font-size: 15px; font-weight: 700; }
+#vertices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+button {
+  font: inherit; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.vertex { padding: 4px; font-size: 21px; font-weight: bold; }
+.vertex small { display: block; color: var(--muted); font-size: 12px; }
+.vertex.index small { color: var(--accent); }
+.vertex:disabled { cursor: default; }
+.vertex.ready { border: 2px solid var(--accent); padding: 3px; }
+.vertex.ready.column-ready { border-color: var(--blue); }
+.lower {
+  display: grid; grid-template-columns: minmax(210px, 1.2fr) minmax(160px, 1fr);
+  align-items: center; gap: clamp(16px, 4vw, 40px);
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+table { width: 100%; table-layout: fixed; border-spacing: 3px; text-align: center; }
+td, th { border-radius: 4px; height: 25px; transition: background-color .28s, color .28s; }
+th { color: var(--muted); font-size: 13px; }
+td { border: 1px solid var(--line); background: var(--paper); font-size: 15px; }
+.corner { font: 11px/1.2 sans-serif; }
+.row { background: var(--row); color: var(--accent); }
+.col { background: var(--col); color: var(--blue); }
+.cross { background: linear-gradient(135deg, var(--row) 50%, var(--col) 50%); }
+.hit { color: var(--ink); background: var(--hit); outline: 2px solid var(--amber); font-weight: bold; }
+.pulse { animation: pulse .8s ease-in-out 2; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px var(--amber); } }
+.lookup { padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; }
+#address { display: block; font-size: clamp(17px, 2.6vw, 24px); font-weight: bold; margin: 6px 0; }
+#action { font-size: 14px; color: var(--muted); }
+.caption {
+  margin: 9px 0 12px; padding: 10px 14px; border-left: 4px solid var(--accent);
+  border-radius: 4px; background: var(--row); font-weight: 650;
+}
+footer { flex-wrap: wrap; gap: 7px; }
+footer button { min-height: 38px; padding: 6px 16px; font-size: 14px; }
+footer button:disabled { opacity: .48; cursor: default; }
+#play { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+#reset { margin-left: auto; }
+@media (max-width: 520px) {
+  .lower { grid-template-columns: 1fr; gap: 9px; }
+  .lookup { padding: 8px 10px; }
+  #address { display: inline-block; margin: 0 8px; font-size: 17px; }
+  #action { display: block; }
+  footer button { flex: 1; padding: 6px 4px; }
+  .status { flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="lesson">王道计算机考研 · 数据结构　/　6.2.1 邻接矩阵法</div>
+      <h1>动态演示：顶点下标如何定位矩阵元素</h1>
+    </div>
+    <div class="status"><span id="badge"></span><span id="dots" aria-hidden="true"></span></div>
+  </header>
+  <section class="stage" aria-label="顶点数组与邻接矩阵">
+    <div class="section-label"><code>vex[0..4]</code><span>顶点 / 下标</span></div>
+    <div id="vertices" role="group" aria-label="选择顶点"></div>
+    <div class="lower">
+      <div>
+        <div class="section-label"><code>edges</code><span>5 × 5 邻接矩阵</span></div>
+        <table id="matrix" aria-label="邻接矩阵，上方为列号，左侧为行号"></table>
+      </div>
+      <div class="lookup">
+        <span class="lesson">当前查找</span>
+        <code id="address"></code>
+        <span id="action"></span>
+      </div>
+    </div>
+  </section>
+  <p id="caption" class="caption" aria-live="polite"></p>
+  <footer aria-label="动画控制">
+    <button id="prev">上一步</button>
+    <button id="play">播放</button>
+    <button id="next">下一步</button>
+    <button id="reset">重置</button>
+  </footer>
+</main>
+<script>
+'use strict';
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const byId = id => document.getElementById(id);
+const names = ['a', 'b', 'c', 'd', 'e'];
+const edges = [
+  [0, 1, 0, 0, 0],
+  [1, 0, 1, 0, 0],
+  [0, 1, 0, 1, 0],
+  [0, 0, 1, 0, 1],
+  [0, 0, 0, 1, 0]
+];
+const captions = [
+  '按 vex 的顺序，a、b、c、d、e 的下标依次是 0、1、2、3、4。',
+  'a 存在 vex[0]，所以先沿着矩阵第 0 行找。',
+  'b 存在 vex[1]，所以在第 0 行找到第 1 列。',
+  '交汇格 edges[0][1] 的值是 1，a与b之间有边。',
+  '交汇格 edges[0][4] 的值是 0，a与e之间无边。',
+  '顶点下标从0开始，行列必须同源：行号和列号都按同一个 vex 数组取下标。'
+];
+const actions = [
+  '点击 a，选行。',
+  '点击 b，选列。',
+  '点击“下一步”，读交汇格。',
+  '再查 a 与 e，先点击 a。',
+  '点击“下一步”，查看下标规则。',
+  '行取第一个顶点的下标，列取第二个顶点的下标。'
+];
+let step = 0;
+let awaitingE = false;
+let timer = null;
+
+const vertices = names.map((name, index) => {
+  const button = document.createElement('button');
+  button.className = 'vertex';
+  button.innerHTML = `${name}<small>[${index}]</small>`;
+  button.setAttribute('aria-label', `顶点 ${name}，下标 ${index}`);
+  button.onclick = () => {
+    stop();
+    if (step === 3) {
+      step = 4;
+      awaitingE = true;
+    } else if (awaitingE) {
+      awaitingE = false;
+    } else {
+      step++;
+    }
+    render();
+  };
+  byId('vertices').append(button);
+  return button;
+});
+const matrix = byId('matrix');
+const head = matrix.createTHead().insertRow();
+head.innerHTML = '<th class="corner">行↓ 列→</th>' +
+  names.map((_, j) => `<th scope="col">${j}</th>`).join('');
+const tbody = matrix.createTBody();
+edges.forEach((values, i) => {
+  const tr = tbody.insertRow();
+  tr.innerHTML = `<th scope="row">${i}</th>` + values.map(v => `<td>${v}</td>`).join('');
+});
+const dots = captions.map(() => byId('dots').appendChild(document.createElement('i')));
+
+function render() {
+  const row = step > 0 ? 0 : -1;
+  let col = -1;
+  if (step === 2 || step === 3) col = 1;
+  if (step >= 4 && !awaitingE) col = 4;
+  const read = step >= 3 && !awaitingE;
+  const target = awaitingE ? 4 : [0, 1, -1, 0, -1, -1][step];
+
+  vertices.forEach((button, i) => {
+    button.className = 'vertex';
+    button.disabled = i !== target;
+    button.classList.toggle('index', step === 0 || step === 5);
+    button.classList.toggle('row', i === row);
+    button.classList.toggle('col', i === col);
+    button.classList.toggle('ready', i === target);
+    button.classList.toggle('column-ready', i === target && (step === 1 || awaitingE));
+    head.cells[i + 1].className = i === col ? 'col' : '';
+  });
+  Array.from(tbody.rows).forEach((tr, i) => {
+    tr.cells[0].className = i === row ? 'row' : '';
+    edges[i].forEach((value, j) => {
+      const cell = tr.cells[j + 1];
+      if (i === row && j === col) {
+        cell.className = read ? (step === 3 ? 'hit pulse' : 'hit') : 'cross';
+      } else {
+        cell.className = i === row ? 'row' : j === col ? 'col' : '';
+      }
+    });
+  });
+
+  byId('address').textContent = `edges[${row < 0 ? '·' : row}][${col < 0 ? '·' : col}]` +
+    (read ? ` = ${edges[row][col]}` : '');
+  byId('action').textContent = awaitingE ? '点击 e，选第 4 列。' : actions[step];
+  byId('caption').textContent = awaitingE ? '已选 a 对应的第 0 行，再用 e 的下标选列。' : captions[step];
+  byId('badge').textContent = `步骤 ${step + 1} / 6`;
+  dots.forEach((dot, i) => dot.classList.toggle('current', i === step));
+  byId('prev').disabled = step === 0;
+  byId('next').disabled = step === 5;
+  byId('play').textContent = timer === null ? '播放' : '暂停';
+  postHeight();
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+}
+function advance() {
+  if (awaitingE) awaitingE = false;
+  else step = Math.min(5, step + 1);
+  if (step === 5) stop();
+  render();
+}
+byId('next').onclick = () => { stop(); advance(); };
+byId('prev').onclick = () => {
+  stop();
+  awaitingE = false;
+  step = Math.max(0, step - 1);
+  render();
+};
+byId('reset').onclick = () => {
+  stop();
+  step = 0;
+  awaitingE = false;
+  render();
+};
+byId('play').onclick = () => {
+  if (timer !== null) stop();
+  else {
+    if (step === 5) step = 0;
+    timer = setInterval(advance, 1800);
+  }
+  render();
+};
+render();
+</script>
+</body>
+</html>

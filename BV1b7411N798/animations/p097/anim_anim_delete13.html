@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：删除 13 的填补与下坠</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--border:#dfe6df;--surface:#f5f8f5;--muted:#626e66;--selected:#e6f3ec;--warning-bg:#fff4df;--blue-bg:#edf4fc}
+:root.dark{color-scheme:dark;--bg:#18201c;--text:#edf4ef;--accent:#79c9a7;--blue:#8bbbf4;--warn:#f4be65;--border:#3a4b40;--surface:#222e27;--muted:#afbeb3;--selected:#283e32;--warning-bg:#453620;--blue-bg:#233448}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.card{max-width:900px;margin:auto;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--bg)}
+header{padding:18px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:20px;line-height:1.4;margin:0;font-weight:750}
+.badge{white-space:nowrap;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:20px;background:var(--surface)}
+.progress{display:flex;gap:8px;padding:0 22px 14px}
+.dot{height:5px;flex:1;border-radius:4px;background:var(--border);transition:background .25s}
+.dot.done{background:var(--accent)}
+.stage{margin:0 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+.stage-head{padding:10px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;border-bottom:1px solid var(--border)}
+#action{color:var(--accent);font-weight:750}
+.counter{white-space:nowrap;color:var(--muted)}
+.counter strong{color:var(--text);font-variant-numeric:tabular-nums;font-size:18px}
+svg{display:block;width:100%;height:auto;max-height:290px;overflow:visible}
+.edge{stroke:var(--border);stroke-width:3;transition:opacity .3s,stroke .3s}
+.edge.active{stroke:var(--warn);stroke-width:4}
+.slot{fill:none;stroke:var(--border);stroke-width:2;stroke-dasharray:5 5}
+.slot.empty{stroke:var(--warn)}
+.token{transition:transform .55s ease,opacity .25s}
+.token circle{fill:var(--bg);stroke:var(--border);stroke-width:2;transition:fill .25s,stroke .25s,stroke-width .25s}
+.token text{fill:var(--text);font-size:22px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.token.moving circle{fill:var(--warning-bg);stroke:var(--warn);stroke-width:3}
+.token.chosen circle{fill:var(--selected);stroke:var(--accent);stroke-width:4}
+.token.compare circle{fill:var(--blue-bg);stroke:var(--blue);stroke-width:3}
+.token.deleted circle{fill:var(--warning-bg);stroke:var(--warn);stroke-width:4}
+.svg-note{fill:var(--muted);font-size:14px;text-anchor:middle}
+.array{display:flex;justify-content:center;gap:5px;padding:0 12px 12px;flex-wrap:wrap}
+.cell{width:39px;height:30px;display:grid;place-items:center;font-size:14px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-variant-numeric:tabular-nums;transition:background .25s,border-color .25s}
+.cell.focus{background:var(--warning-bg);border-color:var(--warn);font-weight:750}
+.cell.vacant{color:var(--warn);border-style:dashed}
+.explanation{margin:12px 16px 0;padding:13px 15px;min-height:72px;border-left:4px solid var(--accent);background:var(--selected);border-radius:0 10px 10px 0;display:flex;align-items:center;font-size:16px;line-height:1.65}
+.explanation strong{color:var(--accent)}
+.details{margin:9px 20px 0;min-height:22px;font-size:13px;color:var(--muted);line-height:1.6}
+.controls{display:flex;gap:9px;padding:15px 16px 12px}
+button{font:inherit;font-size:14px;font-weight:650;min-height:42px;padding:8px 16px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--accent);background:var(--selected)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+#play{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:105px}
+#play:hover{filter:brightness(.95)}
+#reset{margin-left:auto}
+.footnote{margin:0;padding:0 20px 14px;font-size:11px;line-height:1.6;color:var(--muted)}
+@media(max-width:520px){body{padding:6px}header{padding:14px 14px 10px;align-items:flex-start}h1{font-size:17px}.progress{padding:0 14px 12px}.stage{margin:0 8px}.explanation{margin:10px 8px 0;font-size:14px;min-height:80px}.controls{padding:12px 8px;gap:6px}button{padding:8px 10px;font-size:13px}#play{min-width:94px}.details{margin-left:12px;margin-right:12px;min-height:42px}.stage-head{font-size:12px;padding:8px}.footnote{padding:0 12px 12px}.cell{width:32px;height:27px}svg{min-height:205px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="小根堆删除过程交互动画">
+  <header>
+    <h1>删除 13 的填补与下坠</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+  <div class="progress" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <section class="stage" aria-label="小根堆树形结构与顺序存储">
+    <div class="stage-head"><span id="action">删除堆顶</span><span class="counter">关键字对比 <strong id="count">0</strong> 次</span></div>
+    <svg viewBox="0 0 800 320" role="img" aria-labelledby="tree-title tree-description">
+      <title id="tree-title">删除小根堆堆顶 13</title>
+      <desc id="tree-description">先用最后一个元素 46 填补堆顶，再依次与较小孩子 17、32 交换。</desc>
+      <g id="edges"></g>
+      <g id="slots"></g>
+      <g id="tokens"></g>
+      <text class="svg-note" x="400" y="308" id="tree-note">最后一个元素 46 等待填补</text>
+    </svg>
+    <div class="array" id="array" aria-label="堆的层序数组"></div>
+  </section>
+  <div class="explanation" role="status" aria-live="polite" aria-atomic="true"><span id="explanation"></span></div>
+  <div class="details" id="details"></div>
+  <nav class="controls" aria-label="动画播放控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" type="button" aria-pressed="false">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+  <p class="footnote">小根堆 · 树下方为层序数组。按给定下坠路径构造示意堆，补充节点为 40、50、60。仅统计关键字之间的大小比较。</p>
+</main>
+<script>
+'use strict';
+const positions = [[400,46],[220,124],[580,124],[130,202],[310,202],[490,202],[670,202],[80,272]];
+const initial = [13,17,45,32,40,50,60,46];
+const filled = [46,17,45,32,40,50,60];
+const firstSwap = [17,46,45,32,40,50,60];
+const finalHeap = [17,32,45,46,40,50,60];
+const svgNS = 'http://www.w3.org/2000/svg';
+const elements = {};
+['badge','action','count','explanation','details','array','previous','play','next','reset','tree-note','tree-description'].forEach(id => elements[id] = document.getElementById(id));
+const tokens = new Map();
+const edges = [];
+const slots = [];
+let step = 0;
+let playing = false;
+let playbackTimer = null;
+let phaseTimers = [];
+let currentHeap = initial.slice();
+
+function svgElement(tag, attributes) {
+  const element = document.createElementNS(svgNS, tag);
+  Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+  return element;
+}
+positions.forEach(([x,y], index) => {
+  if (index > 0) {
+    const parent = positions[Math.floor((index - 1) / 2)];
+    const line = svgElement('line', {x1:parent[0],y1:parent[1],x2:x,y2:y,class:'edge'});
+    document.getElementById('edges').appendChild(line);
+    edges[index] = line;
+  }
+  const slot = svgElement('circle', {cx:x,cy:y,r:24,class:'slot'});
+  document.getElementById('slots').appendChild(slot);
+  slots.push(slot);
+});
+initial.forEach((value,index) => {
+  const [x,y] = positions[index];
+  const group = svgElement('g', {class:'token',transform:`translate(${x} ${y})`});
+  group.appendChild(svgElement('circle', {r:24}));
+  const text = svgElement('text', {});
+  text.textContent = value;
+  group.appendChild(text);
+  document.getElementById('tokens').appendChild(group);
+  tokens.set(value, group);
+});
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+function clearPhases() {
+  phaseTimers.forEach(clearTimeout);
+  phaseTimers = [];
+}
+function later(delay, callback) {
+  phaseTimers.push(setTimeout(() => {
+    callback();
+    postHeight();
+  }, delay));
+}
+function paint(heap, marks = {}, activeEdges = []) {
+  currentHeap = heap.slice();
+  tokens.forEach((token, value) => {
+    const index = heap.indexOf(value);
+    token.style.opacity = index < 0 ? '0' : '1';
+    token.setAttribute('class', 'token ' + (marks[value] || ''));
+    if (index >= 0) {
+      const [x,y] = positions[index];
+      token.setAttribute('transform', `translate(${x} ${y})`);
+    }
+  });
+  positions.forEach((position,index) => {
+    slots[index].style.opacity = index < heap.length ? '1' : '0';
+    slots[index].setAttribute('class', 'slot' + (heap[index] === null ? ' empty' : ''));
+    if (index > 0) {
+      edges[index].style.opacity = index < heap.length ? '1' : '0';
+      edges[index].setAttribute('class', 'edge' + (activeEdges.includes(index) ? ' active' : ''));
+    }
+  });
+  elements.array.replaceChildren();
+  heap.forEach(value => {
+    const cell = document.createElement('span');
+    cell.className = 'cell' + (value === 46 ? ' focus' : '') + (value === null ? ' vacant' : '');
+    cell.textContent = value === null ? '空' : value;
+    elements.array.appendChild(cell);
+  });
+  elements.array.setAttribute('aria-label', '层序数组 ' + heap.map(value => value === null ? '空位' : value).join('、'));
+}
+function explain(action, html, details, count, note) {
+  elements.action.textContent = action;
+  elements.explanation.innerHTML = html;
+  elements.details.textContent = details;
+  elements.count.textContent = count;
+  elements['tree-note'].textContent = note;
+  elements['tree-description'].textContent = elements.explanation.textContent;
+}
+function compareLayer(heap, result, left, right, countBefore, title) {
+  paint(heap, {[left]:'compare',[right]:'compare',46:'moving'});
+  explain(title, `先比较两个孩子 <strong>${left} 和 ${right}</strong>，选出较小的 ${left}。`, `${left} < ${right}，第 ${countBefore + 1} 次关键字对比。`, countBefore + 1, '先选较小孩子');
+  later(550, () => {
+    paint(heap, {[left]:'chosen',46:'moving'});
+    explain(title, `再比较 <strong>${left} 和 46</strong>，${left} 更小，需要交换。`, `${left} < 46，第 ${countBefore + 2} 次关键字对比。`, countBefore + 2, '较小孩子与 46 比较');
+  });
+  later(1100, () => {
+    const destination = result.indexOf(46);
+    paint(result, {[left]:'chosen',46:'moving'}, [destination]);
+    explain(title, `<strong>${left} 上移，46 下坠一层</strong>，继续检查下一层。`, `本层共 2 次关键字对比，累计 ${countBefore + 2} 次。`, countBefore + 2, '交换完成');
+  });
+}
+function renderStep() {
+  clearPhases();
+  elements.badge.textContent = `步骤 ${step + 1} / 6`;
+  document.querySelectorAll('.dot').forEach((dot,index) => dot.classList.toggle('done', index <= step));
+  elements.previous.disabled = step === 0;
+  elements.next.disabled = step === 5;
+  switch (step) {
+    case 0:
+      paint(initial, {13:'deleted'});
+      explain('删除堆顶 13', '删除堆顶 <strong>13</strong>，堆顶位置变空。', '先删除目标元素，尚未发生关键字对比。', 0, '最后一个元素 46 等待填补');
+      later(400, () => paint([null,17,45,32,40,50,60,46]));
+      break;
+    case 1:
+      paint([null,17,45,32,40,50,60,46], {46:'moving'});
+      explain('堆底填补', '把最后一个元素 <strong>46 移到堆顶空位</strong>，堆的元素个数减 1。', '移动元素不计关键字对比，接下来恢复小根堆的大小关系。', 0, '堆底填补');
+      later(80, () => paint(filled, {46:'moving'}));
+      break;
+    case 2:
+      compareLayer(filled, firstSwap, 17, 45, 0, '第一次下坠');
+      break;
+    case 3:
+      compareLayer(firstSwap, finalHeap, 32, 40, 2, '第二次下坠');
+      break;
+    case 4:
+      paint(finalHeap, {46:'chosen'});
+      explain('到达最底层', '<strong>46 已经没有孩子</strong>，下坠停止，小根堆调整完成。', '叶结点检查不涉及关键字大小比较，累计仍为 4 次。', 4, '46 到达叶结点');
+      break;
+    case 5:
+      paint(finalHeap, {46:'chosen'});
+      explain('统计关键字对比', '两次下坠，共 <strong>4 次关键字对比</strong>；双孩子每层 2 次对比。', '第一层 17 < 45、17 < 46；第二层 32 < 40、32 < 46。', 4, '每层 2 次 × 2 层 = 4 次');
+      break;
+  }
+  postHeight();
+}
+function stopPlayback() {
+  playing = false;
+  clearTimeout(playbackTimer);
+  playbackTimer = null;
+  elements.play.textContent = '▶ 播放';
+  elements.play.setAttribute('aria-pressed', 'false');
+}
+function schedulePlayback() {
+  playbackTimer = setTimeout(() => {
+    step += 1;
+    renderStep();
+    if (step === 5) stopPlayback();
+    else schedulePlayback();
+  }, 1800);
+}
+function navigate(destination) {
+  stopPlayback();
+  step = destination;
+  renderStep();
+}
+elements.previous.addEventListener('click', () => navigate(Math.max(0, step - 1)));
+elements.next.addEventListener('click', () => navigate(Math.min(5, step + 1)));
+elements.reset.addEventListener('click', () => navigate(0));
+elements.play.addEventListener('click', () => {
+  if (playing) {
+    stopPlayback();
+    clearPhases();
+    return;
+  }
+  if (step === 5) step = 0;
+  renderStep();
+  playing = true;
+  elements.play.textContent = 'Ⅱ 暂停';
+  elements.play.setAttribute('aria-pressed', 'true');
+  schedulePlayback();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing) {
+    stopPlayback();
+    clearPhases();
+  }
+});
+renderStep();
+</script>
+</body>
+</html>

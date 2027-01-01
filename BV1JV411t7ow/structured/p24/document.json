@@ -1,0 +1,364 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1JV411t7ow",
+  "episode_tag": "p24",
+  "title": "3.2 多路复用和解复用",
+  "source_sha256": "6ba3e4068a4ef1bc3a768454",
+  "block_count": 34,
+  "annotation_count": 48,
+  "level_counts": {
+    "2": 7,
+    "3": 36,
+    "4": 0,
+    "5": 5
+  },
+  "style_counts": {
+    "underline": 15,
+    "blue_bold": 23,
+    "bold": 7,
+    "wavy": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3.2 多路复用和解复用"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 19 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1JV411t7ow?p=24)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从主机到主机到进程到进程"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b004.json",
+      "annotation_count": 4,
+      "preview": "IP 向上层提供主机到主机的交付服务。传输层需要进一步区分主机上的多个应用进程，把数据交给正确的接收者。TCP 和 UDP 都通过引入端口号完成这一工作。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b005.json",
+      "annotation_count": 3,
+      "preview": "TCP 和 UDP 分别使用各自的端口号空间，端口号均为 16 比特，每个协议可表示 0 到 65535 共 65536 个端口号。两个协议使用端口和套接字的方"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b006.json",
+      "annotation_count": 2,
+      "preview": "发送方的传输层从多个应用进程接收数据，添加传输层头部，再向网络层交付，这称为多路复用。接收方的传输层根据收到的地址和端口信息，找到相应的套接字，再将数据交给应用"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "讲师用套接字说明应用进程与传输层之间如何交换信息。套接字由应用进程通过 Socket API 创建，在程序中通常由一个整数标识。操作系统维护套接字与通信信息之间"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:12",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "TCP 的复用与解复用"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:51",
+      "file": "blocks/b009.json",
+      "annotation_count": 3,
+      "preview": "对于已建立的 TCP 连接，套接字关联一组四元组，包括本地 IP 地址、本地端口、远端 IP 地址和远端端口。操作系统还维护套接字与使用它的进程之间的关联。讲师"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:51",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "假设应用程序的一条消息恰好能封装进一个 TCP 报文段，暂不考虑消息过大时的分段。发送方通过 Socket API 提供套接字和消息，传输层利用套接字关联的端口"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:51",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[应用进程提交套接字和消息] --> B[TCP 查找连接关联信息]\n    B --> C[加入源端口和目标端口等字段]\n    "
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:51",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "源端口和目标端口位于 TCP 头部，源 IP 地址和目标 IP 地址位于 IP 头部。TCP 头部和 IP 头部还包含各自的其他字段。IP 层取得地址信息后，将"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:45",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "接收端先由 IP 实体收到数据报，取出其载荷，也就是 TCP 报文段。讲师在此暂时假设 IP 已将数据报送到正确的目标主机，具体如何到达留待网络层讲解。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:45",
+      "file": "blocks/b014.json",
+      "annotation_count": 2,
+      "preview": "TCP 报文段的头部提供源端口和目标端口，IP 层同时提供源 IP 地址和目标 IP 地址。接收端联合这四项信息查找对应的连接套接字，进而将报文段中的数据交给使"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "03:45",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[IP 层收到数据报] --> B[取出 TCP 报文段]\n    B --> C[读取源端口和目标端口]\n    B --> D["
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:45",
+      "file": "blocks/b016.json",
+      "annotation_count": 2,
+      "preview": "因此，TCP 发送端可以借助套接字所关联的连接信息完成封装，接收端则根据报文携带的地址和端口信息完成解复用。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:45",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "UDP 的复用与解复用"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "07:03",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "UDP 套接字通常与本地 IP 地址和本地端口关联。UDP 是无连接的，应用程序创建套接字时，通常还没有确定之后会与哪个远端通信。发送数据时，除了套接字和消息，"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "07:03",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "UDP 实体从本地套接字获得源端口，从目的地址获得目标端口，将它们写入 UDP 头部。封装后的 UDP 数据报连同 IP 地址信息交给 IP 层，IP 层再将其"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "07:03",
+      "file": "blocks/b020.json",
+      "annotation_count": 3,
+      "preview": "接收端从 IP 数据报中取出 UDP 数据报。UDP 头部包含源端口和目标端口，IP 层提供源 IP 地址和目标 IP 地址。在课堂采用的基本模型中，接收端依据"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "07:03",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[应用进程提交 UDP 套接字、消息和目的地址] --> B[UDP 封装源端口与目标端口]\n    B --> C[IP 层封装并"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "10:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 4,
+      "preview": "讲师以连接的建立过程解释两种套接字关联方式。TCP 通信需要建立连接，连接确定后，套接字可以关联双方的 IP 地址和端口。UDP 无须握手，本地套接字可以接收来"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "10:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "服务器创建 UDP 套接字时，可以将其绑定到本地地址和端口。客户端即使没有显式指定端口，系统也可以在需要时为套接字分配本地端口。两端套接字在基本解复用模型中都依"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "10:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "编者说明：UDP 套接字也可以调用 `connect` 指定默认远端。具体系统还支持通配地址绑定等机制，本节沿用课堂中的基本模型。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "10:00",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "UDP 解复用实例"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "13:49",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "设主机 B 上的应用进程 P1 使用 UDP 端口 6482。P3 和 P4 分别向它发送数据报，P4 使用的源端口为 5775。两份数据报的源地址或源端口可以"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "13:49",
+      "file": "blocks/b027.json",
+      "annotation_count": 5,
+      "preview": "发送方 | 源信息 | 目标信息 | 接收进程"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "13:49",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "课堂还举了反方向的例子。P1 和 P2 分别向 P3 发送数据报，虽然它们的源 IP 地址和源端口不同，只要目标地址都是 P3 所在主机的 IP 地址及端口 4"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "13:49",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "编者说明：字幕中第一组例子的目标端口在 6482 与 6428 之间出现不一致，此处按讲师最初两次给出的 6482 表述。第二组例子采用讲师随后更正的 4642"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "13:49",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "TCP 解复用实例"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "15:36",
+      "file": "blocks/b031.json",
+      "annotation_count": 2,
+      "preview": "TCP 使用四元组区分连接。设主机 B 的服务使用端口 80，来自主机 A 和主机 C 的连接都发往 B 的 80 端口。即使目的 IP 和目的端口相同，只要源"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "15:36",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "发送端 | 源 IP | 源端口 | 目标 IP | 目标端口 | 课堂中的接收进程"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "15:36",
+      "file": "blocks/b033.json",
+      "annotation_count": 2,
+      "preview": "前两条连接的源端口都是 9157，目标也都是 B 的 80 端口，但源 IP 地址分别为 A 和 C，因此对应不同的套接字。后两条连接都来自主机 C，却分别使用"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "15:36",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "在讲师给出的模型中，四元组中任一项不同，就可以区分不同的 TCP 连接套接字。数据随后交给使用该套接字的应用程序。若服务器采用多线程结构，不同连接的数据也可能交"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:28+08:00"
+}

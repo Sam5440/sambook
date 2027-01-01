@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="按大小合并前后根节点值变化。6 个节点的大树与 2 个节点的小树合并后，根 a 的值从 -6 变为 -8。原根 c 的值从 -2 变为 0，指向下标为 0 的 a。合并前后最大树深均为 2。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#53615b"/>
+    </marker>
+    <marker id="newArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#b45309"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono,.letter { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .letter { text-anchor:middle; font-size:17px; font-weight:600 }
+      .edge { fill:none; stroke:#53615b; stroke-width:1.7; marker-end:url(#arrow) }
+      .node { fill:#fff; stroke:#9aaea2; stroke-width:1.5 }
+      .stage { font-size:19px; font-weight:700 }
+      .note { fill:#53615b; font-size:14px }
+      .green { fill:#1f6f54 }
+      .amber { fill:#92400e }
+      .value { font-size:17px; font-weight:700; text-anchor:middle }
+    </style>
+    <g id="largeTree">
+      <path class="edge" d="M-42 50 L-13 15"/>
+      <path class="edge" d="M42 50 L13 15"/>
+      <path class="edge" d="M-78 114 L-60 79"/>
+      <path class="edge" d="M-30 113 L-46 79"/>
+      <path class="edge" d="M52 112 V81"/>
+      <circle r="19" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+      <circle class="node" cx="-52" cy="64" r="16"/>
+      <circle class="node" cx="52" cy="64" r="16"/>
+      <circle class="node" cx="-86" cy="129" r="16"/>
+      <circle class="node" cx="-24" cy="129" r="16"/>
+      <circle class="node" cx="52" cy="129" r="16"/>
+      <g class="letter">
+        <text y="6" class="green">a</text>
+        <text x="-52" y="70">b</text>
+        <text x="52" y="70">d</text>
+        <text x="-86" y="135">e</text>
+        <text x="-24" y="135">f</text>
+        <text x="52" y="135">g</text>
+      </g>
+    </g>
+    <g id="smallTree">
+      <path class="edge" d="M0 48 V20"/>
+      <circle r="19" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <circle class="node" cy="65" r="16"/>
+      <g class="letter">
+        <text y="6" class="amber">c</text>
+        <text y="71">h</text>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="38" font-size="22" font-weight="700">按大小合并前后根节点值变化</text>
+  <text x="28" y="62" font-size="13" fill="#53615b">并查集的根节点存负值，其绝对值表示集合大小。箭头从子节点指向父节点。</text>
+
+  <rect x="26" y="82" width="350" height="281" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <rect x="569" y="82" width="365" height="281" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text class="stage" x="45" y="114">合并前</text>
+  <text class="note" x="357" y="112" text-anchor="end">两个集合</text>
+  <text class="stage" x="588" y="114">合并后</text>
+  <text class="note" x="915" y="112" text-anchor="end">一个集合 · 8 个节点</text>
+  <path d="M45 127 H357 M588 127 H915" stroke="#d2ddd5"/>
+
+  <text class="mono value green" x="147" y="154">S[a]=-6</text>
+  <text class="mono value amber" x="304" y="154">S[c]=-2</text>
+  <use href="#largeTree" transform="translate(147 187)"/>
+  <use href="#smallTree" transform="translate(304 187)"/>
+  <path d="M245 144 V341" stroke="#d2ddd5" stroke-dasharray="4 5"/>
+  <text class="note" x="136" y="350" text-anchor="middle">大树 · 6 个节点</text>
+  <text class="note" x="304" y="350" text-anchor="middle">小树 · 2 个节点</text>
+
+  <g text-anchor="middle">
+    <text x="472" y="172" class="note">比较绝对值</text>
+    <text x="472" y="209" class="mono" font-size="29" font-weight="700">6 &gt; 2</text>
+    <path d="M400 232 H545" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#newArrow)"/>
+    <text x="472" y="262" class="amber" font-size="16" font-weight="700">小树挂大树</text>
+  </g>
+
+  <text class="mono value green" x="704" y="154">S[a]=-8</text>
+  <use href="#largeTree" transform="translate(704 187)"/>
+  <use href="#smallTree" transform="translate(859 251)"/>
+  <path d="M841 243 Q782 211 723 192" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#newArrow)"/>
+  <text class="mono value amber" x="859" y="217">S[c]=0</text>
+  <text class="note" x="751" y="350" text-anchor="middle">合并前后，最深节点到根均经过 2 条边</text>
+
+  <rect x="26" y="381" width="908" height="139" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <path d="M38 381 H922 Q934 381 934 393 V420 H26 V393 Q26 381 38 381Z" fill="#e4f1ea"/>
+  <path d="M26 420 H934 M26 470 H934 M218 381 V520 M361 381 V520 M505 381 V520" stroke="#d2ddd5"/>
+  <g font-size="15" font-weight="700">
+    <text x="46" y="407">数组项</text>
+    <text x="239" y="407">合并前</text>
+    <text x="382" y="407">合并后</text>
+    <text x="526" y="407">更新依据</text>
+  </g>
+  <g class="mono" font-size="18" font-weight="600">
+    <text x="46" y="452" class="green">S[a]</text>
+    <text x="239" y="452">-6</text>
+    <text x="382" y="452" class="green">-8</text>
+    <text x="526" y="452">-6 + (-2) = -8</text>
+    <text x="46" y="501" class="amber">S[c]</text>
+    <text x="239" y="501">-2</text>
+    <text x="382" y="501" class="amber">0</text>
+  </g>
+  <text x="526" y="501" font-size="16">c 的父节点变为 a，存入 a 的下标 0。</text>
+</svg>

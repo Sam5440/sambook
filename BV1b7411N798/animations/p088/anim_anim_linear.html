@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：线性探测插入1与查找27</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #1c2622;
+  --muted: #52645d;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warning: #b36b00;
+  --search: #a53e39;
+  --line: #dfe6df;
+  --wash: #f5f8f5;
+  --insert-wash: #e6f3eb;
+  --search-wash: #fbece9;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #19221f;
+  --ink: #edf5ee;
+  --muted: #b0c1b7;
+  --accent: #8cdeb5;
+  --blue: #96c6ff;
+  --warning: #ffc672;
+  --search: #ffaaa1;
+  --line: #40534a;
+  --wash: #202d27;
+  --insert-wash: #293f33;
+  --search-wash: #412e2c;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: clamp(10px, 2vw, 22px);
+  background: var(--wash);
+  color: var(--ink);
+  font: 16px/1.55 Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+main {
+  max-width: 980px;
+  margin: auto;
+  padding: clamp(16px, 3vw, 32px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+header, .stage-head, footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header, .stage-head { justify-content: space-between; }
+.course { color: var(--muted); font-size: .81rem; }
+h1 { margin: 3px 0; font-size: clamp(1.25rem, 3vw, 1.85rem); line-height: 1.35; }
+#badge { border: 1px solid var(--line); border-radius: 20px; padding: 4px 12px; font-size: .85rem; }
+#progress { display: flex; gap: 6px; margin: 14px 0 22px; }
+#progress span { width: 16px; height: 5px; border-radius: 4px; background: var(--line); }
+#progress .done { background: var(--accent); }
+#progress .now { width: 32px; }
+.stage {
+  --probe: var(--accent);
+  --tint: var(--insert-wash);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(12px, 2vw, 20px);
+  background: var(--wash);
+}
+.stage.search { --probe: var(--search); --tint: var(--search-wash); }
+#phase { color: var(--probe); font-size: 1.05rem; }
+#formula { color: var(--blue); font-family: "IBM Plex Mono", monospace; }
+.scroll { overflow-x: auto; padding: 18px 2px 5px; }
+.table { min-width: 560px; display: grid; grid-template-columns: 3.2em repeat(13, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.label, .address { color: var(--muted); font-size: .78rem; }
+.address, .value, .pointer { text-align: center; }
+.value {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: bold 1.25rem "IBM Plex Mono", monospace;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.value.empty { color: var(--muted); font: normal .85rem sans-serif; }
+.value.visited { background: var(--tint); }
+.value.current { border: 2px solid var(--probe); color: var(--probe); transform: translateY(-2px); }
+.search .value.current { border-style: dashed; }
+.pointer { height: 20px; line-height: 16px; color: var(--probe); }
+.trace { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; min-height: 43px; }
+#path { font: 600 1rem "IBM Plex Mono", monospace; color: var(--probe); }
+#result {
+  margin-left: auto;
+  padding: 3px 10px;
+  background: var(--search-wash);
+  color: var(--search);
+  border: 1px solid var(--search);
+  border-radius: 6px;
+  font-weight: 700;
+  animation: appear .25s ease-out;
+}
+@keyframes appear { from { opacity: 0; transform: translateY(5px); } }
+.explanation { margin: 12px 0 18px; padding: 12px 14px; border-left: 4px solid var(--blue); background: var(--wash); }
+#state { color: var(--blue); margin-right: 8px; }
+#state.conflict { color: var(--warning); }
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+#play { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+#reset { margin-left: auto; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, .scroll:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 480px) {
+  footer { gap: 6px; }
+  button { flex: 1; padding: 8px 3px; font-size: .9rem; }
+  .table { min-width: 535px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="course">王道计算机考研 · 数据结构　7.5.3 开放定址法</div>
+      <h1>线性探测插入 1 与查找 27</h1>
+    </div>
+    <span id="badge"></span>
+  </header>
+  <div id="progress" aria-hidden="true"></div>
+  <section class="stage" id="stage" aria-label="散列表探测演示">
+    <div class="stage-head"><strong id="phase"></strong><span id="formula"></span></div>
+    <div class="scroll" tabindex="0" aria-label="表长为十三的散列表，可横向滚动">
+      <div class="table" id="table"></div>
+    </div>
+    <div class="trace">
+      <span class="label">探测路径</span><span id="path"></span>
+      <span id="result" hidden>查找失败：遇空位即停</span>
+    </div>
+  </section>
+  <p class="explanation" aria-live="polite" aria-atomic="true"><strong id="state"></strong><span id="caption"></span></p>
+  <footer aria-label="动画控制">
+    <button type="button" id="prev">上一步</button>
+    <button type="button" id="play">▶ 播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" id="reset">重置</button>
+  </footer>
+</main>
+<script>
+"use strict";
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const byId = id => document.getElementById(id);
+const table = byId("table");
+const values = [];
+const pointers = [];
+const dots = [];
+// 地址 4 在插入前为空，插入后保存 1。14、15、16 为演示用关键字。
+const initial = [null, 14, 15, 16, null, null, null, null, null, null, null, null, null];
+let step = 0;
+let comparison = 1;
+let playing = false;
+let timer = 0;
+
+function appendCell(text, className) {
+  const cell = document.createElement("div");
+  cell.className = className;
+  cell.textContent = text;
+  table.appendChild(cell);
+  return cell;
+}
+appendCell("地址", "label");
+initial.forEach((_, i) => appendCell(i, "address"));
+appendCell("关键字", "label");
+initial.forEach(() => values.push(appendCell("", "value")));
+appendCell("", "label");
+initial.forEach(() => pointers.push(appendCell("", "pointer")));
+for (let i = 1; i <= 7; i++) {
+  const dot = document.createElement("span");
+  byId("progress").appendChild(dot);
+  dots.push(dot);
+}
+
+function render() {
+  const searching = step >= 5;
+  const address = [0, 1, 2, 3, 4, 1, comparison, 5][step];
+  const keys = initial.slice();
+  if (step >= 4) keys[4] = 1;
+
+  byId("badge").textContent = step ? `步骤 ${step} / 7` : "准备 · 0 / 7";
+  dots.forEach((dot, i) => {
+    dot.classList.toggle("done", i < step);
+    dot.classList.toggle("now", i === step - 1);
+  });
+  byId("stage").classList.toggle("search", searching);
+  byId("phase").textContent = searching ? "查找关键字 27" : "插入关键字 1";
+  byId("formula").textContent = searchableFormula();
+
+  values.forEach((cell, i) => {
+    cell.textContent = keys[i] === null ? "空" : keys[i];
+    cell.classList.toggle("empty", keys[i] === null);
+    cell.classList.toggle("visited", i >= 1 && i <= address);
+    cell.classList.toggle("current", step > 0 && i === address);
+    pointers[i].textContent = step > 0 && i === address ? "▲" : "";
+  });
+  byId("path").textContent = step
+    ? Array.from({length: address}, (_, i) => i + 1).join(" → ")
+    : "待探测";
+  byId("result").hidden = step !== 7;
+
+  const states = ["初始表", "冲突", "冲突", "冲突", "插入成功", "重新定位", "不匹配", "停止探测"];
+  const captions = [
+    "地址 1～3 已占用，地址 4 和 5 为空。",
+    "1 除以 13 余 1，从地址 1 开始；这里已经存着 14。",
+    "向右探测地址 2，这里已经存着 15。",
+    "再向右探测地址 3，这里已经存着 16。",
+    "地址 4 是遇到的第一个空位，把关键字 1 写入这里。",
+    "27 除以 13 也余 1，回到地址 1 开始查找。",
+    `地址 ${comparison} 存着 ${keys[comparison]}，与 27 不匹配，继续探测地址 ${comparison + 1}。`,
+    "地址 5 从未被占用，27 的探测路径到此结束。"
+  ];
+  byId("state").textContent = states[step];
+  byId("state").classList.toggle("conflict", step > 0 && step < 4);
+  byId("caption").textContent = captions[step];
+  byId("prev").disabled = step === 0;
+  byId("next").disabled = step === 7;
+  byId("play").textContent = playing ? "Ⅱ 暂停" : "▶ 播放";
+  byId("play").setAttribute("aria-pressed", String(playing));
+
+  const scroller = table.parentElement;
+  if (step === 0) scroller.scrollLeft = 0;
+  else {
+    const focusBox = values[address].getBoundingClientRect();
+    const bounds = scroller.getBoundingClientRect();
+    if (focusBox.right > bounds.right - 4) scroller.scrollLeft += focusBox.right - bounds.right + 4;
+    if (focusBox.left < bounds.left + 4) scroller.scrollLeft += focusBox.left - bounds.left - 4;
+  }
+  postHeight();
+}
+function searchableFormula() {
+  if (step === 0) return "H(k) = k mod 13";
+  if (step === 1) return "H(1) = 1 mod 13 = 1";
+  if (step >= 5) return "H(27) = 27 mod 13 = 1";
+  return `(${step - 1} + 1) mod 13 = ${step}`;
+}
+
+function schedule() {
+  clearTimeout(timer);
+  if (step === 6 && comparison < 4) {
+    timer = setTimeout(() => {
+      comparison++;
+      render();
+      schedule();
+    }, 480);
+  } else if (playing) {
+    timer = setTimeout(() => enterStep(step + 1), step === 6 ? 650 : 1800);
+  }
+}
+function enterStep(target) {
+  clearTimeout(timer);
+  step = Math.max(0, Math.min(7, target));
+  comparison = 1;
+  if (step === 7) playing = false;
+  render();
+  schedule();
+}
+function manualStep(target) {
+  playing = false;
+  enterStep(target);
+}
+byId("prev").onclick = () => manualStep(step - 1);
+byId("next").onclick = () => manualStep(step + 1);
+byId("reset").onclick = () => manualStep(0);
+byId("play").onclick = () => {
+  if (playing) {
+    clearTimeout(timer);
+    playing = false;
+    render();
+    return;
+  }
+  playing = true;
+  if (step === 0 || step === 7) enterStep(1);
+  else {
+    render();
+    schedule();
+  }
+};
+render();
+</script>
+</body>
+</html>

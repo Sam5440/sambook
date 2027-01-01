@@ -1,0 +1,976 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p039",
+  "title": "4.2.2 2 求next数组",
+  "source_sha256": "6dd6b38f8efac3997e737663",
+  "block_count": 95,
+  "annotation_count": 210,
+  "level_counts": {
+    "2": 180,
+    "3": 15,
+    "4": 5,
+    "5": 10
+  },
+  "style_counts": {
+    "bold": 42,
+    "blue_bold": 98,
+    "code_chip": 17,
+    "underline": 40,
+    "wavy": 5,
+    "highlight": 8
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4.2.2 求 next 数组：分界线右移手算法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 17,
+      "preview": "⏱ 17 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=39)\n🎯 本讲速览"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "1. 为什么先求 next 数组：下标一一对应"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "==next 数组下标必须与模式串字符下标一一对应，按 j=1,2,...,m 从左到右求解。=="
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1.1 KMP 的两步走"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 3,
+      "preview": "KMP 的匹配分两步走：先由模式串求出 next 数组，再用它指导主串匹配。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 9,
+      "preview": "第一步：根据 模式串 求出 next 数组，它是后续匹配的“跳转表”。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：next 数组 就是一张“失配跳转表”：失配时 j=next[j]，主串指针 i 不回溯。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"模式串\"] --> B[\"求 next 数组\"]\n    B --> C[\"主串匹配\"]\n    C --> D[\"i "
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "1.2 以 google 为例对齐下标"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 2,
+      "preview": "以模式串 google 为例，字符下标从 1 开始，next 数组也必须从 1 开始对齐。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "下标 j | 1 | 2 | 3 | 4 | 5 | 6"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "模式串与 next 数组下标一一对应示意图"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "2. 两个万能初值：next[1]=0，next[2]=1"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b015.json",
+      "annotation_count": 3,
+      "preview": "==任何模式串都有 next[1]=0、next[2]=1，可直接先写上。=="
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "2.1 next[1] 的含义与 j=0 特殊处理"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b017.json",
+      "annotation_count": 3,
+      "preview": "`next[1]` 回答的是：模式串第 1 个字符就失配时，j 应该退到哪里。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b018.json",
+      "annotation_count": 10,
+      "preview": "失配处理：第一个字符就失败，说明当前子串不可能匹配，令 j=0。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant I as 主串指针 i\n    participant J as 模式串指针 j\n    Not"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "2.2 next[2] 的含义"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b021.json",
+      "annotation_count": 2,
+      "preview": "`next[2]` 回答的是：第 2 个字符失配时，模式串 只能右移一位。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b022.json",
+      "annotation_count": 10,
+      "preview": "右移一位：让模式串第 1 个字符去对齐当前 i 所指字符。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2.3 初值速记"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b024.json",
+      "annotation_count": 3,
+      "preview": "因此求任何模式串的 next 数组，前两个值都可以先直接写上。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b025.json",
+      "annotation_count": 4,
+      "preview": "位置 | 失配含义 | 回退值 | 原因"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:19",
+      "file": "blocks/b026.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：`next[1]=0` 不是“模式串第 0 个字符”，而是 触发 j=0 特殊分支 的标记；此时要 i 与 j 同时加加。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:19",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "3. 手算 google 的 next 数组：分界线右移法"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "在失配位置画分界线，逐步右移模式串，找到分界线左侧完全匹配的最早位置，j 就指向该位置。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "3.1 分界线法的三步操作"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b030.json",
+      "annotation_count": 3,
+      "preview": "分界线法把“失配后怎么退”变成“模式串往右挪几格”。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b031.json",
+      "annotation_count": 11,
+      "preview": "画线：在当前失配字符左侧 画分界线，左侧字符已知，右侧暂时未知。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "$$next[j] = L + 1$$"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b033.json",
+      "annotation_count": 2,
+      "preview": "其中 $L$ 是分界线左侧能完全匹配的最长前缀长度；若没有，则 $L=0$，所以 `next[j]=1`。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"在失配位置画分界线\"] --> B[\"模式串右移一格\"]\n    B --> C{\"分界线左侧完全匹配?\"}\n    C"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "3.2 求 next[3] 与 next[4]"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "先求 google 的 `next[3]` 和 `next[4]`，两者最终都回到 1。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b037.json",
+      "annotation_count": 3,
+      "preview": "**`next[3]`**：在 o 前画线，右移 1 格时 g 对 o 不匹配；再右移即跨线，令 j=1。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b038.json",
+      "annotation_count": 6,
+      "preview": "![google 的 next[3] 分界线右移示意图](SVG_DIAGRAM:diag_google_next3|画主串已知前缀 g o o 与模式串 go"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "3.3 求 next[5] 与 next[6]"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "`next[5]` 是 google 中唯一需要真正匹配前缀的位置。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b041.json",
+      "annotation_count": 6,
+      "preview": "**`next[5]`**：在 l 前画线，右移 1、2 格均不匹配；右移 3 格时 g 与 g 匹配，分界线左侧完全匹配，匹配长度 1，所以 `next[5]"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "google 的 next 数组分界线右移汇总图"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "动态演示：分界线右移求 google 的 next 数组"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.4 google 的 next 数组结果"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b045.json",
+      "annotation_count": 2,
+      "preview": "把六次结果按 j 从小到大填入表格，得到完整的 next 数组。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "j | 1 | 2 | 3 | 4 | 5 | 6"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:25",
+      "file": "blocks/b047.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：先写 `0、1`，失配画线；右移试配，左侧全对；匹配长度加一，跨线就回 `1`。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:03:25",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "4. 用 next 数组走一遍 KMP 匹配"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b049.json",
+      "annotation_count": 2,
+      "preview": "==失配时只改 j=next[j]，主串指针 i 不动；只有 j=0 时才 i++、j++。=="
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "4.1 主串与模式串的匹配轨迹"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b051.json",
+      "annotation_count": 4,
+      "preview": "用刚求出的 next 数组，在主串中实际查找模式串 google。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b052.json",
+      "annotation_count": 5,
+      "preview": "阶段 | 当前状态 | 失配/处理 | 结果"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant I as 主串 i\n    participant J as 模式串 j\n    Note ov"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "KMP 失配回退时 i 不动、j 跳转示意图"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "4.2 j=0 的特殊分支"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "`j=0` 是 KMP 匹配中的特殊分支，此时不能继续查 `next[0]`。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b057.json",
+      "annotation_count": 10,
+      "preview": "触发条件：`j=next[1]=0`，表示当前 i 位置连模式串首字符都不匹配。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b058.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：`next[1]=0` 只是回退标记；真正匹配时看到 `j=0`，要立刻走 i 与 j 同时加加 分支。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "4.3 匹配成功"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b060.json",
+      "annotation_count": 2,
+      "preview": "当模式串的所有字符都一一匹配完，KMP 查找就成功结束。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b061.json",
+      "annotation_count": 10,
+      "preview": "成功条件：j 超过模式串长度，说明整段模式串已匹配。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "while (i <= n && j <= m) {\n    if (j == 0 || S[i] == T[j]) {\n        i++; j++;  "
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:04",
+      "file": "blocks/b063.json",
+      "annotation_count": 4,
+      "preview": "`j == 0`：触发特殊分支，i 与 j 同时加加。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:09:04",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "5. 第二个模式串：重复分界线法"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b065.json",
+      "annotation_count": 1,
+      "preview": "同一套分界线右移法可复用到任意模式串，先写 0、1，再逐位求 next[3] 到 next[m]。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "5.1 例题条件与初值"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b067.json",
+      "annotation_count": 1,
+      "preview": "第二个模式串长度仍为 6，按通用规则先写前两个初值。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "j | 1 | 2 | 3 | 4 | 5 | 6"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b069.json",
+      "annotation_count": 7,
+      "preview": "初值：`next[1]=0`，`next[2]=1`，可直接无脑写上。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "5.2 next[3] 与 next[4]"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "第二个模式串的 `next[3]` 与 `next[4]` 分别回到 1 和 2。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b072.json",
+      "annotation_count": 6,
+      "preview": "**`next[3]`**：在第三个字符前画线，右移 1 格时左侧对不上；继续右移跨线，令 j=1，所以 `next[3]=1`。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "5.3 next[5] 与 next[6]"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "第二个模式串的 `next[5]` 与 `next[6]` 分别指向 3 和 4。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b075.json",
+      "annotation_count": 5,
+      "preview": "**`next[5]`**：在第五个字符前画线，右移 1 格不匹配；右移 2 格时左侧匹配，匹配长度 2，所以 `next[5]=3`。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "第二个模式串分界线右移结果示意图"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "动态演示：第二个模式串的分界线右移"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "5.4 结果汇总"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b079.json",
+      "annotation_count": 3,
+      "preview": "把第二个模式串的六次结果按 j 从小到大汇总，得到完整的 next 数组。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "j | 1 | 2 | 3 | 4 | 5 | 6"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:11:35",
+      "file": "blocks/b081.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：初值 `0、1` 先落笔；失配画线再右移；左侧全对就停住；匹配长度加一填。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:11:35",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "6. 方法总结、自测与学习建议"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b083.json",
+      "annotation_count": 1,
+      "preview": "分界线右移法是应试化的快速手算手段，但真正理解仍需动手模拟匹配与完成课后习题。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "6.1 分界线法 vs 课本算法"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b085.json",
+      "annotation_count": 1,
+      "preview": "分界线法不是课本上的递推写法，而是面向手算的应试技巧。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b086.json",
+      "annotation_count": 4,
+      "preview": "对比项 | 分界线右移法 | 课本递推算法"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b087.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：分界线法本质是在找“失配位置左侧的最长可匹配前缀”，再把 j 指到它的下一位。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "6.2 自测与答案"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b089.json",
+      "annotation_count": 2,
+      "preview": "课堂最后留了一个模式串作为自测，答案是 3、2、1。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b090.json",
+      "annotation_count": 7,
+      "preview": "自测方式：暂停视频，自己 画分界线 并 右移模式串 手算。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "6.3 学习建议"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "第一次学习 KMP 时似懂非懂很正常，关键是反复动手模拟。"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:15:53",
+      "file": "blocks/b093.json",
+      "annotation_count": 11,
+      "preview": "反复观看：先看懂 next 数组 的求法，再看匹配时 j 如何回退。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:15:53",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:15:53",
+      "file": "blocks/b095.json",
+      "annotation_count": 1,
+      "preview": "要点 | 速记"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:56+08:00"
+}

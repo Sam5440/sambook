@@ -1,0 +1,936 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p037",
+  "title": "4.2 3 KMP算法(旧版下)",
+  "source_sha256": "fd1181028f8282927caab485",
+  "block_count": 91,
+  "annotation_count": 209,
+  "level_counts": {
+    "2": 151,
+    "3": 31,
+    "4": 17,
+    "5": 10
+  },
+  "style_counts": {
+    "bold": 66,
+    "blue_bold": 82,
+    "highlight": 38,
+    "wavy": 8,
+    "underline": 14,
+    "code_chip": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4.2 3 KMP 算法（旧版下）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 15,
+      "preview": "⏱ 18 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=37)\n🎯 本讲速览"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "1. 由匹配失败实例推导 next 值"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "匹配失败后，模式串右移的目标不是“移一格”，而是找到能与主串已匹配部分尾部对齐的最长前缀。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1.1 先回忆 next 数组的用法"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "上一节已经给出 `next` 数组的用法：`j` 处失败，`j` 跳到 `next[j]`，`i` 保持不变。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 6,
+      "preview": "失败位置：`j` 指向当前不匹配的字符。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "1.2 实例：j=6 与 j=7 的右移选择"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "以模式串 `ABCABC` 为例，若 `j=6` 失败，则主串前 5 个字符必为 `ABCAB`。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 7,
+      "preview": "右移 1 格：上下字符对不上。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 2,
+      "preview": "再看 `j=7` 失败的例子：模式串前 6 个字符为 `ABABAB`，最长相等前后缀是 `ABAB`，长度为 4。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 6,
+      "preview": "右移 1 格：对不上。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "![匹配失败后右移并选择最长前缀的决策流程](mermaid:diag_shift_decision)"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"j 处匹配失败\"]) --> B[\"保留主串已匹配前缀\"]\n    B --> C[\"模式串右移 1 格\"]\n    "
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "动态演示：j=6 失败后模式串右移选择最长前缀"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：右移后能保留的最长前缀，就是“已匹配部分的后缀”与“模式串前缀”相等的最长长度。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "1.3 实例：j=5 与 j=1 的特殊情况"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "若 `j=5` 失败且前 4 个字符为 `AAAA`，右移 1 格后前缀 `AAA` 与后缀 `AAA` 对齐，因此 `next[5]=4`。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 6,
+      "preview": "优先更长：继续右移也能局部匹配，但应选更长的 `AAA`。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：`next[1]=0` 不是“回到 0 号字符”，而是配合 `i++、j++` 让主串继续前进。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "2. 前缀后缀概念与 next 数组求法总结"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b022.json",
+      "annotation_count": 3,
+      "preview": "`next[j]` 等于“前 `j-1` 个字符组成的串 S”的最长相等前后缀长度加 1；`next[1]=0` 单独规定。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2.1 前缀与后缀的定义"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "为了统一描述，引入 前缀 与 后缀 两个概念。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b025.json",
+      "annotation_count": 8,
+      "preview": "前缀：包含第一个字符、且不包含最后一个字符的子串。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "前缀与后缀对齐示意图"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2.2 从实例抽象出 next 求法"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "当 `j` 处匹配失败时，把前 `j-1` 个字符单独拿出来，记作 串 S。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b029.json",
+      "annotation_count": 11,
+      "preview": "j=7 失败：S=`ABABAB`，最长相等前后缀长度 4，所以 `next[7]=5`。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b030.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：模式串右移后能保留的最长前缀，正是 S 的后缀与前缀相等的最长长度。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "2.3 两个固定值与长度 1 串"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "`next[1]=0` 与 `next[2]=1` 是所有模式串都成立的固定值。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b033.json",
+      "annotation_count": 12,
+      "preview": "next[1]=0：第一个字符失败时的特殊处理。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:05:32",
+      "file": "blocks/b034.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：不要写“空集”，应说“空串或长度 0”；`next[2]` 恒为 1，任何模式串都一样。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:32",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "3. 手算 next 数组练习"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b036.json",
+      "annotation_count": 5,
+      "preview": "手算时先填 `next[1]=0`、`next[2]=1`，再从 `j=3` 起逐个取前 `j-1` 个字符求最长相等前后缀。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "3.1 练习一：模式串 `ABABAB`"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "先标序号与字符，再逐列求前 `j-1` 个字符组成串的最长相等前后缀长度。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b039.json",
+      "annotation_count": 1,
+      "preview": "`j` | 1 | 2 | 3 | 4 | 5 | 6"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b040.json",
+      "annotation_count": 4,
+      "preview": "j=3：S=`AB`，L=0，填 `next[3]=1`。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:08:18",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "手算 next 数组练习演示"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "手算 next 数组表"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "动态演示：手算 ABABAB 的 next 数组"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.2 练习二：模式串 `AAAAB`"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "第二个例子由四个 `A` 加一个 `B` 组成，固定值仍然先填 0 和 1。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "`j` | 1 | 2 | 3 | 4 | 5"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b047.json",
+      "annotation_count": 4,
+      "preview": "j=3：S=`AA`，L=1，填 `next[3]=2`。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:08:13",
+      "file": "blocks/b048.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：先填 0、1；取前 `j-1`；找最长相等前后缀；长度加一。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:08:13",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "4. 王道书定义与等价描述"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b050.json",
+      "annotation_count": 4,
+      "preview": "王道书用前缀末尾下标 `k` 描述，`next[j]=k` 等价于“最长相等前后缀长度 `L` 加 1”。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "4.1 王道书的分段定义"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b052.json",
+      "annotation_count": 2,
+      "preview": "王道教材把 `next` 数组写成三段式定义，核心是找“可匹配前缀的末尾下标”。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "$$ next[j]= \\begin{cases} 0, & j=1,\\\\ \\max\\{k \\mid 1<k<j,\\ p_1\\cdots p_{k-1}=p_{"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b054.json",
+      "annotation_count": 7,
+      "preview": "**`k` 的含义**：前缀末尾下标 k，不是前缀长度。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "王道书描述 | 本文描述 | 等价原因"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b056.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：`k` 是“前缀最后一个字符的下标”，长度要减 1；所以 `next` 要加 1。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "4.2 为什么“其他情况”是 1"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b058.json",
+      "annotation_count": 2,
+      "preview": "前后缀匹配不上时，最长相等前后缀长度就是 0。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b059.json",
+      "annotation_count": 6,
+      "preview": "计算：`0+1=1`，所以“其他情况”填 1。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:11:53",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "⚠️ 易错排雷：不要把 `next[j]=1` 与 `next[1]=0` 混淆；前者是普通回退，后者是特殊前进。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:11:53",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "5. KMP 算法时间复杂度分析"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b062.json",
+      "annotation_count": 6,
+      "preview": "求 `next` 数组耗时 `O(m)`，匹配阶段主串指针 `i` 不回溯、最多扫描 `n` 个字符，所以 KMP 平均时间复杂度为 `O(n+m)`。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "5.1 代码改造：把求 next 嵌入 KMP"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b064.json",
+      "annotation_count": 1,
+      "preview": "上一节把 `next` 数组作为参数传入；现在可以在 KMP 内部先调用 `get_next`。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "void get_next(char T[], int m, int next[]) {\n    int i = 1, j = 0;\n    next[1] ="
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "![KMP 两阶段流程：先求 next 再匹配](mermaid:diag_kmp_two_phase)"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph P1[\"阶段一：求 next 数组\"]\n        A([\"模式串 T，长度 m\"]) --> B[\"g"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "5.2 复杂度拆解与粗略性"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "求 `next` 的 `while` 循环变量 `i` 从 1 一路加加，范围约为 1 到 `m`。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b070.json",
+      "annotation_count": 3,
+      "preview": "阶段 | 指针行为 | 规模 | 复杂度"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b071.json",
+      "annotation_count": 9,
+      "preview": "求 next：循环变量 `i` 只增不减，规模为 O(m)。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b072.json",
+      "annotation_count": 1,
+      "preview": "⚠️ 易错排雷：考研记住结论即可；求 `next` 是 `O(m)`，匹配是 `O(n)`，合起来 `O(n+m)`。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:13:08",
+      "file": "blocks/b073.json",
+      "annotation_count": 1,
+      "preview": "📌 408 速记口诀：求 `next` 是 `O(m)`，匹配是 `O(n)`，合起来 `O(n+m)`。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:13:08",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "6. KMP 算法总结与适用场景"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b075.json",
+      "annotation_count": 4,
+      "preview": "KMP 的核心优化是“主串指针 `i` 不回溯，只让模式串指针 `j` 回退到 `next[j]`”；它在模式串与主串经常只匹配一小部分时优势明显。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "6.1 从朴素算法到 KMP 的优化链"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b077.json",
+      "annotation_count": 5,
+      "preview": "朴素模式匹配 的缺点是主串指针频繁回溯，最坏情况达到 O(nm)。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b078.json",
+      "annotation_count": 8,
+      "preview": "朴素算法：失败时 `i` 回退、`j` 回到 1，主串指针频繁回溯。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "![KMP 优化思路总结流程](mermaid:diag_summary_opt)"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"朴素模式匹配\"]) --> B[\"主串指针 i 频繁回溯\"]\n    B --> C[\"最坏 O(nm)\"]\n    "
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b081.json",
+      "annotation_count": 2,
+      "preview": "算法 | 主串指针 | 失败时 | 最坏或平均"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b082.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：KMP 不是让主串倒退重扫，而是让模式串“自己退到合适位置”。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "6.2 手算步骤与适用场景"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b084.json",
+      "annotation_count": 1,
+      "preview": "手算 `next` 数组时，按固定顺序执行即可。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b085.json",
+      "annotation_count": 3,
+      "preview": "在稿纸上标出序号与模式串字符。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b086.json",
+      "annotation_count": 10,
+      "preview": "适用场景：模式串与主串经常只能匹配一小部分时，优势明显。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "KMP 主串指针不回溯示意图"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:15:24",
+      "file": "blocks/b088.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：先填 0、1；取前 `j-1`；找最长相等前后缀；长度加一；`i` 不回溯。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:15:24",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:15:24",
+      "file": "blocks/b090.json",
+      "annotation_count": 4,
+      "preview": "要点 | 速记"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:15:24",
+      "file": "blocks/b091.json",
+      "annotation_count": 4,
+      "preview": "手算顺序：先填 0、1，再逐列取前 `j-1` 个字符求最长相等前后缀。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:55+08:00"
+}

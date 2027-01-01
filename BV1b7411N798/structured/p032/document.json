@@ -1,0 +1,1686 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p032",
+  "title": "3.4.1-3.4.4 特殊矩阵的压缩存储",
+  "source_sha256": "316319b087452a649fc4e31c",
+  "block_count": 166,
+  "annotation_count": 242,
+  "level_counts": {
+    "2": 154,
+    "3": 39,
+    "4": 36,
+    "5": 13
+  },
+  "style_counts": {
+    "bold": 44,
+    "blue_bold": 102,
+    "highlight": 42,
+    "underline": 30,
+    "code_chip": 4,
+    "wavy": 20
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3.4.1–3.4.4 特殊矩阵的压缩存储"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 28 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=32)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 13,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 数组的线性存储与地址计算"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "数组元素类型相同、占用空间相等、在内存中连续存放，因此只要知道起始地址，就能用一行公式算出任意下标元素的地址。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 一维数组：为什么能“一步到位”定位"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "C 语言里 `int a[10];` 一句话就定义好了一维数组，它背后有三个隐含前提："
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 7,
+      "preview": "类型相同：每个元素都是 `int`，所以 每个元素占 4 字节 完全一致；"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "地址公式："
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "$$\\mathrm{LOC}(a[i]) = \\mathrm{LOC}(a[0]) + i \\times \\mathrm{sizeof}(\\mathrm{Ele"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 3,
+      "preview": "`i`：数组下标，默认从 0 开始；"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：如果题目规定数组下标从 1 开始，公式里的 `i` 必须换成 `i - 1`，否则整体错位一格。下标从 0 还是 1 没看清 是本章最常见的失分"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "1.2 二维数组：逻辑二维，内存一维"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "二维数组 `int b[2][4];` 在逻辑上是 2 行 4 列的表格，但内存是 线性连续 的。所以必须把二维“拉直”成一维，只有两种拉直方式："
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph LOG[\"逻辑视角：2 行 4 列\"]\n        direction TB\n        R1[\"第"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "动态演示：二维数组按行优先与列优先拉直"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "1.3 两种策略的地址公式"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "行优先：先存完第 1 行再存第 2 行。要定位 `b[i][j]`，只需数它前面有多少个元素："
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "前面有 `i` 整行，每行 `N` 个元素 → `i × N` 个；"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "$$\\mathrm{LOC}(b[i][j]) = \\mathrm{LOC}(b[0][0]) + \\big(i \\times N + j\\big) \\time"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "列优先：一列一列地存，把上式里的“行”换成“列”："
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "$$\\mathrm{LOC}(b[i][j]) = \\mathrm{LOC}(b[0][0]) + \\big(j \\times M + i\\big) \\time"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "存储策略 | 排列顺序 | 目标元素前的元素个数 | 地址公式"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "其中 `M` 为行数、`N` 为列数。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b026.json",
+      "annotation_count": 5,
+      "preview": "只要给出 `i`、`j`，计算机就能立刻算出地址，二维数组同样具备随机存取特性。 随机存取 O(1)"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2. 矩阵存储引入与对称矩阵压缩策略"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "普通矩阵用二维数组存即可；对称矩阵上下两个三角区数据完全重复，只需存主对角线加其中一个三角区。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "2.1 先对齐“行号列号”与“数组下标”"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b031.json",
+      "annotation_count": 3,
+      "preview": "矩阵描述里行号列号习惯从 1 开始，而数组下标默认从 0 开始。这个错位，正是后面所有映射公式里“减 1”的来源。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b032.json",
+      "annotation_count": 5,
+      "preview": "普通矩阵：直接开一个同尺寸 二维数组 存，最省心；"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b033.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：矩阵行列号从 1 开始、数组下标从 0 开始 的默认差异，以及题目可能反过来规定，都要逐字看清。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "2.2 对称矩阵：关于主对角线镜像"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b035.json",
+      "annotation_count": 3,
+      "preview": "对称矩阵首先是一个 方阵（n 行 n 列），且满足："
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "$$a_{ij} = a_{ji} \\quad (1 \\le i, j \\le n)$$"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "以 3 阶为例：`a12 = a21`、`a13 = a31`、`a23 = a32`。当 `i = j` 时 `a33 = a33` 自然成立。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "三个分区："
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b039.json",
+      "annotation_count": 3,
+      "preview": "主对角线：`i = j` 的斜线区域；"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "对称矩阵主对角线、上三角区与下三角区"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "2.3 压缩策略：只存一半"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b042.json",
+      "annotation_count": 2,
+      "preview": "既然上下三角区数据完全一样，重复存一份就是浪费。压缩策略二选一："
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"n 阶对称矩阵\"] --> B{\"选择保留哪一半?\"}\n    B -->|\"方案一\"| C[\"主对角线 + 下三角区\""
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:23",
+      "file": "blocks/b044.json",
+      "annotation_count": 2,
+      "preview": "以方案一为例，一维数组按 行优先 存放：先存第 1 行的 `a11`，再存第 2 行的 `a21 a22`，第 3 行 `a31 a32 a33`，依此类推。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:23",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "3. 对称矩阵：一维数组长度与下标映射"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b047.json",
+      "annotation_count": 1,
+      "preview": "一维数组长度是 n(n+1)/2；映射时先数 a_ij 前面有几个元素，再按数组下标是否从 0 开始决定减不减 1。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "3.1 一维数组要开多大"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b049.json",
+      "annotation_count": 3,
+      "preview": "按行优先存“主对角线 + 下三角区”，每行要存的元素个数是："
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b050.json",
+      "annotation_count": 4,
+      "preview": "第 1 行：1 个（只有 `a11`）；"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "总数是等差数列求和："
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "$$1 + 2 + \\cdots + n = \\frac{n(n+1)}{2}$$"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b053.json",
+      "annotation_count": 6,
+      "preview": "因此一维数组长度取 n(n+1)/2，最后一个元素的数组下标是 n(n+1)/2 - 1（下标从 0 开始）。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "3.2 正向映射：i ≥ j 时怎么算 k"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b055.json",
+      "annotation_count": 4,
+      "preview": "站在程序员角度，用数据时希望仍用 `a[i][j]` 的写法，而不是记一维数组的下标。所以要写一个 映射函数。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b056.json",
+      "annotation_count": 2,
+      "preview": "对 `i ≥ j`（主对角线或下三角区）的元素，数它前面有多少个元素："
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b057.json",
+      "annotation_count": 3,
+      "preview": "前面整行：第 1 行到第 `i-1` 行，共 `1 + 2 + ... + (i-1)` 个，即 $\\frac{i(i-1)}{2}$ 个；"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "于是（下标从 0 开始）："
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "$$k = \\frac{i(i-1)}{2} + j - 1 \\quad (i \\ge j)$$"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b060.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：“先数整行，再数本行，最后看下标起点”——整行用等差数列求和，本行用列号定位，起点从 0 就减 1、从 1 就不减。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "3.3 i < j 时：借对称性转成 a_ji"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b062.json",
+      "annotation_count": 4,
+      "preview": "上三角区（`i < j`）的元素并没有真正存进数组。但对称矩阵有 `a_ij = a_ji` 这个 对称性，所以："
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "访问 `a_ij`（`i < j`）→ 等价于访问 `a_ji`；"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "$$k = \\frac{j(j-1)}{2} + i - 1 \\quad (i < j)$$"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b065.json",
+      "annotation_count": 2,
+      "preview": "访问区域 | 条件 | 处理方式 | 数组下标 k"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "对称矩阵行列下标到一维数组下标的映射推导"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "动态演示：对称矩阵按行优先压缩与下标映射"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:10:23",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "对称矩阵下标推导板书"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "课件板书完整给出了 `i ≥ j` 时的推导过程，可与上面的 SVG 图对照记忆。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "3.4 变式：按列优先存储怎么推"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b071.json",
+      "annotation_count": 3,
+      "preview": "考试不会考原题，会改条件。比如改成“存主对角线 + 下三角区，但按 列优先 存放”。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "思路完全一样：数 `a_ij` 前面有多少个元素。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b073.json",
+      "annotation_count": 5,
+      "preview": "前面整列：第 1 列有 `n` 个、第 2 列有 `n-1` 个……第 `j-1` 列有 `n-j+2` 个，求和得 $\\frac{(j-1)(2n-j+2)}"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:08:20",
+      "file": "blocks/b074.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：所有压缩存储的映射题，本质都是同一句话——“数清楚目标元素前面有多少个元素”。行优先数整行，列优先数整列，剩下的只是等差数列求和。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:08:20",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "4. 三角矩阵的压缩存储与映射"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "三角矩阵的常量区所有元素值相同，只需额外留 1 个格子存这个常量，数组长度比同阶对称矩阵多 1。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "4.1 下三角矩阵与上三角矩阵"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b079.json",
+      "annotation_count": 9,
+      "preview": "下三角矩阵：下三角区（含主对角线）元素各不相同，上三角区全是同一个 常量 `c`；"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "下三角矩阵与上三角矩阵的常量区"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "4.2 数组长度：比对称矩阵多 1 格"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b082.json",
+      "annotation_count": 4,
+      "preview": "非常量区按行优先（或列优先）压进一维数组，元素个数仍是 `1 + 2 + ... + n`："
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "$$\\frac{n(n+1)}{2}$$"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b084.json",
+      "annotation_count": 3,
+      "preview": "常量区虽然有很多元素，但值都一样，只留 1 个 存储单元即可。所以："
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "$$L = \\frac{n(n+1)}{2} + 1$$"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b086.json",
+      "annotation_count": 3,
+      "preview": "相比同阶对称矩阵，三角矩阵要多占 1 个存储单元。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "4.3 映射规则：常量区统一指向末位"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b088.json",
+      "annotation_count": 4,
+      "preview": "以下三角矩阵为例，非常量区（`i ≥ j`）的映射与对称矩阵 完全一致："
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "$$k = \\frac{i(i-1)}{2} + j - 1 \\quad (i \\ge j)$$"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b090.json",
+      "annotation_count": 2,
+      "preview": "而常量区（`i < j`）所有元素值都是 `c`，访问其中任何一个都映射到数组最后一个位置："
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "$$k = \\frac{n(n+1)}{2} \\quad (i < j)$$"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b092.json",
+      "annotation_count": 3,
+      "preview": "以上三角矩阵为例，非常量区是 `i ≤ j`，按行优先数前面元素："
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b093.json",
+      "annotation_count": 1,
+      "preview": "第 1 行有 `n` 个、第 2 行有 `n-1` 个……第 `i-1` 行有 `n-i+2` 个；"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b094.json",
+      "annotation_count": 1,
+      "preview": "下三角区（`i > j`）则统一映射到常量位置 `k = n(n+1)/2`。"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "矩阵类型 | 非常量区条件 | 非常量区映射 | 常量区条件 | 常量区映射"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:14:02",
+      "file": "blocks/b096.json",
+      "annotation_count": 7,
+      "preview": "⚠️ 易错排雷：忘记给常量区留格子 会导致数组长度少 1、常量区下标算错；常量区映射到的下标 `n(n+1)/2` 正是数组最后一格（长度减 1）。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:02",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "5. 三对角矩阵的带状压缩与双向映射"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b099.json",
+      "annotation_count": 3,
+      "preview": "==三对角矩阵只有主对角线及上下相邻两条对角线可能非零，共 3n-2 个元素；正向映射 k = 2i+j-3，反向映射要靠不等式定行号。=="
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "5.1 带状区域：|i - j| ≤ 1"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b101.json",
+      "annotation_count": 2,
+      "preview": "三对角矩阵又称 带状矩阵，特点是："
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "$$|i - j| > 1 \\Rightarrow a_{ij} = 0$$"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "从主对角线（`i = j`，差值为 0）出发："
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b104.json",
+      "annotation_count": 4,
+      "preview": "往右一格、往左一格：差值变为 1，元素可以非零；"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b105.json",
+      "annotation_count": 3,
+      "preview": "所以只需存主对角线 + 上下各一条相邻对角线，共 3 条对角线。"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "三对角矩阵的带状非零区域"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b107.json",
+      "annotation_count": 0,
+      "preview": "5.2 数组长度：3n - 2"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b108.json",
+      "annotation_count": 1,
+      "preview": "按行优先一行一行存："
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b109.json",
+      "annotation_count": 3,
+      "preview": "第 1 行只有 2 个（`a11 a12`）；"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b110.json",
+      "annotation_count": 0,
+      "preview": "$$3n - 2$$"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b111.json",
+      "annotation_count": 3,
+      "preview": "一维数组长度取 3n-2，末元素下标为 3n-3（下标从 0 开始）。"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b112.json",
+      "annotation_count": 0,
+      "preview": "5.3 正向映射：k = 2i + j - 3"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b113.json",
+      "annotation_count": 0,
+      "preview": "对 `|i - j| ≤ 1` 的元素，数它前面有多少个："
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b114.json",
+      "annotation_count": 5,
+      "preview": "**前 `i-1` 行**：每行 3 个，但第 1 行少 1 个 → `3(i-1) - 1` 个；"
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b115.json",
+      "annotation_count": 0,
+      "preview": "$$k = 2i + j - 3 \\quad (|i - j| \\le 1)$$"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b116.json",
+      "annotation_count": 1,
+      "preview": "若 `|i - j| > 1`，元素值为 0，不必到数组里找，直接返回 0。"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b117.json",
+      "annotation_count": 0,
+      "preview": "5.4 反向映射：由 k 反推 i 与 j"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b118.json",
+      "annotation_count": 0,
+      "preview": "已知数组下标 `k`，求它对应的行号 `i` 和列号 `j`。`k` 对应的元素是第 `k+1` 个，它落在第 `i` 行，于是："
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b119.json",
+      "annotation_count": 0,
+      "preview": "$$3(i-1) - 1 < k + 1 \\le 3i - 1$$"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b120.json",
+      "annotation_count": 0,
+      "preview": "解出 `i`："
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b121.json",
+      "annotation_count": 0,
+      "preview": "$$i \\ge \\frac{k+2}{3}$$"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b122.json",
+      "annotation_count": 1,
+      "preview": "因为行号 `i` 是整数，取 向上取整："
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b123.json",
+      "annotation_count": 0,
+      "preview": "$$i = \\left\\lceil \\frac{k+2}{3} \\right\\rceil$$"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b124.json",
+      "annotation_count": 2,
+      "preview": "王道书上给的是等价形式（对右侧向下取整），两者结果完全一致，可自行代入验证。"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b125.json",
+      "annotation_count": 0,
+      "preview": "得到 `i` 后，由 `k = 2i + j - 3` 反解："
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b126.json",
+      "annotation_count": 0,
+      "preview": "$$j = k - 2i + 3$$"
+    },
+    {
+      "id": "b127",
+      "order": 127,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b127.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"已知数组下标 k\"]) --> A[\"k+1 = 该元素是第几个\"]\n    A --> B[\"列不等式：3(i-1)"
+    },
+    {
+      "id": "b128",
+      "order": 128,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b128.json",
+      "annotation_count": 0,
+      "preview": "动态演示：三对角矩阵压缩与 k 的双向映射"
+    },
+    {
+      "id": "b129",
+      "order": 129,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:17:29",
+      "file": "blocks/b129.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：不等式取整方向搞反 是反向映射的最大坑。记住“行号必须让 `k+1 ≤ 3i-1` 成立”，所以取向上取整；408 选择题常考由 k 反推 (i"
+    },
+    {
+      "id": "b130",
+      "order": 130,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b130.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b131",
+      "order": 131,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:17:29",
+      "file": "blocks/b131.json",
+      "annotation_count": 0,
+      "preview": "6. 稀疏矩阵的三元组顺序存储"
+    },
+    {
+      "id": "b132",
+      "order": 132,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b132.json",
+      "annotation_count": 1,
+      "preview": "稀疏矩阵非零元素极少，用同尺寸二维数组会浪费大量空间；第一种压缩法是把每个非零元素抽成一个三元组顺序存放。"
+    },
+    {
+      "id": "b133",
+      "order": 133,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b133.json",
+      "annotation_count": 0,
+      "preview": "6.1 稀疏矩阵：非零元素寥寥无几"
+    },
+    {
+      "id": "b134",
+      "order": 134,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b134.json",
+      "annotation_count": 3,
+      "preview": "稀疏矩阵 指非零元素个数 远远少于 矩阵元素总数。至于“远远少于”的界限，并没有固定标准，是一种程序员式的直觉判断。"
+    },
+    {
+      "id": "b135",
+      "order": 135,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b135.json",
+      "annotation_count": 2,
+      "preview": "如果仍开一个同尺寸的 二维数组，里面绝大多数格子存的都是 0，空间被零元素大量占用。"
+    },
+    {
+      "id": "b136",
+      "order": 136,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b136.json",
+      "annotation_count": 0,
+      "preview": "6.2 三元组：只记非零元素"
+    },
+    {
+      "id": "b137",
+      "order": 137,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b137.json",
+      "annotation_count": 1,
+      "preview": "每个非零元素用 三元组 `(行号, 列号, 值)` 表示。例如："
+    },
+    {
+      "id": "b138",
+      "order": 138,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b138.json",
+      "annotation_count": 2,
+      "preview": "元素 `4` 在第 1 行第 3 列 → 三元组 `(1, 3, 4)`；"
+    },
+    {
+      "id": "b139",
+      "order": 139,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b139.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph M[\"稀疏矩阵（大量 0）\"]\n        direction TB\n        X1[\"第1行：0"
+    },
+    {
+      "id": "b140",
+      "order": 140,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b140.json",
+      "annotation_count": 0,
+      "preview": "6.3 struct 定义与顺序存放"
+    },
+    {
+      "id": "b141",
+      "order": 141,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b141.json",
+      "annotation_count": 3,
+      "preview": "定义一个结构体把三元组包起来，再用一维数组顺序存放："
+    },
+    {
+      "id": "b142",
+      "order": 142,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b142.json",
+      "annotation_count": 0,
+      "preview": "typedef struct {\n    int i;           // 行号\n    int j;           // 列号\n    ElemT"
+    },
+    {
+      "id": "b143",
+      "order": 143,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b143.json",
+      "annotation_count": 3,
+      "preview": "一个 `struct` 对应一个非零元素；"
+    },
+    {
+      "id": "b144",
+      "order": 144,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b144.json",
+      "annotation_count": 0,
+      "preview": "6.4 代价：失去随机存取"
+    },
+    {
+      "id": "b145",
+      "order": 145,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b145.json",
+      "annotation_count": 5,
+      "preview": "用三元组顺序存储后，想访问某个 `a[i][j]`，只能 顺序扫描 整个三元组数组，逐个比对行号列号。"
+    },
+    {
+      "id": "b146",
+      "order": 146,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b146.json",
+      "annotation_count": 6,
+      "preview": "相比二维数组，失去了随机存取特性；"
+    },
+    {
+      "id": "b147",
+      "order": 147,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:23:14",
+      "file": "blocks/b147.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：压缩存储永远在做空间与访问效率的交换——省下了零元素的空间，代价是不能再一步定位。"
+    },
+    {
+      "id": "b148",
+      "order": 148,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b148.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b149",
+      "order": 149,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:23:14",
+      "file": "blocks/b149.json",
+      "annotation_count": 0,
+      "preview": "7. 稀疏矩阵的十字链表表示"
+    },
+    {
+      "id": "b150",
+      "order": 150,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b150.json",
+      "annotation_count": 1,
+      "preview": "十字链表给每个非零元素配一个含行号、列号、值、向右域、向下域的节点，再用行指针数组和列指针数组把同行、同列串起来。"
+    },
+    {
+      "id": "b151",
+      "order": 151,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b151.json",
+      "annotation_count": 0,
+      "preview": "7.1 节点结构：五个域"
+    },
+    {
+      "id": "b152",
+      "order": 152,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b152.json",
+      "annotation_count": 1,
+      "preview": "每个非零元素对应一个节点："
+    },
+    {
+      "id": "b153",
+      "order": 153,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b153.json",
+      "annotation_count": 0,
+      "preview": "域 | 含义 | 指向"
+    },
+    {
+      "id": "b154",
+      "order": 154,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b154.json",
+      "annotation_count": 0,
+      "preview": "7.2 行指针数组与列指针数组"
+    },
+    {
+      "id": "b155",
+      "order": 155,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b155.json",
+      "annotation_count": 3,
+      "preview": "行指针数组：每个元素是一个指针，分别对应稀疏矩阵的每一行；"
+    },
+    {
+      "id": "b156",
+      "order": 156,
+      "type": "visual",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b156.json",
+      "annotation_count": 0,
+      "preview": "稀疏矩阵十字链表的节点与行列指针结构"
+    },
+    {
+      "id": "b157",
+      "order": 157,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b157.json",
+      "annotation_count": 0,
+      "preview": "7.3 沿向右域与向下域串起非零元素"
+    },
+    {
+      "id": "b158",
+      "order": 158,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b158.json",
+      "annotation_count": 1,
+      "preview": "以图中数据为例："
+    },
+    {
+      "id": "b159",
+      "order": 159,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b159.json",
+      "annotation_count": 4,
+      "preview": "第 1 行：第一个非零元素是 `4`（第 1 行第 3 列），它的 right 指向同一行下一个非零元素 `5`（第 1 行第 6 列）；"
+    },
+    {
+      "id": "b160",
+      "order": 160,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b160.json",
+      "annotation_count": 1,
+      "preview": "这样，任意一行、任意一列的非零元素都能沿指针链快速找到，避免顺序扫描。"
+    },
+    {
+      "id": "b161",
+      "order": 161,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:25:14",
+      "file": "blocks/b161.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：“向右找同行，向下找同列；行头列头各一排，交叉成十字。”"
+    },
+    {
+      "id": "b162",
+      "order": 162,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b162.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b163",
+      "order": 163,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:25:14",
+      "file": "blocks/b163.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b164",
+      "order": 164,
+      "type": "table",
+      "section_id": "sec_08",
+      "timestamp": "00:25:14",
+      "file": "blocks/b164.json",
+      "annotation_count": 8,
+      "preview": "矩阵类型 | 压缩思路 | 一维数组长度 | 关键映射"
+    },
+    {
+      "id": "b165",
+      "order": 165,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "00:25:14",
+      "file": "blocks/b165.json",
+      "annotation_count": 14,
+      "preview": "数前面：所有映射题都是“数目标元素前面有多少个元素”，行优先数整行、列优先数整列；"
+    },
+    {
+      "id": "b166",
+      "order": 166,
+      "type": "callout",
+      "section_id": "sec_08",
+      "timestamp": "00:25:14",
+      "file": "blocks/b166.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：“压缩先看重复区，映射只数前面数；起点是零就减一，行列从一别忘记。”"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:50+08:00"
+}

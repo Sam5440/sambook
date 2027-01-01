@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="顺序表插入的位序检查。表长为 6 时，合法插入位序为 1 到 7。板书函数若接受第 9 位序，就会跳过后移并把 3 写入 data[8]。">
+<title>顺序表插入：为什么要先检查位序？</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#be123c"/></marker><style>.code{font-family:'JetBrains Mono',ui-monospace,monospace}.heading{font-size:17px;font-weight:700}.note{font-size:14px;fill:#53615b}</style></defs>
+<rect width="960" height="540" rx="16" fill="#fafcfa"/>
+<g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+<text x="32" y="40" font-size="22" font-weight="700">顺序表插入：为什么要先检查位序？</text>
+<text x="32" y="65" font-size="13" fill="#53615b">数组容量决定能存多少元素，当前表长决定可以在哪些位序插入。</text>
+<rect x="32" y="85" width="421" height="260" rx="12" fill="white" stroke="#d2ddd5"/>
+<text x="52" y="117" class="heading">板书函数</text><text x="143" y="117" class="note">i 表示位序，e 表示待插入元素</text>
+<path d="M52 132H433" stroke="#d2ddd5"/>
+<g class="code" font-size="15" xml:space="preserve"><text x="52" y="161" fill="#225fa3">void ListInsert(SqList &amp;L, int i, int e){</text><text x="70" y="190">for (int j=L.length; j&gt;=i; j--)</text><text x="88" y="216">L.data[j] = L.data[j-1];</text><text x="70" y="245" fill="#be123c">L.data[i-1] = e;</text><text x="70" y="272">L.length++;</text><text x="52" y="298">}</text></g>
+<text x="52" y="326" class="note">位序从 1 开始，第 i 个位置对应下标 i−1。</text>
+<rect x="469" y="85" width="459" height="260" rx="12" fill="white" stroke="#d2ddd5"/>
+<text x="489" y="117" class="heading">板书反例</text><text x="587" y="117" class="code" font-size="17" fill="#be123c">ListInsert(L, 9, 3);</text>
+<text x="489" y="149" class="note">调用前表长为 6，最多可以在第 7 位追加。</text>
+<text x="489" y="184" font-size="13" fill="#53615b">下标</text>
+<g class="code" text-anchor="middle" font-size="13" fill="#53615b"><text y="184"><tspan x="553">0</tspan><tspan x="590">1</tspan><tspan x="627">2</tspan><tspan x="664">3</tspan><tspan x="701">4</tspan><tspan x="738">5</tspan><tspan x="775">6</tspan><tspan x="812">7</tspan><tspan x="849">8</tspan><tspan x="886">9</tspan></text></g>
+<g stroke="#d2ddd5"><rect x="535" y="193" width="370" height="39" rx="6" fill="#fafcfa"/><rect x="535" y="193" width="222" height="39" rx="6" fill="#e3eefb"/><rect x="831" y="193" width="37" height="39" rx="5" fill="#ffe4e6" stroke="#be123c"/><path d="M572 193v39m37 -39v39m37 -39v39m37 -39v39m37 -39v39m74 -39v39"/></g>
+<text x="489" y="218" font-size="13">元素</text><text y="219" text-anchor="middle" class="code" font-size="18" fill="#225fa3"><tspan x="553">1</tspan><tspan x="590">2</tspan><tspan x="627">3</tspan><tspan x="664">4</tspan><tspan x="701">5</tspan><tspan x="738">6</tspan><tspan x="849" fill="#be123c" font-weight="700">3</tspan></text>
+<path d="M757 237v6h74v-6" fill="none" stroke="#9aaea2"/><text x="752" y="263" font-size="13" fill="#53615b">两格被跳过</text><path d="M868 259Q850 257 850 234" fill="none" stroke="#be123c" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="489" y="293" font-size="15">j 从 6 开始，6 &lt; 9，后移循环执行 0 次。</text>
+<text x="489" y="319" font-size="15">随后写入 <tspan class="code" fill="#be123c">data[8]</tspan>，表长加到 7。</text>
+<rect x="32" y="362" width="896" height="150" rx="12" fill="#e4f1ea" stroke="#bfd5c7"/>
+<text x="52" y="393" class="heading" fill="#1f6f54">健壮版在移动元素前检查两个条件</text>
+<path d="M485 408v84" stroke="#bfd5c7"/>
+<text x="52" y="427" font-size="15" font-weight="700">位序范围</text><text x="52" y="454" class="code" font-size="15">if (i &lt; 1 || i &gt; L.length + 1) return false;</text><text x="52" y="485" class="note">本例中 9 &gt; 6 + 1，函数在写入前返回。</text>
+<text x="507" y="427" font-size="15" font-weight="700">剩余容量</text><text x="507" y="454" class="code" font-size="15">if (L.length &gt;= MaxSize) return false;</text><text x="507" y="485" class="note">板书中 MaxSize 为 10，表满时无法再插入。</text>
+</g></svg>

@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b086",
+  "order": 86,
+  "type": "code",
+  "section_id": "sec_06",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "void PostThread(ThreadTree T, ThreadNode *&pre) {\n    if (T != NULL) {\n        PostThread(T->lchild, pre); // 先左子树\n        PostThread(T->rchild, pre); // 再右子树\n        visit(T, pre);              // 最后访问根节点\n    }\n}\n\nvoid CreatePostThread(ThreadTree T) {\n    ThreadNode *pre = NULL;\n    if (T != NULL) {\n        PostThread(T, pre);\n        if (pre->rchild == NULL) {  // 处理最后一个节点\n            pre->rtag = 1;\n        }\n    }\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\nvoid PostThread(ThreadTree T, ThreadNode *&pre) {\n    if (T != NULL) {\n        PostThread(T->lchild, pre); // 先左子树\n        PostThread(T->rchild, pre); // 再右子树\n        visit(T, pre);              // 最后访问根节点\n    }\n}\n\nvoid CreatePostThread(ThreadTree T) {\n    ThreadNode *pre = NULL;\n    if (T != NULL) {\n        PostThread(T, pre);\n        if (pre->rchild == NULL) {  // 处理最后一个节点\n            pre->rtag = 1;\n        }\n    }\n}\n```"
+}

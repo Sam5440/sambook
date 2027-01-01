@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：弹幕互动区分三类学习者</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #63736b;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --line: #dfe6df;
+  --soft: #f5f8f6;
+  --screen: #f0f6f3;
+  --green-soft: #e5f3ec;
+  --blue-soft: #eaf2fc;
+  --amber-soft: #fff3df;
+  --grid: #d8e5de;
+  --button-text: #ffffff;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211e;
+  --ink: #e7efeb;
+  --muted: #a5b7ae;
+  --accent: #73d7af;
+  --blue: #86baf8;
+  --amber: #f4bc64;
+  --line: #344740;
+  --soft: #202e29;
+  --screen: #1c2c26;
+  --green-soft: #203e32;
+  --blue-soft: #20364d;
+  --amber-soft: #403322;
+  --grid: #2c4137;
+  --button-text: #10251d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { opacity: .38; cursor: default; }
+.card {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg);
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: clamp(17px, 2.6vw, 23px); line-height: 1.45; letter-spacing: -.3px; }
+.badge {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--green-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.progress { display: flex; align-items: center; gap: 7px; margin: 13px 0 17px; }
+.dot { width: 8px; height: 8px; border-radius: 10px; background: var(--line); transition: width .3s, background .3s; }
+.dot.done { background: var(--accent); opacity: .45; }
+.dot.current { width: 28px; background: var(--accent); }
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(175px, 30%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  height: 302px;
+}
+.screen {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--screen);
+  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
+  background-size: 17px 17px;
+}
+.screen-head {
+  position: absolute;
+  top: 16px;
+  left: 17px;
+  right: 17px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.live { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
+.live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px var(--green-soft); }
+.scene { position: absolute; inset: 44px 0 0; }
+.question {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 12px 20px;
+  text-align: center;
+  animation: enter .42s ease-out both;
+}
+.chat-icon { width: 65px; height: 60px; color: var(--accent); margin-bottom: 13px; }
+.question h2, .message-title { margin: 0; font-size: clamp(20px, 3.3vw, 30px); line-height: 1.4; font-weight: 750; }
+.question p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.keys { display: flex; justify-content: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.key { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 600; }
+.key b { color: var(--tone); font-size: 16px; }
+.c1 { --tone: var(--accent); --tint: var(--green-soft); }
+.c2 { --tone: var(--blue); --tint: var(--blue-soft); }
+.c3 { --tone: var(--amber); --tint: var(--amber-soft); }
+.message { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 17px; padding-bottom: 22px; text-align: center; }
+.message-title { font-size: clamp(17px, 2.6vw, 23px); animation: enter .3s both; }
+.track { position: relative; width: 100%; height: 86px; }
+.track::before { content: ''; position: absolute; top: 50%; left: 6%; right: 6%; border-top: 1px dashed var(--tone); opacity: .34; }
+.bullet {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 108px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  border-radius: 23px 23px 23px 7px;
+  border: 2px solid var(--tone);
+  background: var(--tint);
+  color: var(--tone);
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 800;
+  box-shadow: 0 6px 0 var(--bg);
+  animation: fly .82s cubic-bezier(.17,.78,.25,1) both;
+}
+.bullet::before, .bullet::after { content: ''; position: absolute; height: 3px; background: var(--tone); opacity: .42; border-radius: 4px; left: calc(100% + 10px); }
+.bullet::before { width: 26px; top: 28px; }
+.bullet::after { width: 16px; top: 40px; }
+.mapping { color: var(--tone); font-weight: 700; font-size: clamp(15px, 2.5vw, 19px); animation: enter .3s .42s both; }
+.stats { border-left: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; padding: 16px 13px; gap: 9px; }
+.stats-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 3px 5px; font-size: 14px; font-weight: 700; }
+#total { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  transition: background .3s, border-color .3s, transform .3s;
+}
+.row.active { border-color: var(--tone); background: var(--tint); transform: translateX(-3px); }
+.row .num { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; font-size: 15px; font-weight: 750; color: var(--tone); background: var(--tint); }
+.row.active .num { background: var(--tone); color: var(--button-text); }
+.label { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.countbox { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.count { color: var(--muted); font-size: 26px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.row.filled .count, .row.active .label { color: var(--tone); }
+.row.active .count { animation: pop .4s .48s both; }
+.plus { font-weight: 750; font-size: 13px; color: var(--tone); animation: enter .3s .48s both; }
+.chart { display: flex; flex-direction: column; height: 100%; padding: 5px 9% 18px; animation: enter .32s both; }
+.chart-title { text-align: center; font-size: 18px; font-weight: 750; }
+.bars { flex: 1; display: flex; align-items: end; justify-content: space-around; border-bottom: 2px solid var(--line); margin: 10px 0 0; }
+.bar-column { width: 26%; display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: end; gap: 7px; }
+.bar { width: min(56px, 80%); height: 68%; border-radius: 8px 8px 0 0; background: var(--tone); transform-origin: bottom; animation: grow .62s cubic-bezier(.2,.75,.3,1) both; }
+.bar-value { font-size: 17px; color: var(--tone); font-weight: 750; animation: enter .3s .4s both; }
+.chart-labels { display: flex; justify-content: space-around; padding-top: 9px; font-size: 14px; font-weight: 600; }
+.chart-labels span { width: 26%; text-align: center; }
+.explanation { display: flex; align-items: center; gap: 12px; margin-top: 13px; min-height: 64px; border-radius: 11px; padding: 12px 16px; background: var(--tint); border-left: 4px solid var(--tone); font-size: 16px; line-height: 1.65; }
+.explanation strong { color: var(--tone); }
+.explanation svg { color: var(--tone); width: 22px; height: 22px; flex-shrink: 0; }
+.controls { display: grid; grid-template-columns: 1fr 1.2fr 1fr .8fr; gap: 10px; margin-top: 17px; }
+.controls button {
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 9px 5px;
+  transition: background .2s, transform .15s;
+}
+.controls button:not(:disabled):hover { background: var(--soft); }
+.controls button:not(:disabled):active { transform: scale(.97); }
+.controls svg { width: 17px; height: 17px; flex-shrink: 0; }
+.controls #play { background: var(--accent); color: var(--button-text); border-color: var(--accent); }
+.controls #play:hover { filter: brightness(1.08); }
+#reset { color: var(--muted); }
+@keyframes fly {
+  0% { left: 115%; opacity: 0; }
+  15% { opacity: 1; }
+  80% { left: 48%; }
+  100% { left: 50%; opacity: 1; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pop { 0% { transform: scale(.7); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (max-width: 590px) {
+  .card { padding: 14px; border-radius: 13px; }
+  .stage { grid-template-columns: minmax(0, 1fr) 132px; height: 287px; }
+  .stats { padding: 13px 8px; gap: 8px; }
+  .stats-head { font-size: 12px; flex-wrap: wrap; }
+  #total { font-size: 11px; }
+  .row { padding: 7px 6px; gap: 5px; position: relative; }
+  .row .num { width: 22px; height: 24px; font-size: 13px; }
+  .label { font-size: 13px; }
+  .count { font-size: 22px; }
+  .plus { position: absolute; top: 3px; right: 6px; font-size: 11px; }
+  .screen-head { left: 12px; right: 10px; font-size: 11px; }
+  .screen-head .screen-note { display: none; }
+  .question { padding: 0 6px 14px; }
+  .question h2 { font-size: 19px; }
+  .question p { font-size: 12px; }
+  .chat-icon { width: 49px; height: 46px; }
+  .keys { gap: 5px; margin-top: 13px; }
+  .key { font-size: 12px; padding: 4px 6px; gap: 4px; }
+  .key b { font-size: 14px; }
+  .message { gap: 12px; padding: 0 6px 15px; }
+  .bullet { width: 82px; height: 66px; font-size: 39px; top: 10px; }
+  .chart { padding: 8px 5% 19px; }
+  .chart-title { font-size: 16px; }
+  .chart-labels { font-size: 12px; }
+  .bar-value { font-size: 14px; }
+  .explanation { padding: 10px 12px; gap: 8px; font-size: 14px; }
+  .controls { gap: 6px; grid-template-columns: 1fr 1fr 1fr .85fr; }
+  .controls button { font-size: 14px; gap: 4px; }
+  .controls svg { width: 15px; height: 15px; }
+  .badge { padding: 5px 9px; font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .card { padding: 11px; }
+  .stage { grid-template-columns: minmax(0, 1fr) 112px; }
+  .stats { padding: 12px 6px; }
+  .stats-head { flex-direction: column; align-items: flex-start; }
+  .row { gap: 4px; padding: 6px 5px; }
+  .row .num { width: 19px; height: 22px; }
+  .label { font-size: 12px; }
+  .count { font-size: 20px; }
+  .controls button { font-size: 13px; }
+  .controls button:not(#play) svg { display: none; }
+  .explanation svg { display: none; }
+  .question h2 { font-size: 17px; }
+  .message-title { font-size: 16px; }
+  .mapping { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <h1 id="title">动态演示：弹幕互动区分三类学习者</h1>
+    <span class="badge" id="stepBadge">步骤 1 / 5</span>
+  </header>
+  <div class="progress" role="progressbar" aria-label="演示进度" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+    <span class="dot current"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+  <section class="stage" aria-label="课堂弹幕与分类统计">
+    <div class="screen">
+      <div class="screen-head">
+        <span class="live" id="screenLabel">课堂互动</span>
+        <span class="screen-note">数据结构 · 导学课</span>
+      </div>
+      <div id="scene" class="scene"></div>
+    </div>
+    <aside class="stats" aria-label="三类学习者计数">
+      <div class="stats-head"><span>弹幕计数</span><span id="total">共 0 条</span></div>
+      <div class="row c1"><span class="num">1</span><span class="label">考研</span><div class="countbox"><span class="count">0</span></div></div>
+      <div class="row c2"><span class="num">2</span><span class="label">期末</span><div class="countbox"><span class="count">0</span></div></div>
+      <div class="row c3"><span class="num">3</span><span class="label">其他</span><div class="countbox"><span class="count">0</span></div></div>
+    </aside>
+  </section>
+  <div class="explanation c1" id="explanation" role="status" aria-live="polite" aria-atomic="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8 15.5C8 13 5 12 5 8.5a7 7 0 0 1 14 0c0 3.5-3 4.5-3 7"/><path d="M9 8a3 3 0 0 1 3-3"/></svg>
+    <span id="caption"></span>
+  </div>
+  <nav class="controls" aria-label="动画播放控制">
+    <button id="prev" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步
+    </button>
+    <button id="play" type="button" aria-label="播放动画">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M6 4v16l14-8z"/></svg><span id="playText">播放</span>
+    </button>
+    <button id="next" type="button">下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button id="reset" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg>重置
+    </button>
+  </nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rows = Array.from(document.querySelectorAll('.row'));
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const progress = document.querySelector('.progress');
+  const categories = [
+    { name: '考研', description: '准备考研' },
+    { name: '期末', description: '准备期末考试' },
+    { name: '其他', description: '其他类型' }
+  ];
+  const captions = [
+    '你是哪一类学习者？看准自己的学习目标，选一个<strong>弹幕数字</strong>。',
+    '准备考研的同学发来弹幕 <strong>1</strong>，右侧的<strong>考研计数 +1</strong>。',
+    '准备期末考试的同学发来弹幕 <strong>2</strong>，右侧的<strong>期末计数 +1</strong>。',
+    '其他类型的同学发来弹幕 <strong>3</strong>，右侧的<strong>其他计数 +1</strong>。',
+    '这次演示中三类学习者各有 1 人，<strong>不同身份对应不同复习路线</strong>。'
+  ];
+  let step = 0;
+  let timer = null;
+  const last = captions.length - 1;
+
+  function questionScene() {
+    return `<div class="question">
+      <svg class="chat-icon" viewBox="0 0 72 64" fill="none" aria-hidden="true">
+        <path d="M22 16h37a9 9 0 0 1 9 9v17a9 9 0 0 1-9 9h-2v9L43 51H22a9 9 0 0 1-9-9V25a9 9 0 0 1 9-9Z" fill="var(--green-soft)" stroke="currentColor" stroke-width="2" opacity=".5"/>
+        <path d="M13 4h34a10 10 0 0 1 10 10v19a10 10 0 0 1-10 10H26L12 53V43a10 10 0 0 1-9-10V14A10 10 0 0 1 13 4Z" fill="var(--bg)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M24 17a6 6 0 1 1 9 5.2c-2.4 1.4-3 2-3 4.3" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/>
+        <circle cx="30" cy="33" r="2" fill="currentColor"/>
+      </svg>
+      <h2>你是哪一类学习者？</h2>
+      <p>用一个数字告诉老师</p>
+      <div class="keys">${categories.map((item, i) => `<span class="key c${i+1}"><b>${i+1}</b>${item.name}</span>`).join('')}</div>
+    </div>`;
+  }
+
+  function messageScene(n) {
+    const category = categories[n - 1];
+    return `<div class="message c${n}">
+      <h2 class="message-title">${category.description}</h2>
+      <div class="track"><div class="bullet" aria-label="弹幕 ${n}">${n}</div></div>
+      <div class="mapping">弹幕 ${n} → ${category.name}</div>
+    </div>`;
+  }
+
+  function chartScene(counts) {
+    const max = Math.max(...counts, 1);
+    return `<div class="chart" role="img" aria-label="学习者人数柱状图，考研1人，期末1人，其他1人">
+      <div class="chart-title">学习者人数汇总</div>
+      <div class="bars">${categories.map((item, i) => `<div class="bar-column c${i+1}">
+        <span class="bar-value">${counts[i]} 人</span>
+        <div class="bar" style="height:${counts[i] / max * 68}%"></div>
+      </div>`).join('')}</div>
+      <div class="chart-labels">${categories.map(item => `<span>${item.name}</span>`).join('')}</div>
+    </div>`;
+  }
+
+  function updatePlayButton() {
+    const playing = timer !== null;
+    const text = playing ? '暂停' : step === last ? '重播' : '播放';
+    $('playText').textContent = text;
+    $('play').setAttribute('aria-label', text + '动画');
+    $('playIcon').setAttribute('d', playing ? 'M5 4h5v16H5zM14 4h5v16h-5z' : 'M6 4v16l14-8z');
+  }
+
+  function stop() {
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    updatePlayButton();
+  }
+
+  function render() {
+    const counts = categories.map((_, i) => step > i ? 1 : 0);
+    const active = step >= 1 && step <= 3 ? step : 0;
+    $('stepBadge').textContent = `步骤 ${step + 1} / ${last + 1}`;
+    progress.setAttribute('aria-valuenow', String(step + 1));
+    dots.forEach((dot, i) => {
+      dot.className = 'dot' + (i === step ? ' current' : i < step ? ' done' : '');
+    });
+    $('screenLabel').textContent = step === 0 ? '课堂互动' : step === last ? '示例统计' : '收到弹幕';
+    $('scene').innerHTML = step === 0 ? questionScene() : step === last ? chartScene(counts) : messageScene(step);
+    $('total').textContent = `共 ${counts.reduce((sum, n) => sum + n, 0)} 条`;
+    rows.forEach((row, i) => {
+      const isActive = active === i + 1;
+      row.classList.toggle('active', isActive);
+      row.classList.toggle('filled', counts[i] > 0);
+      row.querySelector('.countbox').innerHTML = (isActive ? '<span class="plus" aria-hidden="true">+1</span>' : '') + `<span class="count">${counts[i]}</span>`;
+      row.setAttribute('aria-label', `弹幕 ${i+1}，${categories[i].name}，${counts[i]} 人`);
+    });
+    $('explanation').className = 'explanation c' + (active || 1);
+    $('caption').innerHTML = captions[step];
+    $('prev').disabled = step === 0;
+    $('next').disabled = step === last;
+    if (step === last) stop();
+    updatePlayButton();
+    postHeight();
+  }
+
+  function goTo(index) {
+    stop();
+    step = Math.max(0, Math.min(last, index));
+    render();
+  }
+
+  function togglePlay() {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (step === last) {
+      step = 0;
+      render();
+    }
+    timer = setInterval(() => {
+      if (step < last) step++;
+      render();
+    }, 1800);
+    updatePlayButton();
+  }
+
+  $('prev').addEventListener('click', () => goTo(step - 1));
+  $('next').addEventListener('click', () => goTo(step + 1));
+  $('play').addEventListener('click', togglePlay);
+  $('reset').addEventListener('click', () => goTo(0));
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowLeft' && step > 0) {
+      event.preventDefault();
+      goTo(step - 1);
+    } else if (event.key === 'ArrowRight' && step < last) {
+      event.preventDefault();
+      goTo(step + 1);
+    } else if (event.code === 'Space' && event.target.tagName !== 'BUTTON') {
+      event.preventDefault();
+      if (!event.repeat) togglePlay();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1615 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p077",
+  "title": "7.3.2 1 平衡二叉树",
+  "source_sha256": "aa7c78e36e818ac5e1faa437",
+  "block_count": 159,
+  "annotation_count": 440,
+  "level_counts": {
+    "2": 383,
+    "3": 7,
+    "4": 38,
+    "5": 12
+  },
+  "style_counts": {
+    "bold": 104,
+    "blue_bold": 237,
+    "underline": 55,
+    "highlight": 32,
+    "wavy": 12
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.3.2 平衡二叉树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 32 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=77)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 19,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 平衡二叉树的定义与平衡因子"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "平衡二叉树要求任一节点的左右子树高度差绝对值不超过 1，因此每个节点的平衡因子只能取 -1、0、1。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 为什么需要平衡：从插入新节点说起"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 6,
+      "preview": "二叉排序树在插入新节点后，可能从“矮胖”退化成“细长链”，查找效率随之下降。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 12,
+      "preview": "核心目标：插入新节点后，仍让树保持平衡，使查找效率稳定在 O(log n)。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：AVL 与 ASL 混淆是选择题常见陷阱；前者是树的结构名称，后者是查找性能指标。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 定义与平衡因子"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "对任意节点，定义其平衡因子为："
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "$$BF = h_L - h_R$$"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 2,
+      "preview": "其中 $h_L$ 是左子树高度，$h_R$ 是右子树高度。该定义对应 左子树高度减右子树高度。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 10,
+      "preview": "平衡条件：任一节点的 $|BF| \\le 1$。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "下面这棵示例树中，每个节点都满足平衡条件："
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"50 BF=-1\"] --> B[\"30 BF=1\"]\n    A --> C[\"70 BF=-1\"]\n    B --> D["
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 4,
+      "preview": "以根节点 50 为例：左子树高度为 2，右子树高度为 3，所以 $BF = 2 - 3 = -1$。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:01:18",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "平衡因子示例图：各节点平衡因子标注"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "1.3 平衡因子的存储与查找效率"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "在节点结构体中，可以额外增加一个 `bf` 字段保存平衡因子，便于插入和调整时快速判断。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "typedef struct AVLNode {\n    int data;               // 关键字\n    int bf;         "
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 11,
+      "preview": "结构体字段：`data` 存关键字，`bf` 存平衡因子，`lchild` 与 `rchild` 存左右孩子指针。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：平衡因子就是每个节点的“倾斜仪表盘”；指针一偏，仪表盘就会报警。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "2. 最小不平衡子树的定位与调整原则"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "插入新节点后，从新节点向上找第一个不平衡节点，以它为根的子树就是最小不平衡子树，只需调整它。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2.1 插入 67 的失衡现场"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b029.json",
+      "annotation_count": 3,
+      "preview": "在示例树中插入 67，新节点会影响它所有祖先的平衡因子。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b030.json",
+      "annotation_count": 9,
+      "preview": "插入位置：67 挂在 68 的左子树中，使 70 的左子树长高。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"66 BF=-2\"] --> B[\"50 BF=0\"]\n    A --> C[\"70 BF=2\"]\n    C --> D[\""
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b032.json",
+      "annotation_count": 5,
+      "preview": "图中高亮的 70 就是离插入点最近的失衡节点，因此以 70 为根的子树是最小不平衡子树。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.2 “最小”的含义与定位方法"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b034.json",
+      "annotation_count": 3,
+      "preview": "“最小”不是指节点值最小，而是指离插入点最近、规模最小的那棵失衡子树。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b035.json",
+      "annotation_count": 8,
+      "preview": "从新插入节点开始，沿父指针向上检查。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b036.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：向上找第一个失衡点，它就是最小不平衡子树的根。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "2.3 调整的两条硬指标"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "调整最小不平衡子树时，必须同时满足两个条件："
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b039.json",
+      "annotation_count": 7,
+      "preview": "恢复平衡：调整后子树内所有节点的 $|BF| \\le 1$。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b040.json",
+      "annotation_count": 6,
+      "preview": "调整后，最小不平衡子树的高度会恢复为插入前的高度，因此更上层祖先的平衡因子也会恢复原值。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b041.json",
+      "annotation_count": 6,
+      "preview": "失衡类型 | 插入位置 | 基本处理"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:17",
+      "file": "blocks/b042.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：只调平衡不保 BST会导致中序序列错乱；旋转后必须检查“左根右”。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:17",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3. LL 型失衡与右旋调整"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b045.json",
+      "annotation_count": 1,
+      "preview": "LL 型是在 a 的左孩子的左子树插入新节点，对 a 的左孩子 b 做一次右旋，即可恢复平衡并保持 BST 性质。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "3.1 LL 型的抽象结构与高度推导"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b047.json",
+      "annotation_count": 3,
+      "preview": "用抽象方框表示子树，设插入后 b 的左子树 `bl` 高度为 $h+1$，b 的右子树 `br` 高度为 $h$，a 的右子树 `ar` 高度为 $h$。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b048.json",
+      "annotation_count": 6,
+      "preview": "a 的左子树：以 b 为根，整体高度为 $h+2$。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "为什么其他子树高度都必须是 $h$？可以用反证理解："
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b050.json",
+      "annotation_count": 6,
+      "preview": "若 `ar` 高度为 $h+1$，插入后 a 的平衡因子只有 1，不会失衡。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉：LL 型就是“左边左边又长高”，整棵树向左倾斜，需要把左孩子往上提。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "3.2 右旋的三步指针改造"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b053.json",
+      "annotation_count": 2,
+      "preview": "LL 型的调整动作是让 b 右旋，替代 a 成为子树根。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b054.json",
+      "annotation_count": 8,
+      "preview": "b 上升：b 向右上旋转，替代 a 的位置。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "LL 型右旋调整前后对比"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "动态演示：LL 型右旋的指针切换"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "调整后验证："
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b058.json",
+      "annotation_count": 4,
+      "preview": "中序顺序：`bl` < b < `br` < a < `ar`，仍满足二叉排序树性质。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b059.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：忘记改挂 br会直接丢子树；右旋前必须先处理 b 的内侧子树。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "3.3 右旋的代码视角"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b061.json",
+      "annotation_count": 3,
+      "preview": "从指针操作看，右旋可以拆成“转移内侧子树 → 让 a 成为 b 的孩子 → 接回祖父节点”三步。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "// 右旋：f 指向失衡节点 a，p 指向 a 的左孩子 b，gf 指向 a 的父节点\nvoid rotateRight(Node *f, Node *p, N"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"开始：a 失衡，b 为 a 的左孩子\"] --> B[\"第一步：把 b 的右子树 br 改挂为 a 的左子树\"]\n   "
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:46",
+      "file": "blocks/b064.json",
+      "annotation_count": 5,
+      "preview": "顺序关键：先转移 `br`，再让 a 成为 b 的右孩子，否则会覆盖指针。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:03:46",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "4. RR 型失衡、左旋调整与旋转代码思路"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b067.json",
+      "annotation_count": 1,
+      "preview": "RR 型是在 a 的右孩子的右子树插入新节点，对 a 的右孩子 b 做一次左旋，即可恢复平衡。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "4.1 RR 型的抽象结构与高度"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b069.json",
+      "annotation_count": 2,
+      "preview": "设插入后 b 的右子树 `br` 高度为 $h+1$，b 的左子树 `bl` 高度为 $h$，a 的左子树 `al` 高度为 $h$。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b070.json",
+      "annotation_count": 6,
+      "preview": "a 的右子树：以 b 为根，整体高度为 $h+2$。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b071.json",
+      "annotation_count": 2,
+      "preview": "与 LL 型对称，其他子树高度也必须是 $h$，才能保证 a 是第一个失衡节点。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "4.2 左旋的三步指针改造"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b073.json",
+      "annotation_count": 2,
+      "preview": "RR 型的调整动作是让 b 左旋，替代 a 成为子树根。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b074.json",
+      "annotation_count": 8,
+      "preview": "b 上升：b 向左上旋转，替代 a 的位置。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "RR 型左旋调整前后对比"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "调整后验证："
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b077.json",
+      "annotation_count": 4,
+      "preview": "中序顺序：`al` < a < `bl` < b < `br`，仍满足二叉排序树性质。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b078.json",
+      "annotation_count": 6,
+      "preview": "对比项 | LL 型 | RR 型"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "4.3 左旋代码与指针顺序"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b080.json",
+      "annotation_count": 5,
+      "preview": "左旋与右旋完全对称：先转移 b 的内侧子树，再让 a 成为 b 的孩子，最后接回祖父节点。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "// 左旋：f 指向失衡节点 a，p 指向 a 的右孩子 b，gf 指向 a 的父节点\nvoid rotateLeft(Node *f, Node *p, No"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b082.json",
+      "annotation_count": 7,
+      "preview": "对称记忆：右旋先动 `p->rchild`，左旋先动 `p->lchild`。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:09:51",
+      "file": "blocks/b083.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：左孩子右旋，右孩子左旋；每次旋转都是“孩子变父、父变孩子”。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:09:51",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "5. LR 型与 RL 型双旋调整及记忆规律"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b086.json",
+      "annotation_count": 1,
+      "preview": "LR 型先对 c 左旋再右旋，RL 型先对 c 右旋再左旋；双旋后 c 升到原 a 的位置。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "5.1 LR 型：先左旋后右旋"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b088.json",
+      "annotation_count": 4,
+      "preview": "LR 型是在 a 的左孩子的右子树插入新节点。把 b 的右孩子展开为 c，c 的左、右子树分别为 `cl`、`cr`。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b089.json",
+      "annotation_count": 7,
+      "preview": "插入位置：可能在 `cl`，也可能在 `cr`，处理方式相同。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "LR 型双旋调整前后对比"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "动态演示：LR 型双旋的两步旋转"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "调整后中序顺序为："
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "`bl` < b < `cl` < c < `cr` < a < `ar`"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b094.json",
+      "annotation_count": 3,
+      "preview": "因此仍满足二叉排序树的“左根右”性质。"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "5.2 RL 型：先右旋后左旋"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b096.json",
+      "annotation_count": 4,
+      "preview": "RL 型是在 a 的右孩子的左子树插入新节点。把 b 的左孩子展开为 c，c 的左、右子树分别为 `cl`、`cr`。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b097.json",
+      "annotation_count": 6,
+      "preview": "第一步：对 c 右旋，让 c 替代 b 的位置。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "RL 型双旋调整前后对比"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "调整后中序顺序为："
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "`al` < a < `cl` < c < `cr` < b < `br`"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b101.json",
+      "annotation_count": 1,
+      "preview": "同样保持二叉排序树性质。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "5.3 记忆规律与四种类型汇总"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "四种类型可以统一记忆为两条规则："
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b104.json",
+      "annotation_count": 4,
+      "preview": "方向规则：左孩子只能 右旋，右孩子只能 左旋。"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:18:46",
+      "file": "blocks/b105.json",
+      "annotation_count": 0,
+      "preview": "四种不平衡类型汇总表与旋转方向记忆规律"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b106.json",
+      "annotation_count": 8,
+      "preview": "类型 | 插入位置 | 处理对象 | 旋转顺序 | 最终根"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:15",
+      "file": "blocks/b107.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：LL/RR 单旋，LR/RL 双旋；双旋先处理“内侧孩子”，再处理“外侧位置”。"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b108.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:14:15",
+      "file": "blocks/b109.json",
+      "annotation_count": 0,
+      "preview": "6. 实例演练：插入 67、90、63、57 的调整"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b110.json",
+      "annotation_count": 1,
+      "preview": "每次从插入点向上找第一个不平衡节点，按类型旋转，最后用中序序列验证 BST 性质。"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b111.json",
+      "annotation_count": 0,
+      "preview": "6.1 回填 67：LL 型右旋"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b112.json",
+      "annotation_count": 2,
+      "preview": "插入 67 后，70 是最小不平衡子树根，类型为 LL。"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b113.json",
+      "annotation_count": 10,
+      "preview": "定位：67 在 70 的左孩子的左子树中，70 的平衡因子为 2。"
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b114.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    subgraph 调整前\n        A1[\"66\"] --> B1[\"50\"]\n        A1 --> C1[\"70 BF"
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b115.json",
+      "annotation_count": 3,
+      "preview": "调整后 66 的右子树高度恢复原值，因此 66 的平衡因子也恢复。"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b116.json",
+      "annotation_count": 0,
+      "preview": "6.2 插入 90：RR 型左旋"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b117.json",
+      "annotation_count": 2,
+      "preview": "在调整后的树中插入 90，它挂在 70 的右边，从下向上检查，66 是第一个不平衡节点。"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b118.json",
+      "annotation_count": 9,
+      "preview": "定位：90 在 66 的右孩子的右子树中，66 的平衡因子为 -2，类型为 RR。"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b119.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    subgraph 调整前\n        A1[\"66 BF=-2\"] --> B1[\"50\"]\n        A1 --> C1["
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b120.json",
+      "annotation_count": 1,
+      "preview": "调整后中序序列为 50、66、67、68、70、90，仍满足 BST 性质。"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b121.json",
+      "annotation_count": 0,
+      "preview": "6.3 插入 63：RL 型双旋"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b122.json",
+      "annotation_count": 2,
+      "preview": "插入 63 后，50 是最小不平衡子树根，类型为 RL。"
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b123.json",
+      "annotation_count": 9,
+      "preview": "定位：63 在 50 的右孩子的左子树中，50 的平衡因子为 -2。"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b124.json",
+      "annotation_count": 0,
+      "preview": "四个实例调整前后树形对比"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b125.json",
+      "annotation_count": 0,
+      "preview": "6.4 插入 57：LR 型双旋"
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b126.json",
+      "annotation_count": 2,
+      "preview": "插入 57 后，66 是最小不平衡子树根，类型为 LR。"
+    },
+    {
+      "id": "b127",
+      "order": 127,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b127.json",
+      "annotation_count": 9,
+      "preview": "定位：57 在 66 的左孩子的右子树中，66 的平衡因子为 2。"
+    },
+    {
+      "id": "b128",
+      "order": 128,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b128.json",
+      "annotation_count": 2,
+      "preview": "熟练后可以不必逐步画旋转，直接记住：双旋会让内侧孩子 c 升到原失衡节点 a 的位置，再把 c 的左右子树分别挂到 a、b 的两侧。"
+    },
+    {
+      "id": "b129",
+      "order": 129,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b129.json",
+      "annotation_count": 0,
+      "preview": "6.5 调整后的验证与“高度恢复”解释"
+    },
+    {
+      "id": "b130",
+      "order": 130,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b130.json",
+      "annotation_count": 1,
+      "preview": "为什么只调最小不平衡子树，祖先就都能恢复平衡？"
+    },
+    {
+      "id": "b131",
+      "order": 131,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b131.json",
+      "annotation_count": 12,
+      "preview": "插入前：最小不平衡子树高度为 $h+2$。"
+    },
+    {
+      "id": "b132",
+      "order": 132,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b132.json",
+      "annotation_count": 4,
+      "preview": "插入值 | 最小不平衡根 | 类型 | 旋转对象与顺序 | 调整后根"
+    },
+    {
+      "id": "b133",
+      "order": 133,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:20:04",
+      "file": "blocks/b133.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：旋转后不验证中序是常见失分点；调整完必须检查“左根右”是否仍成立。"
+    },
+    {
+      "id": "b134",
+      "order": 134,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b134.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b135",
+      "order": 135,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:20:04",
+      "file": "blocks/b135.json",
+      "annotation_count": 0,
+      "preview": "7. 平衡二叉树的查找效率与最少节点数递推"
+    },
+    {
+      "id": "b136",
+      "order": 136,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b136.json",
+      "annotation_count": 7,
+      "preview": "==高度为 h 的平衡二叉树最少节点数满足 $n_h = 1 + n_{h-1} + n_{h-2}$，因此树高与查找复杂度均为 O(log n)。=="
+    },
+    {
+      "id": "b137",
+      "order": 137,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b137.json",
+      "annotation_count": 0,
+      "preview": "7.1 查找效率取决于树高"
+    },
+    {
+      "id": "b138",
+      "order": 138,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b138.json",
+      "annotation_count": 4,
+      "preview": "在二叉排序树中查找一个关键字，比较次数最多不超过树高 $h$。"
+    },
+    {
+      "id": "b139",
+      "order": 139,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b139.json",
+      "annotation_count": 9,
+      "preview": "最坏比较次数：不超过 h 次。"
+    },
+    {
+      "id": "b140",
+      "order": 140,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b140.json",
+      "annotation_count": 0,
+      "preview": "7.2 最少节点数递推"
+    },
+    {
+      "id": "b141",
+      "order": 141,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b141.json",
+      "annotation_count": 2,
+      "preview": "定义 $n_h$ 为高度为 $h$ 的平衡二叉树所含的最少节点数。"
+    },
+    {
+      "id": "b142",
+      "order": 142,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b142.json",
+      "annotation_count": 7,
+      "preview": "边界值：$n_0 = 0$（空树），$n_1 = 1$（只有根），$n_2 = 2$（根加一个孩子）。"
+    },
+    {
+      "id": "b143",
+      "order": 143,
+      "type": "mermaid",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b143.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    R[\"根：1 个节点\"] --> L[\"左子树：高 h-1<br/>最少 n(h-1) 个\"]\n    R --> RR[\"右子树：高"
+    },
+    {
+      "id": "b144",
+      "order": 144,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b144.json",
+      "annotation_count": 0,
+      "preview": "高度 h | 0 | 1 | 2 | 3 | 4 | 5 | 6"
+    },
+    {
+      "id": "b145",
+      "order": 145,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b145.json",
+      "annotation_count": 0,
+      "preview": "计算过程："
+    },
+    {
+      "id": "b146",
+      "order": 146,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b146.json",
+      "annotation_count": 0,
+      "preview": "$n_3 = 1 + n_2 + n_1 = 1 + 2 + 1 = 4$"
+    },
+    {
+      "id": "b147",
+      "order": 147,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b147.json",
+      "annotation_count": 6,
+      "preview": "因此，9 个节点的平衡二叉树最大高度只能是 4；若高度达到 5，至少需要 12 个节点。"
+    },
+    {
+      "id": "b148",
+      "order": 148,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b148.json",
+      "annotation_count": 0,
+      "preview": "7.3 高度上界与复杂度结论"
+    },
+    {
+      "id": "b149",
+      "order": 149,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b149.json",
+      "annotation_count": 1,
+      "preview": "1962 年 AVL 论文给出了高度上界："
+    },
+    {
+      "id": "b150",
+      "order": 150,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b150.json",
+      "annotation_count": 0,
+      "preview": "$$h < \\frac{3}{2}\\log_2(n+1)$$"
+    },
+    {
+      "id": "b151",
+      "order": 151,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b151.json",
+      "annotation_count": 4,
+      "preview": "因此树高 $h$ 的数量级为 O(log n)，查找操作的时间复杂度也为 O(log n)。"
+    },
+    {
+      "id": "b152",
+      "order": 152,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b152.json",
+      "annotation_count": 10,
+      "preview": "操作 | 平衡二叉排序树 | 说明"
+    },
+    {
+      "id": "b153",
+      "order": 153,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b153.json",
+      "annotation_count": 3,
+      "preview": "🧭 拓展延伸：讲师提醒，论文结论需要数学证明支撑；AVL 树 1962 年提出，几十年后仍是408 高频考点。"
+    },
+    {
+      "id": "b154",
+      "order": 154,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b154.json",
+      "annotation_count": 0,
+      "preview": "7.4 本讲考点收束"
+    },
+    {
+      "id": "b155",
+      "order": 155,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b155.json",
+      "annotation_count": 9,
+      "preview": "四种调整：LL、RR、LR、RL 的旋转方向和最终根必须能快速判断。"
+    },
+    {
+      "id": "b156",
+      "order": 156,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:26:46",
+      "file": "blocks/b156.json",
+      "annotation_count": 5,
+      "preview": "📌 408 速记口诀：找最小不平衡子树 → 判 LL/RR/LR/RL → 单旋或双旋 → 中序验证；最少节点数记“根 + 高 h-1 + 高 h-2”。"
+    },
+    {
+      "id": "b157",
+      "order": 157,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b157.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b158",
+      "order": 158,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:26:46",
+      "file": "blocks/b158.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b159",
+      "order": 159,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "00:26:46",
+      "file": "blocks/b159.json",
+      "annotation_count": 39,
+      "preview": "定义：平衡二叉树任一节点左右子树高度差绝对值不超过 1；平衡因子 = 左高 - 右高，只能取 -1、0、1。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:31+08:00"
+}

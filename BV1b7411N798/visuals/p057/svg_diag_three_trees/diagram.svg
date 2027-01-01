@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="并查集三种策略对比。无优化时树可退化为长链，按大小合并将树高限制在对数级，再加路径压缩可使查找路径变平。三种策略执行 n−1 次 union 的总时间上界依次为 O(n²)、O(n log₂ n)、O(n α(n))。">
+  <title>三种策略下树形态对比：链状、平衡、扁平</title>
+  <desc>三列各画出八个节点，实心节点为根。树高按最长寻根路径的边数计算，图中依次为七、三、一。第三列展示所有路径都已压缩的状态。按大小合并并配合路径压缩时，单次查找最坏为 O(log₂ n)，摊还为 O(α(n))。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .heading { font-size:18px; font-weight:700 }
+      .note { font-size:13px; fill:#53615b }
+      .label { font-size:14px }
+      .value { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:16px; font-weight:700; text-anchor:end }
+      .edge { fill:none; stroke:#53615b; stroke-width:2; stroke-linejoin:round }
+      .card { fill:#fff; stroke:#d2ddd5 }
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#53615b"/>
+    </marker>
+    <circle id="node" r="6.5" fill="white" stroke="currentColor" stroke-width="2"/>
+    <circle id="root" r="8" fill="currentColor"/>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="24" y="37" font-size="22" font-weight="700">三种策略下树形态对比：链状、平衡、扁平</text>
+  <text x="24" y="62" class="note">同样是 8 个节点，find 沿父指针向上走到根。树高按最长寻根路径的边数计算。</text>
+  <circle cx="863" cy="56" r="6" fill="#1c2622"/>
+  <text x="877" y="61" class="note">根节点</text>
+
+  <g transform="translate(24 82)">
+    <rect class="card" width="296" height="365" rx="12"/>
+    <text x="18" y="32" class="heading">无优化</text>
+    <text x="18" y="55" class="note">直接合并，可能逐层接成长链</text>
+    <g color="#b45309">
+      <path class="edge" d="M148 82V222"/>
+      <use href="#root" x="148" y="82"/>
+      <use href="#node" x="148" y="102"/>
+      <use href="#node" x="148" y="122"/>
+      <use href="#node" x="148" y="142"/>
+      <use href="#node" x="148" y="162"/>
+      <use href="#node" x="148" y="182"/>
+      <use href="#node" x="148" y="202"/>
+      <use href="#node" x="148" y="222"/>
+    </g>
+    <path class="edge" d="M179 222V84" marker-end="url(#arrow)"/>
+    <text x="189" y="156" class="note">7 步</text>
+    <rect x="16" y="240" width="264" height="31" rx="6" fill="#fef3c7"/>
+    <text x="28" y="261" class="label">最坏树高</text>
+    <text x="268" y="261" class="value" style="fill:#92400e">O(n)</text>
+    <text x="18" y="300" class="label">单次 find 最坏</text>
+    <text x="278" y="300" class="value">O(n)</text>
+    <path d="M18 317H278" stroke="#d2ddd5"/>
+    <text x="18" y="344" class="label">n−1 次 union 总时间</text>
+    <text x="278" y="344" class="value" style="fill:#92400e">O(n²)</text>
+  </g>
+
+  <g transform="translate(332 82)">
+    <rect class="card" width="296" height="365" rx="12"/>
+    <text x="18" y="32" class="heading">union 优化</text>
+    <text x="18" y="55" class="note">按大小合并，小树的根挂到大树的根下</text>
+    <g color="#225fa3">
+      <path class="edge" d="M58 128L148 82L220 128M148 82V128M148 128L123 174M220 128L186 174M220 128L250 174L250 220"/>
+      <use href="#root" x="148" y="82"/>
+      <use href="#node" x="58" y="128"/>
+      <use href="#node" x="148" y="128"/>
+      <use href="#node" x="220" y="128"/>
+      <use href="#node" x="123" y="174"/>
+      <use href="#node" x="186" y="174"/>
+      <use href="#node" x="250" y="174"/>
+      <use href="#node" x="250" y="220"/>
+    </g>
+    <text x="150" y="224" class="note">最长 3 步</text>
+    <rect x="16" y="240" width="264" height="31" rx="6" fill="#e3eefb"/>
+    <text x="28" y="261" class="label">最坏树高</text>
+    <text x="268" y="261" class="value" style="fill:#225fa3">O(log₂ n)</text>
+    <text x="18" y="300" class="label">单次 find 最坏</text>
+    <text x="278" y="300" class="value">O(log₂ n)</text>
+    <path d="M18 317H278" stroke="#d2ddd5"/>
+    <text x="18" y="344" class="label">n−1 次 union 总时间</text>
+    <text x="278" y="344" class="value" style="fill:#225fa3">O(n log₂ n)</text>
+  </g>
+
+  <g transform="translate(640 82)">
+    <rect class="card" width="296" height="365" rx="12"/>
+    <text x="18" y="32" class="heading">union 优化 + 路径压缩</text>
+    <text x="18" y="55" class="note">find 让沿途节点的父指针直接指向根</text>
+    <g color="#1f6f54">
+      <path class="edge" d="M34 128L148 82L72 128M110 128L148 82V128M186 128L148 82L224 128M148 82L262 128"/>
+      <use href="#root" x="148" y="82"/>
+      <use href="#node" x="34" y="128"/>
+      <use href="#node" x="72" y="128"/>
+      <use href="#node" x="110" y="128"/>
+      <use href="#node" x="148" y="128"/>
+      <use href="#node" x="186" y="128"/>
+      <use href="#node" x="224" y="128"/>
+      <use href="#node" x="262" y="128"/>
+    </g>
+    <text x="148" y="160" text-anchor="middle" class="note">全部路径压缩后，树高为 1</text>
+    <text x="148" y="218" text-anchor="middle" font-size="15" font-weight="700" style="fill:#1f6f54">find 摊还时间 O(α(n))</text>
+    <rect x="16" y="240" width="264" height="31" rx="6" fill="#e4f1ea"/>
+    <text x="28" y="261" class="label">最坏树高</text>
+    <text x="268" y="261" class="value" style="fill:#1f6f54">O(log₂ n)</text>
+    <text x="18" y="300" class="label">单次 find 最坏</text>
+    <text x="278" y="300" class="value">O(log₂ n)</text>
+    <path d="M18 317H278" stroke="#d2ddd5"/>
+    <text x="18" y="344" class="label">n−1 次 union 总时间</text>
+    <text x="278" y="344" class="value" style="fill:#1f6f54">O(n α(n))</text>
+  </g>
+
+  <rect x="24" y="462" width="912" height="62" rx="10" fill="#e4f1ea"/>
+  <text x="42" y="488" font-size="16" font-weight="700" style="fill:#1f6f54">累计开销</text>
+  <text x="138" y="488" font-size="15">每次 union 先做 2 次 find，再连接两个根。执行 n−1 次 union，共做 2(n−1) 次 find。</text>
+  <text x="138" y="511" class="note">α(n) 是增长极慢的反阿克曼函数。摊还时间衡量一串操作分摊到每次的开销。</text>
+</svg>

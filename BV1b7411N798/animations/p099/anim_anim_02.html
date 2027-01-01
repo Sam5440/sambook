@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：收集队列的 O(1) 指针拼接</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #617069;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f6;
+    --node: #ffffff;
+    --focus-fill: #e9f4ee;
+    --blue-fill: #edf4fc;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #151c19;
+    --text: #e5eee8;
+    --muted: #a3b5aa;
+    --accent: #79cba8;
+    --blue: #8dbcf4;
+    --warning: #f0ba62;
+    --border: #37483e;
+    --surface: #1c2721;
+    --node: #202e26;
+    --focus-fill: #263e31;
+    --blue-fill: #22364a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .card {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 23px);
+    line-height: 1.5;
+    font-weight: 750;
+  }
+  .chapter {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .step-info { flex-shrink: 0; text-align: right; }
+  .badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 7px;
+    background: var(--focus-fill);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .dots { display: flex; justify-content: flex-end; gap: 6px; margin-top: 11px; }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 220ms, transform 220ms;
+  }
+  .dot.passed { background: var(--accent); }
+  .dot.current { background: var(--accent); transform: scale(1.4); }
+  .stage {
+    margin-top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { fill: var(--text); font-family: inherit; }
+  .caption { fill: var(--muted); font-size: 14px; }
+  .node rect {
+    fill: var(--node);
+    stroke: var(--border);
+    stroke-width: 2;
+    transition: fill 280ms, stroke 280ms;
+  }
+  .node text { font-size: 23px; font-weight: 700; }
+  .node.active rect { fill: var(--focus-fill); stroke: var(--accent); stroke-width: 3; }
+  .node.front-active rect { fill: var(--blue-fill); stroke: var(--blue); stroke-width: 3; }
+  .wire { fill: none; stroke: var(--muted); stroke-width: 2; }
+  .pointer-line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  .pointer-text { fill: var(--accent); font-size: 18px; font-weight: 750; }
+  .queue-pointer { fill: var(--muted); font-size: 14px; }
+  .queue-pointer.active { fill: var(--blue); font-weight: 750; }
+  .queue-pointer.rear-active { fill: var(--accent); font-weight: 750; }
+  #frontArrow, #rearArrow { transition: stroke 250ms; }
+  #tailPointer { transition: transform 450ms ease-in-out; }
+  #splice {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3.5;
+    transition: opacity 200ms;
+  }
+  .hidden { opacity: 0; }
+  #nullLabel { fill: var(--muted); font-size: 12px; transition: opacity 200ms; }
+  #result { transition: opacity 250ms; }
+  .code-strip {
+    min-height: 47px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    overflow-x: auto;
+  }
+  .code-label { flex-shrink: 0; font-size: 12px; color: var(--muted); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 14px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .explanation {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    margin-top: 14px;
+    padding: 14px 16px;
+    min-height: 65px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--focus-fill);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .explanation strong { color: var(--accent); }
+  .controls { display: flex; gap: 10px; margin-top: 18px; }
+  button {
+    min-height: 43px;
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 180ms, border-color 180ms;
+  }
+  button:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button:disabled { opacity: .4; cursor: default; }
+  #play { background: var(--accent); border-color: var(--accent); color: var(--bg); min-width: 105px; }
+  #play:hover { filter: brightness(1.08); background: var(--accent); }
+  #reset { margin-left: auto; }
+  .footnote { margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  @media (max-width: 520px) {
+    .card { padding: 16px 12px; }
+    header { gap: 8px; }
+    h1 { max-width: 260px; }
+    .stage { margin-top: 15px; }
+    svg { min-height: 220px; }
+    .controls { gap: 7px; }
+    button { padding: 9px 11px; }
+    #play { min-width: 90px; }
+    .explanation { font-size: 15px; min-height: 79px; }
+    .code-strip { padding: 11px; }
+    code { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="基数排序队列收集交互演示">
+  <header>
+    <div>
+      <p class="chapter">王道计算机考研 · 数据结构 · 8.5.2 基数排序</p>
+      <h1>收集队列的 O(1) 指针拼接</h1>
+    </div>
+    <div class="step-info">
+      <span id="stepBadge" class="badge">步骤 1 / 5</span>
+      <div class="dots" aria-hidden="true">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="链表指针演示舞台">
+    <svg viewBox="0 0 800 280" role="img" aria-labelledby="svgTitle svgDescription">
+      <title id="svgTitle">用两次指针赋值收集 Q6 队列</title>
+      <desc id="svgDescription">已收集链表包含节点24和35，尾指针p指向35。Q6包含66、16、86。</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 Z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <text x="92" y="38" class="caption">已收集链表</text>
+      <text x="422" y="38" class="caption">Q6 · 本轮关键字为 6</text>
+
+      <path d="M 188 140 H 241" class="wire" marker-end="url(#arrow)"/>
+      <path d="M 498 140 H 536" class="wire" marker-end="url(#arrow)"/>
+      <path d="M 613 140 H 651" class="wire" marker-end="url(#arrow)"/>
+      <path d="M 728 140 H 751" class="wire" marker-end="url(#arrow)"/>
+      <text x="758" y="145" class="caption" style="font-size:12px">∅</text>
+
+      <g class="node" id="node24" transform="translate(112 113)">
+        <rect width="76" height="54" rx="9"/>
+        <text x="38" y="35" text-anchor="middle">24</text>
+      </g>
+      <g class="node" id="node35" transform="translate(242 113)">
+        <rect width="76" height="54" rx="9"/>
+        <text x="38" y="35" text-anchor="middle">35</text>
+      </g>
+      <g class="node" id="node66" transform="translate(422 113)">
+        <rect width="76" height="54" rx="9"/>
+        <text x="38" y="35" text-anchor="middle">66</text>
+      </g>
+      <g class="node" id="node16" transform="translate(537 113)">
+        <rect width="76" height="54" rx="9"/>
+        <text x="38" y="35" text-anchor="middle">16</text>
+      </g>
+      <g class="node" id="node86" transform="translate(652 113)">
+        <rect width="76" height="54" rx="9"/>
+        <text x="38" y="35" text-anchor="middle">86</text>
+      </g>
+
+      <text id="frontLabel" x="460" y="72" text-anchor="middle" class="queue-pointer">Q6.front</text>
+      <path id="frontArrow" d="M 460 81 V 106" class="wire" marker-end="url(#arrow)"/>
+      <text id="rearLabel" x="690" y="72" text-anchor="middle" class="queue-pointer">Q6.rear</text>
+      <path id="rearArrow" d="M 690 81 V 106" class="wire" marker-end="url(#arrow)"/>
+
+      <text id="nullLabel" x="329" y="145">next = ∅</text>
+      <path id="splice" class="hidden" d="M 318 140 H 414" marker-end="url(#arrow)"/>
+
+      <g id="tailPointer">
+        <path d="M 280 204 V 175" class="pointer-line" marker-end="url(#arrow)"/>
+        <text x="280" y="229" class="pointer-text" text-anchor="middle">p</text>
+      </g>
+
+      <g id="result" class="hidden">
+        <rect x="91" y="245" width="618" height="25" rx="6" fill="var(--focus-fill)"/>
+        <text x="400" y="263" text-anchor="middle" style="fill:var(--accent);font-size:13px;font-weight:700">
+          2 次指针赋值 · 不逐个访问队列节点 · O(1)
+        </text>
+      </g>
+    </svg>
+    <div class="code-strip">
+      <span class="code-label" id="codeLabel">初始状态</span>
+      <code id="code">p 指向已收集链表的尾节点</code>
+    </div>
+  </section>
+
+  <div class="explanation" aria-live="polite" aria-atomic="true">
+    <span id="explanation"></span>
+  </div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+  <p class="footnote">示例采用无头结点的非空链队列，front 指向首个数据节点，rear 指向尾节点。演示聚焦单个非空队列的拼接。</p>
+</main>
+
+<script>
+  const steps = [
+    {
+      label: '初始状态',
+      code: 'p 指向已收集链表的尾节点',
+      explanation: '先找到尾指针 <strong>p</strong>，它正指向已收集链表的最后一个节点 35。',
+      description: '尾指针p指向节点35，35的next为空。Q6中的66、16、86已经依次相连。'
+    },
+    {
+      label: '找到队首',
+      code: 'Q6.front → 66',
+      explanation: '<strong>Q6.front 指向 66</strong>，从这里可以沿着已有链接到达整条 Q6 队列。',
+      description: '高亮Q6.front以及队首节点66。66已经连接16，16已经连接86。'
+    },
+    {
+      label: '接上整队',
+      code: 'p->next = Q6.front;',
+      explanation: '让 <strong>35 的 next 指向 66</strong>，Q6 的整条队列就接到了链尾。',
+      description: '35的next指向66，形成24、35、66、16、86的链表。p仍然指向35。'
+    },
+    {
+      label: '更新尾指针',
+      code: 'p = Q6.rear;',
+      explanation: '再把 <strong>p 更新为 Q6.rear</strong>，直接指向新的尾节点 86。',
+      description: '尾指针p从35移动到Q6.rear指向的86，完成尾指针更新。'
+    },
+    {
+      label: '复杂度结论',
+      code: 'p->next = Q6.front;  p = Q6.rear;',
+      explanation: '<strong>无需循环或递归，单队列收集为 O(1)</strong>，队列再长也只需这两次指针赋值。',
+      description: '拼接完成，共执行两次指针赋值，无需遍历队列，单个非空队列收集的时间复杂度为O(1)。'
+    }
+  ];
+
+  let currentStep = 0;
+  let timer = null;
+  const get = (id) => document.getElementById(id);
+  const dots = Array.from(document.querySelectorAll('.dot'));
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  function pause() {
+    window.clearInterval(timer);
+    timer = null;
+    get('play').textContent = '播放';
+    get('play').setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    const step = steps[currentStep];
+    get('stepBadge').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    get('codeLabel').textContent = step.label;
+    get('code').textContent = step.code;
+    get('explanation').innerHTML = step.explanation;
+    get('svgDescription').textContent = step.description;
+
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('passed', index < currentStep);
+      dot.classList.toggle('current', index === currentStep);
+    });
+
+    get('node35').classList.toggle('active', currentStep === 0 || currentStep === 2);
+    get('node66').classList.toggle('front-active', currentStep === 1);
+    get('node86').classList.toggle('active', currentStep >= 3);
+    get('frontLabel').classList.toggle('active', currentStep === 1);
+    get('rearLabel').classList.toggle('rear-active', currentStep === 3);
+    get('frontArrow').style.stroke = currentStep === 1 ? 'var(--blue)' : 'var(--muted)';
+    get('rearArrow').style.stroke = currentStep === 3 ? 'var(--accent)' : 'var(--muted)';
+
+    get('splice').classList.toggle('hidden', currentStep < 2);
+    get('nullLabel').classList.toggle('hidden', currentStep >= 2);
+    get('tailPointer').style.transform = currentStep >= 3 ? 'translateX(410px)' : 'translateX(0)';
+    get('result').classList.toggle('hidden', currentStep !== 4);
+    get('prev').disabled = currentStep === 0;
+    get('next').disabled = currentStep === steps.length - 1;
+
+    postHeight();
+  }
+
+  get('prev').addEventListener('click', () => {
+    pause();
+    currentStep = Math.max(0, currentStep - 1);
+    render();
+  });
+
+  get('next').addEventListener('click', () => {
+    pause();
+    currentStep = Math.min(steps.length - 1, currentStep + 1);
+    render();
+  });
+
+  get('reset').addEventListener('click', () => {
+    pause();
+    currentStep = 0;
+    render();
+  });
+
+  get('play').addEventListener('click', () => {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (currentStep === steps.length - 1) {
+      currentStep = 0;
+      render();
+    }
+    get('play').textContent = '暂停';
+    get('play').setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(() => {
+      currentStep += 1;
+      if (currentStep === steps.length - 1) pause();
+      render();
+    }, 1800);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+
+  render();
+
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(postHeight);
+    observer.observe(document.body);
+  }
+</script>
+</body>
+</html>

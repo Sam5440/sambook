@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：4,2,1 三趟排序</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fff;
+    --stage: #f6f8f5;
+    --ink: #1c2622;
+    --muted: #53635a;
+    --line: #dfe6df;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --violet: #80559c;
+    --amber: #b36b00;
+    --focus-bg: #fff1ce;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --paper: #17201c;
+    --stage: #202c26;
+    --ink: #edf4ef;
+    --muted: #b2c4b8;
+    --line: #405148;
+    --accent: #83d8b6;
+    --blue: #90bff2;
+    --violet: #d0a7e6;
+    --amber: #edba61;
+    --focus-bg: #46371d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  main { max-width: 900px; margin: auto; padding: clamp(16px, 3vw, 30px); }
+  header, .stage-head, footer { display: flex; align-items: center; gap: 12px; }
+  header { justify-content: space-between; flex-wrap: wrap; }
+  .course, .legend, .positions, .operation { color: var(--muted); font-size: 13px; }
+  h1 { font-size: clamp(21px, 3.4vw, 32px); margin: 5px 0 0; line-height: 1.3; }
+  #badge { border: 1px solid var(--line); border-radius: 20px; padding: 5px 12px; font-size: 13px; }
+  #dots { display: flex; gap: 6px; margin: 16px 0 20px; }
+  #dots i { width: 19px; height: 5px; border-radius: 5px; background: var(--line); }
+  #dots i.done { background: var(--accent); opacity: .4; }
+  #dots i.current { width: 32px; background: var(--accent); }
+  section { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .stage { background: var(--stage); padding: 18px clamp(8px, 2vw, 22px) 16px; }
+  .stage-head { justify-content: space-between; flex-wrap: wrap; }
+  h2 { margin: 0; font-size: 18px; }
+  .gap { color: var(--accent); font: bold 16px "IBM Plex Mono", monospace; }
+  .legend { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend b { width: 9px; height: 9px; border-radius: 50%; }
+  .track { height: 66px; position: relative; margin-top: 20px; }
+  .tile {
+    width: 12.5%; position: absolute; left: 0; bottom: 0;
+    padding: 0 clamp(1px, .45vw, 5px);
+    transform: translateX(calc(var(--slot) * 100%));
+    transition: transform .52s cubic-bezier(.25,.7,.25,1);
+  }
+  .value {
+    display: grid; place-items: center; height: clamp(38px, 7vw, 54px);
+    border: 1px solid var(--line); border-top: 4px solid var(--group);
+    border-radius: 8px; background: var(--paper);
+    font: 650 clamp(17px, 3.4vw, 28px) "IBM Plex Mono", monospace;
+    transition: transform .35s, background .25s;
+  }
+  .active { z-index: 2; }
+  .active .value {
+    transform: translateY(-9px); outline: 2px solid var(--amber);
+    background: var(--focus-bg);
+  }
+  .positions { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; margin: 8px 0 12px; }
+  .operation { min-height: 22px; font-variant-numeric: tabular-nums; }
+  #caption { margin: 0; padding: 15px 18px; min-height: 60px; line-height: 1.65; border-top: 1px solid var(--line); }
+  #caption strong { color: var(--accent); }
+  footer { flex-wrap: wrap; margin-top: 17px; gap: 8px; }
+  button {
+    min-height: 42px; padding: 8px 15px; border: 1px solid var(--line);
+    border-radius: 9px; background: var(--paper); color: var(--ink);
+    font: inherit; cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  button:disabled { opacity: .38; cursor: default; }
+  #play { color: var(--paper); background: var(--accent); border-color: var(--accent); min-width: 84px; }
+  #reset { margin-left: auto; }
+  @media (max-width: 430px) {
+    footer { display: grid; grid-template-columns: repeat(4, 1fr); }
+    button, #play { min-width: 0; padding: 6px 2px; font-size: 14px; }
+    #reset { margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile, .value { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="course">王道计算机考研 · 数据结构　/　8.2.3 希尔排序</div>
+      <h1>动态演示：4,2,1 三趟排序</h1>
+    </div>
+    <span id="badge"></span>
+  </header>
+  <div id="dots" aria-hidden="true"></div>
+  <section aria-labelledby="phase">
+    <div class="stage">
+      <div class="stage-head"><h2 id="phase"></h2><span class="gap" id="gap"></span></div>
+      <div class="legend" id="legend"></div>
+      <div class="track" id="track" role="img"></div>
+      <div class="positions" id="positions" aria-hidden="true"></div>
+      <div class="operation" id="operation"></div>
+    </div>
+    <p id="caption" aria-live="polite" aria-atomic="true"></p>
+  </section>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  const labels = ["49", "38", "65", "97", "76", "13", "27", "49′"];
+  const groupColors = ["var(--accent)", "var(--blue)", "var(--violet)", "var(--amber)"];
+  const frames = [];
+  const order = labels.map((_, index) => index);
+  const titles = [
+    "第一趟 · 划分子表", "第一趟 · 子表内插入", "第一趟结果",
+    "第二趟 · 划分子表", "第二趟 · 子表内插入", "第二趟结果",
+    "第三趟 · 全体直接插入", "第三趟结果"
+  ];
+
+  function record(step, gap, action, text, active = []) {
+    frames.push({ step, gap, action, text, active, order: order.slice() });
+  }
+
+  function sortPass(gap, step) {
+    for (let source = gap; source < order.length; source++) {
+      const key = order[source];
+      let dest = source;
+      const shifted = [];
+      while (dest >= gap && parseInt(labels[order[dest - gap]], 10) > parseInt(labels[key], 10)) {
+        shifted.push(order[dest - gap]);
+        order[dest] = order[dest - gap];
+        dest -= gap;
+      }
+      order[dest] = key;
+      if (dest === source) continue;
+      const action = `位置 ${source + 1} → ${dest + 1}　·　插入 ${labels[key]}`;
+      const text = gap === 4
+        ? `<strong>${labels[key]} 与 ${labels[shifted[0]]} 交换位置</strong>，这两个数就排好了。`
+        : `<strong>${labels[key]} 前移到位置 ${dest + 1}</strong>，${labels[shifted[0]]} 后移到位置 ${source + 1}。`;
+      record(step, gap, action, text, [key, ...shifted]);
+    }
+  }
+
+  record(1, 4, "位置编号从 1 开始　·　49′ 标记第二个 49",
+    "从每个起点向右数 <strong>4 个位置</strong>，同色的两个数构成一个子表。");
+  sortPass(4, 2);
+  record(3, 4, "第一趟完成　·　4 个子表各自有序",
+    "逐对看同色位置，每一对都已经<strong>小数在前，大数在后</strong>。");
+  record(4, 2, "重新分组　·　按位置的奇偶性划分",
+    "把增量减到 <strong>2</strong>，奇数位置排成一组，偶数位置排成另一组。");
+  sortPass(2, 5);
+  record(6, 2, "第二趟完成　·　2 个子表各自有序",
+    "隔一个位置读一次，两组分别是 <strong>27、49、65、76</strong> 和 <strong>13、38、49′、97</strong>。");
+  sortPass(1, 7);
+  record(8, 1, "第三趟完成　·　8 个元素已按升序排列",
+    "<strong>增量降到 1，全局有序。</strong>从左到右读，两个值相等的 49 排在一起。");
+
+  const tiles = labels.map((label, id) => {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.setAttribute("aria-hidden", "true");
+    const value = document.createElement("div");
+    value.className = "value";
+    value.textContent = label;
+    tile.append(value);
+    get("track").append(tile);
+    const position = document.createElement("span");
+    position.textContent = id + 1;
+    get("positions").append(position);
+    get("dots").append(document.createElement("i"));
+    return tile;
+  });
+
+  let cursor = 0;
+  let timer = null;
+
+  function render() {
+    const frame = frames[cursor];
+    get("badge").textContent = `步骤 ${frame.step} / 8`;
+    get("phase").textContent = titles[frame.step - 1];
+    get("gap").textContent = `d = ${frame.gap}`;
+    Array.from(get("dots").children).forEach((dot, i) => {
+      dot.className = i + 1 === frame.step ? "current" : i + 1 < frame.step ? "done" : "";
+    });
+    get("legend").replaceChildren();
+    for (let group = 0; group < frame.gap; group++) {
+      const indices = [];
+      for (let i = group; i < 8; i += frame.gap) indices.push(i + 1);
+      const item = document.createElement("span");
+      const swatch = document.createElement("b");
+      swatch.style.background = groupColors[group];
+      item.append(swatch, frame.gap === 1 ? "位置 1 至 8 · 全体同组" : "位置 " + indices.join("、"));
+      get("legend").append(item);
+    }
+    frame.order.forEach((id, slot) => {
+      tiles[id].style.setProperty("--slot", slot);
+      tiles[id].style.setProperty("--group", groupColors[slot % frame.gap]);
+      tiles[id].classList.toggle("active", frame.active.includes(id));
+    });
+    get("track").setAttribute("aria-label", "当前数组 " + frame.order.map(id => labels[id]).join("、"));
+    get("operation").textContent = frame.action;
+    get("caption").innerHTML = frame.text;
+    get("prev").disabled = cursor === 0;
+    get("next").disabled = cursor === frames.length - 1;
+    get("play").textContent = timer === null ? "▶ 播放" : "Ⅱ 暂停";
+    postHeight();
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function go(index) {
+    stop();
+    cursor = index;
+    render();
+  }
+
+  get("prev").onclick = () => go(Math.max(0, cursor - 1));
+  get("next").onclick = () => go(Math.min(frames.length - 1, cursor + 1));
+  get("reset").onclick = () => go(0);
+  get("play").onclick = () => {
+    if (timer !== null) {
+      stop();
+    } else {
+      if (cursor === frames.length - 1) cursor = 0;
+      timer = setInterval(() => {
+        cursor++;
+        if (cursor === frames.length - 1) stop();
+        render();
+      }, 1800);
+    }
+    render();
+  };
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  render();
+</script>
+</body>
+</html>

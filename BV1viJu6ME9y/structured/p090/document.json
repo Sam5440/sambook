@@ -1,0 +1,494 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p090",
+  "title": "6-6 路由——组播",
+  "source_sha256": "8c0b1356c61c631a0b1546af",
+  "block_count": 47,
+  "annotation_count": 40,
+  "level_counts": {
+    "2": 21,
+    "3": 14,
+    "4": 1,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 21,
+    "blue_bold": 12,
+    "wavy": 5,
+    "underline": 2
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6-6 路由——组播"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 11 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=90)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从单播到网络内复制"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "此前讨论的单播路由假设每个数据包只有一个目的地。有些应用需要把同一份数据交给多个接收者。例如，主机 A 希望把数据发送给 B、C、D 和 E，多个观众收看同一个"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "发送端可以为每个接收者各发一份数据，但这些副本可能在网络中经过相同的链路。讲师提出，如果网络能够在合适的分支路由器处复制数据包，发送端就只需发送一份，网络便能把"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 2,
+      "preview": "理解组播可以先从泛洪开始。路由器收到一个数据包后，把它复制到除入接口之外的所有接口。经过逐跳复制，数据包能够到达网络中的每一个叶子节点，也能到达指定接收者 B。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 2,
+      "preview": "泛洪的问题在于环路。即使路由器禁止把数据包立即送回入接口，数据包仍可能绕过多个路由器，再次回到原处，继续被复制和转发。此前介绍的生成树可以消除这种环路，本讲则介"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "逆向路径转发如何抑制环路"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:39",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "逆向路径广播（RPB）利用单播路由已经计算出的路径。它的核心检查通常称为逆向路径转发（RPF）检查。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:39",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "在源 A 开始发送组播数据之前，各路由器已经知道如何通过最低代价的单播路径到达 A。把这些指向 A 的下一跳关系放在一起，在下一跳选择确定、路由稳定的条件下，就"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:39",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "数据包携带源地址 A 和组地址。路由器收到数据包后，查询到源 A 的单播路由，并比较两个接口。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "01:39",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "数据包实际进入的接口。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:39",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "如果两者一致，数据包通过 RPF 检查，路由器便向其他接口复制转发。如果不一致，就丢弃该数据包。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "01:39",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[收到来自源 A 的数据包] --> B[查询到源 A 的单播路由]\n    B --> C{入接口是否等于到 A 的出口接口}\n "
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:12",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "讲师以 R1、R2、R3 等路由器说明这一过程。数据包沿预期的反向路径到达 R2 时，检查通过，R2 继续转发。某个副本绕行其他链路、从另一个接口进入 R2 时"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:12",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "这里仍然可能有副本被发送到不接受它的邻居，但这些副本会被检查机制截断。有效传播沿着已有单播路径的反方向展开，因此称为“逆向路径广播”。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:12",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "从广播树剪出组播树"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "逆向路径广播能把数据送到所有主机，而组播只需要送到感兴趣的接收者。假设 D 不属于组播组，继续向 D 所在的分支发送数据就会浪费带宽。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "解决方法是为逆向路径广播增加剪枝（pruning）。如果连接 D 的 R6 发现，本地没有接收者，下游也没有需要该组数据的分支，就向上游发送剪枝消息，请求停止沿"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "上游路由器据此删除相应的转发分支。如果某台路由器的所有下游分支都不再需要数据，它也可以继续向上游请求剪枝。最终留下的树只连接源和感兴趣的接收者。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[源发送组播数据] --> B[按逆向路径广播传播]\n    B --> C{本地或下游是否有接收者}\n    C -->|有| D"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "逆向路径广播加剪枝得到的转发树能够高效连接源和接收者，但建立过程仍有成本。剪枝发生之前，数据需要先传播到那些没有接收者的区域，各路由器再反馈不需要数据的信息。网"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "讲师强调，树建成之后的转发效率，与建立这棵树的成本，需要分别考虑。剪枝可以保留从源到接收者的最低代价路径，但前期触及整个网络的工作仍然存在。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "05:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "源特定树与共享树"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:39",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "视频会议进一步引出了一个问题。A 发送完毕后，如果轮到 B 发送，B 应该使用哪棵树？"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:39",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "以 A 为根建立的树对应 A 到各接收者的最低代价路径。换成 B 作为源后，最低代价路径可能改变。例如，B 到 A、C 的路径可能仍与原树部分重合，但 B 到 "
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:39",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "源特定树为每个发送源分别建立转发树，使该源的数据沿最低代价路径到达接收者。代价是路由器需要维护更多与源相关的状态。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:39",
+      "file": "blocks/b028.json",
+      "annotation_count": 2,
+      "preview": "另一种选择是设置汇聚点（RP）并建立共享树。讲师假设选择 R5 作为汇聚点，发送者先把数据送到 R5，再由 R5 沿连接组成员的树分发。各发送者可以利用已有单播"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "05:39",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "树的组织方式 | 数据传播方式 | 主要取舍"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:39",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "实际设计需要权衡路径效率、组成员分布以及路由器维护状态的成本。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "05:39",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "组播地址与 IGMP 成员管理"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:08",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "组播地址标识一个接收组。组中各接收者收到的数据包具有相同的目的组播地址，网络根据成员分布决定向哪里复制和转发。讲师把这种机制类比为间接寻址，发送者使用组地址，具"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:08",
+      "file": "blocks/b033.json",
+      "annotation_count": 3,
+      "preview": "IPv4 为组播保留了传统分类中的 D 类地址，范围是 `224.0.0.0/4`。地址的前 4 位固定，剩余 28 位构成组地址空间，因此共有 \\(2^{28"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "07:08",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "编者说明：字幕中此处的地址类别、位数及数量存在误识，已按 IPv4 组播地址定义修正。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:50",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "发送源通常无需掌握所有接收者的名单，接收者需要向网络表达加入组的意愿。主机与直接连接的路由器通过 IGMP（Internet Group Management "
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:50",
+      "file": "blocks/b036.json",
+      "annotation_count": 1,
+      "preview": "路由器定期询问本地链路上的主机对哪些组感兴趣，主机通过成员报告表明接收需求。路由器据此维护本地成员状态，并支持上游组播转发机制决定是否保留分支。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "07:50",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant H as 接收主机\n    participant R as 直连路由器\n    H->>R: "
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:50",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "这种依靠周期性刷新维持、超时后自动失效的机制称为软状态。当没有主机继续表达接收意愿时，路由器便可停止向本地链路转发该组的数据。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "07:50",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "Internet 中的组播协议与应用限制"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:40",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "早期的 DVMRP（距离向量组播路由协议）在 20 世纪 80 年代提出，采用逆向路径广播与剪枝的思路。它利用距离向量路由形成的路径信息，反向传播数据，再剪去没"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:40",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "PIM（协议无关组播）可以利用底层单播路由提供的信息执行 RPF 检查，其设计区分了密集模式和稀疏模式。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "08:40",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "协议或模式 | 对接收者分布的假设 | 建树思路 | 相关 RFC"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:40",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "在密集场景中，多数分支都需要数据，剪枝工作相对较少。稀疏场景下，广泛扩散会触及大量无接收者的路由器，产生许多剪枝消息，因而更适合由有需求的分支显式加入。汇聚点的"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "10:00",
+      "file": "blocks/b044.json",
+      "annotation_count": 3,
+      "preview": "讲师指出，组播在 Internet 中的普及程度低于早期预期。早期电视和电台的广播模式让人们预计，大量用户会同时接收同一内容。后来，通信和媒体消费逐渐个性化，用"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "10:00",
+      "file": "blocks/b045.json",
+      "annotation_count": 3,
+      "preview": "早期 DVMRP 的效率和扩展性问题也削弱了部署动力。组播如今用于部分 IPTV 系统，有些应用则自行构建覆盖树，实现应用层组播。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "10:59",
+      "file": "blocks/b046.json",
+      "annotation_count": 2,
+      "preview": "组播还给可靠传输提出了状态管理问题。讲师举例，如果一个源向成百上千、甚至几十万个接收者发送数据，并希望提供类似 TCP 的可靠性，源端就需要追踪各接收者已经可靠"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "10:59",
+      "file": "blocks/b047.json",
+      "annotation_count": 3,
+      "preview": "流量控制同样复杂。不同接收者能够承受的速率各不相同，源端很难同时维护大量独立状态并适配各方需求，安全机制也需要处理多方参与的问题。这些挑战使可靠、多接收者通信成"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:59+08:00"
+}

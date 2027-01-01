@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：编码与解码映射不匹配导致乱码</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--muted:#63736b;--accent:#1f6f54;
+  --blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--panel:#f6f9f7;
+  --green-bg:#eaf5ef;--blue-bg:#edf4fc;--warn-bg:#fff5e4;
+  --shadow:0 3px 10px rgba(27,59,45,.045);
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#171e1b;--ink:#e7efe9;--muted:#a2b5aa;--accent:#74d4a9;
+  --blue:#8dbdf4;--warn:#f3ba62;--line:#35463d;--panel:#1d2822;
+  --green-bg:#203d30;--blue-bg:#20354b;--warn-bg:#3b3020;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:960px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(16px,2.6vw,21px);line-height:1.45;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{flex:none;padding:5px 12px;border-radius:20px;background:var(--green-bg);color:var(--accent);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:flex-start;margin:17px 0 16px;position:relative}
+.progress::before,.fill{content:"";position:absolute;left:10%;top:8px;width:80%;height:2px;background:var(--line);border-radius:2px}
+.fill{width:0;background:var(--accent);transition:width .45s ease}
+.step{position:relative;z-index:1;width:20%;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.dot{width:18px;height:18px;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);border-radius:50%;transition:all .3s}
+.dot::after{content:"";width:8px;height:8px;background:transparent;border-radius:50%}
+.step.done .dot{background:var(--accent);border-color:var(--accent)}
+.step.done .dot::after{width:7px;height:4px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);border-radius:0;transform:translateY(-1px) rotate(-45deg)}
+.step.active{color:var(--accent);font-weight:750}
+.step.active .dot{border-color:var(--accent);box-shadow:0 0 0 4px var(--green-bg)}
+.step.active .dot::after{background:var(--accent)}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 18px 14px;overflow:hidden}
+.write{display:grid;grid-template-columns:minmax(76px,1fr) minmax(95px,1.1fr) minmax(280px,3.1fr);align-items:center;gap:12px}
+.node,.route{background:var(--bg);border:1.5px solid var(--line);border-radius:11px;box-shadow:var(--shadow);transition:background .35s,border-color .35s,box-shadow .35s,opacity .35s,transform .35s}
+.node{min-height:106px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 8px;gap:4px}
+.label{font-size:12px;color:var(--muted);font-weight:550;display:flex;align-items:center;justify-content:center;gap:5px}
+.label svg{width:15px;height:15px;flex-shrink:0}
+.glyph{font-size:38px;line-height:1.35;font-weight:650}
+.encoder{text-align:center;color:var(--blue);font-size:13px;font-weight:700;min-width:0}
+.encoder small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.arrow{height:17px;position:relative;display:block;margin:4px 2px;color:inherit}
+.arrow::before{content:"";position:absolute;left:0;right:3px;top:8px;border-top:2px solid currentColor}
+.arrow::after{content:"";position:absolute;right:2px;top:4px;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+.packet{position:absolute;top:5px;left:0;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:0;box-shadow:0 0 0 3px var(--blue-bg)}
+.bytes{display:flex;justify-content:center;align-items:stretch;gap:6px;width:100%;margin-top:3px}
+.byte{background:var(--blue-bg);padding:5px 6px 4px;flex:1 1 0;max-width:138px;min-width:0;border-radius:6px;text-align:center;color:var(--blue);transition:background .3s,color .3s}
+.byte code{display:block;font:600 clamp(12px,2vw,17px)/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.02em}
+.byte small{font:500 12px/1.4 ui-monospace,Consolas,monospace;opacity:.88}
+.file .label{color:var(--blue)}
+[data-step="0"] .source,[data-step="0"] .file{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+[data-step="0"] .packet{animation:travel .85s ease-in-out 1}
+[data-step="0"] .byte{animation:arrive .38s ease both}
+[data-step="0"] .byte:nth-child(1){animation-delay:.25s}
+[data-step="0"] .byte:nth-child(2){animation-delay:.42s}
+[data-step="0"] .byte:nth-child(3){animation-delay:.59s}
+@keyframes travel{0%{left:0;opacity:0}20%,80%{opacity:1}100%{left:95%;opacity:0}}
+@keyframes arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.divider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin:12px 0;justify-content:center}
+.divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+.divider span{display:flex;gap:6px;align-items:center}
+.divider svg{width:15px;height:15px;color:var(--blue)}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.route{padding:11px 13px 10px;min-width:0;position:relative;--tone:var(--muted);--tint:var(--panel)}
+.wrong{--tone:var(--warn);--tint:var(--warn-bg)}
+.right{--tone:var(--accent);--tint:var(--green-bg)}
+.route.waiting{opacity:.55;box-shadow:none}
+.route.hot{border-color:var(--tone);box-shadow:0 0 0 3px var(--tint);background:var(--tint)}
+.route-head{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px;font-weight:700;color:var(--tone)}
+.route.waiting .route-head{color:var(--muted)}
+.status{font-size:11px;font-weight:650;border:1px solid currentColor;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.route-body{display:grid;grid-template-columns:1fr minmax(25px,.55fr) minmax(65px,1fr);align-items:center;gap:8px;margin-top:9px;text-align:center}
+.formula{font-family:Georgia,"Times New Roman",serif;font-size:23px;white-space:nowrap;font-style:italic;line-height:1.3}
+.formula sup{font-size:.62em;font-style:normal}
+.decoder small{color:var(--muted);font-size:11px;display:block;margin-top:2px}
+.route .arrow{color:var(--tone)}
+.route.waiting .arrow{color:var(--muted)}
+.route.hot .packet{animation:travel .7s ease both;box-shadow:0 0 0 3px var(--tint)}
+.output{border-radius:7px;border:1px solid var(--line);background:var(--bg);min-height:61px;display:grid;align-content:center;justify-items:center;padding:3px 2px;position:relative}
+.output strong{font-size:26px;font-weight:700;line-height:1.3;color:var(--tone);white-space:nowrap}
+.output small{font-size:11px;color:var(--muted)}
+.output.pending strong{color:var(--muted);font-weight:400;font-size:22px}
+.output.reveal strong{animation:pop .4s ease both}
+@keyframes pop{0%{transform:scale(.8);opacity:.2}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.route-note{font-size:12px;line-height:1.5;margin-top:8px;text-align:center;color:var(--muted);min-height:18px}
+.hot .route-note{color:var(--tone);font-weight:600}
+.caption{display:flex;align-items:center;gap:11px;min-height:64px;padding:12px 15px;border-left:4px solid var(--accent);background:var(--green-bg);margin-top:12px;border-radius:4px 9px 9px 4px;line-height:1.7;font-size:15px;--tone:var(--accent)}
+.caption.warning{background:var(--warn-bg);border-color:var(--warn);--tone:var(--warn)}
+.caption.info{background:var(--blue-bg);border-color:var(--blue);--tone:var(--blue)}
+.caption b{color:var(--tone);font-weight:750}
+.caption svg{width:21px;height:21px;flex:none;color:var(--tone)}
+.caption p{margin:0}
+.caption p.change{animation:arrive .28s ease both}
+.controls{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px}
+.control{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:10px 17px;min-height:43px;background:var(--bg);font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.control svg{width:17px;height:17px;flex:none}
+.control:hover:not(:disabled){background:var(--panel);border-color:var(--accent)}
+.control:active:not(:disabled){transform:scale(.97)}
+.control:disabled{opacity:.38;cursor:default}
+.control.primary{min-width:108px;background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.control.primary:hover{background:var(--accent);filter:brightness(1.09)}
+.control.reset{color:var(--muted);background:transparent;border-color:transparent}
+[hidden]{display:none!important}
+@media(max-width:620px){
+  .card{padding:15px 12px;border-radius:12px}
+  header{gap:7px}.badge{padding:4px 8px;font-size:12px}
+  .stage{padding:12px 10px}.write{grid-template-columns:63px 73px minmax(0,1fr);gap:7px}
+  .node{padding:7px 4px;min-height:95px}.glyph{font-size:32px}
+  .encoder{font-size:12px}.encoder small{font-size:11px}
+  .bytes{gap:3px}.byte{padding:5px 1px}.byte code{font-size:clamp(9px,2.35vw,13px);letter-spacing:0}
+  .byte small{font-size:11px}.label{font-size:11px}
+  .route{padding:9px 7px}.routes{gap:8px}.route-head{font-size:12px}.status{padding:1px 4px;font-size:10px}
+  .route-body{grid-template-columns:1fr 19px 1fr;gap:3px}.formula{font-size:19px}
+  .output strong{font-size:22px}.output{min-height:57px}.route-note{font-size:11px}
+  .controls{gap:7px}.control{padding:9px 12px;gap:4px}.control.primary{min-width:86px}
+  .caption{font-size:14px;padding:10px;gap:8px}.progress{margin:15px 0}.step{font-size:11px}
+}
+@media(max-width:440px){
+  h1{font-size:15px}.card{padding:12px 9px}.stage{padding:10px 7px}
+  .write{grid-template-columns:52px 57px minmax(0,1fr);gap:5px}.source .label{font-size:10px}
+  .encoder{font-size:11px}.encoder small{font-size:10px}.byte code{font-size:clamp(8px,2.3vw,10px)}
+  .file .label{font-size:10px;gap:3px}.file .label svg{width:12px}
+  .route-head{flex-wrap:wrap;justify-content:center;gap:4px}.route-body{grid-template-columns:1fr 14px 1fr;gap:2px}
+  .decoder small{font-size:10px}.formula{font-size:17px}.output strong{font-size:20px}.output small{font-size:10px}
+  .route-note{min-height:33px;display:grid;align-content:center;line-height:1.4}
+  .controls{gap:5px;display:grid;grid-template-columns:1fr 1fr 1fr .8fr}
+  .control,.control.primary{min-width:0;padding:9px 3px;font-size:13px;gap:3px}.control svg{width:14px;height:14px}
+  .caption{min-height:68px}.caption svg{width:18px;height:18px}.step{font-size:10px}
+}
+@media(max-width:350px){
+  .write{grid-template-columns:1fr 1.4fr;gap:6px}.file{grid-column:1/-1;min-height:75px}.source{min-height:69px}.glyph{font-size:26px}
+  .byte code{font-size:12px}.route-head{flex-direction:column}.route-body{grid-template-columns:1fr 1fr}.route-body>.arrow{display:none}
+  .control svg{display:none}.caption svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <h1 id="title">编码与解码映射不匹配导致乱码</h1>
+    <span class="badge" id="badge">步骤 1 / 5</span>
+  </header>
+  <nav class="progress" aria-label="演示步骤">
+    <div class="fill" id="fill"></div>
+    <button class="step active" aria-current="step" type="button"><span class="dot"></span>写入文件</button>
+    <button class="step" type="button"><span class="dot"></span>误选规则</button>
+    <button class="step" type="button"><span class="dot"></span>出现乱码</button>
+    <button class="step" type="button"><span class="dot"></span>正确还原</button>
+    <button class="step" type="button"><span class="dot"></span>总结规律</button>
+  </nav>
+  <section class="stage" id="stage" data-step="0" aria-label="从字符到字节，再从字节还原字符">
+    <div class="write">
+      <div class="node source">
+        <span class="label">原字符 x</span>
+        <span class="glyph">码</span>
+      </div>
+      <div class="encoder">
+        <span>UTF-8</span>
+        <span class="arrow" aria-hidden="true"><i class="packet"></i></span>
+        <small>编码 f</small>
+      </div>
+      <div class="node file">
+        <div class="label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h6"/></svg>
+          文件中的 y = f(x) · 3 字节
+        </div>
+        <div class="bytes" aria-label="二进制字节及其十六进制表示">
+          <div class="byte"><code>11100111</code><small>E7</small></div>
+          <div class="byte"><code>10100000</code><small>A0</small></div>
+          <div class="byte"><code>10000001</code><small>81</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="divider"><span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7M5 20v-5q0-5 7-5t7 5v5M2 17l3 3 3-3M16 17l3 3 3-3"/></svg>
+      <span id="dividerText">读取同一份文件 y</span>
+    </span></div>
+    <div class="routes">
+      <article class="route wrong waiting" id="wrong">
+        <div class="route-head"><span>GBK 解码</span><span class="status" id="wrongStatus">待选择</span></div>
+        <div class="route-body">
+          <div class="decoder"><div class="formula">g<sup>−1</sup>(y)</div><small>另一套规则</small></div>
+          <span class="arrow" aria-hidden="true"><i class="packet"></i></span>
+          <div class="output pending" id="wrongOutput"><strong id="wrongGlyph">—</strong><small id="wrongLabel">未读取</small></div>
+        </div>
+        <div class="route-note" id="wrongNote">等待选择解码方式</div>
+      </article>
+      <article class="route right waiting" id="right">
+        <div class="route-head"><span>UTF-8 解码</span><span class="status" id="rightStatus">待选择</span></div>
+        <div class="route-body">
+          <div class="decoder"><div class="formula">f<sup>−1</sup>(y)</div><small>原编码规则</small></div>
+          <span class="arrow" aria-hidden="true"><i class="packet"></i></span>
+          <div class="output pending" id="rightOutput"><strong id="rightGlyph">—</strong><small id="rightLabel">未读取</small></div>
+        </div>
+        <div class="route-note" id="rightNote">等待选择解码方式</div>
+      </article>
+    </div>
+  </section>
+  <section class="caption info" id="caption" aria-live="polite" aria-atomic="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path id="captionIcon" d="M12 11v5M12 7.5v.2"/></svg>
+    <p id="explanation"></p>
+  </section>
+  <footer class="controls" aria-label="动画控制">
+    <button class="control" id="prev" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步
+    </button>
+    <button class="control primary" id="play" type="button" aria-label="播放" aria-pressed="false">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1.5-.85l13 8a1 1 0 0 1 0 1.7l-13 8A1 1 0 0 1 6 20z"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button class="control" id="next" type="button">下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="control reset" id="reset" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>重置
+    </button>
+  </footer>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const steps = Array.from(document.querySelectorAll('.step'));
+  const bytes = new Uint8Array([0xE7,0xA0,0x81]);
+  let incorrect = '错误';
+  let correct = '码';
+  let gbkAvailable = false;
+  try {
+    correct = new TextDecoder('utf-8').decode(bytes);
+    incorrect = new TextDecoder('gbk',{fatal:false}).decode(bytes);
+    gbkAvailable = true;
+  } catch (error) {
+    incorrect = '解码失败';
+  }
+  const descriptions = [
+    '写入时，<b>UTF-8 编码函数 f</b> 把「码」变成 3 个字节，存入文件。',
+    '读取时，软件误选了 <b>GBK 解码规则 g⁻¹</b>，文件里的字节仍然没变。',
+    gbkAvailable ? 'GBK 把前两个字节读成别的字，剩下的 81 无法单独解码，显示 <b>替换符 �</b>。' : '这 3 个字节无法按 GBK 完整解码，<b>不能还原原字符「码」</b>。',
+    '改用 <b>UTF-8 解码函数 f⁻¹</b>，同样的 3 个字节就还原成了「码」。',
+    '要可靠地还原原文，<b>编码与解码必须使用同一套映射规则</b>。'
+  ];
+  let current = 0;
+  let timer = null;
+
+  function animateText(element, className){
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+  }
+
+  function showOutput(prefix, value, label, visible, reveal){
+    const box = $(prefix+'Output');
+    box.classList.toggle('pending',!visible);
+    $(prefix+'Glyph').textContent = value;
+    $(prefix+'Label').textContent = label;
+    box.classList.remove('reveal');
+    if(reveal) animateText(box,'reveal');
+  }
+
+  function render(index){
+    current = Math.max(0,Math.min(4,index));
+    const s = current;
+    $('stage').dataset.step = String(s);
+    $('badge').textContent = '步骤 '+(s+1)+' / 5';
+    $('fill').style.width = (s*20)+'%';
+    steps.forEach((button,i)=>{
+      button.classList.toggle('active',i===s);
+      button.classList.toggle('done',i<s);
+      if(i===s) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
+    $('dividerText').textContent = ['读取同一份文件 y','字节不变，选择解码规则','按 GBK 解释这 3 个字节','用 UTF-8 重新读取同一份文件','同一份字节，不同的解码结果'][s];
+    $('wrong').classList.toggle('waiting',s===0);
+    $('wrong').classList.toggle('hot',s===1 || s===2 || s===4);
+    $('right').classList.toggle('waiting',s<3);
+    $('right').classList.toggle('hot',s>=3);
+    $('wrongStatus').textContent = ['待选择','误选 GBK','× 乱码','× 乱码','× 不匹配'][s];
+    $('rightStatus').textContent = ['待选择','未使用','未使用','✓ 正确','✓ 匹配'][s];
+    $('wrongNote').textContent = [
+      '等待选择解码方式',
+      '写入用 UTF-8，读取用 GBK',
+      gbkAvailable ? 'E7 A0 → '+incorrect.charAt(0)+'，81 → �' : '末尾的 81 缺少后续字节',
+      '本例中，x′ ≠ x',
+      'g⁻¹(f(x)) ≠ x（本例）'
+    ][s];
+    $('rightNote').textContent = [
+      '等待选择解码方式',
+      '原文件采用 UTF-8',
+      '试试原来的编码规则',
+      'E7 A0 81 → 码',
+      'f⁻¹(f(x)) = x'
+    ][s];
+    showOutput('wrong',s>=2?incorrect:(s===1?'…':'—'),s>=2?'屏幕显示':(s===1?'待解码':'未读取'),s>=2,s===2);
+    showOutput('right',s>=3?correct:'—',s>=3?'屏幕显示':'未读取',s>=3,s===3);
+    if(!gbkAvailable && s>=2) $('wrongGlyph').style.fontSize='13px';
+    else $('wrongGlyph').style.fontSize='';
+    $('caption').className = 'caption'+(s===0?' info':s<3?' warning':'');
+    $('captionIcon').setAttribute('d',s===0?'M12 11v5M12 7.5v.2':s<3?'M12 7v6M12 16.5v.2':'M7.5 12l3 3 6-6');
+    $('explanation').innerHTML = descriptions[s];
+    animateText($('explanation'),'change');
+    $('prev').disabled = s===0;
+    $('next').disabled = s===4;
+    if(s===4) stop();
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function updatePlayButton(){
+    const playing = timer!==null;
+    $('playText').textContent = playing?'暂停':'播放';
+    $('play').setAttribute('aria-label',playing?'暂停':current===4?'从头播放':'播放');
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('playIcon').hidden = playing;
+    $('pauseIcon').hidden = !playing;
+    $('playIcon').toggleAttribute('hidden',playing);
+    $('pauseIcon').toggleAttribute('hidden',!playing);
+  }
+  function stop(){
+    if(timer!==null) clearInterval(timer);
+    timer=null;
+    updatePlayButton();
+  }
+  function togglePlay(){
+    if(timer!==null){stop();return;}
+    if(current===4) render(0);
+    timer=setInterval(()=>render(current+1),1800);
+    updatePlayButton();
+  }
+  function go(index){
+    stop();
+    render(index);
+    updatePlayButton();
+  }
+  $('play').addEventListener('click',togglePlay);
+  $('prev').addEventListener('click',()=>go(current-1));
+  $('next').addEventListener('click',()=>go(current+1));
+  $('reset').addEventListener('click',()=>{
+    go(0);
+    document.querySelectorAll('.byte,.encoder .packet').forEach(el=>{
+      el.style.animation='none';
+      void el.offsetWidth;
+      el.style.animation='';
+    });
+  });
+  steps.forEach((button,i)=>button.addEventListener('click',()=>go(i)));
+  document.addEventListener('keydown',event=>{
+    if(event.altKey || event.ctrlKey || event.metaKey) return;
+    if(event.key==='ArrowLeft' && current>0){event.preventDefault();go(current-1);}
+    if(event.key==='ArrowRight' && current<4){event.preventDefault();go(current+1);}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) stop();});
+  if('ResizeObserver' in window){
+    const observer = new ResizeObserver(()=>postHeight());
+    observer.observe(document.querySelector('.card'));
+  }
+  render(0);
+  updatePlayButton();
+})();
+</script>
+</body>
+</html>

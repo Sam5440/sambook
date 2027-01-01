@@ -1,0 +1,504 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p069",
+  "title": "5-2 NAT 类型",
+  "source_sha256": "9eed230ad937e9b1419c7b7c",
+  "block_count": 48,
+  "annotation_count": 45,
+  "level_counts": {
+    "2": 14,
+    "3": 26,
+    "4": 2,
+    "5": 3
+  },
+  "style_counts": {
+    "bold": 14,
+    "blue_bold": 23,
+    "wavy": 5,
+    "underline": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5-2 NAT 类型"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=69)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从地址转换到映射规则"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "NAT（网络地址转换）看起来只是把内部地址改成外部地址，但现实中的实现具有多种行为。这些差异会直接影响应用能否正常通信。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "先回顾基本模型。内网主机 A 从 `10.0.0.101:4512` 向服务器 `18.181.0.31:80` 发送数据，NAT 建立映射，将数据包的源地址和"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 内网主机 A\n    participant N as NAT\n    partici"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "这个模型留下了两组问题。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "过滤规则决定哪些外部数据包可以穿过已有映射。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "映射通常由内网发出的数据包触发，也会在一定条件下被清除。讲师沿用 RFC 3489 的分类术语，先讨论几种典型行为。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "三种锥形 NAT 的过滤范围"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:08",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "假设 A 已经访问 `18.181.0.31:80`，并建立了以下映射。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "01:08",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "内部端点 | 公网映射端点 | 已联系的外部端点"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:08",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "完全锥形 NAT（Full Cone NAT）对进入映射的数据包限制最少。在相应传输协议的映射存在期间，任意外部主机都可以向 `128.34.22.8:6641"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:08",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "例如，另一台服务器 S2 即使没有被 A 联系过，也可以从自己的任意端口向这个公网映射发送数据。内网主机收到后是否接受、是否产生错误响应，还取决于主机及应用的处"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:10",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "受限锥形 NAT（Restricted Cone NAT）增加了源 IP 地址过滤。只有 A 曾经联系过的外部 IP 地址，才可以向该映射发送数据。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:10",
+      "file": "blocks/b016.json",
+      "annotation_count": 3,
+      "preview": "因此，来自 S2 的数据包会被拒绝。来自 `18.181.0.31` 的数据包则可以通过，即使源端口变成 `1099`，仍会被转发到 A 的 `4512` 端口"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:07",
+      "file": "blocks/b017.json",
+      "annotation_count": 3,
+      "preview": "端口受限锥形 NAT（Port-Restricted Cone NAT）进一步检查源 IP 地址与源端口的组合。A 联系的是 `18.181.0.31:80`，"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "03:07",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "NAT 类型 | 允许进入已有映射的外部来源"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:07",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "三种类型逐步缩小了外部数据包可通过映射的范围。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:07",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "对称式 NAT 与游戏服务器迁移"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "对称式 NAT（Symmetric NAT）还会根据外部目的端点分配映射。按照本讲采用的分类，它同时具有端口受限的入站过滤行为。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "假设 A 始终使用 `10.0.0.101:4512` 发送数据。访问 `18.181.0.31:3311` 时，NAT 分配公网端口 `6641`。随后，A "
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "内部源端点 | 外部目的端点 | 公网映射端点"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "即使内部源 IP 和源端口保持相同，只要目的 IP 或目的端口发生变化，就可能获得不同的公网映射。应用无法仅根据第一次通信，推知下一次通信会使用哪个公网端口。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:21",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "讲师用一个真实的大型多人在线游戏案例说明影响。20 世纪 90 年代末，他的一位朋友负责游戏服务器，曾因这个问题联系 Linux NAT 开发者。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:21",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "游戏运行在多台服务器上。玩家切换岛屿时，客户端需要从 `18.181.0.31` 切换到 `18.181.0.32`，两台服务器都使用 UDP 端口 `3311"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:21",
+      "file": "blocks/b027.json",
+      "annotation_count": 2,
+      "preview": "对称式 NAT 在切换时创建新映射，使客户端的公网源端口从 `6641` 变成 `9821`。服务器端原先掌握的端点信息随之失效，现有迁移机制无法预知新端口，最"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:21",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "讲师借此强调，网络设备引入额外状态和处理逻辑后，会使端系统观察到的通信行为更难预测。这类行为偏离了端到端原则所追求的简单网络模型，也增加了应用开发和运维的难度。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "05:21",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "多样化实现与行为规范"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "上述分类只覆盖了 NAT 行为的一部分。早期 NAT 广泛部署时，处理方式尚未统一，设备还提供了许多额外机制。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "静态映射允许管理员直接指定公网地址、端口与内部端点之间的对应关系。例如，把公网端口 `80` 的请求转发给内网 Web 服务器。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b032.json",
+      "annotation_count": 2,
+      "preview": "触发式映射则根据观察到的出站流量，自动建立额外映射。讲师指出，这类机制曾用于帮助早期第一人称射击游戏通信，因为这些游戏在开发时往往没有充分考虑 NAT。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "随着应用兼容性问题增多，IETF 制定了更具体的 NAT 行为要求。本讲涉及的文档包括以下几份。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b034.json",
+      "annotation_count": 5,
+      "preview": "文档 | 相关内容"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "这些规范还需要处理一些容易被忽略的边缘情况，例如同一 NAT 后的主机通过公网映射相互通信。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "06:19",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "发卡弯转发与源地址改写"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:06",
+      "file": "blocks/b037.json",
+      "annotation_count": 1,
+      "preview": "假设 A、B 都位于同一 NAT 后，通过交换机连接。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "07:06",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "节点或映射 | 地址与端口"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:06",
+      "file": "blocks/b039.json",
+      "annotation_count": 2,
+      "preview": "A 正在进行基于 UDP 的 IP 电话通信。B 得知 A 的公网端点后，向 `128.34.22.8:6641` 发送数据。数据包到达 NAT，NAT 根据映"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:06",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "接下来必须考虑源地址与源端口如何处理。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:05",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "如果 NAT 仅修改目标地址，A 收到的数据包就会保留 B 的内部源端点。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "08:05",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "源端点       10.0.0.99:x\n目标端点     10.0.0.101:4512"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:05",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "A 回复时，会直接向 `10.0.0.99:x` 发送数据。由于双方处于同一内网，回复可能直接经过交换机到达 B，绕过 NAT。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:05",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "这样，B 发包时使用的对端是 `128.34.22.8:6641`，收到回复时看到的源端点却是 `10.0.0.101:4512`。对期望与原公网端点通信的应用"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:04",
+      "file": "blocks/b045.json",
+      "annotation_count": 2,
+      "preview": "为维持一致的通信视图，NAT 需要同时转换源端点和目标端点。它把 B 的源端点也改写为自己的公网端点，使 A 的回复重新经过 NAT。下图用 `y` 表示 NA"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "09:04",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant B as B（10.0.0.99:x）\n    participant N as NAT（128"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:04",
+      "file": "blocks/b047.json",
+      "annotation_count": 2,
+      "preview": "A 看到的源地址属于 NAT，因此回复会返回 NAT。NAT 再执行反向转换，将数据送给 B，并让 B 看到回复来自它最初联系的 `128.34.22.8:66"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:04",
+      "file": "blocks/b048.json",
+      "annotation_count": 2,
+      "preview": "这种行为称为发卡弯转发（Hairpinning）。讲师借用电信网络的术语作类比，流量到达 NAT 后又折回内部网络，路径形似发卡弯。它体现了 NAT 必须处理的"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:55+08:00"
+}

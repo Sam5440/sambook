@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="平方探测覆盖率对比。初始地址均为5，按正负平方偏移交替探测。表长为8时仅覆盖4个地址，表长为7时覆盖全部7个地址。">
+  <title>平方探测覆盖率：M=8 只覆盖一半，M=7 可全覆盖</title>
+  <desc>从初始地址5依次加上0、正1平方、负1平方、正2平方、负2平方等偏移，再对表长取模。表长为8时，首次到达的地址依次为5、6、4、1。表长为7时，依次为5、6、4、2、1、0、3。</desc>
+  <defs>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .mono { font-family: 'JetBrains Mono',ui-monospace,monospace; }
+      .label { font-size: 14px; fill: #53615b; }
+      .index { font-family: 'JetBrains Mono',ui-monospace,monospace; font-size: 17px; text-anchor: middle; }
+      .path { font-family: 'JetBrains Mono',ui-monospace,monospace; font-size: 23px; fill: #1f6f54; font-weight: 700; }
+    </style>
+    <g id="covered">
+      <rect width="42" height="46" rx="7" fill="#e4f1ea" stroke="#85ad97"/>
+      <path d="M13 23l6 6 11-13" fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="uncovered">
+      <rect width="42" height="46" rx="7" fill="#edf0ee" stroke="#c6cfc9"/>
+      <path d="M15 23h12" stroke="#626e67" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="43" font-size="22" font-weight="700">平方探测覆盖率：M=8 只覆盖一半，M=7 可全覆盖</text>
+  <text x="32" y="72" font-size="13" fill="#53615b">初始地址均为 5。每次从 5 出发，依次加上 0、+1²、−1²、+2²、−2²、…，再对表长 M 取模。</text>
+
+  <g transform="translate(32 96)">
+    <rect width="436" height="333" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="22" y="43" font-size="22" font-weight="700">表长 <tspan class="mono">M = 8</tspan></text>
+    <text x="414" y="42" text-anchor="end" font-size="18" font-weight="700" fill="#924709">覆盖 4 / 8</text>
+    <path d="M22 61h392" stroke="#d2ddd5"/>
+    <text class="label" x="22" y="90">散列表地址</text>
+    <g class="index" transform="translate(0 118)">
+      <text x="43">0</text><text x="93">1</text><text x="143">2</text><text x="193">3</text>
+      <text x="243">4</text><text x="293" font-weight="700">5</text><text x="343">6</text><text x="393">7</text>
+    </g>
+    <g transform="translate(0 130)">
+      <use href="#uncovered" x="22"/><use href="#covered" x="72"/>
+      <use href="#uncovered" x="122"/><use href="#uncovered" x="172"/>
+      <use href="#covered" x="222"/><use href="#covered" x="272"/>
+      <use href="#covered" x="322"/><use href="#uncovered" x="372"/>
+      <rect x="272" width="42" height="46" rx="7" fill="none" stroke="#1f6f54" stroke-width="2.5"/>
+    </g>
+    <text x="293" y="197" text-anchor="middle" font-size="13" fill="#1f6f54">起点</text>
+    <text class="label" x="22" y="228">首次到达顺序</text>
+    <text class="path" x="22" y="260">5 → 6 → 4 → 1</text>
+    <rect x="16" y="277" width="404" height="42" rx="8" fill="#fef3c7"/>
+    <text x="32" y="304" font-size="17" fill="#854009" font-weight="700">约一半，可能插入失败</text>
+  </g>
+
+  <g transform="translate(492 96)">
+    <rect width="436" height="333" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="22" y="43" font-size="22" font-weight="700">表长 <tspan class="mono">M = 7</tspan></text>
+    <text x="414" y="42" text-anchor="end" font-size="18" font-weight="700" fill="#1f6f54">覆盖 7 / 7</text>
+    <path d="M22 61h392" stroke="#d2ddd5"/>
+    <text class="label" x="22" y="90">散列表地址</text>
+    <g class="index" transform="translate(0 118)">
+      <text x="43">0</text><text x="93">1</text><text x="143">2</text><text x="193">3</text>
+      <text x="243">4</text><text x="293" font-weight="700">5</text><text x="343">6</text>
+    </g>
+    <g transform="translate(0 130)">
+      <use href="#covered" x="22"/><use href="#covered" x="72"/>
+      <use href="#covered" x="122"/><use href="#covered" x="172"/>
+      <use href="#covered" x="222"/><use href="#covered" x="272"/>
+      <use href="#covered" x="322"/>
+      <rect x="272" width="42" height="46" rx="7" fill="none" stroke="#1f6f54" stroke-width="2.5"/>
+    </g>
+    <text x="293" y="197" text-anchor="middle" font-size="13" fill="#1f6f54">起点</text>
+    <text class="label" x="22" y="228">首次到达顺序</text>
+    <text x="22" y="260" class="path" textLength="364" lengthAdjust="spacing">5 → 6 → 4 → 2 → 1 → 0 → 3</text>
+    <rect x="16" y="277" width="404" height="42" rx="8" fill="#e4f1ea"/>
+    <text x="32" y="304" font-size="17" fill="#1f6f54" font-weight="700">M 为 4k+3 型素数，全覆盖</text>
+  </g>
+
+  <rect x="32" y="449" width="896" height="69" rx="12" fill="#e3eefb"/>
+  <text x="54" y="479" font-size="21" font-weight="700" fill="#194f87">平方探测不一定能走遍全表。</text>
+  <text x="54" y="503" font-size="14">当空位都落在未覆盖的地址上时，探测就找不到可插入的位置。</text>
+</svg>

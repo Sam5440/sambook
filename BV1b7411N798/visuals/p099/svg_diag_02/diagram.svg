@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="基数排序示意图。985 拆为百位 9、十位 8、个位 5，按个位、十位、百位处理。首轮将 985 分配到 Q5。每轮递减收集从 Q9 到 Q0，递增收集从 Q0 到 Q9。">
+  <title>d 元组、r 个队列与权重递增规则</title>
+  <defs>
+    <marker id="greenArrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="blueArrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#225fa3"/>
+    </marker>
+    <marker id="amberArrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#b45309"/>
+    </marker>
+    <rect id="queue" width="74" height="41" rx="9" fill="#fafcfa" stroke="#b8c8bf"/>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .mono { font-family: 'JetBrains Mono',ui-monospace,monospace; }
+      .note { fill: #53615b; font-size: 14px; }
+      .green { fill: #1f6f54; }
+      .blue { fill: #225fa3; }
+      .amber { fill: #b45309; }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="40" font-size="22" font-weight="700">d 元组、r 个队列与权重递增规则</text>
+  <text x="33" y="64" font-size="13" fill="#53615b">8.5.2 基数排序　｜　每轮选一位，按该位的值分配，再按队列编号收集。</text>
+
+  <rect x="32" y="81" width="896" height="186" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="54" y="116" font-size="17" font-weight="700">关键字</text>
+  <text x="52" y="174" class="mono" font-size="52" font-weight="700">985</text>
+  <text x="55" y="203" class="note">拆为 d 元组，d = 3</text>
+  <path d="M227 103 V246" stroke="#d2ddd5"/>
+
+  <g text-anchor="middle">
+    <g class="note">
+      <text x="369" y="109">位编号 d−1 = 2</text>
+      <text x="574" y="109">位编号 1</text>
+      <text x="779" y="109">位编号 0</text>
+    </g>
+    <g fill="#e4f1ea" stroke="#c2d9cb">
+      <rect x="280" y="121" width="178" height="66" rx="10"/>
+      <rect x="485" y="121" width="178" height="66" rx="10"/>
+      <rect x="690" y="121" width="178" height="66" rx="10"/>
+    </g>
+    <g font-size="17" class="green">
+      <text x="331" y="160">百位</text>
+      <text x="536" y="160">十位</text>
+      <text x="741" y="160">个位</text>
+    </g>
+    <g font-size="38" font-weight="700" class="mono">
+      <text x="402" y="168">9</text>
+      <text x="607" y="168">8</text>
+      <text x="812" y="168">5</text>
+    </g>
+    <text x="574" y="218" class="green" font-size="16" font-weight="700">权重递增：个位 → 十位 → 百位</text>
+  </g>
+  <path d="M779 237 H369" fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" marker-end="url(#greenArrow)"/>
+
+  <rect x="32" y="282" width="896" height="238" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="54" y="316" font-size="17" font-weight="700">辅助队列　<tspan class="mono" font-size="16">r = 10</tspan></text>
+  <text x="906" y="316" text-anchor="end" class="note">首轮按个位分配，985 进入 Q5</text>
+
+  <g>
+    <use href="#queue" x="56" y="333"/>
+    <use href="#queue" x="142" y="333"/>
+    <use href="#queue" x="228" y="333"/>
+    <use href="#queue" x="314" y="333"/>
+    <use href="#queue" x="400" y="333"/>
+    <rect x="486" y="333" width="74" height="41" rx="9" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+    <use href="#queue" x="572" y="333"/>
+    <use href="#queue" x="658" y="333"/>
+    <use href="#queue" x="744" y="333"/>
+    <use href="#queue" x="830" y="333"/>
+  </g>
+  <g text-anchor="middle" class="mono" font-size="19" font-weight="600">
+    <text x="93" y="360">Q0</text>
+    <text x="179" y="360">Q1</text>
+    <text x="265" y="360">Q2</text>
+    <text x="351" y="360">Q3</text>
+    <text x="437" y="360">Q4</text>
+    <text x="523" y="360" class="green">Q5</text>
+    <text x="609" y="360">Q6</text>
+    <text x="695" y="360">Q7</text>
+    <text x="781" y="360">Q8</text>
+    <text x="867" y="360">Q9</text>
+  </g>
+
+  <text x="93" y="408" class="blue" font-size="16" font-weight="700">递减收集：Q9 → Q0</text>
+  <text x="867" y="408" text-anchor="end" class="note">当前位值大的在前</text>
+  <path d="M867 424 H93" fill="none" stroke="#225fa3" stroke-width="3" stroke-linecap="round" marker-end="url(#blueArrow)"/>
+
+  <text x="93" y="469" class="amber" font-size="16" font-weight="700">递增收集：Q0 → Q9</text>
+  <text x="867" y="469" text-anchor="end" class="note">当前位值小的在前</text>
+  <path d="M93 485 H867" fill="none" stroke="#b45309" stroke-width="3" stroke-linecap="round" marker-end="url(#amberArrow)"/>
+</svg>

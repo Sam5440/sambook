@@ -1,0 +1,936 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p048",
+  "title": "5.3 3 由遍历序列构造二叉树",
+  "source_sha256": "89e767e59cb393ae48608924",
+  "block_count": 91,
+  "annotation_count": 203,
+  "level_counts": {
+    "2": 171,
+    "3": 12,
+    "4": 14,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 49,
+    "blue_bold": 115,
+    "italic": 5,
+    "highlight": 11,
+    "underline": 10,
+    "wavy": 13
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5.3 由遍历序列构造二叉树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 12 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=48)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 13,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "1. 单一遍历序列不能唯一确定二叉树"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "(约 00:00:00–00:03:14)"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "给定一棵二叉树，它的中序序列唯一；但给定一个中序序列，对应的二叉树形态不唯一。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 三棵形态不同、中序相同的树"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "先看三棵“长相”完全不同的二叉树，它们的中序序列却一模一样。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "三棵不同形态二叉树的中序序列对比"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 6,
+      "preview": "树 A：根 `a`，左子树根 `d`（`d` 左 `b` 右 `c`），右孩子 `e`。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "对三棵树分别执行 中序遍历“左—根—右”，得到的序列都是 `b d c a e`。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "树 | 形态要点 | 中序序列 | 根节点"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：中序序列只记录“访问顺序”，不记录“谁是谁的孩子”。同一个访问顺序，可以被多种父子关系“拼”出来。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "1.2 四种单一序列都不够"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 4,
+      "preview": "前序序列、后序序列、层序序列也有同样的毛病：只给其中一种，无法锁定树的形态。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 15,
+      "preview": "前序：根在最前，但后续节点如何分到左子树和右子树，缺少划分依据。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"只给一种遍历序列\"] --> B{\"是哪种序列?\"}\n    B -->|\"中序\"| C[\"形态不唯一\"]\n    B "
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：不要误以为上面三棵树的前序序列也完全相同。前序+中序若都相同，树就唯一了；这里要表达的是“任意单一序列都不足以唯一确定形态”。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：一种序列定不了，两种序列看中序；有中序才唯一，无中序白费力。408 选择题常考“哪种组合能唯一构造”"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "2. 前序 + 中序构造二叉树"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "(约 00:03:14–00:06:59)"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "前序首节点是根；在中序中定位根，左边是左子树、右边是右子树；按左子树节点数切分前序，再递归构造。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2.1 三步口诀与切分规则"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "把构造过程拆成“找根—划分—切分递归”三步，每一步都有明确依据。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 15,
+      "preview": "找根：取前序区间第一个节点，它就是当前子树的根节点。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "前序与中序序列的切分对应关系"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "设根在中序中的下标为 `k`，中序左边界为 `inL`，则："
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "$$ \\text{左子树节点数} = k - inL $$"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "前序区间切分规则如下表："
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "子树 | 前序区间 | 中序区间"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "// 前序 + 中序：递归构造二叉树\nBTNode* buildPreIn(int preL, int preR, int inL, int inR) {\n  "
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"输入前序区间与中序区间\"]) --> B[\"前序首节点 = 根\"]\n    B --> C[\"在中序中定位根\"]\n  "
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.2 例 1：5 个节点快速上手"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "给定中序 `b d c a e`，前序 `a d b c e`，按三步走一遍。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 15,
+      "preview": "找根：前序第一个是 `a`，所以 `a` 是整棵树的根节点。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "最终形态：`a` 的左孩子是 `d`，`d` 的左孩子是 `b`、右孩子是 `c`，`a` 的右孩子是 `e`。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "2.3 例 2：9 个节点递归展开"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "给定中序 `e a f d h c b g i`，前序 `d a e f b c h g i`，递归过程如下。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "动态演示：前序+中序递归构造 9 节点二叉树"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "递归层 | 当前子树 | 前序区间 | 中序区间 | 根 | 左子树节点数"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 6,
+      "preview": "整棵树：`d` 是根，左子树中序 `e a f`，右子树中序 `h c b g i`。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "最终形态：`d` 左 `a(e,f)`，右 `b(c(h,空), g(空,i))`。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：切分前序时，必须先数左子树节点数，不能凭感觉把前序“对半切”。递归边界是 `preL > preR`，区间为空就返回空树。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3. 后序 + 中序构造二叉树"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 1,
+      "preview": "(约 00:06:59–00:08:16)"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "后序末节点是根；中序划分左右；后序中左子树在前、右子树在后、根在最后，按左子树节点数切分。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "3.1 与“前序 + 中序”的唯一区别"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 1,
+      "preview": "后序 + 中序的套路和前序 + 中序几乎一样，只是根的位置从区间开头换到了区间末尾。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 5,
+      "preview": "对比项 | 前序 + 中序 | 后序 + 中序"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "后序与中序序列的切分对应关系"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "后序区间切分规则："
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "子树 | 后序区间 | 中序区间"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"输入后序区间与中序区间\"]) --> B[\"后序末节点 = 根\"]\n    B --> C[\"在中序中定位根\"]\n  "
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "3.2 用同一棵树验证"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "仍用中序 `e a f d h c b g i`，对应后序为 `e f a h c i g b d`。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 15,
+      "preview": "找根：后序最后一个节点是 `d`，所以 `d` 是整棵树的根节点。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "结果与前序 + 中序构造出的树完全一致，可以互相验证。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：前序根在前，后序根在后；中序分左右，节点数定切分。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "4. 层序 + 中序构造二叉树"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "(约 00:08:16–00:10:39)"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 1,
+      "preview": "层序首节点是根；中序划分左右；层序中后续节点按层给出左右子树根，逐层划分。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.1 逐层划分的基本套路"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 1,
+      "preview": "层序序列天然按“层”排列，构造时也要一层一层往下推。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 17,
+      "preview": "定根：层序第一个节点是整棵树的根节点。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "层序与中序逐层划分示意图"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"输入层序序列与中序序列\"]) --> B[\"层序首节点 = 根\"]\n    B --> C[\"在中序中定位根\"]\n  "
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "4.2 例 1：常规情况"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "中序 `e a f d h c b g i`，层序 `d a b e f c g h i`。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 8,
+      "preview": "第 1 层：层序首节点 `d` 是根；中序中 `d` 左边 `e a f` 是左子树，右边 `h c b g i` 是右子树。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "最终形态与前面两例相同：`d` 左 `a(e,f)`，右 `b(c(h,空), g(空,i))`。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "4.3 例 2：左子树为空时的“陷阱”"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 1,
+      "preview": "中序 `a c b e d`，层序 `a b c d e`，这棵树没有左子树。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "动态演示：层序+中序构造左子树为空的特殊情况"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 12,
+      "preview": "定根：层序首节点 `a` 是根。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "最终形态：`a` 只有右孩子 `b`，`b` 左 `c`、右 `d`，`d` 左 `e`。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：层序根后面的第一个节点，不一定是左子树根。必须先看中序中根左边是否为空；左子树为空时，它直接是右子树根。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "5. 没有中序，为什么一定不行？"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 1,
+      "preview": "(约 00:10:39–00:11:53)"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 1,
+      "preview": "前序、后序、层序两两组合都不能唯一确定二叉树；中序序列是唯一构造的必要条件。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "5.1 两节点反例"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 1,
+      "preview": "只用两个节点，就能把“不含中序”的组合全部推翻。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "两节点反例：前序、后序、层序相同，中序不同"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 2,
+      "preview": "左树：根 `a`，左孩子 `b`。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 1,
+      "preview": "遍历序列 | 左树（`a` 左 `b`） | 右树（`a` 右 `b`） | 是否相同"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "动态演示：两节点反例如何区分有无中序"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：前序、后序、层序都只能告诉你“根和孩子的先后”，却说不清孩子到底挂在左边还是右边；中序恰好补上了“左右”这一维信息。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "5.2 组合选择速查表"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 3,
+      "preview": "组合 | 能否唯一构造 | 原因"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：前中、后中、层中行；前中后层两两配，没有中序都不行。408 必考组合判断"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 21,
+      "preview": "单一序列不够：中序、前序、后序、层序，任意一种都不能唯一确定二叉树形态。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:04+08:00"
+}

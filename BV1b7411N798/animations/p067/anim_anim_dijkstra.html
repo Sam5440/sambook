@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：Dijkstra 四轮选点与松弛全过程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #58665e;
+  --accent: #1f6f54;
+  --green: #1f6f54;
+  --blue: #225fa3;
+  --gold: #925800;
+  --line: #dfe6df;
+  --surface: #f5f7f5;
+  --settled: #e3f2e9;
+  --selected: #fff0ce;
+  --updated: #e4effc;
+  --pulse: #abcef7;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #19211e;
+  --ink: #eff5f1;
+  --muted: #b2c2b9;
+  --accent: #86d6b2;
+  --green: #92dfb9;
+  --blue: #a4d0ff;
+  --gold: #ffcd75;
+  --line: #3f5047;
+  --surface: #232e28;
+  --settled: #244437;
+  --selected: #483a21;
+  --updated: #263d53;
+  --pulse: #365d83;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+}
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+header, footer, .meter, .operation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+header { justify-content: space-between; }
+h1 { margin: 0; font-size: clamp(18px, 2.8vw, 25px); line-height: 1.35; }
+.meter { gap: 8px; }
+#badge {
+  padding: 3px 9px;
+  border-radius: 6px;
+  color: var(--green);
+  background: var(--settled);
+  font-size: 13px;
+  font-weight: 700;
+}
+#dots { display: flex; gap: 4px; }
+#dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--line);
+  transition: background .25s, width .25s;
+}
+#dots i.done, #dots i.current { background: var(--accent); }
+#dots i.current { width: 16px; }
+.operation {
+  margin: 18px 0 14px;
+  min-height: 68px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 4px 10px 10px 4px;
+  justify-content: space-between;
+}
+#action { font-size: 14px; font-weight: 650; color: var(--muted); }
+#formula { font: 600 clamp(15px, 2.4vw, 21px)/1.5 "IBM Plex Mono", ui-monospace, monospace; }
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  font: 600 clamp(12px, 2vw, 17px)/1.3 "IBM Plex Mono", ui-monospace, monospace;
+}
+col:first-child { width: clamp(76px, 21%, 150px); }
+th, td {
+  height: 40px;
+  text-align: center;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+th:last-child, td:last-child { border-right: 0; }
+tbody tr:last-child > * { border-bottom: 0; }
+th { background: var(--surface); }
+tr > th:first-child { text-align: left; padding-left: clamp(6px, 1.5vw, 14px); }
+td { transition: background-color .25s, color .25s; }
+.quiet { color: var(--muted); font-weight: 400; }
+.empty span { padding: 1px 7px; border: 1px dashed var(--line); border-radius: 4px; }
+.true { color: var(--green); background: var(--settled); }
+.pick { color: var(--gold); background: var(--selected); box-shadow: inset 0 -3px var(--gold); }
+.focus { box-shadow: inset 0 -3px var(--green); }
+.change { color: var(--blue); background: var(--updated); box-shadow: inset 0 -3px var(--blue); animation: pulse .85s ease-out; }
+@keyframes pulse { 40% { background: var(--pulse); } }
+.legend { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+#caption {
+  margin: 15px 0;
+  padding: 10px 14px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  font-size: clamp(15px, 2vw, 18px);
+}
+#caption strong { color: var(--green); }
+footer { border-top: 1px solid var(--line); padding-top: 14px; }
+button {
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  min-height: 40px;
+  padding: 7px 16px;
+  font: 650 14px/1.3 inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button:disabled { opacity: .42; cursor: default; }
+#play { color: var(--bg); background: var(--accent); border-color: var(--accent); min-width: 82px; }
+#reset { margin-left: auto; }
+@media (max-width: 440px) {
+  body { padding: 4px; }
+  footer { gap: 5px; }
+  button { padding: 7px 9px; }
+  #play { min-width: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>动态演示：Dijkstra 四轮选点与松弛全过程</h1>
+    <div class="meter"><span id="badge"></span><span id="dots" aria-hidden="true"></span></div>
+  </header>
+  <section aria-label="当前操作与数组状态">
+    <div class="operation"><span id="action"></span><span id="formula"></span></div>
+    <table aria-label="从源点 v0 出发的 Dijkstra 数组">
+      <colgroup><col><col span="5"></colgroup>
+      <thead><tr><th scope="col">数组</th><th scope="col">v0</th><th scope="col">v1</th><th scope="col">v2</th><th scope="col">v3</th><th scope="col">v4</th></tr></thead>
+      <tbody id="arrays"></tbody>
+    </table>
+    <p class="legend">final 表示是否已确定，distance 是当前距离，path 记录直接前驱的下标。</p>
+  </section>
+  <p id="caption" aria-live="polite" aria-atomic="true"></p>
+  <footer aria-label="演示控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const frames = [];
+const final = [true, false, false, false, false];
+const distance = [0, 10, Infinity, Infinity, 5];
+const path = [-1, 0, null, null, 0];
+function display(value) {
+  if (value === Infinity) return "∞";
+  if (value === null) return "—";
+  return String(value);
+}
+function record(step, action, formula, caption, highlight, vertex) {
+  frames.push({
+    step, action, formula, caption, highlight, vertex,
+    rows: { final: [...final], distance: [...distance], path: [...path] }
+  });
+}
+record(0, "初始化 · 从 v0 出发", "v0 → v1 (10)　v0 → v4 (5)",
+  "源点 <strong>v0</strong> 的距离是 0，先用两条直接出边的权值填入 v1 和 v4 的距离。", "pick", 0);
+record(1, "第一轮 · 扫描未确定顶点", "min(10, ∞, ∞, 5) = 5",
+  "<strong>v4 是当前最近的顶点</strong>，它的 distance 为 5。", "pick", 4);
+final[4] = true;
+record(2, "第一轮 · 确定 v4", "final[4] ← true",
+  "v0 到 <strong>v4</strong> 最短路径确定为 <strong>5</strong>。", "focus", 4);
+
+function relax(step, action, from, to, weight) {
+  const old = distance[to];
+  const candidate = distance[from] + weight;
+  if (candidate < old) {
+    distance[to] = candidate;
+    path[to] = from;
+  }
+  record(step, action + ` · v${from} → v${to}（权 ${weight}）`,
+    `${distance[from]} + ${weight} = ${candidate} < ${display(old)}`,
+    `经过 <strong>v${from}</strong> 到 v${to} 更短，把距离从 ${display(old)} 改为 <strong>${candidate}</strong>，前驱填 <strong>${from}</strong>。`,
+    "change", to);
+}
+relax(3, "第一轮 · 出边 1 / 3", 4, 1, 3);
+relax(3, "第一轮 · 出边 2 / 3", 4, 2, 9);
+relax(3, "第一轮 · 出边 3 / 3", 4, 3, 2);
+
+final[3] = true;
+record(4, "第二轮 · 选定 v3", "min(8, 14, 7) = 7",
+  "未确定顶点中 <strong>v3</strong> 最近，确定它的最短距离为 <strong>7</strong>。", "focus", 3);
+relax(4, "第二轮", 3, 2, 6);
+final[1] = true;
+record(5, "第三轮 · 选定 v1", "min(8, 13) = 8",
+  "剩下的 v1 和 v2 中，<strong>v1</strong> 最近，确定它的最短距离为 <strong>8</strong>。", "focus", 1);
+relax(5, "第三轮", 1, 2, 1);
+final[2] = true;
+record(6, "第四轮 · 选定 v2，算法结束", "distance[2] = 9",
+  "最后确定 <strong>v2</strong> 的最短距离为 <strong>9</strong>，五个顶点的 final 现在全为 true。", "focus", 2);
+
+let index = 0;
+let timer = null;
+const last = frames.length - 1;
+const dots = Array.from({length: 6}, () => byId("dots").appendChild(document.createElement("i")));
+
+function render() {
+  const frame = frames[index];
+  byId("badge").textContent = frame.step ? `步骤 ${frame.step} / 6` : "初始状态";
+  dots.forEach((dot, i) => {
+    dot.className = i + 1 === frame.step ? "current" : i + 1 < frame.step ? "done" : "";
+  });
+  byId("action").textContent = frame.action;
+  byId("formula").textContent = frame.formula;
+  byId("caption").innerHTML = `<span>${frame.caption}</span>`;
+  const body = byId("arrays");
+  body.replaceChildren();
+  for (const [name, values] of Object.entries(frame.rows)) {
+    const row = body.insertRow();
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = name;
+    row.appendChild(label);
+    values.forEach((value, vertex) => {
+      const cell = row.insertCell();
+      const text = document.createElement("span");
+      text.textContent = display(value);
+      cell.appendChild(text);
+      if (value === true) cell.classList.add("true");
+      if (value === false || value === Infinity || value === null) cell.classList.add("quiet");
+      if (value === null) cell.classList.add("empty");
+      if (vertex !== frame.vertex) return;
+      if (frame.highlight === "pick" && name === "distance") cell.classList.add("pick");
+      if (frame.highlight === "focus" && name === "final") cell.classList.add("focus");
+      if (frame.highlight === "change" && name !== "final") cell.classList.add("change");
+    });
+  }
+  byId("prev").disabled = index === 0;
+  byId("next").disabled = index === last;
+  byId("play").textContent = timer === null ? "▶ 播放" : "Ⅱ 暂停";
+  postHeight();
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+}
+function moveTo(target) {
+  stop();
+  index = target;
+  render();
+}
+byId("prev").onclick = () => moveTo(Math.max(0, index - 1));
+byId("next").onclick = () => moveTo(Math.min(last, index + 1));
+byId("reset").onclick = () => moveTo(0);
+byId("play").onclick = () => {
+  if (timer !== null) {
+    stop();
+  } else {
+    if (index === last) index = 0;
+    timer = setInterval(() => {
+      index++;
+      if (index === last) stop();
+      render();
+    }, 1800);
+  }
+  render();
+};
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+render();
+</script>
+</body>
+</html>

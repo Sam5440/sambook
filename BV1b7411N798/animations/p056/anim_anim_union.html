@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：按大小合并的 union 过程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warning: #b36b00;
+  --border: #dfe6df;
+  --soft: #f5f8f5;
+  --muted: #59665f;
+  --green-fill: #e5f3eb;
+  --purple: #7543b0;
+  --purple-fill: #f1eafa;
+  --warn-fill: #fff4de;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211d;
+  --text: #ecf2ee;
+  --accent: #7bd5ad;
+  --blue: #8ebcf4;
+  --warning: #ffc368;
+  --border: #3b4a41;
+  --soft: #202e26;
+  --muted: #b1c0b7;
+  --green-fill: #203e31;
+  --purple: #c6a0f5;
+  --purple-fill: #352841;
+  --warn-fill: #3d301d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+button { font: inherit; }
+.card {
+  max-width: 900px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg);
+}
+header { padding: 18px 22px 12px; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: clamp(17px, 2.8vw, 22px); line-height: 1.4; }
+.badge { flex-shrink: 0; color: var(--accent); background: var(--soft); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; }
+.subrow { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+code, .value { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.call { font-size: 14px; color: var(--muted); }
+.dots { display: flex; gap: 7px; }
+.dot { width: 11px; height: 11px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--bg); cursor: pointer; }
+.dot.done { background: var(--accent); border-color: var(--accent); }
+.dot[aria-current="step"] { background: var(--accent); outline: 2px solid var(--accent); outline-offset: 3px; }
+.stage { padding: 0 18px; }
+.stagebar { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.legend { display: flex; gap: 14px; }
+.legend span { display: inline-flex; gap: 5px; align-items: center; }
+.swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.swatch.purple { background: var(--purple); }
+.height { color: var(--blue); font-weight: 650; }
+svg { display: block; width: 100%; height: auto; max-height: 265px; overflow: visible; }
+.edge { stroke: var(--accent); stroke-width: 2.5; fill: none; transition: opacity .45s; }
+.edge.small { stroke: var(--purple); }
+.bridge { stroke-width: 3.5; }
+.node { transition: transform .6s ease; }
+.node circle { fill: var(--green-fill); stroke: var(--accent); stroke-width: 2; transition: stroke-width .3s, fill .3s; }
+.node.small circle { fill: var(--purple-fill); stroke: var(--purple); }
+.node.focus circle { stroke-width: 5; }
+.node text { fill: var(--text); text-anchor: middle; font-weight: 700; font-size: 19px; }
+.node .index { fill: var(--muted); font-size: 12px; font-weight: 400; }
+.node .root-value { fill: var(--accent); font: 600 15px ui-monospace, Consolas, monospace; }
+.node.small .root-value { fill: var(--purple); }
+.array { display: grid; grid-template-columns: 42px repeat(8, minmax(0, 1fr)); gap: 4px; margin: 0 0 12px; align-items: center; }
+.array-label { font: 600 14px ui-monospace, monospace; }
+.cell { text-align: center; min-width: 0; }
+.cell small { display: block; margin-bottom: 4px; font-size: 11px; color: var(--muted); }
+.value { display: block; padding: 8px 0; border: 1px solid var(--border); border-radius: 7px; background: var(--soft); transition: background .3s, border-color .3s, color .3s; font-size: 16px; }
+.cell.active .value { border: 2px solid var(--accent); padding: 7px 0; color: var(--accent); background: var(--green-fill); font-weight: 800; }
+.cell.active.purple .value { border-color: var(--purple); background: var(--purple-fill); color: var(--purple); }
+.explanation { margin: 0 18px; padding: 13px 15px; border-left: 4px solid var(--accent); border-radius: 7px; background: var(--soft); min-height: 96px; }
+.operation { color: var(--accent); font-size: 15px; font-weight: 750; line-height: 1.4; }
+.explanation p { margin: 7px 0 0; font-size: 14px; line-height: 1.65; }
+.explanation strong { color: var(--accent); }
+.explanation.warning { border-color: var(--warning); background: var(--warn-fill); }
+.explanation.warning .operation, .explanation.warning strong { color: var(--warning); }
+.controls { display: flex; gap: 9px; padding: 15px 18px 18px; }
+.controls button { border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); min-height: 42px; padding: 8px 16px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.controls .primary { color: var(--bg); background: var(--accent); border-color: var(--accent); min-width: 104px; }
+.controls #reset { margin-left: auto; }
+button:disabled { opacity: .38; cursor: default; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 520px) {
+  body { padding: 6px; }
+  header { padding: 15px 12px 12px; }
+  .heading { align-items: flex-start; }
+  .badge { font-size: 11px; padding: 5px 7px; }
+  .stage { padding: 0 10px; }
+  .stagebar { font-size: 11px; }
+  .legend { gap: 8px; }
+  .explanation { margin: 0 10px; min-height: 122px; padding: 11px; }
+  .controls { padding: 13px 10px; gap: 6px; }
+  .controls button { padding: 8px 10px; flex: 1; }
+  .controls .primary { min-width: 0; }
+  .controls #reset { margin-left: 0; }
+  .array { grid-template-columns: 24px repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .value { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="按大小合并的并查集交互演示">
+  <header>
+    <div class="heading">
+      <h1>按大小合并的 union 过程</h1>
+      <span class="badge" id="badge">步骤 1 / 6</span>
+    </div>
+    <div class="subrow">
+      <code class="call">union(S, 0, 2)</code>
+      <nav class="dots" id="dots" aria-label="选择演示步骤"></nav>
+    </div>
+  </header>
+  <section class="stage" aria-label="树结构与数组">
+    <div class="stagebar">
+      <div class="legend"><span><i class="swatch"></i>大树 · 6 个节点</span><span><i class="swatch purple"></i>小树 · 2 个节点</span></div>
+      <span class="height" id="heightLabel">大树高度 2</span>
+    </div>
+    <svg viewBox="0 0 800 300" role="img" aria-labelledby="treeTitle treeDesc">
+      <title id="treeTitle">两棵待合并的树</title>
+      <desc id="treeDesc">根 a 的树有六个节点，根 c 的树有两个节点，箭头由孩子指向父节点。</desc>
+      <defs>
+        <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker>
+        <marker id="purpleArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--purple)"/></marker>
+      </defs>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+      <text x="785" y="290" text-anchor="end" fill="var(--muted)" font-size="12">箭头指向父节点 · 高度按边数计</text>
+    </svg>
+    <div class="array" id="array" aria-label="并查集数组 S"><span class="array-label">S</span></div>
+  </section>
+  <section class="explanation" id="explanation" aria-live="polite" aria-atomic="true">
+    <div class="operation" id="operation"></div>
+    <p id="caption"></p>
+  </section>
+  <footer class="controls" aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button" class="primary">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  const steps = [
+    {
+      name: '初始状态',
+      operation: '初始 · 根节点用负数记录集合大小',
+      caption: 'a 的 S[0] = −6 表示 6 个节点，c 的 S[2] = −2 表示 2 个节点。',
+      focus: [0, 2]
+    },
+    {
+      name: '比较大小',
+      operation: '① 比较 S[2] > S[0]，即 −2 > −6',
+      caption: '负值越接近 0，节点越少，所以 <strong>c 是小树的根</strong>，应当挂到 a 下。',
+      focus: [0, 2]
+    },
+    {
+      name: '累加节点数',
+      operation: '② S[0] += S[2] → −6 + (−2) = −8',
+      caption: '先把总节点数记到 a 上，<strong>S[0] 从 −6 变为 −8</strong>，此时保留 S[2] 的 −2。',
+      focus: [0]
+    },
+    {
+      name: '修改父指针',
+      operation: '③ S[2] = 0',
+      caption: '再把 c 的父指针改为下标 0，<strong>c 连同孩子一起挂到 a 下</strong>，S[2] 从 −2 变为 0。',
+      focus: [2]
+    },
+    {
+      name: '检查合并结果',
+      operation: '④ 合并完成 · 8 个节点，树高仍为 2',
+      caption: '小树接入后，最深节点仍距 a 两条边，<strong>这次合并的树高没有增加</strong>。',
+      focus: [0]
+    },
+    {
+      name: '反向合并的代价',
+      operation: '⑤ 若反过来让大树挂到小树下',
+      caption: '本例反挂会让树高从 2 变为 <strong>3（+1）</strong>，多次这样合并可能退化成链。',
+      focus: []
+    }
+  ];
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const nodeInfo = [
+    { letter: 'a', x: 260, y: 65 },
+    { letter: 'b', x: 145, y: 155 },
+    { letter: 'c', x: 610, y: 65, mergedX: 470, mergedY: 155 },
+    { letter: 'd', x: 330, y: 155 },
+    { letter: 'e', x: 95, y: 245 },
+    { letter: 'f', x: 195, y: 245 },
+    { letter: 'g', x: 330, y: 245 },
+    { letter: 'h', x: 675, y: 155, mergedX: 535, mergedY: 245 }
+  ];
+  const get = id => document.getElementById(id);
+  let step = 0;
+  let timer = null;
+
+  function svgElement(tag, attributes) {
+    const element = document.createElementNS(svgNS, tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    return element;
+  }
+
+  const nodeElements = nodeInfo.map((node, index) => {
+    const group = svgElement('g', { class: 'node' + ([2, 7].includes(index) ? ' small' : '') });
+    const circle = svgElement('circle', { r: 22 });
+    const name = svgElement('text', { y: 6 });
+    name.textContent = node.letter;
+    const label = svgElement('text', { y: 40, class: 'index' });
+    label.textContent = '下标 ' + index;
+    group.append(circle, name, label);
+    if (index === 0 || index === 2) {
+      const value = svgElement('text', { y: -33, class: 'root-value' });
+      group.append(value);
+    }
+    get('nodes').append(group);
+    return group;
+  });
+
+  const connections = [[1, 0], [3, 0], [4, 1], [5, 1], [6, 3], [7, 2], [2, 0]];
+  const edgeElements = connections.map(([child]) => {
+    const purple = child === 7 || child === 2;
+    const line = svgElement('line', {
+      class: 'edge' + (purple ? ' small' : '') + (child === 2 ? ' bridge' : ''),
+      'marker-end': purple ? 'url(#purpleArrow)' : 'url(#greenArrow)'
+    });
+    get('edges').append(line);
+    return line;
+  });
+
+  const cells = nodeInfo.map((node, index) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell' + (index === 2 ? ' purple' : '');
+    const label = document.createElement('small');
+    label.textContent = index;
+    const value = document.createElement('span');
+    value.className = 'value';
+    cell.append(label, value);
+    get('array').append(cell);
+    return cell;
+  });
+
+  steps.forEach((item, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dot';
+    button.setAttribute('aria-label', item.name);
+    button.addEventListener('click', () => { pause(); render(index); });
+    get('dots').append(button);
+  });
+
+  // 同步节点与边的位置，动画中父指针始终贴合节点。
+  let positions = nodeInfo.map(node => ({ x: node.x, y: node.y }));
+  let frame = null;
+  function drawPositions() {
+    positions.forEach((point, index) => {
+      nodeElements[index].style.transform = 'translate(' + point.x + 'px,' + point.y + 'px)';
+    });
+    connections.forEach(([child, parent], index) => {
+      const from = positions[child];
+      const to = positions[parent];
+      const length = Math.hypot(to.x - from.x, to.y - from.y);
+      const ux = (to.x - from.x) / length;
+      const uy = (to.y - from.y) / length;
+      const line = edgeElements[index];
+      line.setAttribute('x1', from.x + ux * 23);
+      line.setAttribute('y1', from.y + uy * 23);
+      line.setAttribute('x2', to.x - ux * 26);
+      line.setAttribute('y2', to.y - uy * 26);
+    });
+  }
+
+  function moveTree(merged) {
+    if (frame !== null) cancelAnimationFrame(frame);
+    const start = positions.map(point => ({ ...point }));
+    const target = nodeInfo.map(node => ({
+      x: merged && node.mergedX !== undefined ? node.mergedX : node.x,
+      y: merged && node.mergedY !== undefined ? node.mergedY : node.y
+    }));
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 580;
+    const began = performance.now();
+    function tick(now) {
+      const progress = duration === 0 ? 1 : Math.min(1, (now - began) / duration);
+      const eased = progress * progress * (3 - 2 * progress);
+      positions = target.map((point, index) => ({
+        x: start[index].x + (point.x - start[index].x) * eased,
+        y: start[index].y + (point.y - start[index].y) * eased
+      }));
+      drawPositions();
+      frame = progress < 1 ? requestAnimationFrame(tick) : null;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  // 位置插值由同一帧循环驱动，禁用节点的独立 CSS 位移过渡。
+  nodeElements.forEach(node => { node.style.transition = 'none'; });
+
+  function render(index) {
+    step = index;
+    const current = steps[step];
+    const merged = step >= 3;
+    const values = [step >= 2 ? -8 : -6, 0, merged ? 0 : -2, 0, 1, 1, 3, 2];
+    get('badge').textContent = '步骤 ' + (step + 1) + ' / ' + steps.length;
+    get('operation').textContent = current.operation;
+    get('caption').innerHTML = current.caption;
+    get('explanation').classList.toggle('warning', step === 5);
+    get('heightLabel').textContent = merged ? '合并后高度 2' : '大树高度 2';
+    get('prev').disabled = step === 0;
+    get('next').disabled = step === steps.length - 1;
+    Array.from(get('dots').children).forEach((dot, i) => {
+      dot.classList.toggle('done', i < step);
+      if (i === step) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+    cells.forEach((cell, i) => {
+      cell.querySelector('.value').textContent = values[i];
+      cell.classList.toggle('active', current.focus.includes(i));
+      cell.setAttribute('aria-label', 'S[' + i + '] = ' + values[i]);
+    });
+    nodeElements.forEach((node, i) => node.classList.toggle('focus', current.focus.includes(i)));
+    nodeElements[0].querySelector('.root-value').textContent = 'S[0] = ' + values[0];
+    nodeElements[2].querySelector('.root-value').textContent = 'S[2] = ' + values[2];
+    edgeElements[6].style.opacity = merged ? '1' : '0';
+    get('treeTitle').textContent = merged ? '合并后的树，根为 a，高度为 2' : '两棵待合并的树';
+    get('treeDesc').textContent = merged
+      ? 'c 指向 a，h 指向 c，八个节点组成一棵高度为二的树。紫色标识原小树，绿色标识原大树。'
+      : '根 a 的树有六个节点，高度为二，根 c 的树有两个节点，高度为一。箭头由孩子指向父节点。';
+    moveTree(merged);
+    if (step === steps.length - 1) pause();
+    postHeight();
+  }
+
+  function pause() {
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    get('play').textContent = '播放';
+    get('play').setAttribute('aria-label', '播放动画');
+  }
+  get('play').addEventListener('click', () => {
+    if (timer !== null) { pause(); return; }
+    if (step === steps.length - 1) render(0);
+    get('play').textContent = '暂停';
+    get('play').setAttribute('aria-label', '暂停动画');
+    timer = setInterval(() => render(step + 1), 1800);
+  });
+  get('prev').addEventListener('click', () => { pause(); render(Math.max(0, step - 1)); });
+  get('next').addEventListener('click', () => { pause(); render(Math.min(steps.length - 1, step + 1)); });
+  get('reset').addEventListener('click', () => { pause(); render(0); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  drawPositions();
+  render(0);
+})();
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+if ('ResizeObserver' in window) {
+  new ResizeObserver(postHeight).observe(document.body);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="带头结点的单链表按位插入：调用 GetElem 找到第 i−1 个结点，再调用 InsertNextNode 在其后插入新结点。">
+  <title>按位插入：先找前驱，再调用后插操作</title>
+  <desc>ListInsert 和 ListDelete 共用 GetElem 查找前驱。插入时，先让新结点指向原后继，再让前驱指向新结点。前驱为空或内存分配失败时返回 false。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#1f6f54"/>
+    </marker>
+    <style>
+      .code {font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px}
+      .heading {font-size:17px;font-weight:700}
+      .note {font-size:13px;fill:#53615b}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="30" y="40" font-size="22" font-weight="700">按位插入：先找前驱，再调用后插操作</text>
+    <text x="30" y="65" font-size="13" fill="#53615b">带头结点的单链表从第 1 位开始存放数据。要在第 i 位插入元素 e，先定位第 i−1 个结点。</text>
+
+    <rect x="28" y="87" width="450" height="298" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <text x="48" y="120" class="heading">ListInsert 的两次调用</text>
+    <g class="code">
+      <text x="48" y="155">bool ListInsert(LinkList &amp;L, int i, ElemType e){</text>
+      <text x="65" y="181">if (i &lt; 1) return false;</text>
+      <rect x="48" y="196" width="408" height="35" rx="6" fill="#e3eefb"/>
+      <text x="65" y="219" fill="#225fa3" font-weight="700">LNode *p = GetElem(L, i-1);</text>
+      <rect x="48" y="238" width="408" height="35" rx="6" fill="#e4f1ea"/>
+      <text x="65" y="261" fill="#1f6f54" font-weight="700">return InsertNextNode(p, e);</text>
+      <text x="48" y="295">}</text>
+    </g>
+    <path d="M48 309 H456" stroke="#d2ddd5"/>
+    <text x="48" y="336" font-size="14" font-weight="700" fill="#225fa3">首位插入也有前驱</text>
+    <text x="48" y="360" class="note">当 i = 1 时，GetElem(L, 0) 返回头结点。</text>
+
+    <rect x="494" y="87" width="438" height="298" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <text x="514" y="120" class="heading" fill="#1f6f54">InsertNextNode 如何后插</text>
+    <g class="code">
+      <text x="514" y="151">bool InsertNextNode(LNode *p, ElemType e){</text>
+      <text x="531" y="175">if (p == NULL) return false;</text>
+      <text x="531" y="199">LNode *s = (LNode *)malloc(sizeof(LNode));</text>
+      <text x="531" y="223">if (s == NULL) return false;</text>
+      <text x="531" y="247">s-&gt;data = e;</text>
+      <rect x="514" y="258" width="398" height="57" rx="6" fill="#e4f1ea"/>
+      <text x="531" y="281" fill="#1f6f54" font-weight="700">s-&gt;next = p-&gt;next;</text>
+      <text x="531" y="304" fill="#1f6f54" font-weight="700">p-&gt;next = s;</text>
+      <text x="531" y="340">return true;</text>
+      <text x="514" y="364">}</text>
+    </g>
+    <text x="730" y="281" class="note">先接上原后继</text>
+    <text x="730" y="304" class="note">再接入新结点</text>
+
+    <rect x="28" y="397" width="904" height="115" rx="12" fill="#f1f6f3" stroke="#d2ddd5"/>
+    <text x="48" y="426" class="heading">插入后的指向</text>
+    <rect x="49" y="449" width="40" height="28" rx="14" fill="#e0f7f5" stroke="#82bab0"/>
+    <text x="69" y="468" text-anchor="middle" class="code">p</text>
+    <path d="M89 463 C103 463 108 463 125 463" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="127" y="443" width="108" height="40" rx="7" fill="#ffffff" stroke="#91a99b"/>
+    <path d="M208 443 V483" stroke="#91a99b"/>
+    <text x="167" y="468" text-anchor="middle" font-size="14">前驱</text>
+    <circle cx="221" cy="463" r="3" fill="#1f6f54"/>
+    <path d="M235 463 H278" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="280" y="443" width="108" height="40" rx="7" fill="#e4f1ea" stroke="#1f6f54"/>
+    <path d="M361 443 V483" stroke="#78a38a"/>
+    <text x="321" y="468" text-anchor="middle" class="code" fill="#1f6f54" font-weight="700">e</text>
+    <circle cx="375" cy="463" r="3" fill="#1f6f54"/>
+    <path d="M388 463 H431" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="433" y="443" width="131" height="40" rx="7" fill="#ffffff" stroke="#91a99b"/>
+    <text x="498" y="468" text-anchor="middle" font-size="14">原后继或 NULL</text>
+    <text x="181" y="502" text-anchor="middle" class="note">第 i−1 位</text>
+    <text x="334" y="502" text-anchor="middle" class="note">新结点 s，第 i 位</text>
+    <path d="M592 417 V492" stroke="#c3d2c8"/>
+    <text x="614" y="435" font-size="15" font-weight="700" fill="#225fa3">插入和删除共用前驱查找</text>
+    <text x="614" y="460" class="note">ListDelete 也调用 GetElem(L, i-1)，</text>
+    <text x="614" y="483" class="note">两处操作共用同一段链表遍历代码。</text>
+  </g>
+</svg>

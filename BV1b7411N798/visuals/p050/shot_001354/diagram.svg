@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="先序线索化板书。进入 visit(D) 时，当前结点 q 指向 D，前驱 pre 指向 B。右侧展示建立线索和递归遍历的原始代码。">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#17685f"/></marker>
+  <style>text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}.mono,.code,.node,.ptr{font-family:'JetBrains Mono',ui-monospace,monospace}.code{font-size:13px}.note{font-size:13px;fill:#53615b}.heading{font-size:16px;font-weight:700}.node{fill:white;font-size:17px;font-weight:700;text-anchor:middle}.ptr{fill:#17685f;font-size:14px;text-anchor:middle;font-weight:700}</style>
+</defs>
+<rect width="960" height="540" rx="16" fill="#fafcfa"/>
+<text x="28" y="37" font-size="22" font-weight="700">先序线索化：访问 D 时，前驱是谁？</text>
+<text x="28" y="62" class="note">按“根、左、右”访问。进入 visit(D) 时，q 指向当前结点 D，pre 仍指向刚访问过的 B。</text>
+<rect x="24" y="82" width="438" height="438" rx="12" fill="white" stroke="#d2ddd5"/>
+<text x="44" y="111" class="heading">结点结构与初始二叉树</text>
+<rect x="44" y="128" width="398" height="32" rx="6" fill="#e3eefb"/>
+<path d="M135 128v32 M202 128v32 M276 128v32 M346 128v32" stroke="white" stroke-width="2"/>
+<g class="mono" font-size="13" text-anchor="middle"><text x="90" y="149">*lchild</text><text x="169" y="149">ltag</text><text x="239" y="149">data</text><text x="311" y="149">rtag</text><text x="394" y="149">*rchild</text></g>
+<text x="44" y="182" class="note">初建时，各结点的 ltag 和 rtag 均为 0。</text>
+<path d="M245 218 L155 270 L95 327 L140 386 M155 270 L216 327 M245 218 L350 270 L302 327" fill="none" stroke="#466985" stroke-width="2.4"/>
+<g fill="#225fa3"><circle cx="245" cy="218" r="17"/><circle cx="155" cy="270" r="17"/><circle cx="350" cy="270" r="17"/><circle cx="95" cy="327" r="17"/><circle cx="216" cy="327" r="17"/><circle cx="302" cy="327" r="17"/><circle cx="140" cy="386" r="17"/></g>
+<g class="node"><text x="245" y="224">A</text><text x="155" y="276">B</text><text x="350" y="276">C</text><text x="95" y="333">D</text><text x="216" y="333">E</text><text x="302" y="333">F</text><text x="140" y="392">G</text></g>
+<g fill="#e0f7f5"><rect x="55" y="241" width="52" height="26" rx="13"/><rect x="40" y="351" width="34" height="26" rx="13"/></g>
+<text class="ptr" x="81" y="259">pre</text><text class="ptr" x="57" y="369">q</text>
+<g fill="none" stroke="#17685f" stroke-width="2" marker-end="url(#arrow)"><path d="M107 254 Q122 255 137 265"/><path d="M67 352 Q72 344 81 338"/></g>
+<path d="M44 421 H442" stroke="#d2ddd5"/>
+<text x="44" y="449" class="heading">先序访问顺序</text>
+<rect x="44" y="465" width="398" height="37" rx="6" fill="#e3eefb"/>
+<text x="243" y="489" class="mono" text-anchor="middle" font-size="16" fill="#225fa3">A → B → D → G → E → C → F</text>
+<rect x="478" y="82" width="458" height="438" rx="12" fill="white" stroke="#d2ddd5"/>
+<text x="498" y="111" class="heading">板书代码</text><text x="598" y="111" class="note">全局指针 pre 保存上一个访问的结点</text>
+<text x="498" y="139" class="code">ThreadNode *pre = NULL;</text>
+<rect x="492" y="201" width="428" height="20" rx="4" fill="#fef3c7"/>
+<text class="code" xml:space="preserve"><tspan x="498" y="165">void PreThread(ThreadTree T) {</tspan><tspan x="498" dy="17">  if (T != NULL) {</tspan><tspan x="498" dy="17">    visit(T);</tspan><tspan x="498" dy="17">    PreThread(T-&gt;lchild);</tspan><tspan x="498" dy="17">    PreThread(T-&gt;rchild);</tspan><tspan x="498" dy="17">  }</tspan><tspan x="498" dy="17">}</tspan></text>
+<text x="730" y="216" font-size="12" fill="#854009">此处直接沿左指针递归</text>
+<path d="M498 280 H916" stroke="#d2ddd5"/>
+<rect x="492" y="308" width="428" height="52" rx="5" fill="#e4f1ea"/>
+<text class="code" xml:space="preserve"><tspan x="498" y="302">void visit(ThreadNode *q) {</tspan><tspan x="498" dy="17">  if (q-&gt;lchild == NULL) {</tspan><tspan x="498" dy="17">    q-&gt;lchild = pre;</tspan><tspan x="498" dy="17">    q-&gt;ltag = 1;</tspan><tspan x="498" dy="17">  }</tspan><tspan x="498" dy="17">  if (pre != NULL &amp;&amp; pre-&gt;rchild == NULL) {</tspan><tspan x="498" dy="17">    pre-&gt;rchild = q;</tspan><tspan x="498" dy="17">    pre-&gt;rtag = 1;</tspan><tspan x="498" dy="17">  }</tspan><tspan x="498" dy="17">  pre = q;</tspan><tspan x="498" dy="17">}</tspan></text>
+<text x="730" y="337" font-size="12" fill="#1f6f54">D 的左指针将指向 B</text>
+<text x="498" y="501" class="note">B 的右孩子是 E，访问 D 时跳过建立后继线索的分支。</text>
+</svg>

@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：成绩单只读查找 vs 订单系统增删操作</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #637169;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --green-soft: #eaf5ee;
+    --blue-soft: #edf4fc;
+    --amber-soft: #fff4df;
+    --row-height: 43px;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17211c;
+    --text: #e8f0ea;
+    --muted: #a6b6ac;
+    --accent: #79cba5;
+    --blue: #88baff;
+    --warning: #f2bc64;
+    --border: #37483e;
+    --surface: #202e26;
+    --green-soft: #253f31;
+    --blue-soft: #23374b;
+    --amber-soft: #413523;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  button { font: inherit; }
+  .card { max-width: 960px; margin: 0 auto; padding: 22px 24px 18px; }
+  .heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .eyebrow { color: var(--muted); font-size: 12px; margin: 0 0 5px; }
+  h1 { font-size: clamp(18px, 2.6vw, 23px); line-height: 1.4; margin: 0; font-weight: 750; }
+  .badge {
+    background: var(--green-soft);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .progress { display: flex; gap: 8px; margin: 17px 0 18px; }
+  .dot {
+    border: 0;
+    background: transparent;
+    padding: 6px 0;
+    flex: 1;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .dot::after {
+    content: "";
+    display: block;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    transition: background .25s;
+  }
+  .dot.done::after { background: var(--accent); opacity: .45; }
+  .dot[aria-current="step"]::after { background: var(--accent); opacity: 1; }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg);
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .panel.focus-green { border-color: var(--accent); box-shadow: 0 0 0 2px var(--green-soft); }
+  .panel.focus-blue { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-soft); }
+  .panel.focus-amber { border-color: var(--warning); box-shadow: 0 0 0 2px var(--amber-soft); }
+  .panel-heading { padding: 12px 13px 10px; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+  h2 { font-size: 16px; margin: 0; }
+  .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .table { margin: 0 10px; }
+  .table-head, .row {
+    display: grid;
+    grid-template-columns: .85fr 1fr .9fr;
+    align-items: center;
+    text-align: center;
+  }
+  .table-head {
+    height: 32px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    border-radius: 5px;
+  }
+  .table-body { position: relative; height: 184px; }
+  .row {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--row-height);
+    border-bottom: 1px solid var(--border);
+    border-radius: 4px;
+    transform: translateY(calc(var(--position) * var(--row-height)));
+    transition: transform .5s ease, opacity .25s ease, background .3s, color .3s;
+    font-size: 14px;
+  }
+  .row span:first-child { font-variant-numeric: tabular-nums; }
+  .row.hit-green { background: var(--green-soft); color: var(--accent); box-shadow: inset 3px 0 var(--accent); font-weight: 750; }
+  .row.hit-blue { background: var(--blue-soft); color: var(--blue); box-shadow: inset 3px 0 var(--blue); font-weight: 750; }
+  .row.hit-amber { background: var(--amber-soft); color: var(--warning); box-shadow: inset 3px 0 var(--warning); font-weight: 750; }
+  .row.hidden { opacity: 0; transform: translate(16px, calc(var(--position) * var(--row-height))); pointer-events: none; }
+  .panel-note {
+    min-height: 65px;
+    margin: 0;
+    border-top: 1px solid var(--border);
+    padding: 10px 13px;
+    color: var(--muted);
+    font-size: 12px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+  }
+  .panel-note.active-green { background: var(--green-soft); color: var(--accent); font-weight: 650; }
+  .panel-note.active-blue { background: var(--blue-soft); color: var(--blue); font-weight: 650; }
+  .panel-note.active-amber { background: var(--amber-soft); color: var(--warning); font-weight: 650; }
+  .explanation {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 13px 0 10px;
+    min-height: 63px;
+    font-size: 15px;
+  }
+  .step-name { color: var(--accent); font-weight: 750; flex-shrink: 0; }
+  .explanation p { margin: 0; }
+  .explanation strong { color: var(--accent); font-weight: 750; }
+  .conclusion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: var(--surface);
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .35s, transform .35s;
+    visibility: hidden;
+  }
+  .conclusion.visible { visibility: visible; opacity: 1; transform: translateY(0); }
+  .conclusion strong { color: var(--accent); }
+  .conclusion span:last-child strong { color: var(--blue); }
+  .controls {
+    margin-top: 15px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 9px;
+    justify-content: center;
+  }
+  .controls button {
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--bg);
+    min-height: 40px;
+    padding: 7px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+  }
+  .controls .primary { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 106px; font-weight: 700; }
+  .controls button:hover:not(:disabled) { background: var(--surface); }
+  .controls .primary:hover:not(:disabled) { background: var(--accent); filter: brightness(.92); }
+  button:disabled { opacity: .35; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  @media (max-width: 540px) {
+    .card { padding: 16px 12px; }
+    .heading { gap: 9px; }
+    .badge { padding: 4px 7px; }
+    .stage { gap: 8px; }
+    .panel-heading { padding: 10px 8px; }
+    h2 { font-size: 15px; }
+    .table { margin: 0 5px; }
+    .row { font-size: 12px; }
+    .table-head { font-size: 11px; }
+    .panel-note { padding: 8px; min-height: 76px; }
+    .explanation { font-size: 14px; min-height: 76px; gap: 7px; }
+    .controls { gap: 6px; }
+    .controls button { padding: 7px 10px; flex: 1; white-space: nowrap; font-size: 13px; }
+    .controls .primary { min-width: 88px; }
+    .conclusion { font-size: 12px; gap: 3px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="heading">
+    <div>
+      <p class="eyebrow">王道计算机考研 · 数据结构 / 7.1 查找的基本概念</p>
+      <h1 id="title">成绩单只读查找 vs 订单系统增删操作</h1>
+    </div>
+    <span class="badge" id="stepBadge">步骤 1 / 6</span>
+  </header>
+
+  <nav class="progress" aria-label="演示步骤">
+    <button class="dot" aria-label="步骤 1，查看两张表" aria-current="step"></button>
+    <button class="dot" aria-label="步骤 2，查找学号 003"></button>
+    <button class="dot" aria-label="步骤 3，查找订单 102"></button>
+    <button class="dot" aria-label="步骤 4，新增订单 105"></button>
+    <button class="dot" aria-label="步骤 5，取消订单 102"></button>
+    <button class="dot" aria-label="步骤 6，总结静态与动态查找表"></button>
+  </nav>
+
+  <section class="stage" aria-label="成绩单和订单列表的操作演示">
+    <section class="panel" id="gradePanel" aria-labelledby="gradeTitle">
+      <div class="panel-heading">
+        <h2 id="gradeTitle">成绩单</h2>
+        <span class="count">4 条记录</span>
+      </div>
+      <div class="table" role="table" aria-label="成绩单">
+        <div class="table-head" role="row">
+          <span role="columnheader">学号</span><span role="columnheader">姓名</span><span role="columnheader">成绩</span>
+        </div>
+        <div class="table-body" role="rowgroup">
+          <div class="row" role="row" style="--position:0"><span role="cell">001</span><span role="cell">张晨</span><span role="cell">86</span></div>
+          <div class="row" role="row" style="--position:1"><span role="cell">002</span><span role="cell">李悦</span><span role="cell">92</span></div>
+          <div class="row" role="row" id="grade003" style="--position:2"><span role="cell">003</span><span role="cell">王宁</span><span role="cell">88</span></div>
+          <div class="row" role="row" style="--position:3"><span role="cell">004</span><span role="cell">陈曦</span><span role="cell">95</span></div>
+        </div>
+      </div>
+      <p class="panel-note" id="gradeNote">使用需求为查询已有成绩。</p>
+    </section>
+
+    <section class="panel" id="orderPanel" aria-labelledby="orderTitle">
+      <div class="panel-heading">
+        <h2 id="orderTitle">订单列表</h2>
+        <span class="count" id="orderCount">3 条记录</span>
+      </div>
+      <div class="table" role="table" aria-label="订单列表">
+        <div class="table-head" role="row">
+          <span role="columnheader">订单号</span><span role="columnheader">菜品</span><span role="columnheader">状态</span>
+        </div>
+        <div class="table-body" role="rowgroup">
+          <div class="row" role="row" style="--position:0"><span role="cell">101</span><span role="cell">炒饭</span><span role="cell">制作中</span></div>
+          <div class="row" role="row" id="order102" style="--position:1"><span role="cell">102</span><span role="cell">牛肉面</span><span role="cell">待制作</span></div>
+          <div class="row" role="row" id="order103" style="--position:2"><span role="cell">103</span><span role="cell">饺子</span><span role="cell">待制作</span></div>
+          <div class="row hidden" role="row" id="order105" aria-hidden="true" style="--position:3"><span role="cell">105</span><span role="cell">盖饭</span><span role="cell">待制作</span></div>
+        </div>
+      </div>
+      <p class="panel-note" id="orderNote">使用需求包含查询、接单和取消订单。</p>
+    </section>
+  </section>
+
+  <section class="explanation" aria-live="polite" aria-atomic="true">
+    <span class="step-name" id="stepName">观察</span>
+    <p id="explanationText">左侧查询成绩，右侧管理订单，先看两张表的初始数据。</p>
+  </section>
+
+  <aside class="conclusion" id="conclusion" aria-hidden="true" aria-label="结论">
+    <span>只查不改 = <strong>静态查找表</strong></span>
+    <span>需要增删 = <strong>动态查找表</strong></span>
+  </aside>
+
+  <footer class="controls" aria-label="动画控制">
+    <button id="previous" type="button" disabled>上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+
+<script>
+  const steps = [
+    {
+      name: "观察",
+      text: "左侧查询成绩，右侧管理订单，先看两张表的初始数据。",
+      gradeNote: "使用需求为查询已有成绩。",
+      orderNote: "使用需求包含查询、接单和取消订单。"
+    },
+    {
+      name: "查成绩",
+      text: "找到学号 <strong>003</strong>，读取成绩 88，表内数据保持不变。",
+      gradeNote: "只读操作，数据不变 → 静态查找表",
+      orderNote: "订单列表暂时保持原样。"
+    },
+    {
+      name: "查订单",
+      text: "找到订单 <strong>102</strong>，本次查找后，订单列表仍为 3 条。",
+      gradeNote: "成绩单仍为 4 条，内容未变。",
+      orderNote: "查找命中 102，接下来演示增删。"
+    },
+    {
+      name: "新增",
+      text: "新订单 <strong>105</strong> 追加到尾部，订单数量由 3 条变为 4 条。",
+      gradeNote: "成绩单仍为 4 条，内容未变。",
+      orderNote: "数据元素数量变化 · 3 → 4"
+    },
+    {
+      name: "删除",
+      text: "取消并删除订单 <strong>102</strong>，后续记录前移，订单数量回到 3 条。",
+      gradeNote: "成绩单仍为 4 条，内容未变。",
+      orderNote: "删除同样要维护结构 · 这里用顺序表演示前移"
+    },
+    {
+      name: "总结",
+      text: "按所需操作区分，<strong>仅查找</strong>关注查找效率，<strong>需要增删</strong>还要考虑维护成本。",
+      gradeNote: "静态查找表 · 关注查找效率",
+      orderNote: "动态查找表 · 兼顾查找与增删"
+    }
+  ];
+
+  const byId = (id) => document.getElementById(id);
+  const dots = Array.from(document.querySelectorAll(".dot"));
+  let currentStep = 0;
+  let timer = null;
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  function stopPlayback() {
+    window.clearInterval(timer);
+    timer = null;
+    byId("play").textContent = "▶ 播放";
+    byId("play").setAttribute("aria-pressed", "false");
+  }
+
+  function render() {
+    const step = steps[currentStep];
+    const inserted = currentStep >= 3;
+    const deleted = currentStep >= 4;
+
+    byId("stepBadge").textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    byId("stepName").textContent = step.name;
+    byId("explanationText").innerHTML = step.text;
+    byId("gradeNote").textContent = step.gradeNote;
+    byId("orderNote").textContent = step.orderNote;
+
+    byId("gradePanel").className = "panel" + (currentStep === 1 ? " focus-green" : "");
+    byId("orderPanel").className = "panel" +
+      (currentStep === 2 ? " focus-blue" : "") +
+      (currentStep === 3 || currentStep === 4 ? " focus-amber" : "");
+
+    byId("grade003").classList.toggle("hit-green", currentStep === 1);
+    byId("order102").classList.toggle("hit-blue", currentStep === 2);
+    byId("order102").classList.toggle("hidden", deleted);
+    byId("order102").setAttribute("aria-hidden", String(deleted));
+
+    byId("order105").classList.toggle("hidden", !inserted);
+    byId("order105").setAttribute("aria-hidden", String(!inserted));
+    byId("order105").classList.toggle("hit-amber", currentStep === 3);
+    byId("order103").style.setProperty("--position", deleted ? 1 : 2);
+    byId("order105").style.setProperty("--position", deleted ? 2 : 3);
+    byId("orderCount").textContent = inserted && !deleted ? "4 条记录" : "3 条记录";
+
+    byId("gradeNote").className = "panel-note" + (currentStep === 1 || currentStep === 5 ? " active-green" : "");
+    byId("orderNote").className = "panel-note" +
+      (currentStep === 2 || currentStep === 5 ? " active-blue" : "") +
+      (currentStep === 3 || currentStep === 4 ? " active-amber" : "");
+
+    const finished = currentStep === steps.length - 1;
+    byId("conclusion").classList.toggle("visible", finished);
+    byId("conclusion").setAttribute("aria-hidden", String(!finished));
+    byId("previous").disabled = currentStep === 0;
+    byId("next").disabled = finished;
+
+    dots.forEach((dot, index) => {
+      dot.classList.toggle("done", index < currentStep);
+      if (index === currentStep) dot.setAttribute("aria-current", "step");
+      else dot.removeAttribute("aria-current");
+    });
+
+    if (finished) stopPlayback();
+    postHeight();
+  }
+
+  function goToStep(index) {
+    stopPlayback();
+    currentStep = Math.max(0, Math.min(steps.length - 1, index));
+    render();
+  }
+
+  byId("previous").addEventListener("click", () => goToStep(currentStep - 1));
+  byId("next").addEventListener("click", () => goToStep(currentStep + 1));
+  byId("reset").addEventListener("click", () => goToStep(0));
+  dots.forEach((dot, index) => dot.addEventListener("click", () => goToStep(index)));
+
+  byId("play").addEventListener("click", () => {
+    if (timer !== null) {
+      stopPlayback();
+      return;
+    }
+    if (currentStep === steps.length - 1) {
+      currentStep = 0;
+      render();
+    }
+    byId("play").textContent = "Ⅱ 暂停";
+    byId("play").setAttribute("aria-pressed", "true");
+    timer = window.setInterval(() => {
+      currentStep += 1;
+      render();
+    }, 1800);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopPlayback();
+  });
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+</script>
+</body>
+</html>

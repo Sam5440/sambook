@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="B树删除后向兄弟借关键字。右借时父关键字49下拉，右兄弟最小关键字70上移。左借时父关键字88下拉，左兄弟最大关键字87上移。">
+  <title>兄弟够借：右借与左借的父节点中转</title>
+  <desc>蓝色箭头表示第一步，将父关键字移入下溢节点。绿色箭头表示第二步，将兄弟中靠近分界的关键字移入父节点。省略号表示未展开的其余关键字。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#225fa3"/>
+    </marker>
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#1f6f54"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .card { fill:white; stroke:#d2ddd5 }
+      .heading { font-size:19px; font-weight:700 }
+      .note { font-size:14px; fill:#53615b }
+      .key { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:23px; font-weight:700 }
+      .blue { fill:#225fa3 }
+      .green { fill:#1f6f54 }
+      .red { fill:#be123c }
+      .parent { fill:#e3eefb; stroke:#225fa3 }
+      .sibling { fill:#e4f1ea; stroke:#1f6f54 }
+      .underflow { fill:#ffe4e6; stroke:#be123c }
+      .down { fill:none; stroke:#225fa3; stroke-width:3; marker-end:url(#arrow) }
+      .up { fill:none; stroke:#1f6f54; stroke-width:3; marker-end:url(#arrow-up) }
+      .step { font-size:15px; font-weight:700 }
+      .result { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:21px; font-weight:700 }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="40" font-size="22" font-weight="700">兄弟够借：右借与左借的父节点中转</text>
+  <text x="32" y="66" font-size="13" fill="#53615b">B 树删除 · 先把父关键字补入下溢节点，再用兄弟的边界关键字补回父节点。</text>
+
+  <g transform="translate(24 88)">
+    <rect class="card" width="448" height="380" rx="12"/>
+    <text class="heading" x="20" y="33">右兄弟够借（删除 38）</text>
+    <path d="M20 49H428" stroke="#d2ddd5"/>
+
+    <g text-anchor="middle">
+      <text class="note" x="224" y="75">父节点</text>
+      <rect class="parent" x="178" y="85" width="92" height="42" rx="8"/>
+      <text class="key blue" x="224" y="114">[49]</text>
+
+      <path class="down" d="M188 127 Q165 162 106 199"/>
+      <path class="up" d="M342 199 Q286 162 260 127"/>
+      <text class="step blue" x="95" y="156">① 下拉 49</text>
+      <text class="step green" x="355" y="156">② 上移 70</text>
+
+      <rect class="underflow" x="36" y="200" width="128" height="45" rx="8"/>
+      <text class="key red" x="100" y="230">[25]</text>
+      <rect class="sibling" x="276" y="200" width="136" height="45" rx="8"/>
+      <text class="key green" x="344" y="230">[70, …]</text>
+      <text class="step red" x="100" y="269">当前节点 · 下溢</text>
+      <text class="step green" x="344" y="269">右兄弟 · 借出最小值</text>
+    </g>
+
+    <rect x="16" y="288" width="416" height="76" rx="8" fill="#f2f6f3"/>
+    <g text-anchor="middle">
+      <text class="note" x="94" y="312">借后 · 当前节点</text>
+      <text class="note" x="228" y="312">父节点</text>
+      <text class="note" x="353" y="312">右兄弟</text>
+      <text class="result" x="94" y="345">[25,<tspan class="blue">49</tspan>]</text>
+      <text class="result green" x="228" y="345">[70]</text>
+      <text class="result" x="353" y="345">[…]</text>
+    </g>
+  </g>
+
+  <g transform="translate(488 88)">
+    <rect class="card" width="448" height="380" rx="12"/>
+    <text class="heading" x="20" y="33">左兄弟够借（删除 90）</text>
+    <path d="M20 49H428" stroke="#d2ddd5"/>
+
+    <g text-anchor="middle">
+      <text class="note" x="224" y="75">父节点</text>
+      <rect class="parent" x="178" y="85" width="92" height="42" rx="8"/>
+      <text class="key blue" x="224" y="114">[88]</text>
+
+      <path class="down" d="M260 127 Q283 162 342 199"/>
+      <path class="up" d="M106 199 Q162 162 188 127"/>
+      <text class="step green" x="93" y="156">② 上移 87</text>
+      <text class="step blue" x="353" y="156">① 下拉 88</text>
+
+      <rect class="sibling" x="36" y="200" width="136" height="45" rx="8"/>
+      <text class="key green" x="104" y="230">[…, 87]</text>
+      <rect class="underflow" x="284" y="200" width="128" height="45" rx="8"/>
+      <text class="key red" x="348" y="230">[…]</text>
+      <text class="step green" x="104" y="269">左兄弟 · 借出最大值</text>
+      <text class="step red" x="348" y="269">当前节点 · 下溢</text>
+    </g>
+
+    <rect x="16" y="288" width="416" height="76" rx="8" fill="#f2f6f3"/>
+    <g text-anchor="middle">
+      <text class="note" x="94" y="312">借后 · 左兄弟</text>
+      <text class="note" x="220" y="312">父节点</text>
+      <text class="note" x="349" y="312">当前节点</text>
+      <text class="result" x="94" y="345">[…]</text>
+      <text class="result green" x="220" y="345">[87]</text>
+      <text class="result" x="349" y="345">[<tspan class="blue">88</tspan>, …]</text>
+    </g>
+  </g>
+
+  <rect x="24" y="484" width="912" height="40" rx="10" fill="#e4f1ea"/>
+  <text x="480" y="511" text-anchor="middle" font-size="18" font-weight="700" class="green">父节点中转，保持左小右大</text>
+</svg>

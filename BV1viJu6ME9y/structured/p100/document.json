@@ -1,0 +1,513 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p100",
+  "title": "7-4 前向纠错与里德-所罗门码",
+  "source_sha256": "15a6d19535ad57b7231b2ac6",
+  "block_count": 49,
+  "annotation_count": 33,
+  "level_counts": {
+    "2": 20,
+    "3": 3,
+    "4": 4,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 20,
+    "wavy": 10,
+    "blue_bold": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7-4 前向纠错与里德-所罗门码"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 11 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=100)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "为什么需要前向纠错"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "给定信噪比和调制方案，可以估算一条物理链路的误码率。即使信号很强，误码率也很低，它通常仍然不会降到零。因此，设计链路时应预期偶尔会发生比特错误。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "一种办法是选择更保守的调制方案，或降低符号速率，将误码率压得极低。但这样会牺牲传输效率，距离香农容量所描述的理论极限也可能很远。对于高吞吐量系统，更有吸引力的办"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "冗余需要占用链路容量，但其代价可能远低于收益。原本因为少量比特错误而无法使用的数据包，经过纠错后可以成功恢复，从而提高有效吞吐量。讲师主要讨论物理层错误，不过同"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 2,
+      "preview": "码率描述信息数据与编码后数据的长度之比。例如，半码率表示每个信息比特编码成两个物理层比特，3/4 码率表示三个信息比特编码成四个物理层比特。编码方案还可以用编码"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "前向纠错（FEC）的做法是在发送前主动加入冗余。发送方不必事先知道错误是否会发生，接收方收到数据后即可利用冗余尝试恢复原文，无须先请求重传。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[原始数据] --> B[FEC 编码并加入冗余]\n    B --> C[通过信道传输]\n    C --> D[接收数据 可能含"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "里德-所罗门码与多项式插值"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:19",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "编码算法有多种，各自的性能和实现开销不同。本讲以里德-所罗门码（Reed–Solomon 码）为例，因为它的基本数学思想相对容易说明，而且应用广泛。讲师列举了 "
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:19",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "核心数学事实是，次数最多为 \\(k-1\\) 的多项式，可以由横坐标各不相同的 \\(k\\) 个点唯一确定。例如，二次多项式"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:19",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "\\[ p(x)=ax^2+bx+c \\]"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:19",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "由三个系数 \\(a\\)、\\(b\\)、\\(c\\) 决定。只要知道曲线上三个合适的点，就可以通过插值求出这三个系数。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:19",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "里德-所罗门编码利用了这一性质。先把 \\(k\\) 个数据块作为一个次数最多为 \\(k-1\\) 的多项式的系数，再计算该多项式在 \\(n\\) 个不同位置上的值，并"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:19",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "例如，把三个数据块作为二次多项式的系数，再计算 \\(p_0\\) 到 \\(p_6\\) 共七个点。接收方可以使用 \\(p_1、p_5、p_6\\)，也可以使用 \\(p"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "01:19",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"k 个原始数据符号\"] --> B[\"作为多项式的 k 个系数\"]\n    B --> C[\"计算 n 个不同位置上的值\"]\n "
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:34",
+      "file": "blocks/b018.json",
+      "annotation_count": 4,
+      "preview": "实际编码不能直接使用普通整数进行多项式运算。普通整数运算可能使计算出的点变得很大，无法继续用固定数量的比特表示。里德-所罗门码使用有限域，域内的运算结果仍属于该"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:34",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "讲师没有展开有限域运算与高效编解码的实现细节。理解基本机制时，可以把每个数据块视为一个有限域中的符号，把编码视为计算多项式上的点，再通过这些点恢复系数。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:34",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "擦除、错误与纠错能力"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "讨论编码能力时，需要区分两类情况。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "擦除的位置已知，例如一个包丢失，或一块磁盘没有响应。接收方知道哪些数据缺失。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "对于将 \\(k\\) 个数据符号编码为 \\(n\\) 个符号的里德-所罗门码，\\(n\\geq k\\)。当 \\(n=k\\) 时，没有额外的冗余符号。加入冗余后，该码可"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "擦除能力可以直接从插值理解。\\(n\\) 个编码符号中，即使缺失 \\(n-k\\) 个，仍有 \\(k\\) 个正确的点可用于恢复多项式。未知错误则更难处理，因为解码器"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:41",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "一个常见例子是 RS(255, 223)。它将 223 个字节的数据编码为 255 个字节，增加了 32 个冗余符号。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "04:41",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "项目 | 数值"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:41",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "从多项式的角度看，223 个数据字节对应一个次数最多为 222 的多项式的系数。编码器在有限域中计算 255 个点，并将对应的 8 位值发出去。即使有 32 个"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "04:41",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "编者说明：这里的纠错数量以字节符号为单位。一个字节中的多个比特出错，仍可能只算一个符号错误。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:41",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "解码的实际计算比“从点恢复多项式”的直观描述复杂，特别是需要定位未知错误时。讲师强调，这里展示的是基本思路，高效实现还需要进一步研究有限域和具体的编解码算法。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "04:41",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "一个 RS(7, 5) 编码示例"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:00",
+      "file": "blocks/b031.json",
+      "annotation_count": 2,
+      "preview": "讲师接着用较小的码演示编码过程。示例中的每个符号长 3 比特，因此每个码块包含 5 个数据符号，编码为 7 个符号，也就是把 15 比特数据转换为 21 比特编"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "06:00",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "编者说明：字幕中一处将该码称为“七四码”，但后续给出的每块 5 个数据符号、7 个编码符号，以及“纠正一个错误或两个擦除”，均对应 RS(7, 5)。以下按这些"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:00",
+      "file": "blocks/b033.json",
+      "annotation_count": 2,
+      "preview": "示例中的原始数据共 48 比特，按每 15 比特分组时不能整除。将其填充至 60 比特后，可以分成四组，每组编码为 21 比特，最终发送 84 比特。接收方收到"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:00",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "由于每块有 \\(7-5=2\\) 个冗余符号，RS(7, 5) 每个码块可以纠正一个未知位置的符号错误，或者两个擦除。判断能力时必须看出错符号的数量。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:24",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "假设一个码块中只有一个比特出错，它最多破坏一个符号，因此可以恢复。另一个码块中即使也有一个比特错误，只要它自身只有一个符号受损，也可以独立恢复。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:24",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "如果同一个码块中有两个比特出错，结果取决于它们的位置。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "07:24",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "两个比特落在同一个 3 比特符号中时，只有一个符号出错，解码器可以纠正。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:24",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "因此，比特错误的数量和位置都会影响解码结果。一个符号内即使有多个比特被破坏，也可能仍在一个符号错误的纠正范围内。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "07:24",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "交织与突发错误"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:31",
+      "file": "blocks/b040.json",
+      "annotation_count": 2,
+      "preview": "物理链路上的错误可能随机出现，也可能以连续比特受损的突发错误形式出现。讲师指出，随机分散的错误通常更容易由多个码块分别处理，而突发错误可能集中破坏同一码块中的多"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:31",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "假设有 12 个 RS(7, 5) 码块，分别记为 \\(A\\) 到 \\(L\\)。每块有 21 比特，例如 \\(A_0\\) 到 \\(A_{20}\\)。若直接依次发"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:31",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "\\[ A_0,A_1,\\ldots,A_{20},B_0,B_1,\\ldots,B_{20},\\ldots \\]"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:31",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "一个比特的突发错误最多损坏一个码块中的一个符号，可以恢复。两个连续比特出错时，若它们属于同一个符号，或者分别属于两个相邻码块中各自的一个符号，也可以恢复。但如果"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b044.json",
+      "annotation_count": 2,
+      "preview": "在这种直接发送的排列下，讲师给出的可恢复的最长突发错误为六比特，但它依赖特殊位置。连续六个错误恰好占满一个码块的最后一个 3 比特符号，以及下一个码块的第一个 "
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "交织后的发送顺序改为轮流发送各码块的对应比特。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "\\[ A_0,B_0,C_0,\\ldots,L_0,\\quad A_1,B_1,C_1,\\ldots,L_1,\\quad\\ldots \\]"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"12 个编码块 A 到 L\"] --> B[\"按比特位置交织\"]\n    B --> C[\"依次发送 A0、B0、…、L0、A1"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:54",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "采用这种 12 路交织后，连续 12 个比特发生错误时，每个码块最多分到一个比特错误。由于每块都只需纠正一个符号错误，所有码块都能恢复。相比之下，没有交织时，两"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:54",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "交织因此能让已有的纠错码更有效地应对突发错误。它广泛用于实际通信和存储系统，包括讲师提到的 CD。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:57:01+08:00"
+}

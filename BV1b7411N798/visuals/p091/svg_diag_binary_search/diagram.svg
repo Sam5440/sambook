@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="折半插入排序查找区间与右移示意图。待插入值为55，依次与50、70、60比较，最终low指向60所在的第5格，high指向第4格。将第5至7格从右向左依次右移，再把55写入第5格。">
+  <title>折半插入排序查找区间与右移示意图</title>
+  <desc>数组使用从1开始的下标，a[0]暂存待插入元素55。三轮闭区间分别为[1,7]、[5,7]、[5,5]。最后low等于5，high等于4。55应插在50与60之间。</desc>
+  <defs>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono,.values,.index,.ptr{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .values{font-size:19px;font-weight:650;text-anchor:middle}
+      .index{font-size:13px;fill:#53615b;text-anchor:middle}
+      .ptr{font-size:12px;font-weight:650;fill:#115e59;text-anchor:middle}
+      .note{font-size:13px;fill:#53615b}
+      .step{font-size:16px;font-weight:700}
+      .active{fill:#e3eefb;stroke:#92b5da}
+      .excluded{fill:#eef1ef;stroke:#d2ddd5}
+      .focus{fill:#225fa3;stroke:#225fa3}
+      .lead{fill:none;stroke:#21776e;stroke-width:1.5;marker-end:url(#pointer)}
+      .shift{fill:none;stroke:#b45309;stroke-width:2.6;marker-end:url(#orange)}
+    </style>
+    <marker id="pointer" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#21776e"/></marker>
+    <marker id="orange" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#b45309"/></marker>
+    <marker id="green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#1f6f54"/></marker>
+    <rect id="cell" x="-28" width="56" height="30" rx="5"/>
+    <g id="row">
+      <use href="#cell" x="200"/><use href="#cell" x="266"/><use href="#cell" x="332"/><use href="#cell" x="398"/><use href="#cell" x="464"/><use href="#cell" x="530"/><use href="#cell" x="596"/>
+    </g>
+    <g id="numbers" class="values">
+      <text x="200" y="21">10</text><text x="266" y="21">20</text><text x="332" y="21">30</text><text x="398" y="21">50</text><text x="464" y="21">60</text><text x="530" y="21">70</text><text x="596" y="21">80</text>
+    </g>
+    <g id="indices" class="index">
+      <text x="200">1</text><text x="266">2</text><text x="332">3</text><text x="398">4</text><text x="464">5</text><text x="530">6</text><text x="596">7</text>
+    </g>
+    <g id="pill">
+      <rect x="-21" y="11" width="42" height="17" rx="8.5" fill="#e0f7f5"/>
+      <path class="lead" d="M0 11 Q0 7 0 2"/>
+    </g>
+    <g id="low"><use href="#pill"/><text class="ptr" y="24">low</text></g>
+    <g id="mid"><use href="#pill"/><text class="ptr" y="24">mid</text></g>
+    <g id="high"><use href="#pill"/><text class="ptr" y="24">high</text></g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="30" y="35" font-size="22" font-weight="700">折半插入排序查找区间与右移示意图</text>
+  <text x="31" y="57" class="note">将 a[8] 的 55 暂存到 a[0]，在有序段 a[1..7] 中查找第一个大于 55 的元素。</text>
+
+  <rect x="24" y="72" width="912" height="278" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="44" y="99" class="step">折半查找</text>
+  <use href="#indices" y="101"/>
+  <g transform="translate(0 112)">
+    <use href="#row" class="active"/><use href="#cell" x="398" class="focus"/>
+    <use href="#numbers"/><text x="398" y="21" class="values" style="fill:white">50</text>
+    <use href="#low" x="200" y="30"/><use href="#mid" x="398" y="30"/><use href="#high" x="596" y="30"/>
+  </g>
+  <text x="44" y="133" class="mono" font-size="16">55 &gt; 50</text>
+  <text x="44" y="155" class="note">向右查找</text>
+
+  <g transform="translate(0 182)">
+    <use href="#row" class="excluded"/>
+    <use href="#cell" x="464" class="active"/><use href="#cell" x="530" class="focus"/><use href="#cell" x="596" class="active"/>
+    <use href="#numbers"/><text x="530" y="21" class="values" style="fill:white">70</text>
+    <use href="#low" x="464" y="30"/><use href="#mid" x="530" y="30"/><use href="#high" x="596" y="30"/>
+  </g>
+  <text x="44" y="203" class="mono" font-size="16">55 &lt; 70</text>
+  <text x="44" y="225" class="note">向左查找</text>
+
+  <g transform="translate(0 252)">
+    <use href="#row" class="excluded"/><use href="#cell" x="464" class="focus"/>
+    <use href="#numbers"/><text x="464" y="21" class="values" style="fill:white">60</text>
+    <g transform="translate(464 30)">
+      <rect x="-63" y="14" width="40" height="18" rx="9" fill="#e0f7f5"/>
+      <rect x="-20" y="14" width="40" height="18" rx="9" fill="#e0f7f5"/>
+      <rect x="23" y="14" width="42" height="18" rx="9" fill="#e0f7f5"/>
+      <path class="lead" d="M-43 14 Q-35 6 -17 2"/><path class="lead" d="M0 14 Q0 7 0 2"/><path class="lead" d="M44 14 Q36 6 17 2"/>
+      <text x="-43" y="27" class="ptr">low</text><text y="27" class="ptr">mid</text><text x="44" y="27" class="ptr">high</text>
+    </g>
+  </g>
+  <text x="44" y="273" class="mono" font-size="16">55 &lt; 60</text>
+  <text x="44" y="295" class="note">high 左移一格</text>
+
+  <path d="M649 91V330" stroke="#d2ddd5"/>
+  <g font-size="14">
+    <rect x="670" y="97" width="22" height="16" rx="4" class="active"/><text x="703" y="110">当前范围 [low, high]</text>
+    <rect x="670" y="124" width="22" height="16" rx="4" class="focus"/><text x="703" y="137">本轮比较的 a[mid]</text>
+    <rect x="670" y="151" width="22" height="16" rx="4" class="excluded"/><text x="703" y="164">已排除的范围</text>
+  </g>
+  <rect x="668" y="186" width="248" height="110" rx="10" fill="#e4f1ea"/>
+  <text x="684" y="213" font-size="15" font-weight="700" fill="#1f6f54">相等时继续向右，保证稳定</text>
+  <text x="684" y="241" class="mono" font-size="15">low = mid + 1</text>
+  <text x="684" y="273" class="note">新元素排在原有的相等元素之后。</text>
+
+  <text x="44" y="335" font-size="15" font-weight="650">区间为空</text>
+  <text x="172" y="335" font-size="15">high = 4，low = 5。插入位置是 60 所在的第 5 格。</text>
+
+  <rect x="24" y="362" width="912" height="160" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="44" y="389" class="step">右移并插入</text>
+  <use href="#indices" y="389"/><text x="662" y="389" class="index">8</text>
+  <g transform="translate(0 398)">
+    <use href="#row" class="excluded"/>
+    <use href="#cell" x="464" fill="#fef3c7" stroke="#d5ab71"/><use href="#cell" x="530" fill="#fef3c7" stroke="#d5ab71"/><use href="#cell" x="596" fill="#fef3c7" stroke="#d5ab71"/>
+    <use href="#cell" x="662" fill="#fff" stroke="#9aaea2" stroke-dasharray="4 3"/>
+    <use href="#numbers"/><text x="662" y="21" class="values" style="fill:#53615b">55</text>
+    <rect x="44" width="102" height="30" rx="6" fill="#e4f1ea" stroke="#84ad96"/>
+    <text x="95" y="20" class="mono" text-anchor="middle" font-size="14" font-weight="650">a[0] = 55</text>
+  </g>
+
+  <path class="shift" d="M596 429 C596 447 662 447 662 471"/>
+  <path class="shift" d="M530 429 C530 447 596 447 596 471"/>
+  <path class="shift" d="M464 429 C464 447 530 447 530 471"/>
+  <path d="M95 429 Q95 451 117 451 H436 Q464 451 464 471" fill="none" stroke="#1f6f54" stroke-width="2.6" marker-end="url(#green)"/>
+  <text x="44" y="495" class="note">插入后</text>
+  <g transform="translate(0 474)">
+    <use href="#row" fill="#f5f8f6" stroke="#d2ddd5"/><use href="#cell" x="662" fill="#f5f8f6" stroke="#d2ddd5"/>
+    <use href="#cell" x="464" fill="#1f6f54" stroke="#1f6f54"/>
+    <g class="values">
+      <text x="200" y="21">10</text><text x="266" y="21">20</text><text x="332" y="21">30</text><text x="398" y="21">50</text>
+      <text x="464" y="21" style="fill:white">55</text><text x="530" y="21">60</text><text x="596" y="21">70</text><text x="662" y="21">80</text>
+    </g>
+  </g>
+  <path d="M709 382V503" stroke="#d2ddd5"/>
+  <text x="730" y="399" font-size="15" font-weight="700" style="fill:#984408">先从右向左搬移</text>
+  <text x="730" y="422" class="note">依次将 80、70、60 右移一格。</text>
+  <text x="730" y="466" font-size="15" font-weight="700" style="fill:#1f6f54">再把 55 写入第 5 格</text>
+  <text x="730" y="490" class="mono" font-size="14">a[low] = a[0]</text>
+</svg>

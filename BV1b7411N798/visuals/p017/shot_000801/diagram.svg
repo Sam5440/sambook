@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="循环链表空表与非空表的指针结构、判空条件，以及普通双链表空表对照">
+  <title>循环链表：从空表自环到非空回链</title>
+  <desc>L 指向头节点。循环单链表空表的 next 指回头节点，循环双链表空表的 next 和 prior 都指回头节点。非空时，尾节点的 next 仍指向头节点，循环双链表的头节点还通过 prior 指向尾节点。普通双链表空表的两个指针域均为 NULL。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#225fa3"/></marker>
+    <marker id="back" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#1f6f54"/></marker>
+    <marker id="ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#53615b"/></marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .code,.var{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .next,.prior,.ptr{fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+      .next{stroke:#225fa3;marker-end:url(#arrow)}
+      .prior{stroke:#1f6f54;marker-end:url(#back)}
+      .ptr{stroke:#53615b;marker-end:url(#ink)}
+      .var{font-size:13px;text-anchor:middle}
+      .label{font-size:14px;fill:#53615b}
+      .heading{font-size:18px;font-weight:700}
+      .node{font-size:14px;text-anchor:middle}
+    </style>
+    <g id="L">
+      <rect width="27" height="22" rx="10" fill="#fff" stroke="#9aaea2"/>
+      <text x="13.5" y="16" class="var">L</text>
+    </g>
+    <g id="single">
+      <rect width="60" height="30" rx="4" fill="#fff" stroke="#84978c"/>
+      <path d="M46 1H57Q59 1 59 4V26Q59 29 57 29H46Z" fill="#e3eefb"/>
+      <path d="M45 0V30" stroke="#84978c"/>
+    </g>
+    <g id="double">
+      <rect width="66" height="30" rx="4" fill="#fff" stroke="#84978c"/>
+      <path d="M3 1H12V29H3Q1 29 1 26V4Q1 1 3 1Z" fill="#e4f1ea"/>
+      <path d="M54 1H63Q65 1 65 4V26Q65 29 63 29H54Z" fill="#e3eefb"/>
+      <path d="M13 0V30M53 0V30" stroke="#84978c"/>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="30" y="38" font-size="22" font-weight="700">循环链表：从空表自环到非空回链</text>
+  <text x="30" y="63" font-size="13" fill="#53615b">L 指向头节点。空表只保留头节点；加入数据节点后，沿 next 走一圈仍会回到头节点。</text>
+  <path d="M733 38h26" class="next"/><text x="770" y="43" class="code" font-size="14">next</text>
+  <path d="M839 38h26" class="prior"/><text x="876" y="43" class="code" font-size="14">prior</text>
+
+  <rect x="26" y="83" width="908" height="139" rx="12" fill="#f0f5fb" stroke="#d2ddd5"/>
+  <rect x="26" y="232" width="908" height="139" rx="12" fill="#eef6f1" stroke="#d2ddd5"/>
+  <path d="M197 99v107M493 99v107M197 248v107M493 248v107" stroke="#c7d6cc"/>
+  <text x="45" y="121" class="heading">循环单链表</text>
+  <text x="45" y="155" class="label">判空条件</text>
+  <text x="45" y="181" class="code" font-size="15">L-&gt;next == L</text>
+  <text x="216" y="110" font-size="15" font-weight="700">空表</text>
+  <text x="264" y="110" class="label">单手抱住空虚的自己</text>
+  <use href="#L" x="239" y="149"/><path d="M266 160h37" class="ptr"/>
+  <use href="#single" x="306" y="145"/><text x="328" y="165" class="node">头</text>
+  <path d="M359 175v9q0 11-11 11h-9q-11 0-11-11v-8" class="next"/>
+
+  <text x="512" y="110" font-size="15" font-weight="700">非空表</text>
+  <text x="575" y="110" class="label">尾节点的 next 指回头节点</text>
+  <use href="#L" x="506" y="149"/><path d="M533 160h16" class="ptr"/>
+  <g class="node">
+    <use href="#single" x="551" y="145"/><text x="573" y="165">头</text>
+    <use href="#single" x="626" y="145"/><text x="648" y="165">a₁</text>
+    <use href="#single" x="701" y="145"/><text x="723" y="165">a₂</text>
+    <use href="#single" x="776" y="145"/><text x="798" y="165">a₃</text>
+    <use href="#single" x="851" y="145"/><text x="873" y="165">a₄</text>
+  </g>
+  <path d="M611 160h14" class="next"/><path d="M686 160h14" class="next"/>
+  <path d="M761 160h14" class="next"/><path d="M836 160h14" class="next"/>
+  <path d="M904 175v13q0 8-8 8H581q-8 0-8-8v-12" class="next"/>
+
+  <text x="45" y="269" class="heading">循环双链表</text>
+  <text x="45" y="297" class="label">判空条件（二选一）</text>
+  <text x="45" y="322" class="code" font-size="15">L-&gt;next == L</text>
+  <text x="45" y="345" class="code" font-size="15">L-&gt;prior == L</text>
+  <text x="216" y="259" font-size="15" font-weight="700">空表</text>
+  <text x="264" y="259" class="label">双手抱住空虚的自己</text>
+  <use href="#L" x="239" y="300"/><path d="M266 311h37" class="ptr"/>
+  <use href="#double" x="306" y="296"/><text x="339" y="316" class="node">头</text>
+  <path d="M365 296v-10q0-9-9-9h-8q-9 0-9 9v9" class="next"/>
+  <path d="M312 326v11q0 9 9 9h9q9 0 9-9v-10" class="prior"/>
+
+  <text x="512" y="259" font-size="15" font-weight="700">非空表</text>
+  <text x="575" y="259" class="label">头节点与尾节点互为前驱、后继</text>
+  <use href="#L" x="502" y="300"/><path d="M529 311h12" class="ptr"/>
+  <g class="node">
+    <use href="#double" x="543" y="296"/><text x="576" y="316">头</text>
+    <use href="#double" x="620" y="296"/><text x="653" y="316">a₁</text>
+    <use href="#double" x="697" y="296"/><text x="730" y="316">a₂</text>
+    <use href="#double" x="774" y="296"/><text x="807" y="316">a₃</text>
+    <use href="#double" x="851" y="296"/><text x="884" y="316">a₄</text>
+  </g>
+  <g stroke-width="1.5">
+    <path d="M609 304h10" class="next"/><path d="M620 318h-10" class="prior"/>
+    <path d="M686 304h10" class="next"/><path d="M697 318h-10" class="prior"/>
+    <path d="M763 304h10" class="next"/><path d="M774 318h-10" class="prior"/>
+    <path d="M840 304h10" class="next"/><path d="M851 318h-10" class="prior"/>
+  </g>
+  <path d="M910 296v-12q0-6-6-6H582q-6 0-6 6v11" class="next"/>
+  <path d="M549 326v13q0 6 6 6h323q6 0 6-6v-12" class="prior"/>
+
+  <rect x="26" y="383" width="908" height="76" rx="12" fill="#f0f2f1" stroke="#d2ddd5"/>
+  <text x="45" y="412" font-size="16" font-weight="700">正文对照 · 普通双链表</text>
+  <text x="45" y="437" class="label">空表时“两手空空”</text>
+  <g text-anchor="middle" class="code" font-size="13">
+    <rect x="260" y="409" width="58" height="27" rx="5" fill="#fff" stroke="#aab8af"/><text x="289" y="427">NULL</text>
+    <rect x="572" y="409" width="58" height="27" rx="5" fill="#fff" stroke="#aab8af"/><text x="601" y="427">NULL</text>
+  </g>
+  <use href="#double" x="412" y="408"/><text x="445" y="428" class="node">头</text>
+  <path d="M412 423h-92" class="prior"/><path d="M478 423h92" class="next"/>
+  <text x="340" y="415" class="code" font-size="12">prior</text>
+  <text x="508" y="415" class="code" font-size="12">next</text>
+  <text x="672" y="414" class="label">判空条件</text>
+  <text x="672" y="438" class="code" font-size="16">L-&gt;next == NULL</text>
+
+  <path d="M30 479H930" stroke="#d2ddd5"/>
+  <text x="32" y="510" font-size="16" font-weight="700" fill="#1f6f54">代码考点</text>
+  <text x="150" y="510" font-size="15">如何判空</text>
+  <path d="M248 494v20M530 494v20" stroke="#c6d2ca"/>
+  <text x="273" y="510" font-size="15">如何判断 p 是否为表尾或头节点</text>
+  <text x="555" y="510" font-size="15">如何在表头、表中、表尾插入或删除节点</text>
+</svg>

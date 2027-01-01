@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.2",
+  "id": "b049",
+  "order": 49,
+  "type": "mermaid",
+  "section_id": "sec_06",
+  "timestamp": "09:20",
+  "level": 0,
+  "callout_kind": "",
+  "text": "graph TD\n    C[\"CLOSED\"] -->|\"被动打开\"| L[\"LISTEN\"]\n    C -->|\"主动打开，发送 SYN\"| SS[\"SYN_SENT\"]\n    L -->|\"收到 SYN，发送 SYN + ACK\"| SR[\"SYN_RECEIVED\"]\n    SS -->|\"收到 SYN + ACK，发送 ACK\"| E[\"ESTABLISHED\"]\n    SS -->|\"同时打开，收到 SYN，发送 SYN + ACK\"| SR\n    SR -->|\"收到对 SYN 的 ACK\"| E\n    L -->|\"应用关闭\"| C\n\n    E -->|\"主动关闭，发送 FIN\"| F1[\"FIN_WAIT_1\"]\n    E -->|\"收到 FIN，发送 ACK\"| CW[\"CLOSE_WAIT\"]\n    CW -->|\"应用关闭，发送 FIN\"| LA[\"LAST_ACK\"]\n    LA -->|\"收到对 FIN 的 ACK\"| C\n\n    F1 -->|\"本端 FIN 得到确认\"| F2[\"FIN_WAIT_2\"]\n    F2 -->|\"收到 FIN，发送 ACK\"| TW[\"TIME_WAIT\"]\n    F1 -->|\"收到 FIN，本端 FIN 尚未获确认，发送 ACK\"| CG[\"CLOSING\"]\n    CG -->|\"本端 FIN 得到确认\"| TW\n    F1 -->|\"收到 FIN 及对本端 FIN 的确认，发送 ACK\"| TW\n    TW -->|\"等待 2MSL\"| C",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "mermaid",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```mermaid\ngraph TD\n    C[\"CLOSED\"] -->|\"被动打开\"| L[\"LISTEN\"]\n    C -->|\"主动打开，发送 SYN\"| SS[\"SYN_SENT\"]\n    L -->|\"收到 SYN，发送 SYN + ACK\"| SR[\"SYN_RECEIVED\"]\n    SS -->|\"收到 SYN + ACK，发送 ACK\"| E[\"ESTABLISHED\"]\n    SS -->|\"同时打开，收到 SYN，发送 SYN + ACK\"| SR\n    SR -->|\"收到对 SYN 的 ACK\"| E\n    L -->|\"应用关闭\"| C\n\n    E -->|\"主动关闭，发送 FIN\"| F1[\"FIN_WAIT_1\"]\n    E -->|\"收到 FIN，发送 ACK\"| CW[\"CLOSE_WAIT\"]\n    CW -->|\"应用关闭，发送 FIN\"| LA[\"LAST_ACK\"]\n    LA -->|\"收到对 FIN 的 ACK\"| C\n\n    F1 -->|\"本端 FIN 得到确认\"| F2[\"FIN_WAIT_2\"]\n    F2 -->|\"收到 FIN，发送 ACK\"| TW[\"TIME_WAIT\"]\n    F1 -->|\"收到 FIN，本端 FIN 尚未获确认，发送 ACK\"| CG[\"CLOSING\"]\n    CG -->|\"本端 FIN 得到确认\"| TW\n    F1 -->|\"收到 FIN 及对本端 FIN 的确认，发送 ACK\"| TW\n    TW -->|\"等待 2MSL\"| C\n```"
+}

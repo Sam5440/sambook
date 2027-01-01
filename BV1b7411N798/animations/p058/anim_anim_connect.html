@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：五个顶点逐步加边连通</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #617068;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --green-soft: #e8f3ed;
+    --blue-soft: #edf4fc;
+    --warning-soft: #fff4df;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #161e1a;
+    --text: #edf4ee;
+    --muted: #a7b7ad;
+    --accent: #77cba5;
+    --blue: #88bafb;
+    --warning: #f4bd63;
+    --border: #35473b;
+    --surface: #1e2a23;
+    --green-soft: #233e30;
+    --blue-soft: #23374d;
+    --warning-soft: #413521;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  button { font: inherit; }
+  .card {
+    max-width: 900px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+  header { padding: 20px 24px 14px; }
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: clamp(18px, 3vw, 23px); line-height: 1.4; }
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--green-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress { display: flex; gap: 7px; margin-top: 16px; }
+  .dot {
+    height: 5px;
+    flex: 1;
+    border-radius: 4px;
+    background: var(--border);
+    transition: background .3s;
+  }
+  .dot.done { background: var(--accent); }
+  .dot.current { background: var(--warning); }
+  .stage { margin: 0 16px; background: var(--surface); border-radius: 12px; }
+  .stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 13px 16px 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .stage-top strong { color: var(--text); font-weight: 650; }
+  svg { display: block; width: 100%; height: auto; }
+  .edge {
+    stroke: var(--accent);
+    stroke-width: 5;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity .35s, stroke .35s;
+  }
+  .edge.visible { opacity: 1; }
+  .edge.new { stroke: var(--warning); stroke-width: 6; }
+  .edge.directed { stroke: var(--blue); }
+  .flow {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 5 20;
+    opacity: 0;
+  }
+  .flow.active { opacity: .65; animation: travel 1.8s linear infinite; }
+  @keyframes travel { to { stroke-dashoffset: -50; } }
+  .node circle {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 3;
+    transition: fill .35s, stroke .35s;
+  }
+  .node.connected circle { fill: var(--green-soft); stroke: var(--accent); }
+  .node.focus circle { fill: var(--warning-soft); stroke: var(--warning); stroke-width: 4; }
+  .node.directed circle { fill: var(--blue-soft); stroke: var(--blue); }
+  .node text {
+    fill: var(--text);
+    font-size: 23px;
+    font-weight: 750;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .svg-label { fill: var(--muted); font-size: 15px; }
+  .result-title { fill: var(--text); font-size: 24px; font-weight: 750; }
+  .result-formula { fill: var(--accent); font-size: 30px; font-weight: 750; }
+  .result-detail { fill: var(--muted); font-size: 16px; }
+  .result-title.warning, .result-formula.warning { fill: var(--warning); }
+  .result-title.blue, .result-formula.blue { fill: var(--blue); }
+  .caption {
+    margin: 14px 16px;
+    min-height: 74px;
+    padding: 14px 16px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--green-soft);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .caption strong { color: var(--accent); }
+  .caption.warning { background: var(--warning-soft); border-color: var(--warning); }
+  .caption.warning strong { color: var(--warning); }
+  .caption.blue { background: var(--blue-soft); border-color: var(--blue); }
+  .caption.blue strong { color: var(--blue); }
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px 18px;
+  }
+  .controls { display: flex; gap: 8px; }
+  button {
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+  }
+  button:hover:not(:disabled) { background: var(--surface); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+  button.primary:hover { background: var(--accent); filter: brightness(1.08); }
+  button:disabled { opacity: .35; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .hint { color: var(--muted); font-size: 12px; }
+  @media (max-width: 560px) {
+    body { padding: 8px; }
+    header { padding: 16px; }
+    .heading { align-items: flex-start; }
+    h1 { max-width: 230px; }
+    .stage { margin: 0 8px; }
+    .stage-top { padding: 12px 10px 0; font-size: 12px; }
+    svg { min-height: 230px; }
+    .caption { margin: 12px 8px; font-size: 15px; min-height: 100px; }
+    footer { padding: 0 8px 14px; }
+    .controls { width: 100%; gap: 6px; }
+    button { padding: 9px 8px; flex: 1; font-size: 14px; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="五个顶点逐步加边连通的交互演示">
+  <header>
+    <div class="heading">
+      <h1>五个顶点逐步加边连通</h1>
+      <span class="badge" id="stepBadge">步骤 1 / 7</span>
+    </div>
+    <div class="progress" id="progress" aria-label="演示进度"></div>
+  </header>
+
+  <section class="stage" aria-label="图的动态演示">
+    <div class="stage-top">
+      <strong id="stageTitle">初始 · 5 个孤立顶点</strong>
+      <span id="graphType">无向图 · n = 5</span>
+    </div>
+    <svg viewBox="0 0 800 290" role="img" aria-labelledby="graphTitle graphDescription">
+      <title id="graphTitle">初始的五个孤立顶点</title>
+      <desc id="graphDescription">A、B、C、D、E 互不相连，共有五个连通分量。</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M 0 0 L 10 5 L 0 10 Z" style="fill:var(--blue)"></path>
+        </marker>
+      </defs>
+      <g id="edges"></g>
+      <g id="flows" aria-hidden="true"></g>
+      <g id="nodes"></g>
+      <g aria-hidden="true">
+        <text x="500" y="74" class="svg-label" id="metricLabel">连通分量</text>
+        <text x="500" y="113" class="result-title" id="metricValue">5 个</text>
+        <text x="500" y="165" class="result-formula" id="formula">0 条边</text>
+        <text x="500" y="199" class="result-detail" id="detail">每个顶点各自成块</text>
+        <text x="500" y="232" class="result-detail" id="extra">每加一条连接两块的边</text>
+        <text x="500" y="256" class="result-detail" id="extraSecond">连通分量就减少 1</text>
+      </g>
+    </svg>
+  </section>
+
+  <div id="caption" class="caption" aria-live="polite" aria-atomic="true"></div>
+
+  <footer>
+    <div class="controls" role="group" aria-label="动画控制">
+      <button id="previous" type="button">上一步</button>
+      <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </div>
+    <span class="hint">每步 1.8 秒</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const states = [
+    {
+      title: '初始 · 5 个孤立顶点', edges: 0, components: 5,
+      formula: '0 条边', detail: '每个顶点各自成块',
+      extra: '每加一条连接两块的边', second: '连通分量就减少 1',
+      caption: '先放好 <strong>5 个孤立顶点</strong>，此时全图有 <strong>5 个连通分量</strong>。',
+      description: 'A、B、C、D、E 互不相连，共有五个连通分量。'
+    },
+    {
+      title: '加边 1 · 连接 A 与 B', edges: 1, components: 4,
+      formula: '1 条边', detail: '连通块 {A,B}，其余各自独立',
+      extra: '连通分量', second: '5 → 4',
+      caption: '加入 <strong>(A,B)</strong>，A、B 组成 <strong>2 点连通块</strong>，全图还剩 4 个连通分量。',
+      description: '只有 A 与 B 相连，C、D、E 各自孤立，共四个连通分量。'
+    },
+    {
+      title: '加边 2 · 连接 B 与 C', edges: 2, components: 3,
+      formula: '2 条边', detail: '连通块 {A,B,C}',
+      extra: '连通分量', second: '4 → 3',
+      caption: '加入 <strong>(B,C)</strong>，C 接入已有连通块，<strong>A、B、C 三点互相可达</strong>。',
+      description: 'A、B、C 组成一个连通块，D 和 E 各自孤立，共三个连通分量。'
+    },
+    {
+      title: '加边 3 · 连接 C 与 D', edges: 3, components: 2,
+      formula: '3 条边', detail: '连通块 {A,B,C,D} 与 {E}',
+      extra: '连通分量', second: '3 → 2',
+      caption: '加入 <strong>(C,D)</strong>，四个顶点连成一块，<strong>E 仍然孤立</strong>。',
+      description: 'A、B、C、D 连通，E 孤立，共两个连通分量。'
+    },
+    {
+      title: '加边 4 · 全图连通', edges: 4, components: 1,
+      formula: '最少 n − 1 条边', detail: '5 − 1 = 4 条边',
+      extra: '5 个连通分量合并为 1 个', second: '至少需要 4 次合并',
+      caption: '加入 <strong>(D,E)</strong> 后全图连通，5 个顶点恰好用了 4 条边，即<strong>最少 n−1 条边</strong>。',
+      description: 'A、B、C、D、E 依次连接，四条边使全图连通，达到无向连通图的最少边数。'
+    },
+    {
+      title: '反例 · 只保留 3 条边', edges: 3, components: 2, tone: 'warning',
+      formula: '3 < n − 1', detail: 'E 孤立，全图非连通',
+      extra: '无向图少于 n − 1 条边', second: '一定无法连通',
+      caption: '撤去 <strong>(D,E)</strong>，只剩 3 条边，<strong>E 再次孤立</strong>，全图非连通。',
+      description: '撤去 D 与 E 之间的边后，E 孤立。三个无向边无法连通五个顶点。'
+    },
+    {
+      title: '强连通 · 5 条弧首尾成环', edges: 5, components: 1, tone: 'blue', directed: true,
+      formula: '最少 n 条弧', detail: '5 个顶点，5 条弧',
+      extra: 'A → B → C → D → E → A', second: '沿箭头绕行，任意两点互达',
+      caption: '切换为<strong>有向环</strong>，任意两点都能沿箭头互相到达，强连通图最少需要 <strong>n = 5 条弧</strong>。',
+      description: '五条有向弧依次为 A 到 B、B 到 C、C 到 D、D 到 E、E 到 A。任意两点沿环的方向均可互相到达，构成强连通图。'
+    }
+  ];
+
+  const vertices = [
+    { name: 'A', x: 225, y: 44 },
+    { name: 'B', x: 365, y: 120 },
+    { name: 'C', x: 315, y: 244 },
+    { name: 'D', x: 135, y: 244 },
+    { name: 'E', x: 85, y: 120 }
+  ];
+  const namespace = 'http://www.w3.org/2000/svg';
+  const byId = id => document.getElementById(id);
+  let current = 0;
+  let timer = null;
+
+  function svgElement(name, attributes) {
+    const element = document.createElementNS(namespace, name);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    return element;
+  }
+
+  const edgeElements = [];
+  const flowElements = [];
+  vertices.forEach((vertex, index) => {
+    const target = vertices[(index + 1) % vertices.length];
+    const distance = Math.hypot(target.x - vertex.x, target.y - vertex.y);
+    const offsetX = (target.x - vertex.x) / distance;
+    const offsetY = (target.y - vertex.y) / distance;
+    const coordinates = {
+      x1: vertex.x + offsetX * 27,
+      y1: vertex.y + offsetY * 27,
+      x2: target.x - offsetX * 31,
+      y2: target.y - offsetY * 31
+    };
+    const edge = svgElement('line', coordinates);
+    byId('edges').appendChild(edge);
+    edgeElements.push(edge);
+    const flow = svgElement('line', coordinates);
+    byId('flows').appendChild(flow);
+    flowElements.push(flow);
+  });
+
+  const nodeElements = vertices.map(vertex => {
+    const group = svgElement('g', { class: 'node', transform: `translate(${vertex.x} ${vertex.y})` });
+    group.appendChild(svgElement('circle', { r: 25 }));
+    const label = svgElement('text', { y: 0 });
+    label.textContent = vertex.name;
+    group.appendChild(label);
+    byId('nodes').appendChild(group);
+    return group;
+  });
+
+  const dots = states.map(() => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.setAttribute('aria-hidden', 'true');
+    byId('progress').appendChild(dot);
+    return dot;
+  });
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    byId('play').textContent = '播放';
+    byId('play').setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    const state = states[current];
+    byId('stepBadge').textContent = `步骤 ${current + 1} / ${states.length}`;
+    byId('progress').setAttribute('aria-label', `演示进度，第 ${current + 1} 步，共 ${states.length} 步`);
+    dots.forEach((dot, index) => {
+      dot.className = 'dot' + (index < current ? ' done' : '') + (index === current ? ' current' : '');
+    });
+
+    byId('stageTitle').textContent = state.title;
+    byId('graphType').textContent = state.directed ? '有向图 · n = 5' : '无向图 · n = 5';
+    byId('graphTitle').textContent = state.title;
+    byId('graphDescription').textContent = state.description;
+    byId('metricLabel').textContent = state.directed ? '强连通分量' : '连通分量';
+    byId('metricValue').textContent = `${state.components} 个`;
+    byId('metricValue').setAttribute('class', `result-title ${state.tone || ''}`);
+    byId('formula').textContent = state.formula;
+    byId('formula').setAttribute('class', `result-formula ${state.tone || ''}`);
+    byId('detail').textContent = state.detail;
+    byId('extra').textContent = state.extra;
+    byId('extraSecond').textContent = state.second;
+    byId('caption').className = `caption ${state.tone || ''}`;
+    byId('caption').innerHTML = state.caption;
+
+    edgeElements.forEach((edge, index) => {
+      const visible = index < state.edges;
+      const newest = current >= 1 && current <= 4 && index === state.edges - 1;
+      edge.setAttribute('class', 'edge' + (visible ? ' visible' : '') +
+        (newest ? ' new' : '') + (state.directed ? ' directed' : ''));
+      if (state.directed) edge.setAttribute('marker-end', 'url(#arrow)');
+      else edge.removeAttribute('marker-end');
+      flowElements[index].setAttribute('class', 'flow' + (state.directed ? ' active' : ''));
+    });
+
+    nodeElements.forEach((node, index) => {
+      let className = 'node';
+      if (state.edges > 0 && index <= state.edges) className += ' connected';
+      if (current >= 1 && current <= 4 && index === state.edges) className += ' focus';
+      if (current === 5 && index === 4) className += ' focus';
+      if (state.directed) className = 'node directed';
+      node.setAttribute('class', className);
+    });
+
+    byId('previous').disabled = current === 0;
+    byId('next').disabled = current === states.length - 1;
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  byId('previous').addEventListener('click', () => {
+    stop();
+    current = Math.max(0, current - 1);
+    render();
+  });
+
+  byId('next').addEventListener('click', () => {
+    stop();
+    current = Math.min(states.length - 1, current + 1);
+    render();
+  });
+
+  byId('reset').addEventListener('click', () => {
+    stop();
+    current = 0;
+    render();
+  });
+
+  byId('play').addEventListener('click', () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (current === states.length - 1) {
+      current = 0;
+      render();
+    }
+    byId('play').textContent = '暂停';
+    byId('play').setAttribute('aria-pressed', 'true');
+    timer = setInterval(() => {
+      current += 1;
+      if (current === states.length - 1) stop();
+      render();
+    }, 1800);
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

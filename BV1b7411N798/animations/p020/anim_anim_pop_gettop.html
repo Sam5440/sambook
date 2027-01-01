@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：Pop 会删除栈顶而 GetTop 只读不删</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #58665e;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --line: #dfe6df;
+  --surface: #f6f8f5;
+  --green-tint: #e6f3eb;
+  --amber-tint: #fff1d6;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #19221e;
+  --ink: #edf3ef;
+  --muted: #acbdb2;
+  --accent: #83d5ad;
+  --blue: #91bff2;
+  --warn: #efb75f;
+  --line: #405147;
+  --surface: #212d26;
+  --green-tint: #263e31;
+  --amber-tint: #423421;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+}
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: clamp(14px, 3vw, 32px);
+}
+header, .progress, nav, .dots {
+  display: flex;
+  align-items: center;
+}
+header { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.course { font-size: 13px; color: var(--muted); }
+h1 { margin: 5px 0 0; font-size: clamp(20px, 2.6vw, 29px); line-height: 1.35; }
+.progress { gap: 10px; }
+#badge {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.dots { gap: 5px; }
+.dots i {
+  width: 7px; height: 7px; border-radius: 7px;
+  background: var(--line);
+  transition: width .2s, background .2s;
+}
+.dots i.current { width: 20px; background: var(--accent); }
+.stage {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(160px, .72fr);
+  gap: 12px;
+}
+article, aside {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+article {
+  min-width: 0;
+  background: var(--surface);
+  transition: border-color .25s;
+}
+article.active { border-color: var(--accent); }
+.side-label { font-size: 12px; color: var(--muted); }
+h2 {
+  font: 650 clamp(14px, 2vw, 21px)/1.4 "IBM Plex Mono", monospace;
+  margin: 3px 0 0;
+}
+svg { display: block; width: 100%; height: auto; max-height: 198px; overflow: visible; }
+svg text { fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.slot { fill: none; stroke: var(--muted); stroke-width: 2.5; }
+.block { fill: var(--bg); stroke: var(--line); stroke-width: 1.6; }
+.top { fill: var(--amber-tint); stroke: var(--warn); stroke-width: 2; }
+.kept { fill: var(--green-tint); stroke: var(--accent); stroke-width: 2; }
+.value { font: 600 18px "IBM Plex Mono", monospace; }
+.variable { fill: var(--bg); stroke: var(--blue); stroke-width: 1.6; }
+svg .label { fill: var(--muted); font-size: 13px; }
+svg .result { fill: var(--blue); }
+.count { border-top: 1px solid var(--line); padding-top: 8px; color: var(--muted); font-size: 14px; }
+.count strong { color: var(--ink); }
+aside { display: flex; flex-direction: column; justify-content: center; background: var(--green-tint); }
+aside strong { font-size: clamp(18px, 2.1vw, 25px); line-height: 1.65; }
+aside strong:last-of-type { color: var(--accent); }
+aside small { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.caption {
+  margin: 12px 0 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 7px 7px 0;
+}
+.caption b { color: var(--accent); }
+nav { flex-wrap: wrap; gap: 8px; }
+button {
+  min-height: 42px;
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+}
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button:enabled:hover { border-color: var(--accent); }
+button:disabled { opacity: .43; cursor: default; }
+#play { background: var(--ink); color: var(--bg); min-width: 92px; }
+#reset { margin-left: auto; }
+@media (max-width: 740px) {
+  .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  aside { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 16px; padding: 10px 12px; }
+  aside small { margin: 0; border: 0; padding: 0; }
+  article { padding: 10px; }
+}
+@media (max-width: 440px) {
+  article { padding: 8px; }
+  button { font-size: 14px; padding-inline: 10px; }
+  #play { min-width: 70px; }
+  aside strong { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="course">王道计算机考研 · 数据结构　/　3.1.1 栈的基本概念</div>
+      <h1>动态演示：Pop 会删除栈顶而 GetTop 只读不删</h1>
+    </div>
+    <div class="progress">
+      <span id="badge"></span>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </header>
+  <section class="stage" aria-label="双栈状态对照">
+    <article id="left">
+      <span class="side-label">左栈 · 出栈</span>
+      <h2>Pop(&amp;S, &amp;x)</h2>
+      <svg viewBox="0 0 236 168" role="img"></svg>
+      <div class="count"></div>
+    </article>
+    <article id="right">
+      <span class="side-label">右栈 · 读栈顶</span>
+      <h2>GetTop(S, &amp;x)</h2>
+      <svg viewBox="0 0 236 168" role="img"></svg>
+      <div class="count"></div>
+    </article>
+    <aside>
+      <strong>Pop = 取走</strong>
+      <strong>GetTop = 看一眼</strong>
+      <small>空栈时两者都要先判空</small>
+    </aside>
+  </section>
+  <p class="caption" id="caption" aria-live="polite" aria-atomic="true"></p>
+  <nav aria-label="动画控制">
+    <button id="prev">上一步</button>
+    <button id="play">▶ 播放</button>
+    <button id="next">下一步</button>
+    <button id="reset">重置</button>
+  </nav>
+</main>
+<script>
+"use strict";
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const steps = [
+  { left: 3, pop: 0, read: false, text: "从栈底向上看，两边都是 a₁、a₂、a₃，<b>栈顶都是 a₃</b>。" },
+  { left: 2, pop: 3, read: false, text: "左栈把 <b>a₃ 取走并写入 x</b>，a₂ 成了新的栈顶。" },
+  { left: 2, pop: 3, read: true, text: "右栈把 <b>a₃ 的值复制到 x</b>，栈顶的 a₃ 还在原位。" },
+  { left: 1, pop: 2, read: true, text: "两边各做一次，左栈取走 <b>a₂</b>，右栈又读到了 <b>a₃</b>。" },
+  { left: 0, pop: 1, read: true, text: "再各做一次，左栈取走 a₁ 后成为<b>空栈</b>，右栈读到 a₃ 后仍有 <b>3 个元素</b>。" }
+];
+const values = ["—", "a₁", "a₂", "a₃"];
+const byId = id => document.getElementById(id);
+let index = 0;
+let timer = null;
+
+function drawStack(id, animate) {
+  const left = id === "left";
+  const state = steps[index];
+  const count = left ? state.left : 3;
+  const result = left ? state.pop : (state.read ? 3 : 0);
+  const active = left ? index === 1 || index >= 3 : state.read;
+  const panel = byId(id);
+  const svg = panel.querySelector("svg");
+  panel.classList.toggle("active", active);
+  svg.setAttribute("aria-label", `${left ? "左" : "右"}栈有 ${count} 个元素，${count ? "栈顶为 " + values[count] : "空栈"}，变量 x 为 ${values[result]}`);
+  const rowY = number => 128 - (number - 1) * 36;
+  let diagram = `<path class="slot" d="M14 35 V148 H118 V35"/>
+    <rect class="variable" x="170" y="37" width="58" height="38" rx="7"/>
+    <text class="label" x="199" y="22">变量 x</text>
+    <text class="value result" x="199" y="56">${values[result]}</text>`;
+  for (let n = 1; n <= count; n++) {
+    const y = rowY(n);
+    const style = n === count ? (left || !state.read ? "top" : "kept") : "block";
+    diagram += `<rect class="${style}" x="20" y="${y - 15}" width="92" height="30" rx="5"/>
+      <text class="value" x="66" y="${y}">${values[n]}</text>`;
+  }
+  if (count) {
+    diagram += `<text class="label" x="66" y="${rowY(count) - 27}">栈顶</text>`;
+  } else {
+    diagram += `<text x="66" y="111" fill="currentColor">空栈</text>`;
+  }
+  if (active) {
+    const y = rowY(result);
+    const color = left ? "var(--warn)" : "var(--accent)";
+    const dash = left ? "" : 'stroke-dasharray="4 4"';
+    diagram += `<path d="M114 ${y} Q143 ${y} 164 56" fill="none" stroke="${color}" stroke-width="2" ${dash}/>
+      <path d="M0 -4 L7 0 L0 4 Z" fill="${color}" transform="translate(160 56) rotate(${Math.atan2(56-y,21)*180/Math.PI})"/>`;
+    if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      diagram += `<g class="transfer">
+        <rect class="${left ? "top" : "kept"}" x="-23" y="-14" width="46" height="28" rx="5"/>
+        <text class="value" x="0" y="0">${values[result]}</text>
+        <animateMotion path="M66 ${y} Q144 ${y-20} 199 56" dur=".62s" fill="freeze"/>
+        <animate attributeName="opacity" values="1;1;0" keyTimes="0;.82;1" dur=".62s" fill="freeze"/>
+      </g>`;
+    }
+  }
+  svg.innerHTML = diagram;
+  svg.querySelectorAll("animateMotion, animate").forEach(animation => animation.beginElement());
+  panel.querySelector(".count").innerHTML = `栈内元素　<strong>${count} 个</strong>`;
+}
+
+function render(animate = false) {
+  drawStack("left", animate);
+  drawStack("right", animate);
+  byId("badge").textContent = `步骤 ${index + 1} / ${steps.length}`;
+  document.querySelectorAll(".dots i").forEach((dot, n) => dot.classList.toggle("current", n === index));
+  byId("caption").innerHTML = steps[index].text;
+  byId("prev").disabled = index === 0;
+  byId("next").disabled = index === steps.length - 1;
+  byId("play").textContent = timer === null ? "▶ 播放" : "Ⅱ 暂停";
+  postHeight();
+}
+
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  byId("play").textContent = "▶ 播放";
+}
+function moveTo(target) {
+  const forward = target === index + 1;
+  index = target;
+  render(forward);
+}
+byId("prev").onclick = () => { pause(); moveTo(index - 1); };
+byId("next").onclick = () => { pause(); moveTo(index + 1); };
+byId("reset").onclick = () => { pause(); moveTo(0); };
+byId("play").onclick = () => {
+  if (timer !== null) {
+    pause();
+    return;
+  }
+  if (index === steps.length - 1) moveTo(0);
+  byId("play").textContent = "Ⅱ 暂停";
+  timer = setInterval(() => {
+    moveTo(index + 1);
+    if (index === steps.length - 1) pause();
+  }, 1800);
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+render();
+</script>
+</body>
+</html>

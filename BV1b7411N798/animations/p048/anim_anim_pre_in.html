@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：前序+中序递归构造 9 节点二叉树</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--muted:#65736c;--accent:#1f6f54;
+  --line:#dfe6df;--surface:#f6f9f7;--neutral:#eef2ef;--gray:#74817a;
+  --blue:#225fa3;--blue-bg:#e6f0fc;--blue-line:#84b0df;
+  --green:#1f6f54;--green-bg:#e2f3e9;--green-line:#83bea1;
+  --gold:#b36b00;--gold-bg:#ffedbd;--gold-line:#dfa32e;
+  --edge:#84978d;--solid:#fff;--focus:#225fa3;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17211d;--ink:#e7efe9;--muted:#a7b9af;--accent:#74d5ac;
+  --line:#35483e;--surface:#1d2b25;--neutral:#293831;--gray:#a2b2a9;
+  --blue:#9bcaff;--blue-bg:#203b55;--blue-line:#4e86ba;
+  --green:#8cdeb4;--green-bg:#203f32;--green-line:#4c9973;
+  --gold:#ffd071;--gold-bg:#503b17;--gold-line:#d9a345;
+  --edge:#789789;--solid:#10271f;--focus:#9bcaff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.card{width:100%;max-width:920px;margin:0 auto;border:1px solid var(--line);border-radius:16px;padding:18px 22px 16px;background:var(--bg);overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(16px,2.8vw,21px);line-height:1.45;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{flex:none;font-size:13px;font-weight:700;color:var(--accent);background:var(--green-bg);padding:6px 11px;border-radius:20px;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:7px;margin:8px 0 10px}
+.dot{border:none;background:transparent;position:relative;padding:0;height:22px;flex:1;border-radius:6px}
+.dot:before{content:"";display:block;height:5px;border-radius:5px;background:var(--line);transition:background .3s,transform .3s}
+.dot.past:before{background:var(--accent);opacity:.5}
+.dot.current:before{background:var(--accent);transform:scaleY(1.45)}
+.dot:hover:before{background:var(--accent)}
+.sequence-box{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.row{display:grid;grid-template-columns:45px repeat(9,minmax(0,1fr));align-items:center;gap:7px;max-width:670px;margin:auto}
+.row+.row{margin-top:8px}
+.row-label{font-size:14px;white-space:nowrap;font-weight:650;color:var(--muted)}
+.cell{height:35px;display:grid;place-items:center;position:relative;border:1.5px solid var(--line);border-radius:7px;background:var(--neutral);color:var(--gray);font:700 19px/1 ui-monospace,SFMono-Regular,Consolas,monospace;transition:background .35s,color .35s,border-color .35s,box-shadow .35s,transform .35s}
+.cell.root{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-line);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold-line) 20%,transparent);transform:translateY(-1px)}
+.cell.left{color:var(--blue);background:var(--blue-bg);border-color:var(--blue-line)}
+.cell.right{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
+.cell.done{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
+.cell.cut:before{content:"";position:absolute;left:-5.5px;height:29px;border-left:2px dashed var(--gold);top:2px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 20px;margin:11px 0 0;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid}
+.swatch.root{background:var(--gold-bg);border-color:var(--gold-line)}
+.swatch.left{background:var(--blue-bg);border-color:var(--blue-line)}
+.swatch.right{background:var(--green-bg);border-color:var(--green-line)}
+.stage{position:relative;margin:8px 0 5px}
+.stage-top{display:flex;justify-content:space-between;align-items:center;padding:3px 4px;gap:8px;font-size:12px;color:var(--muted)}
+#scope{font-weight:700;color:var(--accent)}
+#count{font-variant-numeric:tabular-nums}
+#tree{display:block;width:100%;height:234px;overflow:visible}
+.edge{stroke:var(--edge);stroke-width:2.4;stroke-linecap:round;fill:none;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .42s ease,opacity .3s,stroke .3s}
+.edge.shown{stroke-dashoffset:0;opacity:1}
+.edge.left{stroke:var(--blue-line);stroke-width:3.2}
+.edge.right{stroke:var(--green-line);stroke-width:3.2}
+.edge.complete{stroke:var(--green-line)}
+.node{opacity:0;transition:opacity .32s ease;pointer-events:none}
+.node.shown{opacity:1}
+.node .disc{fill:var(--neutral);stroke:var(--line);stroke-width:2;transition:fill .35s,stroke .35s}
+.node text{font:700 22px ui-monospace,SFMono-Regular,Consolas,monospace;fill:var(--muted);text-anchor:middle;dominant-baseline:central;transition:fill .35s}
+.node .halo{fill:none;stroke:var(--gold-line);stroke-width:2;opacity:0;transition:opacity .3s}
+.node.root .disc{fill:var(--gold-bg);stroke:var(--gold-line);stroke-width:2.5}
+.node.root .halo{opacity:.48}
+.node.root text{fill:var(--gold)}
+.node.left .disc{fill:var(--blue-bg);stroke:var(--blue-line)}
+.node.left text{fill:var(--blue)}
+.node.right .disc,.node.complete .disc{fill:var(--green-bg);stroke:var(--green-line)}
+.node.right text,.node.complete text{fill:var(--green)}
+.node.complete .disc{stroke-width:2.6}
+.node.fresh .shape{animation:appear .42s cubic-bezier(.2,.8,.3,1.2) both;transform-box:fill-box;transform-origin:center}
+@keyframes appear{from{transform:scale(.55);opacity:.15}to{transform:scale(1);opacity:1}}
+#empty{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);text-align:center;color:var(--muted);font-size:14px;width:95%;transition:opacity .2s;pointer-events:none}
+#empty svg{display:block;margin:0 auto 12px;width:94px;height:62px}
+#empty[hidden]{display:none}
+#hint{position:absolute;bottom:9px;left:8px;font-size:12px;line-height:1.65;color:var(--muted);padding:7px 12px;background:var(--surface);border:1px solid var(--line);border-radius:9px;max-width:42%}
+#hint:empty{display:none}
+#hint b{color:var(--blue);font-size:14px}
+#hint em{color:var(--green);font-style:normal;font-weight:700;font-size:14px}
+.explain{display:flex;align-items:center;gap:12px;background:var(--surface);border-left:4px solid var(--accent);border-radius:4px 10px 10px 4px;padding:12px 15px;min-height:57px;font-size:15px;line-height:1.65}
+#caption strong{color:var(--accent);font-weight:750}
+#caption .key{color:var(--gold);font-weight:750}
+#caption .l{color:var(--blue);font-weight:700}
+#caption .r{color:var(--green);font-weight:700}
+.step-number{flex:none;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--green-bg);color:var(--accent);font-size:14px;font-weight:750}
+.controls{display:grid;grid-template-columns:1fr 1.18fr 1fr .85fr;gap:10px;margin-top:15px}
+.control{min-height:42px;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:650;transition:background .2s,border-color .2s,transform .2s;white-space:nowrap}
+.control svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.control:not(:disabled):hover{background:var(--surface);border-color:var(--accent)}
+.control:not(:disabled):active{transform:translateY(1px)}
+.control:disabled{opacity:.38;cursor:default}
+#play{background:var(--accent);color:var(--solid);border-color:var(--accent)}
+#play:hover{background:var(--accent);filter:brightness(1.07)}
+#play svg{fill:currentColor;stroke:none}
+#reset{color:var(--muted)}
+@media(max-width:580px){
+  .card{padding:14px 12px 13px;border-radius:12px}
+  header{gap:8px;align-items:flex-start}
+  .badge{font-size:12px;padding:5px 8px}
+  .sequence-box{padding:10px 7px}
+  .row{gap:4px;grid-template-columns:34px repeat(9,minmax(0,1fr))}
+  .row-label{font-size:12px}
+  .cell{font-size:17px;height:31px;border-radius:5px}
+  .cell.cut:before{left:-3.5px;height:25px;border-width:1.5px}
+  .legend{gap:6px 12px;font-size:11px}
+  #tree{height:auto;aspect-ratio:1.82}
+  #hint{font-size:11px;left:0;bottom:3px;padding:5px 8px;max-width:44%}
+  #hint b,#hint em{font-size:12px}
+  .explain{font-size:14px;padding:10px;gap:8px;min-height:65px}
+  .step-number{width:24px;height:24px;font-size:12px}
+  .controls{gap:6px;margin-top:12px}
+  .control{padding:9px 4px;font-size:13px;gap:3px}
+  .control svg{width:15px;height:15px}
+}
+@media(max-width:360px){
+  .card{padding:11px 8px}
+  .row{gap:3px;grid-template-columns:29px repeat(9,minmax(0,1fr))}
+  .control{font-size:12px}
+  .control svg{width:13px;height:13px}
+  .legend{gap:6px 8px}
+  #hint{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="由前序和中序遍历构造二叉树交互演示">
+  <header>
+    <h1>前序 + 中序递归构造 9 节点二叉树</h1>
+    <span class="badge" id="badge">步骤 0 / 7</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="跳转到指定步骤"></nav>
+  <section class="sequence-box" aria-label="前序与中序遍历序列">
+    <div class="row" id="pre"><span class="row-label">前序</span></div>
+    <div class="row" id="ino"><span class="row-label">中序</span></div>
+    <div class="legend" id="legend">
+      <span><i class="swatch root"></i>当前根</span>
+      <span><i class="swatch left"></i>当前左子树</span>
+      <span><i class="swatch right"></i>当前右子树</span>
+    </div>
+  </section>
+  <section class="stage" aria-label="二叉树逐步构造过程">
+    <div class="stage-top"><span id="scope">准备构造</span><span id="count">已确定 0 / 9 个节点</span></div>
+    <svg id="tree" viewBox="0 0 520 252" role="img" aria-labelledby="treeTitle treeDesc" preserveAspectRatio="xMidYMid meet">
+      <title id="treeTitle">递归构造二叉树</title>
+      <desc id="treeDesc">等待从前序序列中选取根节点。</desc>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+    <div id="empty">
+      <svg viewBox="0 0 100 66" aria-hidden="true">
+        <path d="M50 16L22 49M50 16L78 49" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-dasharray="4 4"/>
+        <g fill="var(--neutral)" stroke="var(--line)" stroke-width="2"><circle cx="50" cy="15" r="13"/><circle cx="22" cy="50" r="13"/><circle cx="78" cy="50" r="13"/></g>
+        <text x="50" y="20" text-anchor="middle" fill="var(--gray)" font-size="15" font-weight="700">?</text>
+      </svg>
+      从前序的第一个节点开始
+    </div>
+    <div id="hint"></div>
+  </section>
+  <section class="explain" aria-live="polite" aria-atomic="true">
+    <span class="step-number" id="stepNumber" aria-hidden="true">0</span>
+    <div id="caption"></div>
+  </section>
+  <footer class="controls" aria-label="动画播放控制">
+    <button type="button" class="control" id="prev" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步
+    </button>
+    <button type="button" class="control" id="play" aria-label="播放" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 4L20 12 6 20Z"/></svg><span id="playText">播放</span>
+    </button>
+    <button type="button" class="control" id="next">下一步
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button type="button" class="control" id="reset">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>重置
+    </button>
+  </footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const pre='daefbchgi';
+  const ino='eafdhcbgi';
+  const ns='http://www.w3.org/2000/svg';
+  const layout={
+    d:[235,29],a:[119,93],b:[351,93],
+    e:[57,157],f:[181,157],c:[289,157],g:[413,157],
+    h:[237,221],i:[465,221]
+  };
+  const steps=[
+    {
+      title:'准备构造',visible:'',root:'',left:'',right:'',hint:'',
+      caption:'<strong>前序找根，中序分左右。</strong>点击“下一步”开始构造。'
+    },
+    {
+      title:'第 1 层 · 确定整棵树的根',visible:'d',root:'d',left:'eaf',right:'hcbgi',
+      hint:'中序中，根 <strong>d</strong> 的两侧<br><b>左边 3 个</b>　<em>右边 5 个</em>',
+      caption:'<strong>前序第一个是根</strong>，在中序中找到 <span class="key">d</span>，它将序列分成左右两部分。'
+    },
+    {
+      title:'第 1 层 · 切分前序',visible:'d',root:'d',left:'eaf',right:'hcbgi',
+      hint:'跳过根 d，再取 3 个<br><b>a e f</b>　|　<em>b c h g i</em>',
+      caption:'<strong>按左子树节点数切分前序</strong>，跳过 d 后取 <span class="l">3 个节点 a e f</span>，剩下的归右子树。'
+    },
+    {
+      title:'第 2 层 · 构造 d 的左子树',visible:'daef',root:'a',left:'e',right:'f',
+      hint:'当前前序　<strong>a e f</strong><br>当前中序　<b>e</b> a <em>f</em>',
+      caption:'<strong>左子树根是 <span class="key">a</span></strong>，中序中 <span class="l">e 在左</span>、<span class="r">f 在右</span>，它们分别成为 a 的左右孩子。'
+    },
+    {
+      title:'第 2 层 · 构造 d 的右子树',visible:'daefb',root:'b',left:'hc',right:'gi',
+      hint:'当前前序　<strong>b c h g i</strong><br>当前中序　<b>h c</b> b <em>g i</em>',
+      caption:'右子树前序的首节点 <span class="key">b</span> 是根，中序中 <span class="l">h c 在左</span>、<span class="r">g i 在右</span>。'
+    },
+    {
+      title:'第 3 层 · 构造 b 的左子树',visible:'daefbch',root:'c',left:'h',right:'',
+      hint:'当前前序　<strong>c h</strong><br>当前中序　<b>h</b> c',
+      caption:'前序 <strong>c h</strong> 确定根为 <span class="key">c</span>，中序中 <span class="l">h 在 c 左边</span>，所以 c 只有左孩子 h。'
+    },
+    {
+      title:'第 3 层 · 构造 b 的右子树',visible:'daefbchgi',root:'g',left:'',right:'i',
+      hint:'当前前序　<strong>g i</strong><br>当前中序　g <em>i</em>',
+      caption:'前序 <strong>g i</strong> 确定根为 <span class="key">g</span>，中序中 <span class="r">i 在 g 右边</span>，所以 g 只有右孩子 i。'
+    },
+    {
+      title:'构造完成 · 9 个节点全部就位',visible:'daefbchgi',root:'',left:'',right:'',
+      hint:'<em>✓ 前序一致</em><br><em>✓ 中序一致</em>',
+      caption:'<strong>递归边界：区间为空则返回。</strong>所有子树构造完成，得到这棵二叉树。'
+    }
+  ];
+  const total=steps.length-1;
+  let current=0;
+  let timer=null;
+  const cells={pre:[],ino:[]};
+  const nodes={};
+  const branches=[];
+  const dots=[];
+
+  function svg(tag,attrs){
+    const el=document.createElementNS(ns,tag);
+    for(const key in attrs)el.setAttribute(key,attrs[key]);
+    return el;
+  }
+
+  function buildTree(p,m){
+    if(!p.length)return null;
+    const key=p[0];
+    const k=m.indexOf(key);
+    return {
+      key,
+      left:buildTree(p.slice(1,k+1),m.slice(0,k)),
+      right:buildTree(p.slice(k+1),m.slice(k+1))
+    };
+  }
+
+  const tree=buildTree(pre,ino);
+  function drawTree(node,parent,side){
+    if(!node)return;
+    const key=node.key;
+    const [x,y]=layout[key];
+    if(parent){
+      const [px,py]=layout[parent];
+      const line=svg('line',{x1:px,y1:py,x2:x,y2:y,pathLength:1,class:'edge'});
+      $('edges').appendChild(line);
+      branches.push({parent,child:key,side,line});
+    }
+    const group=svg('g',{class:'node',transform:'translate('+x+' '+y+')'});
+    const shape=svg('g',{class:'shape'});
+    const halo=svg('circle',{class:'halo',r:25});
+    const circle=svg('circle',{class:'disc',r:20});
+    const letter=svg('text',{x:0,y:0});
+    letter.textContent=key;
+    shape.append(halo,circle,letter);
+    group.appendChild(shape);
+    $('nodes').appendChild(group);
+    nodes[key]=group;
+    drawTree(node.left,key,'left');
+    drawTree(node.right,key,'right');
+  }
+  drawTree(tree,null,'');
+
+  for(const [id,sequence] of [['pre',pre],['ino',ino]]){
+    for(const key of sequence){
+      const cell=document.createElement('span');
+      cell.className='cell';
+      cell.textContent=key;
+      $(id).appendChild(cell);
+      cells[id].push(cell);
+    }
+  }
+  for(let n=1;n<=total;n++){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='dot';
+    button.setAttribute('aria-label','第 '+n+' 步，'+steps[n].title);
+    button.title='第 '+n+' 步 · '+steps[n].title;
+    button.addEventListener('click',()=>jump(n));
+    $('progress').appendChild(button);
+    dots.push(button);
+  }
+
+  function role(key,s){
+    if(key===s.root)return 'root';
+    if(s.left.includes(key))return 'left';
+    if(s.right.includes(key))return 'right';
+    return '';
+  }
+
+  function render(n){
+    const previous=steps[current];
+    current=Math.max(0,Math.min(total,n));
+    const s=steps[current];
+    const finished=current===total;
+    $('badge').textContent='步骤 '+current+' / '+total;
+    $('stepNumber').textContent=finished?'✓':current;
+    $('scope').textContent=s.title;
+    $('count').textContent='已确定 '+s.visible.length+' / 9 个节点';
+    $('caption').innerHTML=s.caption;
+    $('hint').innerHTML=s.hint;
+    $('empty').hidden=current!==0;
+    $('legend').style.visibility=finished?'hidden':'visible';
+    dots.forEach((button,index)=>{
+      const number=index+1;
+      button.className='dot'+(number===current?' current':number<current?' past':'');
+      if(number===current)button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
+    for(const id of ['pre','ino']){
+      cells[id].forEach((cell,index)=>{
+        const key=cell.textContent;
+        let state=role(key,s);
+        if(current===1&&id==='pre'&&key!=='d')state='';
+        if(finished)state='done';
+        const cut=current===2&&id==='pre'&&index===4;
+        cell.className='cell'+(state?' '+state:'')+(cut?' cut':'');
+        const description={root:'当前根',left:'左子树',right:'右子树',done:'构造完成'}[state];
+        cell.setAttribute('aria-label',description?key+'，'+description:key);
+      });
+    }
+    for(const key of Object.keys(nodes)){
+      const shown=s.visible.includes(key);
+      const state=finished?'complete':role(key,s);
+      const fresh=shown&&!previous.visible.includes(key);
+      nodes[key].setAttribute('class','node'+(shown?' shown':'')+(state?' '+state:'')+(fresh?' fresh':''));
+      nodes[key].setAttribute('aria-hidden',String(!shown));
+    }
+    const relations=[];
+    for(const branch of branches){
+      const shown=s.visible.includes(branch.child);
+      const highlighted=branch.parent===s.root||branch.child===s.root;
+      const state=finished?'complete':highlighted?branch.side:'';
+      branch.line.setAttribute('class','edge'+(shown?' shown':'')+(state?' '+state:''));
+      if(shown)relations.push(branch.parent+' 的'+(branch.side==='left'?'左':'右')+'孩子是 '+branch.child);
+    }
+    $('treeDesc').textContent=current===0?'等待选择根节点。':'根节点是 d。'+relations.join('。');
+    $('prev').disabled=current===0;
+    $('next').disabled=finished;
+    if(finished)stop();
+    updatePlay();
+    postHeight();
+  }
+
+  function updatePlay(){
+    const playing=timer!==null;
+    const text=playing?'暂停':current===total?'重播':'播放';
+    $('playText').textContent=text;
+    $('play').setAttribute('aria-label',text);
+    $('play').setAttribute('aria-pressed',String(playing));
+    $('playIcon').setAttribute('d',playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 4L20 12 6 20Z');
+  }
+  function stop(){
+    if(timer!==null){clearInterval(timer);timer=null;}
+    updatePlay();
+  }
+  function jump(n){stop();render(n);}
+  function togglePlay(){
+    if(timer!==null){stop();return;}
+    if(current===total)render(0);
+    timer=setInterval(()=>render(current+1),1800);
+    if(current===0)render(1);
+    updatePlay();
+  }
+  $('prev').addEventListener('click',()=>jump(current-1));
+  $('next').addEventListener('click',()=>jump(current+1));
+  $('play').addEventListener('click',togglePlay);
+  $('reset').addEventListener('click',()=>jump(0));
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowRight'){e.preventDefault();jump(current+1);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();jump(current-1);}
+    else if(e.key==='Home'){e.preventDefault();jump(0);}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay();}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  render(0);
+})();
+</script>
+</body>
+</html>

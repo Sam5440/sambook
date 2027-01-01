@@ -1,0 +1,946 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p016",
+  "title": "2.3.3 双链表",
+  "source_sha256": "6a8e123832daffcedfb710ed",
+  "block_count": 92,
+  "annotation_count": 237,
+  "level_counts": {
+    "2": 194,
+    "3": 18,
+    "4": 18,
+    "5": 7
+  },
+  "style_counts": {
+    "bold": 53,
+    "blue_bold": 119,
+    "underline": 25,
+    "highlight": 17,
+    "wavy": 13,
+    "code_chip": 10
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2.3.3 双链表"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 9 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=16)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 22,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 双链表的引入与节点结构定义"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "双链表就是在单链表节点上再增加一个指向前驱的 prior 指针域，从而让「找前驱」从 O(n) 变成 O(1)。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 单链表的局限：找前驱太难"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 6,
+      "preview": "单链表每个节点只有指向后继的指针，想找某个节点的前驱只能从头遍历。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 8,
+      "preview": "单链表节点：只存 `data` 与 `next`，只能单向向后走；"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：`prior` 英文意为「先前的」，正好对应它指向的 前驱节点。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 节点结构：prior / data / next 三域"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "双链表节点三域结构与双向连接示意图"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "1.3 类型命名约定：DNode 与 DLinkList"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "typedef struct DNode {          // 双链表节点类型\n    ElemType data;              // 数据"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 6,
+      "preview": "**`DNode`**：强调「这是一个节点」，D 取自 double（双）；"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "1.4 带头结点双链表的创建与判空"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 4,
+      "preview": "创建带头结点的双链表分两步：申请头结点空间，再把它的两个指针域都置空。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 7,
+      "preview": "声明头指针：`DLinkList L;`，准备指向 头结点；"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 10,
+      "preview": "为什么 prior 必为 NULL：头结点之前永远不存在其他节点，所以它的 `prior` 恒指向 NULL；"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "bool InitDLinkList(DLinkList *L) {\n    *L = (DNode *)malloc(sizeof(DNode)); // 申"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：判空看的是头结点的 `next`，不是 `prior`——`prior` 永远是 NULL，用它判空会永远为真。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2. 后插操作：四步指针修改与顺序陷阱"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "在 p 节点之后插入 s 节点，核心是四步指针重定向，且第②步必须判空、第④步必须最后执行。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.1 标准四步指针修改"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "后插操作四步指针重定向示意图"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b027.json",
+      "annotation_count": 7,
+      "preview": "`s->next = p->next;` —— 让 s 的 next 先接上 p 原来的后继；"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "后插操作四步指针修改的逐步演示"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "动态演示：后插四步指针修改与尾结点判空"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "2.2 尾结点陷阱与 if 判空加固"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b031.json",
+      "annotation_count": 5,
+      "preview": "如果 p 恰好是链表最后一个节点，`p->next` 为 NULL，第②句会解引用空指针。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b032.json",
+      "annotation_count": 7,
+      "preview": "出错原因：`p->next->prior` 相当于对 NULL 解引用，程序崩溃；"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "bool InsertNextDNode(DNode *p, DNode *s) {\n    if (p == NULL || s == NULL) retur"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "2.3 语句顺序陷阱：④ 提前会形成自环"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "错误顺序导致 s 自环的示意图"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b036.json",
+      "annotation_count": 6,
+      "preview": "错误写法：把第④句 `p->next = s` 提到第①句之前；"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:57",
+      "file": "blocks/b037.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：「先接后，再接前，最后改 p」——s 的两条腿先站稳，p 的手最后才松开。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:57",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "3. 由后插派生的按位插入与前插"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "后插是双链表插入的基本原语，按位插入与前插最终都归约为「找到前驱 + 后插」。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "3.1 三条插入路径的归约关系"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"插入需求\"]) --> B[\"按位序插入 i\"]\n    A --> C[\"在给定节点 p 前插入\"]\n    A -"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "3.2 按位插入：找前驱 + 后插"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b044.json",
+      "annotation_count": 13,
+      "preview": "第一步：从头结点出发，循环后移找到第 i-1 个节点（即目标位序的前驱）；"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.3 前插：借 prior 一步取到前驱"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b046.json",
+      "annotation_count": 3,
+      "preview": "双链表最大的便利是：给定节点 p，`p->prior` 一步就能拿到它的前驱。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b047.json",
+      "annotation_count": 4,
+      "preview": "令 `q = p->prior`，直接取得前驱节点；"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b048.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：单链表做前插要绕道「偷梁换柱」（先插到后面再交换数据），双链表则可以直接一步取前驱，代码干净得多。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:04:15",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "4. 删除后继节点与健壮性改进"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "删除 p 的后继 q 只需三步，但 q 为尾结点时第②句同样会空指针，必须加 if 判空。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "4.1 删除三步操作"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "删除后继节点 q 的三步指针变化示意图"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b054.json",
+      "annotation_count": 5,
+      "preview": "`p->next = q->next;` —— 让 p 的 next 越过 q，直接指向 q 的后继；"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "4.2 尾结点空指针与健壮性改进"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b056.json",
+      "annotation_count": 4,
+      "preview": "若 q 是最后一个节点，`q->next` 为 NULL，第②句 `q->next->prior` 会触发 空指针错误。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b057.json",
+      "annotation_count": 7,
+      "preview": "先判 q 是否存在：令 `q = p->next`，若 `q == NULL` 说明 p 无后继，直接返回 false；"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "bool DeleteNextDNode(DNode *p) {\n    if (p == NULL) return false;      // 参数非法\n "
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:05:06",
+      "file": "blocks/b059.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：教材原始版本没有这两处判空，直接写 `q->next->prior = p`，遇到尾结点就会崩。408 手写代码题建议自己补上 if 判断。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:06",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "5. 双链表的销毁"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:06:38",
+      "file": "blocks/b062.json",
+      "annotation_count": 6,
+      "preview": "==销毁双链表 = 循环删除头结点的后继，直到表空，最后释放头结点。=="
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:38",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "5.1 复用删除操作逐个释放"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:06:38",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "动态演示：循环删除头结点后继实现整表销毁"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:06:38",
+      "file": "blocks/b065.json",
+      "annotation_count": 8,
+      "preview": "循环条件：`while (L->next != NULL)`，只要头结点后面还有节点就继续；"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:06:38",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "void DestroyDLinkList(DLinkList *L) {\n    while ((*L)->next != NULL)      // 表非空"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:06:38",
+      "file": "blocks/b067.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：删除操作写对了，销毁就是「一行 while 循环」——复用删除原语是链表类操作最省力的写法。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:06:38",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "6. 遍历、前向遍历与查找操作"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b070.json",
+      "annotation_count": 1,
+      "preview": "正向遍历沿 next 右移，前向遍历沿 prior 左移，查找只是在遍历循环里加计数器或比较。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "6.1 正向遍历：沿 next 一路向后"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "正向遍历与前向遍历的指针移动路径示意图"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "// 正向遍历：从头结点之后开始，逐个处理数据节点\nfor (DNode *p = L->next; p != NULL; p = p->next) {\n   "
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b074.json",
+      "annotation_count": 8,
+      "preview": "循环变量：`p` 从 `L->next` 出发，每次 后移一位；"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "6.2 前向遍历：沿 prior 一路向前"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "// 前向遍历：从给定节点 p 出发，沿 prior 逐个回退\nwhile (p != NULL) {\n    // 处理当前节点 p\n    p = p->p"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b077.json",
+      "annotation_count": 7,
+      "preview": "起点：任意给定节点 `p`，不必从头开始；"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b078.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：「正向看 next 空，前向看 prior 空；想跳过表头，条件改成 prior != NULL」。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "6.3 按位查找与按值查找"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b080.json",
+      "annotation_count": 4,
+      "preview": "查找方式 | 循环内核心动作 | 时间复杂度 | 关键点"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:07:03",
+      "file": "blocks/b081.json",
+      "annotation_count": 11,
+      "preview": "共同框架：两者核心代码都是同一个 遍历循环，只是循环体做的事不同；"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:07:03",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "7. 小结与易错点提示"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:08:33",
+      "file": "blocks/b084.json",
+      "annotation_count": 1,
+      "preview": "双链表各类操作的实现与单链表本质相同，差别只在于多维护一个 prior 指针。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:08:33",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "7.1 双链表 vs 单链表：差异一览"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:08:33",
+      "file": "blocks/b086.json",
+      "annotation_count": 12,
+      "preview": "对比项 | 单链表 | 双链表"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:08:33",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "7.2 两处必须记住的易错点"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:08:33",
+      "file": "blocks/b088.json",
+      "annotation_count": 11,
+      "preview": "尾结点未判空：插入到末尾位置、或删除的正是最后一个节点时，教材原始代码逻辑存在 bug，需自行补 `if` 判空；"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:08:33",
+      "file": "blocks/b089.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：跨考同学尤其要注意——双链表的难点不在思路，而在指针修改的先后顺序与边界判空。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:08:33",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "00:08:33",
+      "file": "blocks/b092.json",
+      "annotation_count": 13,
+      "preview": "节点结构：`prior`（前驱）+ `data`（数据）+ `next`（后继），类型名 `DNode` / `DLinkList`。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:39+08:00"
+}

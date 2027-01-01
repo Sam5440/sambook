@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：二叉树转森林的两阶段恢复</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#61736a;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--border:#dfe6df;--surface:#f7faf8;--greenbg:#e6f4ed;--bluebg:#eaf2fc;--purple:#7951b5;--purplebg:#f0eafb;--red:#bd4747;--redbg:#fff0ed;--edge:#93a69d;--line:#e9efeb;--on:#fff;--focus:#225fa3}
+:root.dark{color-scheme:dark;--bg:#151e1b;--ink:#e6eee9;--muted:#a3b8ae;--accent:#6cd4a7;--blue:#88baff;--amber:#f4b95d;--border:#35473f;--surface:#1b2822;--greenbg:#203e31;--bluebg:#21364a;--purple:#c3a0ff;--purplebg:#352b49;--red:#ff9992;--redbg:#462b2a;--edge:#718a7e;--line:#2c3d35;--on:#10251b;--focus:#88baff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+.card{width:100%;max-width:980px;margin:auto;padding:17px 20px 15px;border:1px solid var(--border);border-radius:17px;background:var(--bg)}
+header{display:flex;gap:14px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(16px,2.65vw,21px);line-height:1.4;letter-spacing:.015em;margin:0;font-weight:750}
+.badge{flex-shrink:0;border-radius:20px;background:var(--greenbg);color:var(--accent);font-size:13px;font-weight:700;padding:5px 12px;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:6px;margin:12px 0 10px}
+.dot{border:0;background:none;flex:1;height:18px;padding:0;display:flex;align-items:center;position:relative}
+.dot:before{content:"";height:5px;width:100%;border-radius:9px;background:var(--border);transition:background .25s,height .25s}
+.dot.past:before{background:var(--accent);opacity:.45}
+.dot.current:before{background:var(--accent);height:8px}
+.dot:nth-child(2){margin-right:9px}
+.dot:nth-child(-n+2).past:before,.dot:nth-child(-n+2).current:before{background:var(--purple)}
+.phasebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.phase{display:flex;gap:6px;align-items:center;padding:5px 10px;font-size:13px;font-weight:650;border-radius:7px;color:var(--muted);background:var(--surface);border:1px solid var(--border)}
+.phase.active{color:var(--accent);background:var(--greenbg);border-color:transparent}
+#phase1.active{color:var(--purple);background:var(--purplebg)}
+.phase-arrow{color:var(--muted);font-size:14px}
+#layer{font-size:12px;color:var(--muted);margin-left:auto;font-weight:550}
+.stage{border:1px solid var(--border);border-radius:13px;background:var(--surface);overflow:hidden}
+.legend{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:10px 7px 0;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.swatch{display:inline-block;width:21px;height:0;border-top:2px solid var(--blue);position:relative}
+.swatch.right{border-top:2px dashed var(--purple)}
+.swatch.done{border-color:var(--accent)}
+.swatch.done:after{content:"";position:absolute;right:-1px;top:-4px;border-left:5px solid var(--accent);border-top:3px solid transparent;border-bottom:3px solid transparent}
+.swatch.pick{height:12px;width:20px;border:1.7px dashed var(--red);border-radius:4px;background:var(--redbg)}
+.diagram{width:100%;height:clamp(245px,35vw,310px);display:block;overflow:visible}
+.node circle{stroke-width:1.8;transition:fill .3s,stroke .3s}
+.node text{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700;font-size:19px;text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.node .halo{fill:none;stroke-width:5;opacity:0;transition:opacity .3s}
+.node.focus .halo{opacity:.2}
+.edge{fill:none;stroke-linecap:round;stroke-width:2;transition:opacity .2s}
+.edge.right{stroke:var(--purple);stroke-dasharray:6 5}
+.edge.left{stroke:var(--blue)}
+.edge.restored{stroke:var(--accent);stroke-width:2.3}
+.edge.hot{stroke-width:3.2}
+.edge.faint{opacity:.65}
+#selection{fill:var(--redbg);stroke:var(--red);stroke-width:1.7;stroke-dasharray:6 5;transition:opacity .2s}
+#selection.root{stroke:var(--purple);fill:var(--purplebg)}
+.group-box{fill:var(--bg);stroke:var(--border);stroke-width:1.2;stroke-dasharray:4 5;transition:opacity .35s}
+.group-label{font-size:14px;fill:var(--muted);text-anchor:middle;font-weight:600}
+#action{display:flex;align-items:center;justify-content:center;min-height:37px;gap:9px;padding:5px 10px 10px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.chain{letter-spacing:.08em;color:var(--red);background:var(--redbg);border:1px dashed var(--red);border-radius:6px;padding:3px 9px;font-family:ui-monospace,Consolas,monospace;font-size:15px}
+.chain.roots{color:var(--purple);background:var(--purplebg);border-color:var(--purple)}
+.result{color:var(--accent);background:var(--greenbg);border-radius:6px;padding:4px 9px}
+.action-arrow{color:var(--muted);font-size:17px}
+.explain{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;margin-top:10px;border-radius:10px;background:var(--greenbg);border-left:4px solid var(--accent);font-size:15px;min-height:50px}
+.explain.first{background:var(--purplebg);border-color:var(--purple)}
+.explain strong{color:var(--accent);font-weight:750}
+.explain.first strong{color:var(--purple)}
+#caption{flex:1}
+#caption .rule{font-size:16px;font-weight:750;color:var(--accent)}
+.controls{display:flex;gap:9px;align-items:center;margin-top:14px}
+.control{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 16px;flex:1;border-radius:9px;border:1px solid var(--border);background:var(--bg);font-weight:600;white-space:nowrap;transition:background .2s,transform .15s}
+.control:hover:not(:disabled){background:var(--surface)}
+.control:active:not(:disabled){transform:scale(.97)}
+.control svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#play{background:var(--accent);border-color:var(--accent);color:var(--on);flex:1.2}
+#play:hover{filter:brightness(1.07)}
+#reset{flex:.7;color:var(--muted)}
+@media(max-width:580px){.card{padding:13px 11px;border-radius:12px}.badge{font-size:12px;padding:4px 8px}header{gap:7px}.phasebar{gap:5px}.phase{padding:4px 7px;font-size:12px}#layer{font-size:11px}.legend{gap:8px 13px;font-size:11px}.swatch{width:16px}.diagram{height:auto;aspect-ratio:1.57}.controls{gap:6px}.control{font-size:13px;gap:4px;padding:8px 5px}.control svg{width:14px;height:14px}.explain{font-size:14px;padding:10px}.progress{gap:4px;margin:9px 0}.node text{font-size:21px}#action{font-size:12px;gap:6px}.chain{font-size:14px}}
+@media(max-width:380px){.control svg{display:none}.phasebar{gap:4px}#layer{width:100%;margin:2px 0 0}.legend{gap:6px 10px}.phase{font-size:11px}h1{font-size:15px}.badge{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="二叉树转森林交互动画">
+<header>
+<h1>动态演示：二叉树转森林的两阶段恢复</h1>
+<span class="badge" id="badge">步骤 1 / 10</span>
+</header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<div class="phasebar">
+<span class="phase active" id="phase1">① 拆根右链</span>
+<span class="phase-arrow" aria-hidden="true">→</span>
+<span class="phase" id="phase2">② 逐层恢复孩子</span>
+<span id="layer">原始二叉树</span>
+</div>
+<section class="stage" aria-label="树结构变化">
+<div class="legend">
+<span><i class="swatch"></i>左指针</span>
+<span><i class="swatch right"></i>右指针</span>
+<span><i class="swatch pick"></i>待拆链</span>
+<span><i class="swatch done"></i>已恢复的孩子</span>
+</div>
+<svg class="diagram" id="diagram" viewBox="0 0 760 338" role="img" aria-labelledby="svgTitle svgDesc" preserveAspectRatio="xMidYMid meet">
+<title id="svgTitle">二叉树转换为三棵树组成的森林</title>
+<desc id="svgDesc">根 A 的右指针指向 D，D 的右指针指向 G。</desc>
+<defs>
+<marker id="arrBlue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="var(--blue)"/></marker>
+<marker id="arrPurple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="var(--purple)"/></marker>
+<marker id="arrGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="var(--accent)"/></marker>
+</defs>
+<g id="groups">
+<rect class="group-box" x="13" y="12" width="175" height="315" rx="16"/>
+<rect class="group-box" x="199" y="12" width="143" height="315" rx="16"/>
+<rect class="group-box" x="353" y="12" width="394" height="315" rx="16"/>
+<text class="group-label" x="100" y="309">树 1 · A</text>
+<text class="group-label" x="270" y="309">树 2 · D</text>
+<text class="group-label" x="550" y="309">树 3 · G</text>
+</g>
+<rect id="selection" rx="13" opacity="0"/>
+<g id="edges"></g>
+<g id="nodes"></g>
+</svg>
+<div id="action" aria-label="本步操作"></div>
+</section>
+<div class="explain first" id="explain" aria-live="polite" aria-atomic="true"><div id="caption"></div></div>
+<div class="controls" aria-label="动画控制">
+<button class="control" id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4v12M16 4l-8 6 8 6z"/></svg>上一步</button>
+<button class="control" id="play" type="button" aria-label="播放"><svg viewBox="0 0 20 20" aria-hidden="true" id="playIcon"><path d="M6 3l11 7-11 7z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+<button class="control" id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 4v12M4 4l8 6-8 6z"/></svg></button>
+<button class="control" id="reset" type="button" aria-label="重置动画"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.7 6M3 3v6h6"/></svg>重置</button>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const letters='ABCDEFGHIJKLMNOP'.split('');
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const steps=[
+ {layer:'原始二叉树',chain:'ADG',target:'找到根右链',caption:'从根 <strong>A</strong> 出发，沿右指针找到 <strong>A → D → G</strong>，它们将成为三棵树的根。'},
+ {layer:'确定森林的根',chain:'ADG',target:'A、D、G 各自成根',caption:'断开 <strong>A → D</strong> 和 <strong>D → G</strong>，得到三棵树的根 <strong>A、D、G</strong>。'},
+ {layer:'第 1 层 · 处理 A',parent:'A',chain:'BC',target:'挂到 A 下',caption:'从 A 的左孩子 B 沿右指针找到 C，把 <strong>B、C</strong> 并排挂到 <strong>A</strong> 下。'},
+ {layer:'第 1 层 · 处理 D',parent:'D',chain:'E',target:'挂到 D 下',caption:'D 的左孩子 <strong>E</strong> 没有右兄弟，直接把它挂到 <strong>D</strong> 下。'},
+ {layer:'第 1 层 · 处理 G',parent:'G',chain:'HIJ',target:'挂到 G 下',caption:'沿 G 的左孩子 H 的右链找到 <strong>H → I → J</strong>，把三者都挂到 <strong>G</strong> 下。'},
+ {layer:'第 2 层 · 处理 E',parent:'E',chain:'F',target:'挂到 E 下',caption:'跳过没有左孩子的 B、C，再把 <strong>F</strong> 挂到 <strong>E</strong> 下。'},
+ {layer:'第 2 层 · 处理 H',parent:'H',chain:'KL',target:'挂到 H 下',caption:'从 H 的左孩子 K 找到右兄弟 L，把 <strong>K、L</strong> 一起挂到 <strong>H</strong> 下。'},
+ {layer:'第 2 层 · 处理 J',parent:'J',chain:'MNO',target:'挂到 J 下',caption:'跳过 I，沿 J 的左孩子 M 的右链找到 <strong>M、N、O</strong>，把它们挂到 <strong>J</strong> 下。'},
+ {layer:'第 3 层 · 处理 M',parent:'M',chain:'P',target:'挂到 M 下',caption:'跳过 F、K、L，把 <strong>P</strong> 挂到 <strong>M</strong> 下，所有孩子都恢复了。'},
+ {layer:'恢复完成 · 3 棵树',chain:'',target:'',caption:'<span class="rule">先拆根右链，再逐层拆左孩子右链。</span> 从每个结点的左孩子出发，沿右指针找到的结点都是它的孩子。'}
+];
+const original={A:[100,48],D:[295,48],G:[520,48],B:[56,119],C:[140,119],E:[243,119],F:[211,190],H:[413,119],I:[525,119],J:[635,119],K:[370,190],L:[450,190],M:[564,190],N:[637,190],O:[710,190],P:[520,261]};
+const detached={A:[100,48],D:[270,48],G:[550,48],B:[53,119],C:[145,119],E:[240,119],F:[225,190],H:[422,119],I:[535,119],J:[643,119],K:[380,190],L:[461,190],M:[566,190],N:[639,190],O:[712,190],P:[525,261]};
+const changes=[null,null,{B:[62,119],C:[138,119]},{E:[270,119],F:[235,190]},{H:[432,119],I:[550,119],J:[654,119],K:[384,190],L:[465,190],M:[574,190],N:[644,190],O:[714,190],P:[533,261]},{F:[270,190]},{K:[397,190],L:[467,190]},{M:[589,190],N:[654,190],O:[719,190],P:[550,261]},{P:[589,261]}];
+const relations=[
+ ['A','D','right',1],['D','G','right',1],
+ ['A','B','left',2],['B','C','right',2],
+ ['D','E','left',3],['G','H','left',4],['H','I','right',4],['I','J','right',4],
+ ['E','F','left',5],['H','K','left',6],['K','L','right',6],
+ ['J','M','left',7],['M','N','right',7],['N','O','right',7],['M','P','left',8]
+];
+function layout(s){
+ const points={...(s===0?original:detached)};
+ for(let n=2;n<=Math.min(s,8);n++)Object.assign(points,changes[n]);
+ return points;
+}
+function svg(tag,attrs,parent){
+ const el=document.createElementNS(NS,tag);
+ for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+ if(parent)parent.appendChild(el);
+ return el;
+}
+const nodes={};
+letters.forEach(letter=>{
+ const g=svg('g',{class:'node'},$('nodes'));
+ const halo=svg('circle',{class:'halo',r:23},g);
+ const circle=svg('circle',{r:18},g);
+ const text=svg('text',{x:0,y:.5},g);text.textContent=letter;
+ nodes[letter]={g,halo,circle,text};
+});
+function connectionList(s){
+ const result=[];
+ relations.forEach(([a,b,type,when])=>{
+  if(s<when)result.push({a,b,type,when});
+ });
+ for(let k=2;k<=Math.min(s,8);k++){
+  for(const child of steps[k].chain)result.push({a:steps[k].parent,b:child,type:'restored',when:k});
+ }
+ return result;
+}
+let index=0,playing=false,timer=null,frame=null,current=layout(0),visibleEdges=[],visualState=0;
+function renderEdges(s,focus){
+ $('edges').replaceChildren();
+ visibleEdges=connectionList(s).map(edge=>{
+  const hot=edge.when===focus||(focus===0&&edge.when===1);
+  const marker=edge.type==='right'?'arrPurple':edge.type==='left'?'arrBlue':'arrGreen';
+  const el=svg('path',{class:'edge '+edge.type+(hot?' hot':focus===9?'':' faint'),'marker-end':'url(#'+marker+')'},$('edges'));
+  return {...edge,el};
+ });
+ visualState=s;
+}
+function paintNodes(focus,preview){
+ const info=steps[focus];
+ letters.forEach(letter=>{
+  const n=nodes[letter];
+  const root='ADG'.includes(letter);
+  const child=info.chain.includes(letter);
+  const parent=letter===info.parent;
+  let fill='var(--bg)',stroke='var(--edge)',color='var(--ink)',active=false;
+  if(root&&focus>=1){fill='var(--purplebg)';stroke='var(--purple)';color='var(--purple)'}
+  if(focus<2&&root){fill='var(--purple)';stroke='var(--purple)';color='var(--on)';active=true}
+  if(focus>=2&&focus<9&&child){fill=preview?'var(--redbg)':'var(--greenbg)';stroke=preview?'var(--red)':'var(--accent)';color=stroke;active=true}
+  if(parent){fill='var(--accent)';stroke='var(--accent)';color='var(--on)';active=true}
+  if(focus===9){fill=root?'var(--purple)':'var(--greenbg)';stroke=root?'var(--purple)':'var(--accent)';color=root?'var(--on)':'var(--accent)';active=root}
+  n.g.setAttribute('class','node'+(active?' focus':''));
+  n.circle.setAttribute('fill',fill);n.circle.setAttribute('stroke',stroke);
+  n.halo.setAttribute('stroke',stroke);n.text.setAttribute('fill',color);
+ });
+}
+function draw(points,selection){
+ current=points;
+ letters.forEach(k=>nodes[k].g.setAttribute('transform','translate('+points[k][0]+' '+points[k][1]+')'));
+ visibleEdges.forEach(({a,b,el})=>{
+  const [x1,y1]=points[a],[x2,y2]=points[b];
+  const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)||1;
+  const ux=dx/d,uy=dy/d;
+  el.setAttribute('d',`M${x1+ux*19} ${y1+uy*19} L${x2-ux*21} ${y2-uy*21}`);
+ });
+ const box=$('selection');
+ if(selection){
+  const arr=selection.split('').map(k=>points[k]);
+  const xs=arr.map(p=>p[0]),ys=arr.map(p=>p[1]);
+  box.setAttribute('x',Math.min(...xs)-26);box.setAttribute('y',Math.min(...ys)-26);
+  box.setAttribute('width',Math.max(...xs)-Math.min(...xs)+52);
+  box.setAttribute('height',Math.max(...ys)-Math.min(...ys)+52);
+  box.setAttribute('class',selection==='ADG'?'root':'');box.setAttribute('opacity','1');
+ }else box.setAttribute('opacity','0');
+}
+const dots=steps.map((s,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='dot';
+ b.title='步骤 '+(i+1)+' · '+s.layer;b.setAttribute('aria-label',b.title);
+ b.addEventListener('click',()=>{pause();go(i)});$('progress').appendChild(b);return b;
+});
+function updateText(){
+ const s=steps[index];
+ $('badge').textContent='步骤 '+(index+1)+' / '+steps.length;
+ $('layer').textContent=s.layer;
+ $('phase1').classList.toggle('active',index<2||index===9);
+ $('phase2').classList.toggle('active',index>=2);
+ $('explain').classList.toggle('first',index<2);
+ $('caption').innerHTML=s.caption;
+ dots.forEach((d,i)=>{
+  d.className='dot'+(i===index?' current':i<index?' past':'');
+  if(i===index)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');
+ });
+ $('prev').disabled=index===0;$('next').disabled=index===steps.length-1;
+ if(index===9){
+  $('action').innerHTML='<span class="chain roots">A · D · G</span><span class="action-arrow">→</span><span class="result">3 棵树 · 16 个结点 · 13 条边</span>';
+ }else{
+  $('action').innerHTML='<span class="chain'+(index<2?' roots':'')+'">'+s.chain.split('').join(' → ')+'</span><span class="action-arrow">→</span><span class="result">'+s.target+'</span>';
+ }
+ const edges=connectionList(index);
+ $('svgDesc').textContent=$('caption').textContent+' 当前结构为'+edges.map(e=>e.a+(e.type==='right'?'的右指针指向':e.type==='left'?'的左指针指向':'的孩子为')+e.b).join('，')+'。';
+}
+function go(next,instant=false){
+ if(next<0||next>=steps.length)return;
+ if(frame!==null){cancelAnimationFrame(frame);frame=null}
+ const old=index;index=next;updateText();
+ const target=layout(index),start=current;
+ const forward=index===old+1&&index>=1&&index<=8;
+ const animate=!instant&&!reduced.matches;
+ const preview=animate&&forward;
+ const hold=preview?410:0;
+ const duration=animate?610:0;
+ const info=steps[index];
+ $('groups').style.opacity=index===0?'0':'1';
+ renderEdges(preview?index-1:index,index);
+ paintNodes(index,preview);
+ draw(start,index===0?'ADG':preview?info.chain:'');
+ let switched=!preview;
+ const began=performance.now();
+ function tick(now){
+  const elapsed=now-began;
+  if(elapsed<hold){frame=requestAnimationFrame(tick);return}
+  if(!switched){renderEdges(index,index);paintNodes(index,false);switched=true}
+  const t=duration?Math.min(1,(elapsed-hold)/duration):1;
+  const ease=t*t*(3-2*t);
+  const points={};
+  letters.forEach(k=>{points[k]=[start[k][0]+(target[k][0]-start[k][0])*ease,start[k][1]+(target[k][1]-start[k][1])*ease]});
+  draw(points,index===0?'ADG':'');
+  if(preview){
+   visibleEdges.forEach(e=>{if(e.when===index&&e.type==='restored')e.el.style.opacity=String(.22+.78*ease)});
+  }
+  if(t<1)frame=requestAnimationFrame(tick);
+  else{frame=null;draw(target,index===0?'ADG':'');postHeight()}
+ }
+ tick(began);
+ if(index===steps.length-1)pause();
+ postHeight();
+}
+function updatePlay(){
+ $('playText').textContent=playing?'暂停':'播放';
+ $('play').setAttribute('aria-label',playing?'暂停':'播放');
+ $('play').setAttribute('aria-pressed',String(playing));
+ $('playIcon').innerHTML=playing?'<path d="M6 4v12M14 4v12" stroke-width="3.5"/>':'<path d="M6 3l11 7-11 7z" fill="currentColor"/>';
+}
+function pause(){playing=false;clearTimeout(timer);timer=null;updatePlay()}
+function schedule(){
+ clearTimeout(timer);
+ if(!playing)return;
+ timer=setTimeout(()=>{if(!playing)return;go(index+1);if(playing)schedule()},1850);
+}
+function togglePlay(){
+ if(playing){pause();return}
+ if(index===steps.length-1)go(0,true);
+ playing=true;updatePlay();schedule();
+}
+$('prev').addEventListener('click',()=>{pause();go(index-1)});
+$('next').addEventListener('click',()=>{pause();go(index+1)});
+$('play').addEventListener('click',togglePlay);
+$('reset').addEventListener('click',()=>{pause();go(0,true)});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='ArrowLeft'){e.preventDefault();pause();go(index-1)}
+ if(e.key==='ArrowRight'){e.preventDefault();pause();go(index+1)}
+ if(e.key==='Home'){e.preventDefault();pause();go(0,true)}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+go(0,true);updatePlay();
+})();
+</script>
+</body>
+</html>

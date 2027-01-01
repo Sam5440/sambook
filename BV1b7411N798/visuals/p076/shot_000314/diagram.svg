@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="二叉排序树的非递归查找。查找 12 时依次访问 19、13、11，随后沿 11 的右指针到达 NULL，查找失败。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1f6f54"/></marker>
+    <style>.mono,.node{font-family:'JetBrains Mono',ui-monospace,monospace}.node{text-anchor:middle;font-size:17px;font-weight:700}.head{font-size:17px;font-weight:700}.card{fill:#fff;stroke:#d2ddd5}</style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="28" y="38" font-size="22" font-weight="700">二叉排序树的查找</text>
+    <text x="28" y="63" font-size="13" fill="#53615b">对每个结点，左子树的所有关键字都小于它，右子树的所有关键字都大于它。每次比较只需沿一个分支继续。</text>
+    <rect class="card" x="24" y="82" width="463" height="299" rx="12"/>
+    <text class="head" x="44" y="112">例 2　查找关键字 12</text>
+    <g fill="none" stroke="#8295a4" stroke-width="2"><path d="M229 161 L324 197 M313 215 L275 254 M350 215 L400 254 M260 276 L235 316 M281 276 L298 316 M401 276 L380 316 M423 276 L448 316"/></g>
+    <g fill="none" stroke="#1f6f54" stroke-width="2.7" marker-end="url(#arrow)"><path d="M200 162 L149 191"/><path d="M123 217 L87 251"/><path d="M88 277 L120 312" stroke-dasharray="5 4"/></g>
+    <g fill="#e4f1ea" stroke="#1f6f54" stroke-width="1.6"><ellipse cx="215" cy="153" rx="23" ry="16"/><ellipse cx="135" cy="204" rx="23" ry="16"/><ellipse cx="76" cy="265" rx="23" ry="16"/></g>
+    <g fill="#e3eefb" stroke="#7596bf"><ellipse cx="332" cy="204" rx="23" ry="16"/><ellipse cx="270" cy="265" rx="23" ry="16"/><ellipse cx="412" cy="265" rx="23" ry="16"/><ellipse cx="229" cy="330" rx="22" ry="16"/><ellipse cx="304" cy="330" rx="22" ry="16"/><ellipse cx="374" cy="330" rx="22" ry="16"/><ellipse cx="454" cy="330" rx="22" ry="16"/></g>
+    <g class="node" fill="#1f6f54"><text x="215" y="159">19</text><text x="135" y="210">13</text><text x="76" y="271">11</text></g>
+    <g class="node" fill="#225fa3"><text x="332" y="210">50</text><text x="270" y="271">26</text><text x="412" y="271">66</text><text x="229" y="336">21</text><text x="304" y="336">30</text><text x="374" y="336">60</text><text x="454" y="336">70</text></g>
+    <rect x="102" y="315" width="65" height="29" rx="6" fill="#ffe4e6" stroke="#be123c" stroke-dasharray="4 3"/><text class="node" x="134" y="336" fill="#9e1237">NULL</text>
+    <rect x="43" y="316" width="31" height="25" rx="12" fill="#e0f7f5"/><text class="node" x="59" y="335" fill="#155e59">T</text><path d="M74 329 Q85 327 100 329" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="44" y="366" font-size="13" fill="#53615b">12 大于 11，沿右指针到达 NULL，查找失败。</text>
+    <rect class="card" x="501" y="82" width="435" height="299" rx="12"/>
+    <text class="head" x="521" y="112">非递归实现</text>
+    <rect x="518" y="129" width="401" height="188" rx="8" fill="#f2f6f3"/>
+    <g class="mono" font-size="14" xml:space="preserve"><text x="532" y="153" fill="#225fa3">BSTNode *BST_Search(BSTree T, int key){</text><text x="532" y="178">  while (T != NULL &amp;&amp; key != T-&gt;key){</text><text x="532" y="203">    if (key &lt; T-&gt;key) T = T-&gt;lchild;</text><text x="532" y="228">    else              T = T-&gt;rchild;</text><text x="532" y="253">  }</text><text x="532" y="278" fill="#1f6f54">  return T;</text><text x="532" y="303">}</text></g>
+    <text x="521" y="342" font-size="14">关键字相等时，返回匹配结点的指针。</text><text x="521" y="365" font-size="14">T 为空时，返回 NULL。</text>
+    <rect class="card" x="24" y="395" width="463" height="127" rx="12"/><text class="head" x="44" y="421">结点定义</text>
+    <g class="mono" font-size="13.5" xml:space="preserve"><text x="44" y="444">typedef struct BSTNode {</text><text x="44" y="465">  int key;</text><text x="44" y="486">  struct BSTNode *lchild, *rchild;</text><text x="44" y="507">} BSTNode, *BSTree;</text></g>
+    <rect x="501" y="395" width="435" height="127" rx="12" fill="#e4f1ea"/><text class="head" x="521" y="421">辅助空间</text>
+    <text x="521" y="452" font-size="15" font-weight="700" fill="#1f6f54">循环　O(1)</text><text x="634" y="452" font-size="14">只更新当前结点指针 T。</text>
+    <text x="521" y="482" font-size="15" font-weight="700">递归　O(h)</text><text x="634" y="482" font-size="14">最深调用链可达树高 h。</text>
+  </g>
+</svg>

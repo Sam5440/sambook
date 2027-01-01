@@ -1,0 +1,955 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p086",
+  "title": "7.5.2 散列函数的构造",
+  "source_sha256": "f318a20b6c52ac1dca87033a",
+  "block_count": 93,
+  "annotation_count": 218,
+  "level_counts": {
+    "2": 132,
+    "3": 32,
+    "4": 53,
+    "5": 1
+  },
+  "style_counts": {
+    "bold": 26,
+    "blue_bold": 106,
+    "highlight": 57,
+    "wavy": 22,
+    "underline": 7
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.5.2 散列函数的构造"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 15 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=86)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 18,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 散列函数的设计目标与四项基本要求 *(约 00:00:00)*"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "散列函数的作用是把关键字映射为对应的存储地址，设计的核心目标是尽可能减少不同关键字之间的冲突。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 散列函数到底在做什么"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 7,
+      "preview": "散列函数 是一个「关键字 → 地址」的转换器：输入一个 关键字，输出一个 散列表 的数组下标。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 7,
+      "preview": "输入：任意可能出现的关键字 `key`；"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：散列函数就像「按名字分宿舍」的规则，规则设计得好，大家各住一间；设计得差，全挤在一间门口排队。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 要求一：定义域必须覆盖所有可能出现的关键字"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 6,
+      "preview": "散列函数的 定义域 必须能容纳所有可能的关键字取值，否则某些关键字根本无法计算地址。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 9,
+      "preview": "反例：表长 13，关键字可能是任意整数（含负数），却设计成「先开根号再对 13 取余」。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：这里的关键不是「开根号」本身，而是它把一部分合法关键字排除在了定义域之外。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "1.3 要求二：值域不能超出散列表的地址范围"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 3,
+      "preview": "散列函数的 值域 必须落在散列表的合法下标区间内，不能产生越界地址。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b017.json",
+      "annotation_count": 7,
+      "preview": "表长为 13 时，合法地址只有 0~12；"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "1.4 要求三：地址应尽可能均匀分布"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "为了减少冲突，散列地址要尽量均匀铺满整个地址空间，而不是扎堆在少数位置。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 10,
+      "preview": "反例：「关键字 × 13 再对 13 取余」，任何整数乘 13 后余数恒为 0；"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "1.5 要求四：计算应尽可能简单"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 3,
+      "preview": "散列函数要被反复调用，必须让计算机能快速算出地址，否则查找效率会被拖垮。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 9,
+      "preview": "反例：「先取阶乘再对 13 取余」；"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 9,
+      "preview": "要求 | 一句话表述 | 反例 | 违反后果"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"散列函数 H(key)\"]) --> B[\"核心目标：减少冲突\"]\n    A --> C[\"要求1：定义域覆盖全部关"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2. 除留余数法与质数 P 的选择 *(约 00:04:03)*"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 3,
+      "preview": "除留余数法用关键字对一个质数 `P` 取余，`P` 取不大于散列表表长的最大质数，这样地址分布更均匀、冲突更少。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.1 方法定义与质数回顾"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 2,
+      "preview": "除留余数法 的公式极其简洁：`H(key) = key % P`，其中 `P` 是一个 质数。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 4,
+      "preview": "质数：只能被 1 和它本身整除的数，如 5；"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：除留余数取余数，`P` 选质数不超表长。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.2 P 的取值规则：不大于表长的最大质数"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "`P` 的选取规则只有一句：取不大于散列表表长的最大质数。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 8,
+      "preview": "散列表表长 | 不大于表长的最大质数 `P` | 散列函数"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:05:03",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "表长13与15时质数P的选择"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "// 除留余数法：P 取不大于表长 m 的最大质数\nint H(int key) {\n    return key % P;   // 结果落在 0 ~ P-1"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "2.3 为什么必须对质数取余：表长 8 的对比实验"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 3,
+      "preview": "设表长为 8，可能出现的关键字为 2、4、6、10、12、14 等偶数，对比「对 8 取余」与「对 7 取余」。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "对比示意图：对合数8取余与对质数7取余的地址分布"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "动态演示：对8取余与对7取余的地址分布对比"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 11,
+      "preview": "现象：对 8 取余时，2 与 10、4 与 12、6 与 14 分别撞在同一地址，冲突成对出现；"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 2,
+      "preview": "🧭 拓展延伸：取余运算受公因子影响的深层原因属于数论范畴，感兴趣可自行查阅模运算与同余性质。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3. 直接定址法 *(约 00:08:30)*"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "直接定址法用一个线性函数把连续分布的关键字映射到连续的散列地址，适用于关键字基本连续且不会产生冲突的场景。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "3.1 适用场景与线性映射"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 2,
+      "preview": "直接定址法 适用于 关键字分布基本连续 的场景，用线性方程 `H(key) = a × key + b` 完成映射。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 4,
+      "preview": "优点：不会产生冲突，因为映射是一一对应的；"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "3.2 学号例子：30 个连续学号映射到 0~29"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 3,
+      "preview": "某班有 30 名学生，学号连续，以学号作为 关键字 存入散列表。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 3,
+      "preview": "取第一个学生的学号为基准值；"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"连续学号 2018001 ~ 2018030\"] --> B[\"线性函数 H(key) = key - 2018001\""
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "连续学号映射到0~29的示例"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "3.3 局限：关键字不连续会造成空间浪费"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 3,
+      "preview": "若关键字分布不够连续，散列表中会出现大量空位，存储空间被白白浪费。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 3,
+      "preview": "假设尾号为 17、18、20 的三名学生被开除，对应地址就永久空闲；"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "4. 数字分析法 *(约 00:10:02)*"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "数字分析法在关键字集合已知、且能观察到某些数码位分布均匀时，直接选取这些数码位作为散列地址。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "4.1 手机号的分段结构"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 4,
+      "preview": "设散列表长度为 1 万，地址范围 0~9999，以手机号码作为关键字。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "手机号分段示意图：运营商/地区/用户号与末尾四位选取"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 3,
+      "preview": "数码位 | 含义 | 分布特征 | 是否选用"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "4.2 选取分布均匀的数码位"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 5,
+      "preview": "尾号为 2875 的用户，其信息直接放入散列表下标 2875 的位置；"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：数字分析法就是「挑出最不像扎堆的那几位」当门牌号，其余位直接忽略。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "5. 平方取中法 *(约 00:11:39)*"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b070.json",
+      "annotation_count": 1,
+      "preview": "平方取中法先对关键字取平方，再取平方结果中间的若干位作为散列地址，适用于关键字各位取值都不均匀且无规律的情况。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "5.1 适用场景：每一位都不均匀"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 2,
+      "preview": "平方取中法 针对的是 关键字每个数码位取值都不均匀 且毫无规律的场景。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "5.2 汽车型号三元组例子"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 2,
+      "preview": "某汽车品牌用「底盘号 + 发动机号 + 外观号」三元组作为车型型号，各字段取值分布都不均匀。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 4,
+      "preview": "底盘代号如 2834、3960，发动机号、外观号同样无规律；"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:12:53",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "平方取中法：先平方再取中间位"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"关键字 key = 605030\"]) --> B[\"第1步：取平方\"]\n    B --> C[\"605030² ="
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "5.3 为什么中间位更均匀：985 平方竖式"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 1,
+      "preview": "以 985 为例，竖式乘法中每一位都参与了中间位的形成。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "        9 8 5\n      × 9 8 5\n      ---------\n        4 9 2 5   ← 个位 5 × 985\n     "
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 5,
+      "preview": "关键观察：中间两位同时受到个位、十位、百位的影响，每一位数码位都参与了中间位的形成；"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "动态演示：平方取中法的两步计算"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "// 平方取中法：先平方，再取中间若干位\nint H(int key) {\n    long long sq = (long long)key * key;  "
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "6. 四种方法总结与考试重点 *(约 00:14:37)*"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 1,
+      "preview": "四种方法各有适用场景，选择依据是应用场景中关键字取值的特性；考试中最常考的是除留余数法。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 11,
+      "preview": "方法 | 核心做法 | 适用场景 | 是否产生冲突"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"选择散列函数\"]) --> Q1{\"关键字是否基本连续?\"}\n    Q1 -->|是| A[\"直接定址法\"]\n   "
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 1,
+      "preview": "📌 408 速记口诀：连续用直接，均匀挑数码，杂乱平方取中，通用除留余数。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 4,
+      "preview": "除留余数法是 408 选择题与手写题的高频考点，务必牢记「`P` 取不大于表长的最大质数」这一规则，并结合课后习题加深体会。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b093.json",
+      "annotation_count": 19,
+      "preview": "设计四要求：定义域全覆盖、值域不越界、地址均匀分布、计算简单快速。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:40+08:00"
+}

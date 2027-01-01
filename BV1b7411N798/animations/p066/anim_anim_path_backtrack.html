@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：沿 path 数组逆向回溯最短路径</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #1c2622;
+      --muted: #596861;
+      --line: #dfe6df;
+      --surface: #f5f8f5;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --blue-soft: #eaf2fb;
+      --warn: #925800;
+      --warn-soft: #fff3dc;
+      --green: #1f6f54;
+      --green-soft: #e6f4ec;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #17201d;
+      --ink: #edf4ef;
+      --muted: #b0c2b7;
+      --line: #42534a;
+      --surface: #202c26;
+      --accent: #86d5ad;
+      --blue: #94c4ff;
+      --blue-soft: #23384d;
+      --warn: #f4c16b;
+      --warn-soft: #3a3021;
+      --green: #86d5ad;
+      --green-soft: #203d2e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(10px, 2vw, 22px);
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+    }
+    main {
+      max-width: 900px;
+      margin: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    header, .stage, footer { padding: 18px clamp(14px, 3vw, 32px); }
+    header { border-bottom: 1px solid var(--line); }
+    .meta, .progress, .readout, footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .meta { justify-content: space-between; color: var(--muted); font-size: 13px; }
+    h1 { margin: 8px 0 0; font-size: clamp(20px, 3vw, 29px); line-height: 1.35; }
+    code, .chain, .value, .number { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    .progress { gap: 7px; }
+    #badge { padding: 2px 8px; background: var(--surface); border-radius: 6px; }
+    #dots { display: flex; gap: 4px; }
+    #dots i { width: 6px; height: 6px; border-radius: 8px; background: var(--line); }
+    #dots i.done, #dots i.current { background: var(--accent); }
+    #dots i.current { width: 16px; }
+    .stage { background: var(--surface); }
+    .readout { gap: 10px; color: var(--muted); font-size: 14px; }
+    .value {
+      border-radius: 6px;
+      padding: 4px 10px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .graph {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(46px, 1fr) minmax(20px, .78fr)) minmax(46px, 1fr);
+      align-items: start;
+      max-width: 680px;
+      margin: 27px auto 20px;
+    }
+    .node { text-align: center; color: var(--muted); }
+    .number {
+      display: grid;
+      place-items: center;
+      width: clamp(42px, 7vw, 60px);
+      aspect-ratio: 1;
+      margin: auto;
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      background: var(--paper);
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 700;
+      transition: color .3s, border-color .3s, background .3s;
+    }
+    .node small { display: block; margin-top: 5px; font-size: 13px; }
+    .visited .number { border-color: var(--blue); color: var(--blue); }
+    .active .number {
+      background: var(--blue-soft);
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+    .edge {
+      position: relative;
+      align-self: start;
+      height: 3px;
+      margin-top: clamp(21px, 3.5vw, 30px);
+      background: var(--line);
+      color: var(--blue);
+    }
+    .arrow {
+      position: absolute;
+      inset: 0;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform .32s ease-out;
+    }
+    .arrow::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border: solid currentColor;
+      border-width: 0 0 3px 3px;
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .seen .arrow { transform: scaleX(1); }
+    .edge.focus { height: 5px; }
+    .stopped .active .number, .stopped .value {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      outline-color: var(--warn);
+    }
+    .final .number, .final .value {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+    .final .edge { color: var(--green); height: 5px; }
+    .final .arrow { transform: rotate(180deg); transform-origin: center; }
+    .sequence {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    #sequenceLabel { font-size: 14px; color: var(--muted); }
+    .chain { display: inline-flex; gap: 8px; align-items: center; color: var(--blue); font-weight: 700; }
+    .final .chain { color: var(--green); }
+    .chain span { min-width: 1ch; text-align: center; }
+    .explanation {
+      margin: 0;
+      padding: 14px clamp(14px, 3vw, 32px);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .explanation strong { color: var(--blue); }
+    .stopped + .explanation strong { color: var(--warn); }
+    .final + .explanation strong { color: var(--green); }
+    button {
+      min-height: 40px;
+      padding: 6px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover:enabled { background: var(--surface); border-color: var(--accent); }
+    button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    button:disabled { opacity: .42; cursor: default; }
+    #play { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+    #reset { margin-left: auto; }
+    @media (max-width: 480px) {
+      footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      button { padding: 4px; font-size: 14px; }
+      #reset { margin: 0; }
+      .sequence { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="meta">
+        <span>6.4.2 · BFS 最短路径问题</span>
+        <div class="progress">
+          <span id="badge">初始状态</span>
+          <span id="dots" aria-hidden="true"></span>
+        </div>
+      </div>
+      <h1>沿 <code>path</code> 数组逆向回溯最短路径</h1>
+    </header>
+
+    <section class="stage" id="stage" aria-label="路径回溯演示">
+      <div class="readout"><span id="operation"></span><code class="value" id="value"></code></div>
+      <div class="graph" id="graph" aria-hidden="true"></div>
+      <div class="sequence">
+        <span id="sequenceLabel"></span>
+        <div class="chain" id="chain"></div>
+      </div>
+    </section>
+    <p class="explanation" id="explanation" aria-live="polite" aria-atomic="true"></p>
+
+    <footer aria-label="动画控制">
+      <button id="prev" type="button">上一步</button>
+      <button id="play" type="button">播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </footer>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const vertices = [2, 6, 7, 8];
+    const reversePath = [...vertices].reverse();
+    const frames = [
+      ["终点距离", "d[8] = 3", "先定位终点 <strong>8</strong>，它与源点 2 的最短距离是 3 条边。"],
+      ["读取前驱", "path[8] = 7", "查 <strong>path[8]</strong> 得到 7，沿箭头从 8 退到 7。"],
+      ["读取前驱", "path[7] = 6", "查 <strong>path[7]</strong> 得到 6，再从 7 退到 6。"],
+      ["读取前驱", "path[6] = 2", "查 <strong>path[6]</strong> 得到 2，把源点 2 接到回溯链末尾。"],
+      ["到达源点，停止", "path[2] = -1", "源点 2 的前驱值为 <strong>-1</strong>，回溯到这里就停止。"],
+      ["逆序输出", "长度 = 3", "把回溯链倒过来读，从 <strong>2 经 6、7 到 8</strong>，共走 3 条边。"]
+    ];
+    const last = frames.length - 1;
+    let step = 0;
+    let timer = null;
+
+    vertices.forEach((vertex, distance) => {
+      if (distance > 0) {
+        const edge = document.createElement("div");
+        edge.className = "edge";
+        edge.innerHTML = '<span class="arrow"></span>';
+        get("graph").append(edge);
+      }
+      const node = document.createElement("div");
+      node.className = "node";
+      const role = vertex === 2 ? "源点" : vertex === 8 ? "终点" : "";
+      node.innerHTML = `<div class="number">${vertex}</div><small>d = ${distance}</small><small>${role}</small>`;
+      get("graph").append(node);
+    });
+    frames.forEach(() => get("dots").append(document.createElement("i")));
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    function render() {
+      const final = step === last;
+      const traversed = Math.min(step, 3);
+      const [operation, value, explanation] = frames[step];
+      get("stage").classList.toggle("final", final);
+      get("stage").classList.toggle("stopped", step === 4);
+      get("operation").textContent = operation;
+      get("value").textContent = value;
+      get("explanation").innerHTML = explanation;
+      get("badge").textContent = step === 0 ? "初始状态" : `步骤 ${step} / ${last}`;
+
+      [...get("dots").children].forEach((dot, index) => {
+        dot.className = index === step ? "current" : index < step ? "done" : "";
+      });
+      document.querySelectorAll(".node").forEach((node, index) => {
+        node.classList.toggle("visited", index >= 3 - traversed);
+        node.classList.toggle("active", !final && index === 3 - traversed);
+      });
+      document.querySelectorAll(".edge").forEach((edge, index) => {
+        edge.classList.toggle("seen", index >= 3 - traversed);
+        edge.classList.toggle("focus", step <= 3 && index === 3 - step);
+      });
+
+      const chain = get("chain");
+      const oldPositions = new Map([...chain.querySelectorAll("[data-vertex]")].map(
+        chip => [chip.dataset.vertex, chip.getBoundingClientRect().left]
+      ));
+      const sequence = final ? vertices : reversePath.slice(0, traversed + 1);
+      get("sequenceLabel").textContent = final ? "最终最短路径" : "已记录的回溯链";
+      chain.replaceChildren();
+      sequence.forEach((vertex, index) => {
+        if (index) chain.append("→");
+        const chip = document.createElement("span");
+        chip.dataset.vertex = vertex;
+        chip.textContent = vertex;
+        chain.append(chip);
+      });
+      if (final && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (const chip of chain.children) {
+          if (chip.animate && oldPositions.has(chip.dataset.vertex)) {
+            const offset = oldPositions.get(chip.dataset.vertex) - chip.getBoundingClientRect().left;
+            chip.animate([{transform: `translateX(${offset}px)`}, {transform: "translateX(0)"}],
+              {duration: 430, easing: "ease-in-out"});
+          }
+        }
+      }
+      get("prev").disabled = step === 0;
+      get("next").disabled = final;
+      get("play").textContent = timer === null ? "播放" : "暂停";
+      postHeight();
+    }
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+      get("play").textContent = "播放";
+    }
+    function seek(target) {
+      pause();
+      step = Math.max(0, Math.min(last, target));
+      render();
+    }
+    get("prev").addEventListener("click", () => seek(step - 1));
+    get("next").addEventListener("click", () => seek(step + 1));
+    get("reset").addEventListener("click", () => seek(0));
+    get("play").addEventListener("click", () => {
+      if (timer !== null) {
+        pause();
+        return;
+      }
+      if (step === last) seek(0);
+      timer = setInterval(() => {
+        step++;
+        if (step === last) pause();
+        render();
+      }, 1800);
+      get("play").textContent = "暂停";
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pause();
+    });
+    render();
+  </script>
+</body>
+</html>

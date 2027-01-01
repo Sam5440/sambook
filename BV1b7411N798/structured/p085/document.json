@@ -1,0 +1,885 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p085",
+  "title": "7.5.1 散列表的基本概念",
+  "source_sha256": "613eb9e1b5eb88bb33b685ff",
+  "block_count": 86,
+  "annotation_count": 250,
+  "level_counts": {
+    "2": 197,
+    "3": 29,
+    "4": 23,
+    "5": 1
+  },
+  "style_counts": {
+    "bold": 41,
+    "blue_bold": 141,
+    "underline": 26,
+    "highlight": 27,
+    "wavy": 15
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.5.1 散列表的基本概念"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=85)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 21,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 散列表与散列函数：关键字到地址的映射"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "散列函数以数据元素的关键字为输入，直接算出它在表中的存储地址，从而建立「关键字 → 存储地址」的映射关系。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 一种思想特别的新数据结构"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 3,
+      "preview": "散列表（Hash Table）是一种全新的数据结构，它的思想与前面学过的线性表、树、图都不一样。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 14,
+      "preview": "配套关系：每一个散列表都会配套一个散列函数，两者成对出现，缺一不可。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：普通查找是「拿着名字挨个问」，散列表是「拿着名字直接算出房间号」。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 实例：长度 13 的散列表 + 对 13 取余"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 5,
+      "preview": "假设有一张长度为 13 的散列表，配套的散列函数规定为「关键字对 13 取余」："
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "$$H(key) = key \\bmod 13$$"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "现在依次插入 19、14、23 三个数据元素，逐个代入计算："
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 4,
+      "preview": "待插入元素 | 代入散列函数 | 计算结果 | 落位下标"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "散列表：关键字经散列函数映射到存储地址"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "动态演示：19、14、23 依次插入长度 13 的散列表"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "1.3 映射关系的本质"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "三个元素落位后可以看到：散列函数建立了关键字到存储地址的映射关系。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 10,
+      "preview": "一次计算到位：只要知道关键字，就能直接算出存储地址，中间不需要任何比较。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    K1[\"关键字 19\"] --> H[\"散列函数 H(key) = key mod 13\"]\n    K2[\"关键字 14\"]"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2. 理想情况下的查找：一次计算 + 一次检查"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "理想情况下，散列表查找只需「一次地址计算 + 一次位置检查」，时间复杂度为 O(1)。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.1 查找 19：一次命中"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "要判断 19 是否在表中，先算它「应该在哪」："
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b027.json",
+      "annotation_count": 4,
+      "preview": "计算地址：19 mod 13 = 6，若 19 存在，必然在下标 6。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2.2 查找 16：一次落空"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b029.json",
+      "annotation_count": 2,
+      "preview": "再查找 16，同样先算地址、再检查该位置："
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b030.json",
+      "annotation_count": 2,
+      "preview": "查找目标 | 散列计算 | 检查下标 | 该位置状态 | 结论"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "下标 3 是空的，说明 16 不在表中——不必再翻别的位置，直接判定失败。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "2.3 为什么是 O(1)"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "动态演示：查找 19 成功与查找 16 失败的完整过程"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"开始查找 key\"]) --> C[\"计算 addr = H(key)\"]\n    C --> L[\"定位散列表下标 "
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b035.json",
+      "annotation_count": 13,
+      "preview": "时间开销：计算散列函数是常数级运算，检查一个位置也是常数级，合计 O(1)。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:24",
+      "file": "blocks/b036.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：这里的 O(1) 是理想情况下的结论，并非散列表查找的绝对保证；后续小节会看到「不理想情况」如何拖慢查找。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:24",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "3. 冲突与同义词"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b039.json",
+      "annotation_count": 1,
+      "preview": "插入新元素时，若散列函数算出的位置已被其他元素占用，就发生了冲突；被映射到同一地址的两个关键字互为同义词。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3.1 插入元素 1：位置已被占用"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b041.json",
+      "annotation_count": 2,
+      "preview": "在已有 19、14、23 的表中继续插入新元素 1："
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b042.json",
+      "annotation_count": 7,
+      "preview": "第一步：计算地址，1 mod 13 = 1，新元素应落在下标 1。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:04:16",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "冲突示意：元素 1 与 14 同映射到下标 1"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.2 冲突（碰撞）的定义"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b045.json",
+      "annotation_count": 8,
+      "preview": "📌 定义：在散列表中插入新元素时，先由关键字结合散列函数算出应存位置；若该位置已经存储了其他元素，这种情况称为冲突，也称碰撞（Collision）。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "冲突与同义词：1 和 14 被映射到同一下标 1"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "3.3 同义词：由散列函数决定"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b048.json",
+      "annotation_count": 3,
+      "preview": "在这个散列函数下，1 和 14 被映射到了同一个地址，于是称它们互为同义词。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b049.json",
+      "annotation_count": 12,
+      "preview": "定义要点：两个不同的关键字映射到同一个存储地址，这两个关键字就互为同义词。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    K1[\"关键字 1\"] --> H[\"H(key) = key mod 13\"]\n    K2[\"关键字 14\"] --> H"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:04:01",
+      "file": "blocks/b051.json",
+      "annotation_count": 4,
+      "preview": "🎯 考点提醒：判断两个关键字是否同义，必须结合具体散列函数，脱离散列函数谈同义词没有意义。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:04:01",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "4. 减少冲突的基本思路：构造更合适的散列函数"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b054.json",
+      "annotation_count": 1,
+      "preview": "冲突越少散列表性能越高；减少冲突的基本思路，是构造更合适的散列函数，让各关键字尽可能落到不同地址。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "4.1 冲突越少，性能越高"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b056.json",
+      "annotation_count": 15,
+      "preview": "性能关系：冲突发生的越少，散列表的性能越高，查找越接近理想的 O(1)。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "4.2 换一个散列函数：对 12 取余"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b058.json",
+      "annotation_count": 3,
+      "preview": "把散列函数改为「关键字对 12 取余」，即 $H(key) = key \\bmod 12$，重新计算四个关键字："
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b059.json",
+      "annotation_count": 2,
+      "preview": "关键字 | H(key)=key mod 13 | H(key)=key mod 12"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "对比：对 13 取余与对 12 取余的落位差异"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b061.json",
+      "annotation_count": 3,
+      "preview": "四个关键字分别落在下标 7、2、11、1，互不冲突，说明散列函数选得好，冲突自然少。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.3 留下的问题"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b063.json",
+      "annotation_count": 2,
+      "preview": "🧭 待解决问题一：如何构造一个更合适的散列函数？这个问题将在后续小节专门探讨。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:05:18",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph G1[\"H(key) = key mod 13\"]\n        A1[\"1 → 下标 1\"] --> X"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:18",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "5. 冲突不可避免与两类处理方法"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b067.json",
+      "annotation_count": 1,
+      "preview": "无论散列函数构造得多精妙，冲突终究不可避免；因此必须掌握冲突发生后的处理办法：拉链法与开放定址法。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "5.1 再精妙的散列函数也会冲突"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b069.json",
+      "annotation_count": 3,
+      "preview": "在「对 12 取余」的散列函数下，再插入一个新元素 13："
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b070.json",
+      "annotation_count": 6,
+      "preview": "计算：13 mod 12 = 1，新元素应落在下标 1。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "5.2 思路一：拉链法"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b072.json",
+      "annotation_count": 4,
+      "preview": "拉链法（又称链接法、链地址法）的做法是：把所有同义词用一个链表连起来。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b073.json",
+      "annotation_count": 10,
+      "preview": "基本思路：映射到同一地址的关键字，全部挂在同一条链表上。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "5.3 思路二：开放定址法"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b075.json",
+      "annotation_count": 5,
+      "preview": "开放定址法的做法是：发生冲突时，给新插入的关键字另外找一个空闲位置。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b076.json",
+      "annotation_count": 4,
+      "preview": "基本思路：不挂在原位置，而是另寻空位安放。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b077.json",
+      "annotation_count": 2,
+      "preview": "🧭 待解决问题二：开放定址法发生冲突时，用什么规则确定另一个空闲位置？后续小节会给出答案。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:07:34",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "两种冲突处理思路对比：拉链法与开放定址法"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "5.4 两种方法对比"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "对比图：拉链法挂链表 vs 开放定址法另寻空位"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b081.json",
+      "annotation_count": 8,
+      "preview": "方法 | 别名 | 核心思路 | 遗留问题"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:06:44",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R([\"发生冲突\"]) --> M1[\"拉链法（链接法 / 链地址法）\"]\n    R --> M2[\"开放定址法\"]\n   "
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:06:44",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:06:44",
+      "file": "blocks/b085.json",
+      "annotation_count": 34,
+      "preview": "散列表：一种全新的数据结构，由关键字直接算出存储地址，底层通常是数组。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:06:44",
+      "file": "blocks/b086.json",
+      "annotation_count": 15,
+      "preview": "概念 | 一句话定义 | 关键提醒"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:39+08:00"
+}

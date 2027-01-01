@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="红黑树插入策略决策图：根节点染黑。非根节点染红，若父子连续为红，则根据叔节点颜色选择旋转染色或染色上溯。">
+  <title>红黑树插入策略决策图</title>
+  <desc>从插入节点 z 开始。若 z 是根，染黑并结束。否则染红，检查父节点。若父节点为黑，结束；若父节点为红，检查叔节点。黑叔或空叔时，按 LL、RR、LR、RL 类型旋转，将局部新根染黑、原爷节点染红后结束。红叔时，将叔和父染黑、爷染红，再以爷为 z 返回根节点判断。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#53615b"/>
+    </marker>
+    <marker id="blackArrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#28342e"/>
+    </marker>
+    <marker id="redArrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#aa3152"/>
+    </marker>
+    <marker id="loopArrow" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#97600f"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .node { text-anchor:middle; font-size:16px; font-weight:650 }
+      .note { font-size:13px; fill:#53615b }
+      .branch { text-anchor:middle; font-size:13px; font-weight:650 }
+      .decision { fill:#fff; stroke:#71877a; stroke-width:1.6 }
+      .flow,.black,.red,.loop { fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round }
+      .flow { stroke:#53615b; marker-end:url(#arrow) }
+      .black { stroke:#28342e; marker-end:url(#blackArrow) }
+      .red { stroke:#aa3152; marker-end:url(#redArrow) }
+      .loop { stroke:#97600f; stroke-dasharray:6 5; marker-end:url(#loopArrow) }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="35" font-size="22" font-weight="700">红黑树插入策略决策图</text>
+  <text x="32" y="57" class="note">按二叉搜索树规则插入 z 后，沿箭头检查并修复红红冲突。</text>
+  <path d="M32 70H928" stroke="#d2ddd5"/>
+
+  <g aria-label="判断与操作之间的连线">
+    <path class="flow" d="M288 119V134"/>
+    <path class="flow" d="M206 160H120V181"/>
+    <path class="flow" d="M370 160H447V181"/>
+    <path class="flow" d="M447 222V238"/>
+    <path class="flow" d="M334 266H209"/>
+    <path class="flow" d="M447 294V318"/>
+    <path class="black" d="M331 346H202V386"/>
+    <path class="red" d="M563 346H622V386"/>
+    <path class="black" d="M202 431V453"/>
+    <path class="red" d="M622 439V453"/>
+    <path class="loop" d="M718 482H740Q748 482 748 474V138Q748 130 740 130H350Q342 130 338 135L332 146"/>
+  </g>
+
+  <g class="branch">
+    <text x="159" y="151">是</text>
+    <text x="407" y="151">否</text>
+    <text x="270" y="256">否 · 父黑</text>
+    <text x="490" y="311">是 · 父红</text>
+    <text x="260" y="337" fill="#28342e">叔黑（含空叔）</text>
+    <text x="594" y="337" fill="#aa3152">叔红</text>
+  </g>
+
+  <g class="node">
+    <rect x="198" y="81" width="180" height="38" rx="12" fill="#1f6f54"/>
+    <text x="288" y="106" fill="#fff">插入新节点 z</text>
+
+    <path class="decision" d="M288 134 370 160 288 186 206 160Z"/>
+    <text x="288" y="166">z 是根？</text>
+
+    <rect x="45" y="182" width="150" height="40" rx="12" fill="#e4f1ea" stroke="#72a28b"/>
+    <text x="120" y="208">染黑结束</text>
+    <rect x="373" y="182" width="148" height="40" rx="12" fill="#e3eefb" stroke="#84a9d0"/>
+    <text x="447" y="208">染红</text>
+
+    <path class="decision" d="M447 238 560 266 447 294 334 266Z"/>
+    <text x="447" y="272">破坏不红红？</text>
+    <rect x="45" y="246" width="164" height="40" rx="12" fill="#edf0ee" stroke="#b2beb6"/>
+    <text x="127" y="272">结束</text>
+
+    <path class="decision" d="M447 318 563 346 447 374 331 346Z"/>
+    <text x="447" y="352">叔节点颜色？</text>
+
+    <rect x="62" y="386" width="280" height="45" rx="12" fill="#faeadb" stroke="#c89368"/>
+    <text x="202" y="414">按 LL / RR / LR / RL 旋转</text>
+
+    <rect x="62" y="453" width="280" height="59" rx="12" fill="#ece5f8" stroke="#ac97c9"/>
+    <text x="202" y="478">染父/儿与爷</text>
+    <text x="202" y="499" class="note" font-weight="400">局部新根染黑，原爷染红，结束</text>
+
+    <rect x="526" y="386" width="192" height="53" rx="12" fill="#ffe4e6" stroke="#cf8c9c"/>
+    <text x="622" y="409">叔父爷染色</text>
+    <text x="622" y="429" class="note" font-weight="400">叔、父染黑，爷染红</text>
+    <rect x="526" y="454" width="192" height="56" rx="12" fill="#fef3c7" stroke="#c39a4f"/>
+    <text x="622" y="488">爷变新节点 z</text>
+  </g>
+
+  <g aria-label="路径图例">
+    <rect x="774" y="194" width="158" height="197" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="791" y="222" font-size="16" font-weight="700">路径图例</text>
+    <path d="M791 233H915" stroke="#d2ddd5"/>
+    <path class="red" d="M792 254H820"/>
+    <text x="831" y="259" font-size="15" font-weight="650">红叔</text>
+    <text x="831" y="278" class="note">染色后上溯</text>
+    <path class="black" d="M792 302H820"/>
+    <text x="831" y="307" font-size="15" font-weight="650">黑叔</text>
+    <text x="831" y="326" class="note">旋转后染色</text>
+    <path class="loop" d="M792 350H820"/>
+    <text x="831" y="355" font-size="15" font-weight="650">上溯</text>
+    <text x="831" y="374" class="note">重新判断根</text>
+  </g>
+</svg>

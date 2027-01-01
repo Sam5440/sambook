@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：栈式拓扑排序的入栈出栈与入度更新</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warning:#b36b00;--border:#dfe6df;--panel:#f5f8f5;--muted:#63716a;--deleted:#dfe4e1;--deleted-text:#647068;--focus:#edf6f0}
+:root.dark{color-scheme:dark;--bg:#18201c;--text:#e5eee7;--accent:#78c9a4;--blue:#87b9f0;--warning:#efbb68;--border:#39483e;--panel:#202c25;--muted:#a9b9ae;--deleted:#354239;--deleted-text:#a4b2a8;--focus:#253d30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}.card{max-width:960px;margin:auto;padding:22px 24px 18px}header{display:flex;align-items:flex-start;gap:14px;justify-content:space-between}h1{font-size:19px;line-height:1.5;margin:3px 0 0;max-width:660px}.course{font-size:12px;color:var(--muted);margin:0 0 4px}.badge{white-space:nowrap;border:1px solid var(--border);border-radius:20px;padding:6px 11px;font-size:13px;color:var(--accent);font-weight:700}.progress{display:flex;gap:7px;margin:16px 0 14px}.dot{height:5px;flex:1;border-radius:4px;background:var(--border);transition:background .3s}.dot.done{background:var(--accent)}.stage{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:14px}.graph{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel);position:relative}.graph svg{display:block;width:100%;height:248px}.legend{position:absolute;bottom:10px;left:14px;font-size:11px;color:var(--muted)}.edge{fill:none;stroke:var(--muted);stroke-width:2.5;transition:opacity .3s,stroke .3s}.edge.removed{opacity:.18}.edge.active{stroke:var(--warning);stroke-width:4;opacity:1}.node circle{fill:var(--bg);stroke:var(--border);stroke-width:2.5;transition:fill .35s,stroke .35s}.node text{fill:var(--text);font-size:22px;font-weight:750;text-anchor:middle;dominant-baseline:central}.node.ready circle{stroke:var(--accent)}.node.deleted circle{fill:var(--deleted);stroke:var(--deleted-text)}.node.deleted text{fill:var(--deleted-text)}.node.current circle{stroke:var(--warning);stroke-width:4}.stack-panel{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--panel)}.panel-label{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px}.panel-label span{font-weight:400;color:var(--muted);font-size:11px}.stack{height:160px;border:2px solid var(--border);border-top:0;border-radius:0 0 7px 7px;margin:12px 16px 8px;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:5px;padding:6px;position:relative}.stack-item{border:1px solid var(--accent);background:var(--focus);border-radius:5px;text-align:center;color:var(--accent);font-size:19px;font-weight:750;line-height:35px;animation:push .4s both}.stack-item.top{box-shadow:inset 3px 0 var(--accent)}.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}.stack-note{font-size:12px;text-align:center;color:var(--muted);min-height:18px}.arrays{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.array{border:1px solid var(--border);border-radius:10px;padding:10px 12px}.array-title{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px;gap:5px}.array-title b{font-family:ui-monospace,monospace}.array-title span{color:var(--muted)}.cells{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.cell{text-align:center;position:relative}.index{display:block;font:10px ui-monospace,monospace;color:var(--muted);margin-bottom:3px}.value{display:flex;align-items:center;justify-content:center;min-height:31px;border:1px solid var(--border);border-radius:5px;font:600 15px ui-monospace,monospace;transition:background .3s,border-color .3s,color .3s}.cell.changed .value{border-color:var(--warning);color:var(--warning);background:var(--panel)}.cell.zero .value{color:var(--accent)}.cell.written .value{background:var(--focus);color:var(--accent);border-color:var(--accent)}.explain{border-left:4px solid var(--accent);background:var(--focus);border-radius:0 8px 8px 0;padding:12px 14px;margin-top:12px;min-height:76px}.explain strong{font-size:14px;color:var(--accent)}.explain p{margin:5px 0 0;font-size:14px;line-height:1.65}.explain mark{background:transparent;color:var(--warning);font-weight:750}.controls{display:flex;gap:9px;margin-top:14px;align-items:center}button{font:600 14px inherit;font-family:inherit;font-size:14px;font-weight:600;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:10px 16px;cursor:pointer;min-height:42px}button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.4;cursor:default}#play{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:94px}#reset{margin-left:auto}.count{font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}.count b{color:var(--accent);font-size:15px}@keyframes push{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){.card{padding:16px 12px}h1{font-size:16px}.badge{font-size:11px;padding:6px 8px}.stage{grid-template-columns:minmax(0,1fr) 110px;gap:8px}.stack-panel{padding:10px 6px}.stack{margin-left:9px;margin-right:9px}.graph svg{height:230px}.arrays{gap:8px}.array{padding:9px 6px}.array-title{font-size:11px}.value{font-size:13px}.controls{gap:6px}button{padding:9px 10px}#play{min-width:86px}.explain{min-height:100px}.count{display:none}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="栈式拓扑排序交互演示">
+<header><div><p class="course">王道计算机考研 · 数据结构 · 6.4.4 拓扑排序</p><h1>动态演示：栈式拓扑排序的入栈出栈与入度更新</h1></div><span class="badge" id="badge">步骤 1 / 7</span></header>
+<div class="progress" id="progress" aria-label="演示进度"></div>
+<section class="stage" aria-label="有向图与栈">
+<div class="graph">
+<svg viewBox="0 0 550 250" role="img" aria-labelledby="graph-title graph-desc">
+<title id="graph-title">五个顶点的有向无环图</title><desc id="graph-desc">边为 0 到 1、2 到 3、2 到 4、1 到 3、3 到 4。灰色顶点表示已经输出。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="context-stroke"/></marker></defs>
+<g marker-end="url(#arrow)">
+<path id="edge01" class="edge" d="M109 65 L224 65"/>
+<path id="edge23" class="edge" d="M109 180 L324 144"/>
+<path id="edge24" class="edge" d="M109 191 Q280 242 435 190"/>
+<path id="edge13" class="edge" d="M271 79 L329 121"/>
+<path id="edge34" class="edge" d="M375 150 L436 174"/>
+</g>
+<g class="node" id="node0" transform="translate(82 65)"><circle r="26"/><text>0</text></g>
+<g class="node" id="node1" transform="translate(251 65)"><circle r="26"/><text>1</text></g>
+<g class="node" id="node2" transform="translate(82 185)"><circle r="26"/><text>2</text></g>
+<g class="node" id="node3" transform="translate(351 139)"><circle r="26"/><text>3</text></g>
+<g class="node" id="node4" transform="translate(463 184)"><circle r="26"/><text>4</text></g>
+</svg>
+<div class="legend">灰色顶点 · 已输出　橙色边 · 本步更新入度</div>
+</div>
+<aside class="stack-panel" aria-label="后进先出栈"><div class="panel-label">栈 S <span>后进先出</span></div><div class="stack" id="stack"></div><div class="stack-note" id="stack-note"></div></aside>
+</section>
+<section class="arrays" aria-label="算法数组">
+<div class="array"><div class="array-title"><b>indegree</b><span>剩余入度</span></div><div class="cells" id="indegree"></div></div>
+<div class="array"><div class="array-title"><b>print</b><span id="count">count = 0 / 5</span></div><div class="cells" id="output"></div></div>
+</section>
+<section class="explain" aria-live="polite" aria-atomic="true"><strong id="step-title"></strong><p id="explanation"></p></section>
+<nav class="controls" aria-label="动画控制"><button id="previous" type="button">上一步</button><button id="play" type="button" aria-pressed="false">▶ 播放</button><button id="next" type="button">下一步</button><button id="reset" type="button">重置</button></nav>
+</main>
+<script>
+(function () {
+  'use strict';
+  // 将“弹出 2 / 更新后继”及“弹出 4 / 结束判定”分别合并展示，共七个教学步骤。
+  const steps = [
+    {title:'初始化 · 空栈与空输出', degree:[0,1,0,2,2], stack:[], output:[], changed:[], edges:[], current:null,
+      text:'先准备好入度数组，print 全为 <mark>-1</mark>，count = 0，栈为空。'},
+    {title:'扫描顶点 · 0、2 依次入栈', degree:[0,1,0,2,2], stack:[0,2], output:[], changed:[], edges:[], current:null,
+      text:'for 按编号扫描，入度为 0 的 <mark>0、2</mark> 依次入栈，所以栈底是 0，栈顶是 2。'},
+    {title:'弹出 2 · 输出并更新两条出边', degree:[0,1,0,1,1], stack:[0], output:[2], changed:[3,4], edges:['23','24'], current:2,
+      text:'弹出 2，print[0] = 2、count = 1；沿出边让 3、4 的入度都从 <mark>2 → 1</mark>，均未归零，不入栈。'},
+    {title:'弹出 0 · 顶点 1 入栈', degree:[0,0,0,1,1], stack:[1], output:[2,0], changed:[1], edges:['01'], current:0,
+      text:'栈非空，弹出 0，print[1] = 0、count = 2；顶点 1 的入度 <mark>1 → 0</mark>，立即压栈。'},
+    {title:'弹出 1 · 顶点 3 入栈', degree:[0,0,0,0,1], stack:[3], output:[2,0,1], changed:[3], edges:['13'], current:1,
+      text:'弹出 1，print[2] = 1、count = 3；顶点 3 的入度 <mark>1 → 0</mark>，立即压栈。'},
+    {title:'弹出 3 · 顶点 4 入栈', degree:[0,0,0,0,0], stack:[4], output:[2,0,1,3], changed:[4], edges:['34'], current:3,
+      text:'弹出 3，print[3] = 3、count = 4；顶点 4 的入度 <mark>1 → 0</mark>，立即压栈。'},
+    {title:'弹出 4 · 栈空，排序成功', degree:[0,0,0,0,0], stack:[], output:[2,0,1,3,4], changed:[], edges:[], current:4,
+      text:'print[4] = 4、count = 5；4 无后继，for 循环空转，栈空使 while 结束；count 等于顶点数，<mark>拓扑排序成功，序列为 2,0,1,3,4</mark>。'}
+  ];
+  const edgeSources = {'01':0,'23':2,'24':2,'13':1,'34':3};
+  let index = 0;
+  let timer = null;
+  const element = id => document.getElementById(id);
+  const dots = steps.map(() => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.setAttribute('aria-hidden', 'true');
+    element('progress').appendChild(dot);
+    return dot;
+  });
+
+  function renderArray(containerId, values, state) {
+    const container = element(containerId);
+    container.replaceChildren();
+    values.forEach((value, position) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      if (containerId === 'indegree') {
+        if (value === 0) cell.classList.add('zero');
+        if (state.changed.includes(position)) cell.classList.add('changed');
+      } else if (position < state.output.length) {
+        cell.classList.add('written');
+        if (position === state.output.length - 1) cell.classList.add('changed');
+      }
+      const label = document.createElement('span');
+      label.className = 'index';
+      label.textContent = '[' + position + ']';
+      const content = document.createElement('span');
+      content.className = 'value';
+      content.textContent = value;
+      if (containerId === 'indegree' && state.changed.includes(position)) {
+        content.textContent = steps[index - 1].degree[position] + '→' + value;
+      }
+      cell.append(label, content);
+      container.appendChild(cell);
+    });
+  }
+
+  function render() {
+    const state = steps[index];
+    element('badge').textContent = '步骤 ' + (index + 1) + ' / ' + steps.length;
+    dots.forEach((dot, position) => dot.classList.toggle('done', position <= index));
+    element('progress').setAttribute('aria-label', '演示进度，第 ' + (index + 1) + ' 步，共 7 步');
+    for (let vertex = 0; vertex < 5; vertex++) {
+      const node = element('node' + vertex);
+      node.classList.toggle('deleted', state.output.includes(vertex));
+      node.classList.toggle('ready', state.stack.includes(vertex));
+      node.classList.toggle('current', state.current === vertex);
+    }
+    Object.entries(edgeSources).forEach(([edge, source]) => {
+      element('edge' + edge).classList.toggle('removed', state.output.includes(source));
+      element('edge' + edge).classList.toggle('active', state.edges.includes(edge));
+    });
+    const stack = element('stack');
+    stack.replaceChildren();
+    if (!state.stack.length) {
+      const empty = document.createElement('span');
+      empty.className = 'empty';
+      empty.textContent = '空栈';
+      stack.appendChild(empty);
+    }
+    state.stack.forEach((vertex, position) => {
+      const item = document.createElement('div');
+      item.className = 'stack-item';
+      item.classList.toggle('top', position === state.stack.length - 1);
+      item.textContent = vertex;
+      item.style.animationDelay = (position * 0.2) + 's';
+      stack.appendChild(item);
+    });
+    element('stack-note').textContent = state.stack.length ? '栈顶 ↑ ' + state.stack[state.stack.length - 1] : '栈底';
+    renderArray('indegree', state.degree, state);
+    renderArray('output', Array.from({length:5}, (_, position) => state.output[position] ?? -1), state);
+    element('count').textContent = 'count = ' + state.output.length + ' / 5';
+    element('step-title').textContent = state.title;
+    element('explanation').innerHTML = state.text;
+    element('previous').disabled = index === 0;
+    element('next').disabled = index === steps.length - 1;
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    element('play').textContent = '▶ 播放';
+    element('play').setAttribute('aria-pressed', 'false');
+  }
+
+  element('previous').addEventListener('click', () => {
+    pause();
+    index = Math.max(0, index - 1);
+    render();
+  });
+  element('next').addEventListener('click', () => {
+    pause();
+    index = Math.min(steps.length - 1, index + 1);
+    render();
+  });
+  element('reset').addEventListener('click', () => {
+    pause();
+    index = 0;
+    render();
+  });
+  element('play').addEventListener('click', () => {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (index === steps.length - 1) {
+      index = 0;
+      render();
+    }
+    element('play').textContent = 'Ⅱ 暂停';
+    element('play').setAttribute('aria-pressed', 'true');
+    timer = setInterval(() => {
+      index++;
+      if (index === steps.length - 1) pause();
+      render();
+    }, 1800);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if ('ResizeObserver' in window) new ResizeObserver(postHeight).observe(document.body);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：插入5的LL型右单旋与染色</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --stage: #f6f9f6;
+  --ink: #1c2622;
+  --muted: #53665c;
+  --border: #dfe6df;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --edge: #93a49a;
+  --red-node: #ad3540;
+  --black-node: #25312d;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #19221e;
+  --stage: #202c26;
+  --ink: #edf4ee;
+  --muted: #becdc2;
+  --border: #43534a;
+  --accent: #84d4ad;
+  --blue: #93c4ff;
+  --warn: #ffbf62;
+  --edge: #83998a;
+  --black-node: #18211e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 10px;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+main {
+  max-width: 860px;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+header, footer { padding: 16px 22px; }
+.meta, .title-row, footer { display: flex; align-items: center; gap: 10px; }
+.meta { color: var(--muted); font-size: 13px; }
+.meta::before { content: ""; width: 16px; height: 3px; background: var(--accent); }
+.title-row { justify-content: space-between; flex-wrap: wrap; margin-top: 7px; }
+h1 { font-size: clamp(19px, 3vw, 26px); margin: 0; line-height: 1.45; }
+#badge {
+  color: var(--accent);
+  font-weight: 700;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 11px;
+  font-size: 13px;
+}
+#progress { display: flex; gap: 6px; margin-top: 12px; }
+#progress span { height: 5px; width: 24px; background: var(--border); border-radius: 4px; }
+#progress .visited { background: var(--accent); opacity: .45; }
+#progress .current { background: var(--accent); width: 36px; }
+.stage {
+  background: var(--stage);
+  border-block: 1px solid var(--border);
+  padding: 8px 0;
+}
+svg { width: 100%; height: 259px; display: block; }
+line { stroke: var(--edge); stroke-width: 3; stroke-linecap: round; }
+line.trace { stroke: var(--blue); stroke-width: 5; }
+line.conflict { stroke: var(--warn); stroke-width: 5; }
+.dashed { stroke-dasharray: 5 6; }
+.node .disc { stroke: #82948a; stroke-width: 1.5; transition: fill .45s; }
+.black { fill: var(--black-node); }
+.red { fill: var(--red-node); }
+.number, .color-name, .nil-text { fill: white; text-anchor: middle; }
+.number { font: bold 23px "IBM Plex Mono", monospace; }
+.color-name { font-size: 11px; }
+.ring { fill: none; stroke-width: 3; opacity: 0; }
+.warn .ring { stroke: var(--warn); opacity: 1; }
+.focus .ring { stroke: var(--blue); opacity: 1; }
+.ok .ring { stroke: var(--accent); opacity: 1; }
+.nil-text { font: bold 14px monospace; }
+.label { fill: var(--muted); text-anchor: middle; font-size: 15px; font-weight: 600; }
+.path-label { fill: var(--blue); font-size: 17px; font-weight: 700; }
+.caption {
+  padding: 13px 22px;
+  border-bottom: 1px solid var(--border);
+  min-height: 77px;
+}
+.caption strong { color: var(--accent); font-size: 17px; }
+.caption p { margin: 4px 0 0; font-size: 15px; line-height: 1.55; }
+footer { flex-wrap: wrap; }
+button {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 16px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+#play { background: var(--ink); color: var(--paper); }
+#reset { margin-left: auto; }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+@media (max-width: 490px) {
+  body { padding: 4px; }
+  header, footer, .caption { padding: 12px; }
+  footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  button { padding-inline: 3px; }
+  #reset { margin: 0; }
+  svg { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .node .disc { transition: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="meta">7.3.3 · 红黑树的插入</div>
+    <div class="title-row">
+      <h1>插入 5 的 LL 型右单旋与染色</h1>
+      <span id="badge"></span>
+    </div>
+    <div id="progress" aria-hidden="true"></div>
+  </header>
+
+  <div class="stage">
+    <svg viewBox="0 0 460 256" role="img" aria-labelledby="diagram-title diagram-desc">
+      <title id="diagram-title">插入 5 后红黑树的调整过程</title>
+      <desc id="diagram-desc"></desc>
+      <line id="upper-edge"/>
+      <line id="lower-edge"/>
+      <g id="uncle">
+        <line class="dashed" x1="230" y1="48" x2="338" y2="129"/>
+        <g transform="translate(338 129)">
+          <rect class="ring" x="-30" y="-18" width="60" height="36" rx="9"/>
+          <rect class="black" x="-24" y="-12" width="48" height="24" rx="5" stroke="#82948a"/>
+          <text class="nil-text" y="5">NIL</text>
+          <text class="label" id="uncle-label" y="41">空叶 · 黑</text>
+        </g>
+      </g>
+      <g id="empty-slot">
+        <rect x="38" y="201" width="48" height="24" rx="5" class="black" stroke="#82948a"/>
+        <text x="62" y="218" class="nil-text">NIL</text>
+      </g>
+      <g id="path-labels" class="path-label">
+        <text x="197" y="105">左</text>
+        <text x="113" y="186">左</text>
+      </g>
+      <g id="nodes"></g>
+    </svg>
+  </div>
+
+  <section class="caption" aria-live="polite" aria-atomic="true">
+    <strong id="headline"></strong>
+    <p id="explanation"></p>
+  </section>
+  <footer aria-label="动画控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" type="button">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+'use strict';
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const byId = id => document.getElementById(id);
+const steps = [
+  ['准备插入', '根 20 为黑，左孩子 10 为红，待插入的位置是 10 的左空叶。'],
+  ['破坏不红红', '把 5 挂到 10 左边并染红，父 10 和子 5 连续为红。'],
+  ['叔黑', '从爷 20 向右看，5 的叔节点是黑色空叶 NIL。'],
+  ['LL 型', '从爷 20 向左到父 10，再向左到新节点 5，两次向左构成 LL 型。'],
+  ['对爷 20 右单旋', '父 10 升到根位置，爷 20 落到它的右边，5 仍是它的左孩子。'],
+  ['染原父 10 与原爷 20', '把原父 10 从红染成黑，把原爷 20 从黑染成红。'],
+  ['✓ 恢复红黑树特性', '根 10 黑、两子 5 和 20 红，每条根到空叶的路径都经过两个黑节点（含空叶）。']
+];
+const keys = [20, 10, 5];
+const before = [[230, 48], [146, 130], [62, 213]];
+const after = [[338, 150], [230, 48], [122, 150]];
+const groups = keys.map(key => {
+  const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  group.innerHTML = `<circle class="ring" r="33"/>
+    <circle class="disc" r="27"/>
+    <text class="number" y="3">${key}</text>
+    <text class="color-name" y="18"></text>`;
+  byId('nodes').append(group);
+  return group;
+});
+const dots = steps.map(() => {
+  const dot = document.createElement('span');
+  byId('progress').append(dot);
+  return dot;
+});
+
+let step = 0;
+let timer = null;
+let frame = 0;
+let rotation = 0;
+
+function setEdge(edge, start, end) {
+  edge.setAttribute('x1', start[0]);
+  edge.setAttribute('y1', start[1]);
+  edge.setAttribute('x2', end[0]);
+  edge.setAttribute('y2', end[1]);
+}
+function drawPositions(amount) {
+  rotation = amount;
+  const positions = before.map((point, index) =>
+    point.map((value, axis) => value + amount * (after[index][axis] - value))
+  );
+  positions.forEach((point, index) =>
+    groups[index].setAttribute('transform', `translate(${point.join(' ')})`)
+  );
+  setEdge(byId('upper-edge'), positions[0], positions[1]);
+  setEdge(byId('lower-edge'), positions[1], positions[2]);
+}
+function moveTree(target) {
+  cancelAnimationFrame(frame);
+  const start = rotation;
+  if (start === target || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    drawPositions(target);
+    return;
+  }
+  const began = performance.now();
+  function animate(now) {
+    const t = Math.min(1, (now - began) / 640);
+    const eased = t * t * (3 - 2 * t);
+    drawPositions(start + (target - start) * eased);
+    if (t < 1) frame = requestAnimationFrame(animate);
+  }
+  frame = requestAnimationFrame(animate);
+}
+
+function render() {
+  byId('badge').textContent = step ? `步骤 ${step} / 6` : '初始状态';
+  const [headline, explanation] = steps[step];
+  byId('headline').textContent = headline;
+  byId('headline').style.color = step === 1 ? 'var(--warn)' : '';
+  byId('explanation').textContent = explanation;
+  byId('diagram-desc').textContent = explanation;
+  dots.forEach((dot, index) => {
+    dot.className = index === step ? 'current' : index < step ? 'visited' : '';
+  });
+
+  groups.forEach((group, index) => {
+    const key = keys[index];
+    const black = step < 5 ? key === 20 : key === 10;
+    let highlight = '';
+    if (step === 0 && key === 10) highlight = 'focus';
+    if (step === 1 && key !== 20) highlight = 'warn';
+    if (step === 3 || (step === 4 && key !== 5)) highlight = 'focus';
+    if ((step === 5 && key !== 5) || step === 6) highlight = 'ok';
+    group.setAttribute('class', `node ${highlight}`);
+    group.style.display = key === 5 && step === 0 ? 'none' : '';
+    group.querySelector('.disc').setAttribute('class', `disc ${black ? 'black' : 'red'}`);
+    group.querySelector('.color-name').textContent = black ? '黑' : '红';
+  });
+  byId('uncle').style.display = step < 4 ? '' : 'none';
+  byId('uncle').setAttribute('class', step === 2 ? 'focus' : '');
+  byId('uncle-label').textContent = step === 2 ? '叔黑' : '空叶 · 黑';
+  byId('empty-slot').style.display = step === 0 ? '' : 'none';
+  byId('path-labels').style.display = step === 3 ? '' : 'none';
+  byId('upper-edge').setAttribute('class', step === 3 ? 'trace' : '');
+  const lowerStyles = ['dashed', 'conflict', '', 'trace'];
+  byId('lower-edge').setAttribute('class', lowerStyles[step] || '');
+  moveTree(step >= 4 ? 1 : 0);
+
+  byId('previous').disabled = step === 0;
+  byId('next').disabled = step === steps.length - 1;
+  postHeight();
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  byId('play').textContent = '播放';
+}
+function selectStep(index) {
+  pause();
+  step = index;
+  render();
+}
+byId('previous').onclick = () => selectStep(Math.max(0, step - 1));
+byId('next').onclick = () => selectStep(Math.min(steps.length - 1, step + 1));
+byId('reset').onclick = () => {
+  drawPositions(0);
+  selectStep(0);
+};
+byId('play').onclick = () => {
+  if (timer !== null) {
+    pause();
+    return;
+  }
+  if (step === steps.length - 1) selectStep(0);
+  byId('play').textContent = '暂停';
+  timer = setInterval(() => {
+    step++;
+    if (step === steps.length - 1) pause();
+    render();
+  }, 1800);
+};
+render();
+</script>
+</body>
+</html>

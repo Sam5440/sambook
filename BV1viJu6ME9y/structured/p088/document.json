@@ -1,0 +1,553 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p088",
+  "title": "6-4 路由——互联网（RIP、OSPF）与自治系统",
+  "source_sha256": "cdd9555d1b9cfbeb5f21d166",
+  "block_count": 53,
+  "annotation_count": 50,
+  "level_counts": {
+    "2": 33,
+    "3": 6,
+    "4": 3,
+    "5": 8
+  },
+  "style_counts": {
+    "bold": 33,
+    "wavy": 11,
+    "blue_bold": 6
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6-4 路由——互联网（RIP、OSPF）与自治系统"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 14 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=88)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "互联网为什么需要分层"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 4,
+      "preview": "前面我们已经学习了最短路径算法的基础，以及两类经典路由协议。距离向量协议采用分布式 Bellman–Ford 算法，链路状态协议则通过收集全网拓扑并运行 Dij"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "互联网不可能被视为一组由同一种算法统一管理的路由器。现实中的互联网拥有数百万台路由器和十亿级别的用户。若让所有路由器彼此交换链路状态信息，网络会被路由更新淹没。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 2,
+      "preview": "因此，互联网被划分为许多自治系统（Autonomous System，AS）。自治系统是由同一个组织或管理实体控制的一组网络和路由器。每个自治系统可以自主决定内"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    Internet[互联网]\n    Internet --> AS1[自治系统 AS 1]\n    Internet --> AS2["
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "自治系统还可以按照出口数量进行区分。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "类型 | 特征 | 常见路由方式"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "这种划分体现了互联网设计中的自治性。互联网由许多独立实体共同构建，可能包括大学、企业、网络服务商和政府机构。每个组织都有自己的管理目标、网络规模、设备条件和服务"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 3,
+      "preview": "例如，斯坦福可能在内部使用 OSPF，另一家服务商可能使用 RIP 或 IS-IS。不同组织可以选择更适合自身规模和管理方式的协议。服务商之间的竞争也会推动设备"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "自治系统与 AS 编号"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:40",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "自治系统是互联网层级结构的基本单元。在自治系统内部，所有者可以决定路由器如何交换信息以及数据包如何转发。在自治系统之间，则必须使用 BGP-4，也就是边界网关协"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "02:40",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant R1 as AS 1 内部路由器\n    participant E1 as AS 1 出口路由"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:40",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "每个自治系统由一个 AS 编号标识。查询某个网络属于哪个自治系统，常见的方法包括使用带有 `-a` 选项的 `traceroute`，或者查询相关的 WHOIS"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:40",
+      "file": "blocks/b016.json",
+      "annotation_count": 2,
+      "preview": "例如，先对 `stanford.edu` 执行 DNS 查询，在 A 记录中找到它的地址，再使用 WHOIS 服务查询该 IP 地址，通常可以看到斯坦福网络对应"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:40",
+      "file": "blocks/b017.json",
+      "annotation_count": 3,
+      "preview": "在从斯坦福网络访问 Netflix 的路径中，路径顶部附近可能出现斯坦福的 AS32，底部则可能出现 Netflix 的 AS2906。路径中还可能出现其他服务"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:40",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "有些企业只使用一个自治系统，也有些大型组织会将网络划分为多个自治系统。根据网络规模和管理需要，一个组织可能拥有多个 AS，甚至几十个 AS。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "02:40",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "自治系统内部的路由协议"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b020.json",
+      "annotation_count": 2,
+      "preview": "自治系统内部使用的路由协议称为内部网关协议（IGP）。早期互联网中广泛使用的一种 IGP 是 RIP，即路由信息协议。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "RIP 采用距离向量算法，本质上是分布式 Bellman–Ford 算法。路由器定期向邻居发送路由更新，并根据邻居提供的信息计算到各个目的地的距离。RIP 的典"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "参数 | 典型值 | 含义"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b023.json",
+      "annotation_count": 2,
+      "preview": "RIP 的早期流行与 Unix、BSD 系统中的实现有关。当时系统中已经有广泛使用的路由守护进程，部署 RIP 的成本较低，因此它使用了很长时间。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b024.json",
+      "annotation_count": 4,
+      "preview": "但 RIP 也存在明显缺点。它的收敛速度较慢，网络规模扩大后，距离向量更新需要较长时间才能传播到全网。RIP 还缺少完善的认证机制，攻击者可能伪造路由更新，造成"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "OSPF 是一种链路状态路由协议，相关规范定义在 RFC 2328 中。OSPF 的基本过程如下。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "路由器发现相邻路由器以及相邻链路。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[路由器发现邻居] --> B[生成链路状态信息]\n    B --> C[在自治系统内泛洪]\n    C --> D[建立全网拓扑"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "链路状态信息采用泛洪传播，是因为路由器在刚开始建立拓扑时还不知道到达其他路由器的路径，也没有一张可用的路由表。如果已经知道路径，就可以按照路径直接发送信息。此时"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:10",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "OSPF 还支持认证，可以验证链路状态更新是否来自可信路由器。大型自治系统通常会进一步划分为多个 OSPF 区域，以限制链路状态信息的传播范围，降低拓扑数据库和"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "05:10",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "单出口与多出口自治系统"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "了解自治系统内部的路由后，还需要解决一个问题。数据包怎样离开当前自治系统并到达其他自治系统？"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b032.json",
+      "annotation_count": 2,
+      "preview": "对于只有一个出口的存根自治系统，这个问题相对简单。自治系统内部的每台路由器都掌握本系统内的前缀信息。对于目的地属于本自治系统的流量，路由器按照内部路由表转发。对"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "graph LR\n    Host[内部主机] --> R1[内部路由器]\n    R1 -->|本地前缀| R2[自治系统内部路由器]\n    R1 -->|"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "默认路由可以显著缩小存储需求。内部路由器只需要保存自治系统内部的前缀，无法处理的目的地统一交给默认出口。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "多出口自治系统的情况复杂得多。大型机构通常会连接多个外部网络，例如教育骨干网、科研网络和商业服务商。多个出口可以提高可靠性。当某家服务商暂时不可用，或者某条线路"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "多宿主带来的核心问题是，自治系统内部的每台路由器都需要知道，发往某个外部前缀的数据包应该从哪个出口离开。于是，路由表必须包含大量外部前缀的信息。对于连接到互联网"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b037.json",
+      "annotation_count": 1,
+      "preview": "一种常见的简化方法是热土豆路由。内部路由器看到目的地不属于本自治系统后，不再尝试根据最终目的地选择全局意义上的最优出口，而是把数据包尽快交给距离自己最近的出口点"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    R[内部路由器] --> E1[出口 1]\n    R --> E2[出口 2]\n    R --> E3[出口 3]\n    E1 "
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b039.json",
+      "annotation_count": 1,
+      "preview": "这种策略可以理解为自治系统急于把数据包“甩出去”，让外部网络继续负责后续传输。它未必能选择通往最终目的地的最佳出口，但实现简单，所需信息较少，因此在现实互联网中"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:15",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "更精细的策略可以尝试选择距离目的地更近，或者到达最终目的地成本更低的出口。实现这种策略需要在自治系统内部传播更多外部路由信息，同时还要考虑线路价格、可靠性和管理"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "07:15",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "BGP-4 与互联网的外部路由"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "自治系统之间使用的外部路由协议是 BGP-4。互联网中的每个自治系统都需要通过 BGP-4 与其他自治系统交换可达前缀。可以把它看作所有自治系统都必须共同使用的"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "内部路由和外部路由面临的问题不同。自治系统内部通常由一个组织统一管理，链路成本、设备配置和路由策略相对一致。互联网则由许多自治系统组成，整体拓扑高度复杂，也缺少"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "每个自治系统对链路成本的定义可能不同。某个组织可能关注延迟，另一个组织可能关注带宽，第三个组织则可能更在意运营费用。因此，自治系统之间很难依靠一个统一的链路成本"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "自治系统还需要考虑信任问题。某些网络可能不信任其他网络发布的路由信息，也可能因为竞争关系、流量隐私或政治因素而不愿意经过某些自治系统。不同自治系统的本地策略也不"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:05",
+      "file": "blocks/b046.json",
+      "annotation_count": 2,
+      "preview": "因此，BGP-4 不仅用于传播“哪些前缀可达”，还允许自治系统根据自身策略选择、过滤和发布路由。BGP 的具体路径属性和策略机制将在后续内容中展开。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "10:05",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "互联网的层级结构"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:55",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "互联网大体上呈现出一种服务商与客户逐层连接的结构。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:55",
+      "file": "blocks/b049.json",
+      "annotation_count": 2,
+      "preview": "最上层是一级服务商（Tier-1 ISP）。这类网络覆盖范围很大，通常在全球或多个国家和地区运营。若干一级服务商之间建立对等连接，并且通常采用免费对等关系，也就"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:55",
+      "file": "blocks/b050.json",
+      "annotation_count": 2,
+      "preview": "一级服务商向下连接区域服务商。区域服务商可能覆盖一个国家、州、省或其他较大的地理区域。区域服务商继续向下连接接入服务商，接入服务商则直接为家庭、学校、企业等终端"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "11:55",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    T1[一级服务商 Tier-1 ISP]\n    Regional[区域服务商]\n    Access[接入服务商]\n    User"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:55",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "在这种层级关系中，上层服务商向下层客户提供网络传输服务，数据量通常按月统计并进行结算，费用大体从下层客户流向上层服务商。为了减少向一级服务商支付的传输费用，区域"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:55",
+      "file": "blocks/b053.json",
+      "annotation_count": 2,
+      "preview": "全球互联网因此由大量自治系统共同构成。每个自治系统独立管理自己的网络，可以选择适合自身需求的内部路由协议。存根自治系统可以使用默认路由保持结构简单，多出口自治系"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:58+08:00"
+}

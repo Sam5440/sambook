@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="后序遍历应用：递归求二叉树的深度。示例树的左子树深度为4，右子树深度为2，加上根所在的一层，整棵树的深度为5。">
+  <title>用后序遍历求二叉树的深度</title>
+  <desc>表达式树以减号为根。左孩子是加号，其左孩子为 a，右孩子为乘号。乘号的左孩子为 b，右孩子为减号，该减号的两个孩子为 c 和 d。根的右孩子为除号，其两个孩子为 e 和 f。右侧代码先处理空树，再递归求左右子树深度，最后返回较大深度加一。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .heading { font-size:17px; font-weight:700 }
+      .node { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:19px; text-anchor:middle; dominant-baseline:central; fill:#fff }
+      .code { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:16px }
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="30" y="40" font-size="22" font-weight="700">用后序遍历求二叉树的深度</text>
+  <text x="30" y="65" font-size="13" style="fill:#53615b">按层数计深度：空树为 0，叶节点为 1。每个非空节点都要等左右子树返回后，才能确定以它为根的树有多深。</text>
+
+  <rect x="28" y="85" width="398" height="348" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="48" y="116" class="heading">表达式树</text>
+  <rect x="48" y="182" width="205" height="232" rx="12" fill="#e4f1ea"/>
+  <rect x="263" y="182" width="144" height="121" rx="12" fill="#e3eefb"/>
+  <g fill="none" stroke="#53615b" stroke-width="2.2" stroke-linecap="round">
+    <path d="M220 150 L128 209 M220 150 L332 209"/>
+    <path d="M128 209 L78 257 M128 209 L172 257 M172 257 L133 309 M172 257 L204 309 M204 309 L179 360 M204 309 L231 360"/>
+    <path d="M332 209 L294 257 M332 209 L371 257"/>
+  </g>
+  <circle cx="220" cy="150" r="17" fill="#1c2622"/>
+  <g fill="#1f6f54">
+    <circle cx="128" cy="209" r="16"/><circle cx="78" cy="257" r="16"/>
+    <circle cx="172" cy="257" r="16"/><circle cx="133" cy="309" r="16"/>
+    <circle cx="204" cy="309" r="16"/><circle cx="179" cy="360" r="16"/>
+    <circle cx="231" cy="360" r="16"/>
+  </g>
+  <g fill="#225fa3">
+    <circle cx="332" cy="209" r="16"/><circle cx="294" cy="257" r="16"/><circle cx="371" cy="257" r="16"/>
+  </g>
+  <g class="node">
+    <text class="node" x="220" y="150">−</text>
+    <text class="node" x="128" y="209">+</text><text class="node" x="78" y="257">a</text>
+    <text class="node" x="172" y="257">*</text><text class="node" x="133" y="309">b</text>
+    <text class="node" x="204" y="309">−</text><text class="node" x="179" y="360">c</text>
+    <text class="node" x="231" y="360">d</text><text class="node" x="332" y="209">/</text>
+    <text class="node" x="294" y="257">e</text><text class="node" x="371" y="257">f</text>
+  </g>
+  <text x="65" y="399" font-size="14" font-weight="700" style="fill:#1f6f54">左子树深度 <tspan class="mono">l = 4</tspan></text>
+  <text x="277" y="292" font-size="13" font-weight="700" style="fill:#225fa3">右子树深度 <tspan class="mono">r = 2</tspan></text>
+
+  <rect x="442" y="85" width="490" height="348" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="464" y="116" class="heading">递归实现</text>
+  <text x="908" y="116" text-anchor="end" font-size="13" style="fill:#53615b">后序 · 左右根</text>
+  <path d="M464 132 H910" stroke="#d2ddd5"/>
+  <rect x="458" y="246" width="458" height="24" rx="5" fill="#e4f1ea"/>
+  <rect x="458" y="272" width="458" height="24" rx="5" fill="#e3eefb"/>
+  <rect x="458" y="327" width="458" height="25" rx="5" fill="#fef3c7"/>
+  <g class="code">
+    <text class="code" x="464" y="160"><tspan fill="#225fa3">int</tspan> treeDepth(BiTree T) {</text>
+    <text class="code" x="484" y="186">if (T == NULL) {</text>
+    <text class="code" x="504" y="212">return 0;</text>
+    <text class="code" x="484" y="238">} else {</text>
+    <text class="code" x="504" y="264" style="fill:#1f6f54">int l = treeDepth(T-&gt;lchild);</text>
+    <text class="code" x="504" y="290" style="fill:#225fa3">int r = treeDepth(T-&gt;rchild);</text>
+    <text x="504" y="318" font-size="14" style="fill:#53615b">// 取较深的子树，再计入当前根节点这一层</text>
+    <text class="code" x="504" y="345">return l &gt; r ? l + 1 : r + 1;</text>
+    <text class="code" x="484" y="373">}</text>
+    <text class="code" x="464" y="399">}</text>
+  </g>
+
+  <rect x="28" y="449" width="904" height="65" rx="12" fill="#f0f4f1" stroke="#d2ddd5"/>
+  <text x="49" y="488" font-size="16" font-weight="700">根节点的返回值</text>
+  <text x="205" y="489" class="mono" font-size="22" font-weight="600">max(<tspan fill="#1f6f54">4</tspan>, <tspan fill="#225fa3">2</tspan>) + 1 = 5</text>
+  <text x="910" y="488" text-anchor="end" font-size="15">从根到最深的叶节点 c 或 d，共经过 5 层。</text>
+</svg>

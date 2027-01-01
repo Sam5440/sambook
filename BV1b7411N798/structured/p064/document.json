@@ -1,0 +1,1266 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p064",
+  "title": "6.3.2 图的深度优先遍历",
+  "source_sha256": "9ae7bd74eb680a7e327fa729",
+  "block_count": 124,
+  "annotation_count": 283,
+  "level_counts": {
+    "2": 237,
+    "3": 20,
+    "4": 25,
+    "5": 1
+  },
+  "style_counts": {
+    "bold": 64,
+    "blue_bold": 136,
+    "italic": 6,
+    "highlight": 25,
+    "underline": 36,
+    "wavy": 16
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6.3.2 图的深度优先遍历"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 19 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=64)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 20,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 从树的先根遍历到图的 DFS"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "(约 00:00:00–00:02:55)"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "图的 DFS 与树的先根遍历同构：先访问顶点，再依次检查邻接点并递归深入。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "1.1 先根遍历的递归节奏"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 4,
+      "preview": "树的先根遍历按“根结点 → 子树 → 回溯”的节奏递归执行，访问序列为 `1,2,5,6,3,4,7,8`。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n  N1[\"1\"] --> N2[\"2\"]\n  N1 --> N3[\"3\"]\n  N1 --> N4[\"4\"]\n  N2 --> N5"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 9,
+      "preview": "深入：访问 1 后进入子树 2，再进入 5；5 无子树，回溯 到 2。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "树的先根遍历递归路径与回溯顺序"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：先根遍历就是“能深入就深入，不能深入就退回上一层再找下一个分支”。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "1.2 图为什么需要 `visit` 数组"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "树中首次找到的邻接结点必然未访问；图中通过某顶点找到的邻接点却可能已经访问过。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 5,
+      "preview": "对比项 | 树 | 图"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b017.json",
+      "annotation_count": 9,
+      "preview": "树的特点：从父结点进入子结点时，子结点不会出现在已访问路径中。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：`visit` 数组不是可选项；没有它，图 DFS 会在回路中反复打转。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "1.3 与先根遍历的骨架对照"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 2,
+      "preview": "两者都遵循“先访问当前结点，再循环检查邻接点，未访问则递归深入”的三步骨架。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 4,
+      "preview": "`Visit(v)`：访问顶点，把顶点加入遍历序列。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 3,
+      "preview": "“图的深度优先遍历算法和树的先根遍历是很类似的。” —— 本讲课程"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 10,
+      "preview": "相同点：都是 先访问再深入，递归结构一致。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2. 从 2 号顶点出发：DFS 执行过程模拟"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "(约 00:02:56–00:06:17)"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "DFS 的访问序列由“首次发现即访问”决定，回溯只负责继续检查未处理的邻接点。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2.1 初始调用与标记"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "从 2 号顶点出发，首次调用 `DFS(G, 2)`，先访问 2，再置 `visit[2] = true`。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 6,
+      "preview": "邻接点顺序：2 的邻接点为 1、6，先检查 1。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "动态演示：从2号顶点出发的DFS递归与回溯"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "2.2 深入路径 2 → 1 → 5"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "`DFS(2)` 发现 1 未访问，递归进入 `DFS(1)`；1 跳过已访问的 2，转向 5。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant D2 as dfs(2)\n    participant D1 as dfs(1)\n    pa"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 6,
+      "preview": "访问 1：访问顶点 1，置 `visit[1] = true`。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "2.3 回溯与转向 6 → 3 → 4 → 7 → 8"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 3,
+      "preview": "5 没有未访问邻接点，返回 1；1 的邻接点检查完，返回 2；2 转向下一个邻接点 6。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "当前顶点 | 检查到的邻接点 | 动作 | 序列新增"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 5,
+      "preview": "6 的分支：访问 6 后，2 已访问，3 未访问，进入 3。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "2.4 序列与递归栈变化"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "从 2 出发得到的 DFS 序列为 `2,1,5,6,3,4,7,8`，1～8 的 `visit` 全部变为真。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "DFS递归工作栈与visit标记变化"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 9,
+      "preview": "栈顶变化：深入时栈帧增加，回溯时栈帧弹出。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：回溯到上一层时，不是“重新访问上一层”，而是继续执行上一层未完成的邻接点循环。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "3. 非连通图与完整算法框架"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 1,
+      "preview": "(约 00:06:18–00:07:50)"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 1,
+      "preview": "一次 DFS 只能覆盖一个连通分量，外层循环负责补齐其余分量。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "3.1 一次 `dfs` 的边界"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "例子中从 2 出发可以访问 1～8，但 9、10、11 完全不会被访问到。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 6,
+      "preview": "原因：1～8 与 9～11 属于不同 连通分量。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：`DFS` 像“从一个房间出发走遍整栋连通楼”；不同楼之间没有门，必须再选一个新起点。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "3.2 外层 `for` 扫描 `visit`"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 1,
+      "preview": "在 `DFS` 外层增加 `for` 循环扫描 `visit`，发现未访问顶点就再次调用 `DFS`。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"开始 DFSTraverse(G)\"]) --> B[\"初始化 visit 全为 false\"]\n    B --> "
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "动态演示：外层循环补齐非连通分量"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 4,
+      "preview": "第一次调用：从 1 出发访问 1～8，标记已访问。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "3.3 完整代码框架"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 2,
+      "preview": "完整框架由“初始化 `visit` + 外层扫描 + 内层递归”三部分组成。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:07:03",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "深度优先遍历完整代码框架"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "bool visit[MAXV];                 // 访问标记数组\n\nvoid DFSTraverse(Graph G) {\n    for"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 5,
+      "preview": "**`FirstNeighbor`**：找顶点 `v` 的第一个邻接点。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 1,
+      "preview": "📌 408 速记口诀：一次 DFS 走一个分量，外层 `for` 扫 `visit` 补全图。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "4. 空间复杂度与时间复杂度"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 1,
+      "preview": "(约 00:07:51–00:09:49)"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 1,
+      "preview": "DFS 空间复杂度看递归工作栈，最坏 O(V)；时间复杂度看存储结构：邻接矩阵 O(V^2)，邻接表 O(V+E)。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "4.1 递归工作栈"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 3,
+      "preview": "DFS 的空间开销主要来自 递归工作栈，递归深度决定栈空间大小。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b070.json",
+      "annotation_count": 2,
+      "preview": "情况 | 图的形态 | 递归深度 | 空间复杂度"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 11,
+      "preview": "最坏情况：递归深度接近顶点数，栈空间为 O(V)。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：不要因为“最好情况是 O(1)”就只答 O(1)；默认答 O(V)。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "4.2 时间开销拆解"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 1,
+      "preview": "DFS 的时间开销可拆成“访问顶点”和“探索边”两部分，总时间可记为 $O(V+E)$。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 6,
+      "preview": "存储结构 | 访问顶点 | 探索边 | 总时间复杂度"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 7,
+      "preview": "邻接矩阵：检查某顶点的邻接点要扫描整行，每行 O(V)。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "4.3 与 BFS 的复杂度对照"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 1,
+      "preview": "DFS 与 BFS 的时间复杂度结论相同，空间来源不同。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 5,
+      "preview": "算法 | 空间主要来源 | 邻接矩阵时间 | 邻接表时间"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 9,
+      "preview": "相同点：两者都访问顶点、探索边，时间复杂度一致。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：DFS 空间看递归栈，BFS 空间看队列；时间都看存储结构。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "5. 遍历序列训练与邻接表不唯一性"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 1,
+      "preview": "(约 00:09:50–00:14:53)"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 1,
+      "preview": "邻接矩阵唯一，邻接表边结点顺序可变；因此同一图从同一顶点出发的 DFS 序列可能不同。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "5.1 从 3 号与 1 号出发"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 1,
+      "preview": "按邻接点递增顺序，从不同起点出发可快速写出 DFS 序列。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "起点 | DFS 访问序列"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 7,
+      "preview": "从 3 出发：3→4→7→6→2→1→5，回溯到 7 后再访问 8。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "5.2 改变邻接表边序"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 1,
+      "preview": "把邻接表中边结点的出现顺序调整后，从 2 出发的序列变为 `2,6,7,8,4,3,1,5`。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    subgraph S1[\"邻接表顺序一：递增\"]\n        A2[\"2\"] --> A1[\"1\"] --> A5[\"5\""
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "邻接表顺序 | 从 2 出发的 DFS 序列"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b094.json",
+      "annotation_count": 7,
+      "preview": "顺序二深入：2→6→7→8→4→3，随后回溯到 2。"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "5.3 高频考点与练手提示"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 5,
+      "preview": "邻接矩阵表示唯一，邻接表表示不唯一，因此基于邻接表的 DFS 序列也可能不唯一。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 6,
+      "preview": "邻接矩阵：邻接点顺序固定，DFS 序列唯一。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b098.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：不要默认“同一图从同一顶点出发的 DFS 序列一定唯一”；邻接表下可能不同。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b099.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：邻接矩阵序列唯一，邻接表序列看边序。"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b101.json",
+      "annotation_count": 0,
+      "preview": "6. 深度优先生成树、生成森林与连通性"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b102.json",
+      "annotation_count": 1,
+      "preview": "(约 00:14:54–00:19:22)"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b103.json",
+      "annotation_count": 1,
+      "preview": "首次发现未访问顶点所经过的边是树边；保留树边得到生成树，非连通图多次调用得到生成森林。"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "6.1 树边与生成树"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b105.json",
+      "annotation_count": 1,
+      "preview": "DFS 探索边时，首次发现未访问顶点所经过的边可标红；只保留红边，图就变成无环树。"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b106.json",
+      "annotation_count": 7,
+      "preview": "树边：首次发现未访问顶点时经过的边，首次发现即访问。"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b107.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：生成树就是 DFS 的“首次发现记录”，把回边和横边删掉即可。"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b108.json",
+      "annotation_count": 0,
+      "preview": "6.2 邻接表导致生成树不唯一"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b109.json",
+      "annotation_count": 2,
+      "preview": "同一顶点出发，邻接表边序不同，DFS 序列不同，生成树也可能不同。"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b110.json",
+      "annotation_count": 0,
+      "preview": "邻接表 | 从 2 出发的序列 | 生成树形态"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b111.json",
+      "annotation_count": 6,
+      "preview": "相同点：都包含全部顶点，都是无环树。"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b112.json",
+      "annotation_count": 0,
+      "preview": "6.3 生成森林"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b113.json",
+      "annotation_count": 3,
+      "preview": "非连通图需要多次调用 `DFS`，每次调用生成一棵生成树，多棵树组成生成森林。"
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b114.json",
+      "annotation_count": 0,
+      "preview": "深度优先生成树与生成森林"
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b115.json",
+      "annotation_count": 4,
+      "preview": "第一次调用：从 1 出发覆盖 1～8，生成第一棵树。"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b116.json",
+      "annotation_count": 0,
+      "preview": "6.4 遍历调用次数与连通性"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b117.json",
+      "annotation_count": 4,
+      "preview": "遍历调用次数与图的连通性密切相关，无向图和有向图的判断方式不同。"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b118.json",
+      "annotation_count": 3,
+      "preview": "图类型 | 条件 | DFS/BFS 调用次数"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b119.json",
+      "annotation_count": 6,
+      "preview": "无向图：调用次数等于连通分量数，选择题高频。"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b120.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：有向图不能直接套“调用次数=连通分量数”；要先看起点能否到达所有顶点。"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b121.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：无向图看分量数，有向图看可达性，强连通任一顶点一次成。"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b122.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b123.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b124.json",
+      "annotation_count": 13,
+      "preview": "维度 | 速记"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:18+08:00"
+}

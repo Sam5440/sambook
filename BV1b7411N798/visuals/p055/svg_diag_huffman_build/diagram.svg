@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="哈夫曼树逐步合并构造。初始权值为1、2、2、3、7，四次合并得到新根3、5、8、15，最终带权路径长度为31。">
+  <title>哈夫曼树逐步合并构造</title>
+  <desc>从左向右阅读四次合并。虚线框内是每次合并后的完整森林。第二步有两个权值为3的根，本例选用第一步生成的子树。最终树中，叶子7、3、2、1、2的深度依次为1、2、3、4、4。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .num { font-family:'JetBrains Mono',ui-monospace,monospace; text-anchor:middle; font-size:16px; font-weight:700 }
+      .forest { fill:#fff; stroke:#9aaea2; stroke-width:1.5; stroke-dasharray:6 4 }
+      .edge { fill:none; stroke:#71877b; stroke-width:2; stroke-linecap:round }
+      .leaf { fill:#fff; stroke:#53615b; stroke-width:1.5 }
+      .old { fill:#e4f1ea; stroke:#678776; stroke-width:1.5 }
+      .new { fill:#1f6f54; stroke:#1f6f54; stroke-width:1.5 }
+      .step { font-size:15px; font-weight:700; fill:#1f6f54 }
+      .sum { font-family:'JetBrains Mono',ui-monospace,monospace; font-weight:700; font-size:20px }
+      .note { font-size:13px; fill:#53615b }
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f6f54"/>
+    </marker>
+    <g id="one"><circle class="leaf" r="14"/><text class="num" y="5.5">1</text></g>
+    <g id="two"><circle class="leaf" r="14"/><text class="num" y="5.5">2</text></g>
+    <g id="three"><circle class="leaf" r="14"/><text class="num" y="5.5">3</text></g>
+    <g id="seven"><circle class="leaf" r="14"/><text class="num" y="5.5">7</text></g>
+    <path id="fork" class="edge" d="M-7 12 L-16 28 M7 12 L16 28"/>
+    <g id="children3">
+      <use href="#fork"/>
+      <use href="#one" x="-23" y="40"/><use href="#two" x="23" y="40"/>
+    </g>
+    <g id="children5">
+      <use href="#fork"/>
+      <use href="#two" x="-23" y="40"/>
+      <g transform="translate(23 40)">
+        <use href="#children3"/><circle class="old" r="14"/><text class="num" y="5.5">3</text>
+      </g>
+    </g>
+    <g id="children8">
+      <use href="#fork"/>
+      <use href="#three" x="-23" y="40"/>
+      <g transform="translate(23 40)">
+        <use href="#children5"/><circle class="old" r="14"/><text class="num" y="5.5">5</text>
+      </g>
+    </g>
+    <g id="select">
+      <path d="M0 0 V24" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="12" y="16" class="note">选最小两棵</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="39" font-size="22" font-weight="700">哈夫曼树逐步合并构造</text>
+  <text x="28" y="63" class="note">每次取根权值最小的两棵树，用它们的权值之和作为新根。</text>
+  <text x="932" y="39" text-anchor="end" class="note">数据结构 · 5.5.1 哈夫曼树</text>
+
+  <rect x="28" y="80" width="904" height="52" rx="12" class="forest"/>
+  <text x="48" y="112" font-size="16" font-weight="700">初始森林</text>
+  <use href="#one" x="159" y="106"/><use href="#two" x="203" y="106"/>
+  <use href="#two" x="247" y="106"/><use href="#three" x="291" y="106"/><use href="#seven" x="335" y="106"/>
+  <text x="379" y="111" class="note">5 棵单节点树，共合并 4 次</text>
+  <circle cx="744" cy="106" r="8" class="new"/>
+  <text x="762" y="111" class="note">本步生成的新根</text>
+
+  <g transform="translate(28 0)">
+    <text x="8" y="168" class="step">第 1 步</text><text x="81" y="168" class="sum">1 + 2 = 3</text>
+    <use href="#select" x="66" y="179"/>
+    <rect y="208" width="211" height="224" rx="12" class="forest"/>
+    <use href="#two" x="30" y="244"/><use href="#three" x="73" y="244"/>
+    <g transform="translate(126 244)">
+      <use href="#children3"/><circle r="14" class="new"/><text class="num" y="5.5" style="fill:white">3</text>
+    </g>
+    <use href="#seven" x="181" y="244"/>
+  </g>
+
+  <g transform="translate(259 0)">
+    <text x="8" y="168" class="step">第 2 步</text><text x="81" y="168" class="sum">2 + 3 = 5</text>
+    <use href="#select" x="66" y="179"/>
+    <rect y="208" width="211" height="224" rx="12" class="forest"/>
+    <use href="#three" x="35" y="244"/>
+    <g transform="translate(96 244)">
+      <use href="#children5"/><circle r="14" class="new"/><text class="num" y="5.5" style="fill:white">5</text>
+    </g>
+    <use href="#seven" x="178" y="244"/>
+    <text x="18" y="384" class="note">两个根的权值同为 3，</text>
+    <text x="18" y="405" class="note">此处选上一步生成的子树。</text>
+  </g>
+
+  <g transform="translate(490 0)">
+    <text x="8" y="168" class="step">第 3 步</text><text x="81" y="168" class="sum">3 + 5 = 8</text>
+    <use href="#select" x="66" y="179"/>
+    <rect y="208" width="211" height="224" rx="12" class="forest"/>
+    <use href="#seven" x="39" y="244"/>
+    <g transform="translate(106 244)">
+      <use href="#children8"/><circle r="14" class="new"/><text class="num" y="5.5" style="fill:white">8</text>
+    </g>
+  </g>
+
+  <g transform="translate(721 0)">
+    <text x="8" y="168" class="step">第 4 步</text><text x="74" y="168" class="sum">7 + 8 = 15</text>
+    <use href="#select" x="66" y="179"/>
+    <rect y="208" width="211" height="224" rx="12" class="forest"/>
+    <g transform="translate(82 242)">
+      <use href="#fork"/><use href="#seven" x="-23" y="40"/>
+      <g transform="translate(23 40)">
+        <use href="#children8"/><circle class="old" r="14"/><text class="num" y="5.5">8</text>
+      </g>
+      <circle r="16" class="new"/><text class="num" y="5.5" style="fill:white">15</text>
+    </g>
+  </g>
+
+  <rect x="28" y="450" width="904" height="70" rx="12" fill="#e4f1ea"/>
+  <text x="49" y="478" font-size="16" font-weight="700" fill="#1f6f54">最终带权路径长度</text>
+  <text x="49" y="501" class="note">叶子权值 × 到根的边数，再求和</text>
+  <text x="302" y="492" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="22" font-weight="700">WPL = 7×1 + 3×2 + 2×3 + 1×4 + 2×4 = <tspan fill="#1f6f54" font-size="29">31</tspan></text>
+</svg>

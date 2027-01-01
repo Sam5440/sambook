@@ -1,0 +1,1135 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p013",
+  "title": "2.3.2 1 单链表的插入删除",
+  "source_sha256": "ec58292f4c08eca08d4ced7d",
+  "block_count": 111,
+  "annotation_count": 299,
+  "level_counts": {
+    "2": 236,
+    "3": 19,
+    "4": 39,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 69,
+    "blue_bold": 138,
+    "wavy": 16,
+    "highlight": 40,
+    "underline": 36
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2.3.2 单链表的插入与删除"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 23 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=13)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 22,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 本讲地图与内存基础回顾"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "单链表的插入与删除，本质只有两件事：找到正确的前驱节点，再改对指针。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 本讲要攻克的四类操作"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 16,
+      "preview": "按位序插入：给定位序 `i` 与元素 `e`，把 `e` 放到第 `i` 个位置——分带头节点与不带头节点两种写法。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "1.2 为什么后续图示会“简化”"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "前几节已经用大量篇幅拆过 `malloc` 与 `free` 背后的内存过程，也画过节点在内存中的真实分布。基础打牢之后，图示就可以只保留逻辑结构，不再画内存地"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 12,
+      "preview": "已掌握：`malloc` 申请一片内存、`free` 归还内存、节点在内存中不一定连续存放。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "2. 带头节点单链表的按位序插入"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "==头节点可以视为「第 0 个节点」，于是 i=1 的插入与普通位置完全同构。=="
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "2.1 核心思路：先找第 i-1 个节点"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b016.json",
+      "annotation_count": 3,
+      "preview": "要在第 `i` 个位置插入 `e`，必须修改第 `i-1` 个节点的 `next` 指针，所以第一步永远是找到第 i-1 个节点。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b017.json",
+      "annotation_count": 11,
+      "preview": "为什么是 i-1：新节点要挂在第 `i-1` 个节点之后，才能成为新的第 `i` 个节点。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "2.2 代码逐行拆解"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "// 带头节点：在第 i 个位置插入元素 e\nbool ListInsert(LinkList &L, int i, ElemType e) {\n    if "
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b020.json",
+      "annotation_count": 11,
+      "preview": "参数合法性：`i` 是位序，从 1 开始，所以 `i < 1` 直接 `return false`。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "2.3 两句指针修改的顺序不可颠倒"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "必须先让新节点接上原后继，再让前驱指向新节点。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "s->next = p->next;   // ① 先接后\np->next = s;         // ② 再断前"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "指针修改顺序正确与错误对比示意图"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "动态演示：带头节点按位序插入 i=3 的完整过程"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b026.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：若先执行 `p->next = s`，`p->next` 已经变成 `s`，再执行 `s->next = p->next` 就等于 `s->ne"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:04:19",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "两步指针修改顺序不可颠倒"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2.4 四种 i 值的执行轨迹"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b029.json",
+      "annotation_count": 8,
+      "preview": "i | i-1 | while 循环次数 | p 最终指向 | 结果"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b030.json",
+      "annotation_count": 5,
+      "preview": "表长只有 4：最多只能插到第 5 个位置，第 6 个位置不存在。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "2.5 复杂度与宏观视角"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b032.json",
+      "annotation_count": 12,
+      "preview": "最好情况：`i=1`，循环 0 次，O(1)。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:03",
+      "file": "blocks/b033.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：`j` 是 `p` 的「位置计数器」，`while` 的本质就是让 `p` 从第 0 个节点向后扫描到第 `i-1` 个节点。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:03",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "3. 不带头节点单链表的按位序插入"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b036.json",
+      "annotation_count": 4,
+      "preview": "==不带头节点时没有「第 0 个节点」，i=1 的插入必须单独处理，因为头指针 L 本身要改。=="
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "3.1 i=1 的特殊处理"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b038.json",
+      "annotation_count": 5,
+      "preview": "不带头节点时，第一个节点就是链表真正的首元素，插入新首元素会让头指针 L 改指向。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "bool ListInsert_NoHead(LinkList &L, int i, ElemType e) {\n    if (i < 1) return f"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b040.json",
+      "annotation_count": 7,
+      "preview": "申请节点：`malloc` 新节点 `s`，写入 `e`。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "带头节点与不带头节点 i=1 插入对比示意图"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3.2 i>1 时逻辑几乎相同"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b043.json",
+      "annotation_count": 6,
+      "preview": "唯一差别：`p` 初始指向第一个节点，`j` 初值设为 1，而不是 0。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.3 带头 vs 不带头：对比与考试提醒"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b045.json",
+      "annotation_count": 4,
+      "preview": "对比项 | 带头节点 | 不带头节点"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:09:54",
+      "file": "blocks/b046.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：写代码默认带头节点，做题先看题干「是否带头节点」，审题丢分最可惜。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:54",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "4. 后插操作与封装思想"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "给定节点 p 的后插只需改两根指针，是 O(1) 的基本操作，也是按位序插入的「下半场」。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "4.1 后插代码与 malloc 判空"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b051.json",
+      "annotation_count": 6,
+      "preview": "单链表指针只能向后走，所以 `p` 之后的节点都能找到，`p` 之前的节点看不到。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "// 在节点 p 之后插入元素 e，时间复杂度 O(1)\nbool InsertNextNode(LNode *p, ElemType e) {\n    if "
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b053.json",
+      "annotation_count": 7,
+      "preview": "判空保护：`p == NULL` 直接返回 false。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "4.2 封装：把大问题拆成两个基本操作"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"按位序插入 e\"] --> B[\"找第 i-1 个节点\"]\n    B --> C[\"后插 InsertNextNode"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b056.json",
+      "annotation_count": 4,
+      "preview": "按位序插入 = 找第 i-1 个节点 + 后插，封装后主函数只剩两行调用，逻辑一目了然。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "// 封装后的按位序插入（伪代码示意）\nLNode *p = GetElem(L, i - 1);   // 找第 i-1 个节点\nif (p == NULL)"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:12:01",
+      "file": "blocks/b058.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：函数封装 让「找位置」和「插节点」两件事各自独立，代码可读性大幅提升。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:01",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "5. 前插操作：从 O(n) 到 O(1) 的偷天换日"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b061.json",
+      "annotation_count": 1,
+      "preview": "单链表看不到前驱，但「节点不能跑路，数据可以跑路」——交换数据即可在 O(1) 内实现逻辑前插。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "5.1 为什么前插难"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b063.json",
+      "annotation_count": 2,
+      "preview": "单链表只有 `next` 指针，给定 `p` 时它之前的区域像被打了马赛克，无法直接访问前驱。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b064.json",
+      "annotation_count": 5,
+      "preview": "p 之后：可以用循环依次找出所有后继。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "5.2 方法一：传入头指针，遍历找前驱"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b066.json",
+      "annotation_count": 9,
+      "preview": "思路：从头指针出发依次遍历，找到 `p` 的前驱节点，再在其后插入 `e`。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "5.3 方法二：偷天换日，O(1) 前插"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b068.json",
+      "annotation_count": 4,
+      "preview": "既然找不到前驱，就把新节点先挂到 `p` 之后，再交换两者的数据域。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "// 在节点 p 之前插入元素 e（偷天换日，O(1)）\nbool InsertPriorNode(LNode *p, ElemType e) {\n    if"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b070.json",
+      "annotation_count": 1,
+      "preview": "`malloc` 新节点 `s`，把 `s` 挂到 `p` 之后（`s->next = p->next; p->next = s;`）。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "偷天换日前插操作三步示意图"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "动态演示：偷天换日前插的完整过程"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b073.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：我的节点不能跑路，但我节点里的数据可以跑路。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "5.4 王道书版本：传入新节点 s"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "王道书把新节点 `s` 作为参数传入，处理思路一致，只是用 `temp` 变量完成三步交换。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "bool InsertPriorNode(LNode *p, LNode *s) {\n    if (p == NULL || s == NULL) retur"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:27",
+      "file": "blocks/b077.json",
+      "annotation_count": 6,
+      "preview": "**`temp` 的作用**：暂存 p 原数据，避免交换时被覆盖。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:13:27",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "6. 按位序删除与删除指定节点"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b080.json",
+      "annotation_count": 1,
+      "preview": "删除的核心是「让前驱跨过待删节点，再 free 掉它」；删除指定节点用后继覆盖法，但尾节点会踩空指针。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "6.1 按位序删除（带头节点）"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b082.json",
+      "annotation_count": 2,
+      "preview": "删除第 `i` 个节点同样要先找第 `i-1` 个节点，因为要改它的 `next`。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b083.json",
+      "annotation_count": 0,
+      "preview": "// 带头节点：删除第 i 个节点，值由 e 带回\nbool ListDelete(LinkList &L, int i, ElemType &e) {\n   "
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b084.json",
+      "annotation_count": 9,
+      "preview": "找前驱：与插入完全相同的循环，`p` 最终指向第 `i-1` 个节点。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "6.2 删除的复杂度"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b086.json",
+      "annotation_count": 5,
+      "preview": "情况 | 循环次数 | 复杂度"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b087.json",
+      "annotation_count": 4,
+      "preview": "不带头节点的对照：删除首元素需特判修改 `L`，与插入同理，两种代码都要会写。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "6.3 删除指定节点 p：后继覆盖法"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b089.json",
+      "annotation_count": 2,
+      "preview": "给定 `p` 要删它，同样找不到前驱，于是用「后继顶替」的思路。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "// 删除指定节点 p（O(1) 覆盖法）\nbool DeleteNode(LNode *p) {\n    if (p == NULL) return fals"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b091.json",
+      "annotation_count": 6,
+      "preview": "**`q = p->next`**：`q` 指向 `p` 的后继。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "6.4 尾节点陷阱：空指针 bug"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b093.json",
+      "annotation_count": 3,
+      "preview": "如果 `p` 恰好是链表最后一个节点，`p->next` 是 `NULL`，`q` 就成了空指针。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "删除指定节点与尾节点空指针风险示意图"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "animation",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "动态演示：删除指定节点的正常路径与尾节点报错"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b096.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：此时执行 `p->data = q->data` 会触发空指针错误，王道书上的这段代码确实存在这个 bug。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:16:23",
+      "file": "blocks/b097.json",
+      "annotation_count": 7,
+      "preview": "补救方案：从表头开始遍历，找到 `p` 的前驱，再按常规删除。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:16:23",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "7. 单链表的局限与双链表引出"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:20:53",
+      "file": "blocks/b100.json",
+      "annotation_count": 1,
+      "preview": "只能单向检索，是单链表在删除尾节点、前插等场景下别扭的根源；给每个节点加一个前向指针，就是双链表。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:20:53",
+      "file": "blocks/b101.json",
+      "annotation_count": 0,
+      "preview": "7.1 单向检索的代价"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:20:53",
+      "file": "blocks/b102.json",
+      "annotation_count": 13,
+      "preview": "只能向后：`next` 指针只指向后继，无法逆向检索。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:20:53",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "7.2 双链表的节点结构"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "mermaid",
+      "section_id": "sec_07",
+      "timestamp": "00:20:53",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"节点 A\"] -- \"next\" --> B[\"节点 B\"]\n    B -- \"prior\" --> A\n    B "
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:20:53",
+      "file": "blocks/b105.json",
+      "annotation_count": 7,
+      "preview": "节点结构：`prior` | `data` | `next`，多出一个前向指针。"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:20:53",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "7.3 全讲复盘：封装与基础"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:20:53",
+      "file": "blocks/b107.json",
+      "annotation_count": 11,
+      "preview": "带头节点优势：插入删除首元素无需特判，代码统一。"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b108.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:20:53",
+      "file": "blocks/b109.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "table",
+      "section_id": "sec_08",
+      "timestamp": "00:20:53",
+      "file": "blocks/b110.json",
+      "annotation_count": 17,
+      "preview": "操作 | 关键步骤 | 复杂度"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "00:20:53",
+      "file": "blocks/b111.json",
+      "annotation_count": 11,
+      "preview": "一句话口诀：先接后、再断前；找不到前驱就换数据；删尾节点先找前驱。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:36+08:00"
+}

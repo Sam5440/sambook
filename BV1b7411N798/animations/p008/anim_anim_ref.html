@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：值传递与引用传递的内存差异</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--muted:#63736b;--accent:#1f6f54;
+  --blue:#225fa3;--amber:#b36b00;--red:#bc3939;--green:#1f8054;
+  --line:#dfe6df;--stage:#f5f8f6;--soft:#eaf5ee;--sky:#edf4fc;
+  --danger:#fff0ef;--warn:#fff5e3;--dot:#d6dfd9;--on-accent:#fff;
+  --mono:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#18221e;--ink:#e6efe9;--muted:#a3b6ab;--accent:#75d6aa;
+  --blue:#91bff6;--amber:#f1bb68;--red:#ff9690;--green:#74d9a5;
+  --line:#384c42;--stage:#111b17;--soft:#1f392e;--sky:#1e3045;
+  --danger:#422726;--warn:#3c301e;--dot:#3c5247;--on-accent:#10271d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+.card{max-width:960px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+.heading,.toolbar,.codebar,.frame-head,.controls,.progress,.mode,.key,.result,.caption{display:flex;align-items:center}
+.heading{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.65vw,22px);line-height:1.4;letter-spacing:-.4px;margin:0;font-weight:750}
+.badge{white-space:nowrap;flex-shrink:0;color:var(--accent);background:var(--soft);padding:5px 12px;border-radius:20px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.toolbar{justify-content:space-between;gap:12px;margin:10px 0 14px}
+.mode{gap:7px;font-size:13px;font-weight:650;color:var(--muted)}
+.mode span{padding:3px 10px;border-radius:6px;transition:background .3s,color .3s}
+.mode .active{background:var(--sky);color:var(--blue)}
+.mode .ref.active{background:var(--soft);color:var(--accent)}
+.mode i{height:12px;width:1px;background:var(--line)}
+.progress{gap:2px}
+.progress button{border:0;background:none;width:22px;height:26px;display:grid;place-items:center;padding:0}
+.progress button::before{content:'';display:block;width:8px;height:8px;border-radius:10px;background:var(--dot);transition:width .3s,background .3s}
+.progress button.done::before{background:var(--accent);opacity:.45}
+.progress button[aria-current]::before{background:var(--accent);width:20px}
+.progress button:hover::before{background:var(--accent)}
+.stage{background:var(--stage);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.codebar{padding:12px 17px;min-height:52px;border-bottom:1px solid var(--line);gap:12px;background:var(--bg);justify-content:space-between;flex-wrap:wrap}
+.codebar code{font:600 15px/1.5 var(--mono);white-space:nowrap}
+.signature{color:var(--blue)}
+.signature b{color:var(--accent);background:var(--soft);border-radius:4px;padding:2px 3px}
+.current{display:flex;align-items:center;gap:7px;color:var(--ink)}
+.current::before{content:'';border:5px solid transparent;border-left:7px solid var(--accent);margin-right:-4px}
+.memory{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(100px,19vw,166px) minmax(0,1fr);align-items:center;padding:22px clamp(12px,3vw,32px) 10px;min-height:193px}
+.frame{position:relative;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:0 14px 13px;min-width:0;box-shadow:0 3px 8px #142d2010;transition:opacity .32s,transform .36s,border-color .3s}
+.frame-head{justify-content:space-between;min-height:40px;gap:4px;border-bottom:1px solid var(--line);margin-bottom:11px}
+.frame-head strong{font:700 16px var(--mono);color:var(--blue)}
+.frame-head span{font-size:12px;color:var(--muted)}
+.cell{border:1.5px solid var(--line);background:var(--stage);border-radius:9px;min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:background .3s,border-color .3s,color .3s,box-shadow .3s}
+.cell code{font:700 clamp(19px,3.5vw,28px)/1.25 var(--mono);white-space:nowrap;letter-spacing:-1px}
+.cell small{font-size:12px;font-weight:550;color:var(--muted)}
+.cell.focus,.cell.success{border-color:var(--green);background:var(--soft);color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 10%,transparent)}
+.cell.focus small,.cell.success small,.cell.changed small,.cell.alias small{color:inherit}
+.cell.changed{border-color:var(--red);background:var(--danger);color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 10%,transparent)}
+.cell.alias{border:2px dashed var(--blue);color:var(--blue);background:var(--sky)}
+.cell.alias code{font-size:23px}
+.frame.hidden{opacity:0;transform:translateY(12px) scale(.95);pointer-events:none;visibility:hidden;transition:opacity .3s,transform .32s,visibility 0s .32s}
+#mainFrame{z-index:1}
+.memory.solo #mainFrame{transform:translateX(calc(50% + clamp(50px,9.5vw,83px)))}
+.bridge{position:relative;align-self:stretch;min-width:0;display:flex;justify-content:center;align-items:center;opacity:0;transition:opacity .2s;color:var(--green)}
+.bridge.visible{opacity:1}
+.bridge.reference{color:var(--blue)}
+.bridge-label{position:absolute;top:calc(50% - 21px);font-size:13px;font-weight:700;white-space:nowrap}
+.bridge svg{position:absolute;top:calc(50% + 7px);width:100%;height:24px;overflow:visible}
+.bridge .shaft{stroke:currentColor;stroke-width:2.5;fill:none;vector-effect:non-scaling-stroke}
+.bridge .tip{fill:currentColor}
+.bridge.reference .shaft{stroke-dasharray:6 5}
+.bridge.reference svg{transform:rotate(180deg)}
+.bridge.copying .shaft{stroke-dasharray:140;animation:draw .55s ease-out both}
+.bridge.copying .tip{animation:appear .25s .35s both}
+.bridge.copying .packet{display:block;animation:travel .68s ease-in-out both}
+.packet{display:none;position:absolute;top:calc(50% + 7px);padding:1px 7px;background:var(--green);color:var(--bg);font:700 15px/22px var(--mono);border-radius:6px}
+.output{position:absolute;right:clamp(12px,3vw,32px);width:calc((100% - 2 * clamp(12px,3vw,32px) - clamp(100px,19vw,166px)) / 2);display:none;text-align:center;padding:15px 4px;background:var(--bg);border:1px dashed var(--line);border-radius:10px}
+.output.show{display:block;animation:appear .35s .23s both}
+.output small{color:var(--muted);font-size:12px}
+.output code{display:block;font:700 26px/1.6 var(--mono);color:var(--blue)}
+.result{min-height:48px;justify-content:center;padding:0 8px 13px;text-align:center}
+.key{gap:7px;font-size:13px;color:var(--muted);padding:5px 12px;line-height:1.5;border-radius:8px}
+.key::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.key.warn{background:var(--warn);color:var(--amber);font-weight:700}
+.key.good{background:var(--soft);color:var(--green);font-weight:700}
+.key.good::before{content:'✓';display:grid;place-items:center;width:17px;height:17px;background:var(--green);color:var(--bg);font-size:12px}
+.key.warn::before{content:'!';display:grid;place-items:center;width:17px;height:17px;background:var(--amber);color:var(--bg);font-size:12px}
+.caption{gap:12px;min-height:69px;padding:13px 16px;margin:12px 0 16px;background:var(--soft);border-radius:10px;border-left:4px solid var(--accent);font-size:16px;line-height:1.65}
+.caption p{margin:0}
+.caption strong{color:var(--accent);font-weight:750}
+.caption .red{color:var(--red)}
+.caption .blue{color:var(--blue)}
+.controls{gap:10px;justify-content:center}
+.controls button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 20px;background:var(--bg);font-weight:600;font-size:14px;white-space:nowrap;transition:background .2s,transform .2s,border-color .2s}
+.controls button:not(:disabled):hover{border-color:var(--accent);background:var(--soft)}
+.controls button:not(:disabled):active{transform:scale(.96)}
+.controls button.primary{min-width:120px;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.controls button.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.controls #reset{color:var(--muted);border-color:transparent;padding-inline:13px}
+.pop{animation:pop .42s ease-out both}
+@keyframes pop{0%{opacity:.2;transform:scale(.9)}65%{opacity:1;transform:scale(1.045)}100%{opacity:1;transform:scale(1)}}
+@keyframes appear{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes draw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+@keyframes travel{0%{left:0;opacity:0}20%{opacity:1}80%{opacity:1}100%{left:calc(100% - 22px);opacity:0}}
+@media(max-width:600px){
+  .card{padding:15px 12px;border-radius:12px}
+  .heading{align-items:flex-start;gap:8px}
+  .badge{font-size:12px;padding:4px 9px}
+  .toolbar{margin:10px 0}
+  .mode{gap:3px;font-size:12px}.mode span{padding:3px 6px}
+  .progress button{width:19px}.progress button[aria-current]::before{width:16px}
+  .codebar{padding:10px 11px;gap:6px 12px;min-height:52px}
+  .codebar code{font-size:13px}
+  .memory{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);padding:18px 9px 8px;min-height:177px}
+  .memory.solo #mainFrame{transform:translateX(calc(50% + 38px))}
+  .frame{padding:0 7px 9px}.frame-head{min-height:36px;margin-bottom:8px}.frame-head strong{font-size:14px}.frame-head span{font-size:11px}
+  .cell{min-height:76px}.cell code{font-size:clamp(15px,4.3vw,21px);letter-spacing:-.8px}.cell small{font-size:11px}
+  .bridge-label{font-size:11px;top:calc(50% - 17px)}.bridge svg{top:calc(50% + 5px)}
+  .output{right:9px;width:calc((100% - 94px) / 2)}
+  .caption{font-size:15px;min-height:76px;padding:11px 12px;margin:10px 0 13px}
+  .controls{gap:6px}.controls button{padding:8px 6px;gap:3px;flex:1;font-size:13px}
+  .controls button.primary{min-width:0;flex:1.1}.controls #reset{padding-inline:4px;flex:.82}.controls svg{width:15px;height:15px}
+}
+@media(max-width:375px){
+  .frame-head span{display:none}.frame-head{justify-content:center}
+  .memory{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);padding-inline:6px}
+  .memory.solo #mainFrame{transform:translateX(calc(50% + 32px))}
+  .output{right:6px;width:calc((100% - 76px) / 2)}
+  .bridge-label{font-size:10px}.cell code{font-size:14px}.frame{padding-inline:4px}
+  .controls button{font-size:12px}.controls svg{width:13px;height:13px}
+  .mode span{padding-inline:4px}.progress button{width:16px}.progress{gap:1px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="值传递与引用传递交互演示">
+  <header class="heading">
+    <h1>动态演示：值传递与引用传递的内存差异</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+  <div class="toolbar">
+    <div class="mode"><span id="valueMode" class="active">值传递</span><i></i><span class="ref" id="refMode">引用传递</span></div>
+    <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  </div>
+  <section class="stage" aria-label="函数调用与变量存储示意图">
+    <div class="codebar">
+      <code class="signature" id="signature">void Test(int x)</code>
+      <code class="current" id="statement">int x = 1;</code>
+    </div>
+    <div class="memory solo" id="memory">
+      <div class="frame" id="mainFrame">
+        <div class="frame-head"><strong>main</strong><span>栈帧</span></div>
+        <div class="cell focus" id="mainCell">
+          <code id="mainValue">x = 1</code>
+          <small id="mainLabel">原件</small>
+        </div>
+      </div>
+      <div class="bridge" id="bridge" aria-hidden="true">
+        <span class="bridge-label" id="bridgeLabel">复制一份</span>
+        <svg viewBox="0 0 140 24" preserveAspectRatio="none">
+          <path class="shaft" d="M 4 12 H 128"/>
+          <path class="tip" d="M 124 5 L 138 12 L 124 19 Z"/>
+        </svg>
+        <span class="packet">1</span>
+      </div>
+      <div class="frame hidden" id="testFrame" aria-hidden="true">
+        <div class="frame-head"><strong>Test</strong><span>栈帧</span></div>
+        <div class="cell" id="testCell">
+          <code id="testValue">x = 1</code>
+          <small id="testLabel">副本</small>
+        </div>
+      </div>
+      <div class="output" id="output">
+        <small>main 输出</small>
+        <code>1</code>
+      </div>
+    </div>
+    <div class="result"><div class="key" id="result">已创建 1 份数据</div></div>
+  </section>
+  <div class="caption" aria-live="polite" aria-atomic="true">
+    <p id="caption">在 main 中创建变量 <strong>x = 1</strong>，先记住它的初始值。</p>
+  </div>
+  <div class="controls" role="group" aria-label="动画控制">
+    <button id="prev" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步
+    </button>
+    <button id="play" class="primary" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4L20 12 7 20Z" fill="currentColor" stroke="none"/></svg><span id="playLabel">播放</span>
+    </button>
+    <button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>重置</button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const steps = [
+  {
+    title:'创建变量',statement:'int x = 1;',main:'1',mainLabel:'原件',mainStyle:'focus',
+    result:'已创建 1 份数据',
+    caption:'在 main 中创建变量 <strong>x = 1</strong>，先记住它的初始值。'
+  },
+  {
+    title:'按值复制',statement:'Test(x);',main:'1',mainLabel:'原件',test:'1',testLabel:'副本',testStyle:'focus',bridge:'复制一份',
+    result:'两个 x · 两份独立的数据',
+    caption:'调用 Test(x) 时复制了一个 x，<strong>副本和原件是两份不同的数据</strong>。'
+  },
+  {
+    title:'修改副本',statement:'x = 1024;',main:'1',mainLabel:'原件未变',test:'1024',testLabel:'副本已修改',testStyle:'changed',
+    result:'两份数据各自存储，互不影响',
+    caption:'Test 把<strong class="red">副本改成 1024</strong>，main 中的 x 仍然是 <strong>1</strong>。'
+  },
+  {
+    title:'值传递返回',statement:'cout << x;',main:'1',mainLabel:'原件未变',mainStyle:'focus',output:true,
+    result:'修改结果没有带回',resultStyle:'warn',
+    caption:'Test 返回后，副本随栈帧一起消失，main 打印的仍然是 <strong>1</strong>。'
+  },
+  {
+    title:'建立引用',statement:'Test(x);',ref:true,main:'1',mainLabel:'原件',test:'alias',testLabel:'原件的别名',testStyle:'alias',bridge:'同一份数据',
+    result:'两个名字 · 同一份数据',
+    caption:'形参改为 <strong class="blue">int &amp;x</strong> 后再调用 Test(x)，<strong>这次操作的是同一份数据</strong>。'
+  },
+  {
+    title:'通过引用修改原件',statement:'x = 1024;',ref:true,main:'1024',mainLabel:'原件已修改',mainStyle:'success',test:'alias',testLabel:'原件的别名',testStyle:'alias',bridge:'直接修改',
+    result:'修改结果成功带回',resultStyle:'good',
+    caption:'Test 通过引用给 x 赋值，main 中的 x 立即变成 <strong>1024</strong>。'
+  }
+];
+let index = 0;
+let timer = null;
+const dots = steps.map((step,i) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-label',`步骤 ${i+1}，${step.title}`);
+  button.title = `${i+1}. ${step.title}`;
+  button.addEventListener('click',() => go(i));
+  $('progress').appendChild(button);
+  return button;
+});
+function pop(element){
+  element.classList.remove('pop');
+  void element.offsetWidth;
+  element.classList.add('pop');
+}
+function updatePlay(){
+  const running = timer !== null;
+  $('playLabel').textContent = running ? '暂停' : '播放';
+  $('playIcon').setAttribute('d',running ? 'M6 4H10V20H6Z M14 4H18V20H14Z' : 'M7 4L20 12 7 20Z');
+  $('play').setAttribute('aria-label',running ? '暂停自动播放' : index===steps.length-1 ? '从头播放' : '自动播放');
+}
+function pause(){
+  if(timer !== null) clearInterval(timer);
+  timer = null;
+  updatePlay();
+}
+function render(){
+  const s = steps[index];
+  const hasTest = Boolean(s.test);
+  $('badge').textContent = `步骤 ${index+1} / ${steps.length}`;
+  $('valueMode').classList.toggle('active',!s.ref);
+  $('refMode').classList.toggle('active',!!s.ref);
+  dots.forEach((dot,i) => {
+    dot.classList.toggle('done',i<index);
+    if(i===index) dot.setAttribute('aria-current','step');
+    else dot.removeAttribute('aria-current');
+  });
+  $('signature').innerHTML = s.ref ? 'void Test(<b>int &amp;x</b>)' : 'void Test(int x)';
+  $('statement').textContent = s.statement;
+  $('memory').classList.toggle('solo',index===0);
+  $('mainValue').textContent = `x = ${s.main}`;
+  $('mainLabel').textContent = s.mainLabel;
+  $('mainCell').className = 'cell '+(s.mainStyle || '');
+  $('testFrame').classList.toggle('hidden',!hasTest);
+  $('testFrame').setAttribute('aria-hidden',String(!hasTest));
+  if(hasTest){
+    $('testValue').textContent = s.test==='alias' ? 'x' : `x = ${s.test}`;
+    $('testLabel').textContent = s.testLabel;
+    $('testCell').className = 'cell '+(s.testStyle || '');
+  }
+  $('bridge').className = 'bridge';
+  if(s.bridge){
+    $('bridgeLabel').textContent = s.bridge;
+    void $('bridge').offsetWidth;
+    $('bridge').className = 'bridge visible '+(s.ref ? 'reference' : 'copying');
+  }
+  $('output').classList.toggle('show',!!s.output);
+  $('result').className = 'key '+(s.resultStyle || '');
+  $('result').textContent = s.result;
+  $('caption').innerHTML = s.caption;
+  if(index===0 || index===5) pop($('mainCell'));
+  if(index===2 || index===4) pop($('testCell'));
+  if(s.resultStyle) pop($('result'));
+  $('prev').disabled = index===0;
+  $('next').disabled = index===steps.length-1;
+  if(index===steps.length-1) pause();
+  updatePlay();
+  postHeight();
+}
+function go(i){
+  pause();
+  index = Math.max(0,Math.min(steps.length-1,i));
+  render();
+}
+function togglePlay(){
+  if(timer !== null){pause();return;}
+  if(index===steps.length-1){index=0;render();}
+  timer = setInterval(() => {
+    if(index<steps.length-1){index++;render();}
+    else pause();
+  },1800);
+  updatePlay();
+}
+$('prev').addEventListener('click',()=>go(index-1));
+$('next').addEventListener('click',()=>go(index+1));
+$('play').addEventListener('click',togglePlay);
+$('reset').addEventListener('click',()=>go(0));
+document.addEventListener('keydown',e=>{
+  if(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if(e.key==='ArrowLeft' || e.key==='ArrowRight'){
+    e.preventDefault();
+    go(index+(e.key==='ArrowRight'?1:-1));
+  }else if(e.code==='Space' && e.target.tagName!=='BUTTON'){
+    e.preventDefault();
+    if(!e.repeat) togglePlay();
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
+render();
+</script>
+</body>
+</html>

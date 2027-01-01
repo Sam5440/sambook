@@ -1,0 +1,362 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p044",
+  "title": "3-4 分组交换——原理：回放缓冲区",
+  "source_sha256": "b349667b86caa3f23546741a",
+  "block_count": 34,
+  "annotation_count": 20,
+  "level_counts": {
+    "2": 15,
+    "3": 0,
+    "4": 1,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 15,
+    "wavy": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3-4 分组交换——原理：回放缓冲区"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=44)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "排队延迟与播放缓冲区"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "数据包的端到端延迟会随排队延迟变化。许多应用对这种波动并不敏感。例如，下载网页或发送邮件时，用户希望任务尽快完成，通常却不会在意某个数据包晚到十几毫秒。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "实时语音和流媒体视频则需要按照一定的时间顺序向用户呈现样本。应用无法确切预知每个数据包的到达时间，因而可能在需要播放某段声音或画面时，尚未收到对应的数据。讲师用"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "客户端的办法是预先积累数据包，把尚未播放的内容存入播放缓冲区。以讲师展示的 YouTube 播放界面为例，进度条上的播放点表示当前播放位置，已缓冲但尚未播放的部"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "缓冲区越大，客户端预存的内容越多，能够吸收的延迟波动也越大。缓冲区过小时，排队延迟一旦剧烈变化或突然增大，数据可能赶不上播放速度，缓冲区就会耗尽。设计时需要决定"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "用累计数据曲线观察延迟"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:10",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "讲师设想一个简化场景。YouTube 服务器以恒定的 1 Mbit/s 速率发送视频，数据包经过三个路由器，到达观看视频的笔记本电脑。实际路径可能更长，经过 1"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "02:10",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    S[\"视频服务器<br/>发送速率 1 Mbit/s\"] --> R1[\"路由器 1<br/>排队\"]\n    R1 --> R2[\""
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:10",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "把时间放在横轴，累计数据量放在纵轴，就可以画出两条曲线。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "02:10",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "累计发送曲线是一条直线。发送速率为 1 Mbit/s 时，1 秒发送 100 万比特，10 秒发送 1000 万比特。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:10",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "在同一个数据量位置画一条水平线，可以找到相应数据的发送时刻和到达时刻。两点之间的水平距离表示该数据从服务器到客户端所经历的延迟。不同数据包遇到的排队情况不同，因"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:10",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "在某个固定时刻，累计发送量与累计到达量之间的垂直距离表示已经发送、尚未到达客户端的数据量，也就是当时仍在网络路径中的数据量。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:20",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "虽然讲师画出的到达曲线只是示意，实际曲线可能有不同形状，但仍受到若干约束。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "04:20",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "约束 | 含义"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:20",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "延迟上界在实践中可能很宽松。讲师指出，路由器可能拥有相当于 0.5 秒的缓冲，经过多个路由器后，上界与下界之间的差距会变得很大，因此单靠这个上界很难确定合适的播"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "从到达曲线到播放曲线"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:51",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "在同一张图上加入累计播放曲线，就能观察数据从发送、接收到播放的全过程。播放开始时，客户端播放服务器发出的第一个字节。之后，若视频以 1 Mbit/s 的恒定速率"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:51",
+      "file": "blocks/b020.json",
+      "annotation_count": 2,
+      "preview": "对于特定的数据，累计到达曲线与累计播放曲线之间的水平距离表示它在播放缓冲区中等待了多久。对于某个时刻，这两条曲线之间的垂直距离表示客户端已经收到、但尚未播放的数"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:51",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "讲师展示的正常播放例子中，缓冲区起初较小，随后逐渐积累。之后由于数据到达滞后，缓冲区占用持续下降，一度接近耗尽，但最终没有空转，随后又重新积累。客户端等候的时间"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "07:18",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "播放缓冲区位于客户端内存中。客户端选定播放位置，从缓冲区取出数据，送入视频解码器，再将解码后的画面显示在屏幕上。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "07:18",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"网络到达的视频数据\"] --> B[\"客户端播放缓冲区\"]\n    B --> C[\"按播放位置取出数据\"]\n    C -->"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "07:18",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "缓冲区耗尽与重新缓冲"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:36",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "讲师随后改变同一个例子的启动条件，让客户端在收到第一个字节后等待较短时间就开始播放。一旦播放开始，客户端需要持续以 1 Mbit/s 取出数据，才能保持画面连续"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:36",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "最初缓冲区仍有足够内容，但当到达速度一段时间内赶不上播放速度时，占用量逐渐下降，最终降到零。此时客户端没有可供解码和显示的数据，画面便会停住。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:36",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "客户端可以暂停播放，等待更多数据到达，也就是进行重新缓冲。积累了足够内容后再继续播放。网络速度较慢，或客户端距离服务器较远、数据需要经过多个路由器时，用户可能更"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:36",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"开始播放\"] --> B{\"缓冲区有数据？\"}\n    B -->|有| C[\"取出数据并解码播放\"]\n    C --> B\n"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "07:36",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "启动等待与延迟波动"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:38",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "较大的播放缓冲区能够容纳更多延迟波动，但也会增加启动延迟，即从第一个数据包到达客户端，到用户看到画面之间的等待时间。观看视频时，启动等待过长同样会影响体验。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:38",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "因此，应用会估算服务器到客户端的延迟，设定播放参数，并根据延迟的变化调整缓冲区。它需要在尽早开始播放与预留足够缓冲空间之间取得平衡。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:05",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "回到端到端延迟的组成，讲师将其分为三部分。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "09:05",
+      "file": "blocks/b033.json",
+      "annotation_count": 3,
+      "preview": "延迟 | 含义 | 在本讲模型中的特点"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:05",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "排队会给从源端到目的端的路径增加不可预测的延迟。播放缓冲区通过预存数据吸收这些变化，使客户端能够按稳定速率向用户呈现视频。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:51+08:00"
+}

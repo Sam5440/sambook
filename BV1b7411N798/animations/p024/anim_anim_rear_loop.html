@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：rear 指针在数组中循环移动</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--muted:#62736b;--surface:#f7faf8;--empty:#f0f3f2;--used:#e5effb;--used-line:#b7cee8;--fresh:#e0f3e8;--warm:#fff4dd;--released:#e3e8e6;--on-accent:#fff}
+:root.dark{color-scheme:dark;--bg:#171e1b;--text:#e2ece6;--accent:#75d6ad;--blue:#91bff7;--warn:#f5bd62;--line:#394a42;--muted:#a3b7ac;--surface:#1d2722;--empty:#29342f;--used:#233c55;--used-line:#395b7d;--fresh:#203f32;--warm:#40341e;--released:#333e39;--on-accent:#10281e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+button:disabled{cursor:default;opacity:.36}
+.card{max-width:960px;margin:auto;padding:20px 24px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+header,.row,.controls,.legend,.progress,.stats,.stat,.control{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.6vw,22px);line-height:1.4;letter-spacing:-.3px;margin:0;font-weight:750}
+.badge{flex:none;padding:5px 11px;border-radius:20px;background:var(--fresh);color:var(--accent);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{gap:7px;margin:13px 0 16px}
+.dot{position:relative;padding:0;border:0;background:transparent;height:14px;flex:1;border-radius:6px}
+.dot:before{content:'';display:block;border-radius:6px;height:5px;background:var(--line);transition:background .25s,height .25s}
+.dot.done:before{background:var(--accent);opacity:.45}
+.dot.current:before{background:var(--accent);height:7px}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 18px 13px;overflow:hidden}
+.action{font-weight:750;font-size:16px}
+.formula{color:var(--accent);font:600 14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
+.stats{margin-top:12px;gap:8px;flex-wrap:wrap}
+.stat{gap:6px;padding:4px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);font:600 13px/1.5 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.stat.front{color:var(--blue)}.stat.rear{color:var(--accent)}
+.stat.count{margin-left:auto;color:var(--muted)}
+#condition{font-family:system-ui,sans-serif;color:var(--accent);font-size:12px;font-weight:700}
+#condition.full{color:var(--warn)}
+.diagram{position:relative;margin:0 12px;height:206px;isolation:isolate}
+.array{position:absolute;top:86px;left:0;right:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.slot{position:relative;text-align:center;min-width:0}
+.cell{height:54px;display:flex;justify-content:center;align-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--empty);color:var(--muted);font:600 clamp(13px,2.3vw,20px)/1.1 ui-monospace,Consolas,monospace;transition:background .25s,border-color .25s,color .25s,transform .25s}
+.cell.used{background:var(--used);border-color:var(--used-line);color:var(--blue)}
+.cell.fresh{background:var(--fresh);border:2px solid var(--accent);color:var(--accent);animation:pop .38s ease-out}
+.cell.target{background:var(--warm);border:2px solid var(--warn);color:var(--warn)}
+.cell.released{background:var(--released);border:1.5px dashed var(--muted);font:600 clamp(10px,1.6vw,13px)/1.3 system-ui,sans-serif;color:var(--muted)}
+.cell sub{font-size:.68em;position:relative;top:4px}
+.index{display:block;margin-top:5px;font:500 13px/18px ui-monospace,Consolas,monospace;color:var(--muted)}
+.index.focus{color:var(--accent);font-weight:800}
+.index.last{color:var(--warn);font-weight:800}
+.pointer{position:absolute;z-index:3;display:flex;align-items:center;flex-direction:column;width:max-content;transform:translateX(-50%);font:700 13px/1.3 ui-monospace,Consolas,monospace;pointer-events:none;will-change:left,top}
+.pointer span{padding:2px 7px;border-radius:5px;background:var(--surface)}
+.pointer svg{width:15px;height:18px;display:block;overflow:visible}
+#rearPointer{top:45px;color:var(--accent)}
+#frontPointer{top:165px;color:var(--blue)}
+#arc{position:absolute;top:0;left:0;width:100%;height:86px;overflow:visible;opacity:0;transition:opacity .2s;pointer-events:none}
+#arc.visible{opacity:1}
+#arc path{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke;opacity:.65}
+.legend{justify-content:center;gap:17px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.swatch{width:11px;height:11px;border-radius:3px;border:1px solid var(--line);background:var(--empty)}
+.swatch.used{background:var(--used);border-color:var(--used-line)}.swatch.fresh{background:var(--fresh);border-color:var(--accent)}.swatch.free{background:var(--released);border:1px dashed var(--muted)}
+.explain{display:flex;align-items:center;gap:12px;background:var(--fresh);border-radius:11px;margin:12px 0 10px;padding:12px 15px;min-height:66px;font-size:15px;line-height:1.65}
+.explain strong{color:var(--accent);font-weight:750}
+.explain svg{flex:none;width:23px;height:23px;color:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin:0 1px 16px;line-height:1.65}
+.note code{font:600 12px ui-monospace,Consolas,monospace;color:var(--text)}
+.controls{gap:10px}
+.control{border:1px solid var(--line);border-radius:10px;background:var(--bg);justify-content:center;gap:7px;min-height:43px;padding:8px 13px;flex:1;font-size:14px;font-weight:650;transition:background .18s,transform .18s;white-space:nowrap}
+.control svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.control:not(:disabled):hover{background:var(--surface)}
+.control:not(:disabled):active{transform:translateY(1px)}
+#play{background:var(--accent);color:var(--on-accent);border-color:var(--accent);flex:1.25}
+#play:hover{filter:brightness(1.07)}
+#reset{flex:.8;color:var(--muted)}
+@keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(max-width:560px){.card{padding:15px 12px;border-radius:13px}.stage{padding:12px 9px}.diagram{margin:0 10px;height:195px}.array{gap:3px}.cell{height:47px;border-radius:5px}.cell.released{writing-mode:vertical-rl;letter-spacing:1px}.pointer{font-size:11px}.pointer span{padding:3px 4px}.index{font-size:11px;margin-top:4px}#frontPointer{top:156px}.controls{gap:6px}.control{padding:8px 5px;gap:3px;font-size:13px}.control svg{width:15px;height:15px}.legend{gap:10px;font-size:11px}.action{font-size:14px}.formula{font-size:12px}.stat{padding:4px 6px;font-size:12px;gap:3px}.stats{gap:5px}.explain{font-size:14px;padding:10px 11px;gap:8px}.badge{padding:4px 8px;font-size:12px}header{gap:6px}.progress{margin:10px 0 12px}}
+@media(max-width:380px){.control svg{display:none}.row{gap:4px;flex-wrap:wrap}.legend{gap:7px}.stat{font-size:11px}.stage{padding-inline:6px}.array{gap:2px}.diagram{margin-inline:9px}.cell{font-size:12px}.cell.released{font-size:10px}.explain svg{display:none}h1{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+<header><h1 id="title">动态演示：rear 指针在数组中循环移动</h1><span class="badge" id="badge">初始状态 · 0 / 5</span></header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<section class="stage" aria-label="循环队列的顺序存储">
+<div class="row"><div class="action" id="action">初始化空队列</div><div class="formula" id="formula">front = rear = 0</div></div>
+<div class="stats">
+<div class="stat front">front = <b id="frontValue">0</b></div>
+<div class="stat rear">rear = <b id="rearValue">0</b></div>
+<div class="stat count">count = <b id="countValue">0</b>/10 <span id="condition">队空</span></div>
+</div>
+<div class="diagram" id="diagram" role="img" aria-label="10 个数组单元均为空，front 和 rear 均指向下标 0">
+<svg id="arc" viewBox="0 0 1000 86" preserveAspectRatio="none" aria-hidden="true"><path id="arcPath" d="M950 63 Q500 -27 50 63"/></svg>
+<div id="rearPointer" class="pointer" style="left:5%"><span>rear</span><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0V15M3 10L8 16L13 10" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="array" id="array"></div>
+<div id="frontPointer" class="pointer" style="left:5%"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 20V5M3 10L8 4L13 10" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>front</span></div>
+</div>
+<div class="legend" aria-label="颜色图例"><span><i class="swatch used"></i>已有元素</span><span><i class="swatch fresh"></i>新写入</span><span><i class="swatch"></i>空位</span><span><i class="swatch free"></i>已空出</span></div>
+</section>
+<div class="explain" aria-live="polite" aria-atomic="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v1" stroke-linecap="round"/></svg><div id="explanation"></div></div>
+<p class="note">本演示用 <code>count</code> 区分队空与队满，10 格都能用。<code>front</code> 指向队头，<code>rear</code> 记录下一次入队的写入位置，队满时须先出队。</p>
+<div class="controls" role="group" aria-label="动画控制">
+<button class="control" id="prev" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg>上一步</button>
+<button class="control" id="play" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+<button class="control" id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+<button class="control" id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const steps=[
+ {title:'初始化空队列',formula:'front = rear = 0',front:0,rear:0,count:0,explain:'10 格全空，两个指针都指向 <strong>0 号格</strong>，第一个元素就从这里放进去。'},
+ {title:'入队 a₁',formula:'rear = (0 + 1) % 10 = 1',front:0,rear:1,count:1,explain:'把 <strong>a₁ 写入 data[0]</strong>，再让 rear 往后走一格，指向下标 1。'},
+ {title:'连续入队 a₂ ～ a₉',formula:'rear = 9',front:0,rear:9,count:9,explain:'下标 0～8 都放满了，<strong>rear 指向最后一个空位 data[9]</strong>，这里还能放一个元素。'},
+ {title:'入队 a₁₀，指针绕回',formula:'(9 + 1) % 10 = 0',front:0,rear:0,count:10,explain:'a₁₀ 填满最后一格，<strong>rear 从 9 绕回 0</strong>，此时队已满，不能覆盖 a₁。'},
+ {title:'依次出队 a₁、a₂',formula:'front = (0 + 2) % 10 = 2',front:2,rear:0,count:8,explain:'取走 a₁ 和 a₂ 后，<strong>front 移到 2</strong>，前两格就空出来了，rear 仍指向 0。'},
+ {title:'入队 a₁₁，复用空位',formula:'rear = (0 + 1) % 10 = 1',front:2,rear:1,count:9,explain:'把 <strong>a₁₁ 写进刚空出的 data[0]</strong>，rear 再移到 1，原来的空间就用起来了。'}
+];
+const cells=[],indices=[],slots=[],dots=[];
+let current=0,playing=false,timer=null,frame=0;
+let shownFront=0,shownRear=0,shownLift=0;
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+for(let i=0;i<10;i++){
+ const slot=document.createElement('div');slot.className='slot';
+ const cell=document.createElement('div');cell.className='cell';
+ const index=document.createElement('span');index.className='index';index.textContent=i;
+ slot.append(cell,index);$('array').append(slot);slots.push(slot);cells.push(cell);indices.push(index);
+}
+steps.forEach((s,i)=>{
+ const dot=document.createElement('button');dot.type='button';dot.className='dot';
+ dot.title=(i?'步骤 '+i+' · ':'')+s.title;dot.setAttribute('aria-label',dot.title);
+ dot.addEventListener('click',()=>{stop();go(i)});$('progress').append(dot);dots.push(dot);
+});
+function center(i){
+ const a=slots[0].offsetLeft+slots[0].offsetWidth/2;
+ const b=slots[9].offsetLeft+slots[9].offsetWidth/2;
+ return a+(b-a)*i/9;
+}
+function position(front,rear,lift=0){
+ shownFront=front;shownRear=rear;shownLift=lift;
+ $('frontPointer').style.left=center(front)+'px';
+ $('rearPointer').style.left=center(rear)+'px';
+ $('rearPointer').style.top=(45-lift)+'px';
+}
+function layout(){
+ position(shownFront,shownRear,shownLift);
+ const w=$('diagram').clientWidth||1;
+ $('arcPath').setAttribute('d',`M${center(9)*1000/w} 64 Q500 -16 ${center(0)*1000/w} 64`);
+}
+function paint(step,amount){
+ const s=steps[step];let front=s.front,rear=s.rear,count=s.count;
+ if(step===2&&amount!==undefined){rear=amount;count=amount}
+ if(step===4&&amount!==undefined){front=amount;count=10-amount}
+ const description=[];
+ for(let i=0;i<10;i++){
+  let value=0,cls='',content='';
+  if(step===1&&i===0)value=1;
+  if(step===2&&i<count)value=i+1;
+  if(step===3)value=i+1;
+  if(step===4&&i>=front)value=i+1;
+  if(step===5)value=i===0?11:i>=2?i+1:0;
+  if(value){
+   cls='used';content='a<sub>'+value+'</sub>';
+   if((step===1&&i===0)||(step===2&&i===count-1&&count<9)||(step===3&&i===9)||(step===5&&i===0))cls='fresh';
+  }else if((step===4&&i<front)||(step===5&&i===1)){
+   cls='released';content='已空出';
+  }else if(step===2&&i===9&&count===9){cls='target';content='空'}
+  else{content='·'}
+  const cell=cells[i];
+  if(cell.className!=='cell '+cls)cell.className='cell '+cls;
+  if(cell.innerHTML!==content)cell.innerHTML=content;
+  indices[i].className='index'+(i===rear?(step===2&&rear===9?' last':' focus'):'');
+  description.push(i+' 号格'+(value?'为 a'+value:cls==='released'?'已空出':'为空'));
+ }
+ $('frontValue').textContent=front;$('rearValue').textContent=rear;$('countValue').textContent=count;
+ $('condition').textContent=count===0?'队空':count===10?'队满':'';
+ $('condition').classList.toggle('full',count===10);
+ $('diagram').setAttribute('aria-label',description.join('，')+'。front 指向 '+front+'，rear 指向 '+rear+'，共有 '+count+' 个元素。');
+}
+function animate(duration,update,done){
+ const start=performance.now();
+ function tick(now){
+  const t=Math.min(1,(now-start)/duration);update(t);
+  if(t<1)frame=requestAnimationFrame(tick);else{frame=0;done()}
+ }
+ frame=requestAnimationFrame(tick);
+}
+function go(n,instant=false){
+ if(n<0||n>=steps.length)return;
+ cancelAnimationFrame(frame);frame=0;
+ const previous=current;current=n;
+ const s=steps[n];
+ $('badge').textContent=n?'步骤 '+n+' / 5':'初始状态 · 0 / 5';
+ $('action').textContent=s.title;$('formula').textContent=s.formula;
+ $('explanation').innerHTML=s.explain;
+ $('prev').disabled=n===0;$('next').disabled=n===5;
+ dots.forEach((d,i)=>{d.className='dot'+(i===n?' current':i<n?' done':'');if(i===n)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});
+ $('arc').classList.toggle('visible',n===3);
+ const finish=()=>{paint(n);position(s.front,s.rear);postHeight()};
+ if(instant||reduced.matches||n===0){finish()}
+ else if(n===3){
+  paint(n);position(0,9);$('rearValue').textContent='9';
+  animate(920,t=>{
+   const u=(1-Math.cos(Math.PI*t))/2;
+   position(0,9*(1-u),160*u*(1-u));
+   $('rearValue').textContent=t<.5?'9':'0';
+  },finish);
+ }else if(n===2&&previous===1){
+  let last=1;paint(2,1);position(0,1);
+  animate(1100,t=>{
+   const x=t*8,k=Math.min(8,Math.floor(x));
+   const amount=Math.min(9,2+k);
+   if(amount!==last){paint(2,amount);last=amount}
+   position(0,1+k+Math.min(1,(x-k)*1.35));
+  },finish);
+ }else if(n===4&&previous===3){
+  let last=0;paint(4,0);position(0,0);
+  animate(850,t=>{
+   const amount=t<.5?1:2;
+   if(amount!==last){paint(4,amount);last=amount}
+   const x=t*2,k=Math.floor(x);position(k+Math.min(1,(x-k)*1.45),0);
+  },finish);
+ }else{
+  const from=steps[previous];paint(n);
+  const reverseWrap=previous===3&&n===2;
+  if(reverseWrap)$('arc').classList.add('visible');
+  animate(reverseWrap?700:420,t=>{
+   const u=(1-Math.cos(Math.PI*t))/2;
+   position(from.front+(s.front-from.front)*u,from.rear+(s.rear-from.rear)*u,reverseWrap?160*u*(1-u):0);
+  },()=>{$('arc').classList.toggle('visible',n===3);finish()});
+ }
+ postHeight();
+ if(n===5&&playing)stop();
+}
+function updatePlay(){
+ $('playText').textContent=playing?'暂停':'播放';
+ $('play').setAttribute('aria-pressed',String(playing));
+ $('play').setAttribute('aria-label',playing?'暂停自动播放':current===5?'从头播放':'自动播放');
+ $('playIcon').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4l13 8-13 8z');
+}
+function stop(){playing=false;clearInterval(timer);timer=null;updatePlay()}
+$('play').addEventListener('click',()=>{
+ if(playing){stop();return}
+ if(current===5)go(0,true);
+ playing=true;updatePlay();
+ timer=setInterval(()=>{if(current<5)go(current+1);else stop()},1800);
+});
+$('prev').addEventListener('click',()=>{stop();go(current-1);updatePlay()});
+$('next').addEventListener('click',()=>{stop();go(current+1);updatePlay()});
+$('reset').addEventListener('click',()=>{stop();go(0,true);updatePlay()});
+window.addEventListener('resize',layout);
+if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{layout();postHeight()});observer.observe(document.querySelector('.card'))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+layout();go(0,true);updatePlay();
+})();
+</script>
+</body>
+</html>

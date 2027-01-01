@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：双亲表示法找父与找孩子</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #66736c;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --surface: #f5f8f5;
+      --green-soft: #eaf5ee;
+      --blue-soft: #edf4fd;
+      --amber-soft: #fff5df;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #17201c;
+      --text: #e7eee9;
+      --muted: #a7b7ad;
+      --accent: #78c8a4;
+      --blue: #89b9f1;
+      --warning: #f1be65;
+      --border: #38483e;
+      --surface: #202c25;
+      --green-soft: #233d30;
+      --blue-soft: #22364d;
+      --amber-soft: #3e3320;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      max-width: 940px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+    }
+
+    header { padding: 20px 24px 15px; }
+
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.8vw, 23px);
+      font-weight: 750;
+      letter-spacing: -.5px;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .dot {
+      width: 27px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: var(--border);
+      cursor: pointer;
+      transition: background .2s, width .2s;
+    }
+
+    .dot.done { background: var(--accent); opacity: .45; }
+    .dot.active { width: 44px; background: var(--accent); opacity: 1; }
+
+    .stage {
+      margin: 0 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .stage-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px 0;
+    }
+
+    .stage-heading strong { font-size: 15px; }
+
+    .cost {
+      flex-shrink: 0;
+      color: var(--accent);
+      font-family: ui-monospace, monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .scroll {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 660px;
+      height: auto;
+      font-family: inherit;
+    }
+
+    .cell rect {
+      fill: var(--bg);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      transition: fill .18s, stroke .18s;
+    }
+
+    .cell .divider { stroke: var(--border); }
+    .cell .index { fill: var(--muted); font-size: 13px; }
+    .cell .data { fill: var(--text); font-size: 23px; font-weight: 700; }
+    .cell .parent { fill: var(--text); font-size: 20px; font-family: ui-monospace, monospace; }
+    .cell .check { fill: var(--muted); font-size: 12px; }
+
+    .cell.target rect { stroke: var(--warning); stroke-width: 2.5; }
+    .cell.target .index { fill: var(--warning); font-weight: 800; }
+    .cell.target .data { fill: var(--warning); }
+
+    .cell.source rect { fill: var(--amber-soft); }
+    .cell.parent-hit rect,
+    .cell.child-hit rect { fill: var(--green-soft); stroke: var(--accent); stroke-width: 2.5; }
+    .cell.parent-hit .data,
+    .cell.child-hit .data,
+    .cell.child-hit .parent,
+    .cell.child-hit .check { fill: var(--accent); font-weight: 800; }
+
+    .cell.visited rect { fill: var(--surface); }
+    .cell.visited .data { fill: var(--muted); }
+
+    .cell.scanning rect { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 3; }
+    .cell.scanning .parent,
+    .cell.scanning .check { fill: var(--blue); font-weight: 800; }
+
+    .svg-note { fill: var(--muted); font-size: 13px; }
+    .svg-status { fill: var(--text); font-size: 15px; font-weight: 600; }
+    .arrow { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .arrow-label { fill: var(--accent); font-size: 14px; font-weight: 700; }
+    .hidden { opacity: 0; }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px 17px;
+      padding: 0 16px 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 9px; height: 9px; border-radius: 3px; background: var(--warning); }
+    .swatch.blue { background: var(--blue); }
+    .swatch.green { background: var(--accent); }
+
+    .explanation {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 79px;
+      margin: 12px 16px 0;
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 9px 9px 0;
+      background: var(--green-soft);
+      font-size: 16px;
+    }
+
+    .explanation p { margin: 0; }
+    .explanation strong { color: var(--accent); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr 1fr;
+      gap: 10px;
+      padding: 17px 24px 20px;
+    }
+
+    .controls button {
+      min-height: 43px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+
+    .controls .primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    button:hover:not(:disabled) { filter: brightness(.95); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: .35; cursor: default; }
+    button:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+
+    @media (max-width: 540px) {
+      body { padding: 8px; }
+      header { padding: 16px; }
+      .heading { align-items: flex-start; }
+      h1 { max-width: 230px; }
+      .stage { margin: 0 10px; }
+      .stage-heading { padding: 12px 12px 0; }
+      .stage-heading strong { font-size: 14px; }
+      .explanation { margin: 10px 10px 0; font-size: 15px; min-height: 96px; }
+      .controls { gap: 7px; padding: 15px 12px; }
+      .controls button { padding: 8px 3px; font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="双亲表示法交互演示">
+    <header>
+      <div class="heading">
+        <h1>双亲表示法找父与找孩子</h1>
+        <span class="badge" id="stepBadge">步骤 1 / 4</span>
+      </div>
+      <nav class="progress" aria-label="演示步骤">
+        <button class="dot active" aria-label="步骤1，直接找父" aria-current="step"></button>
+        <button class="dot" aria-label="步骤2，从头扫描找孩子"></button>
+        <button class="dot" aria-label="步骤3，命中孩子K"></button>
+        <button class="dot" aria-label="步骤4，总结复杂度"></button>
+      </nav>
+    </header>
+
+    <section class="stage" aria-label="双亲数组">
+      <div class="stage-heading">
+        <strong id="stageTitle">找 E 的父节点</strong>
+        <span class="cost" id="cost">找父 O(1)</span>
+      </div>
+
+      <div class="scroll" id="scroll">
+        <svg viewBox="0 0 800 280" role="img" aria-labelledby="svgTitle svgDescription">
+          <title id="svgTitle">双亲数组，当前查找E的父节点</title>
+          <desc id="svgDescription">数组下标0至10，节点依次为A至K。E在下标4，父节点为下标1的B。E的孩子为下标10的K。</desc>
+          <defs>
+            <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"></path>
+            </marker>
+          </defs>
+
+          <text class="svg-note" x="30" y="29">上行 data · 下行 parent</text>
+          <text class="svg-note" x="770" y="29" text-anchor="end">根节点 A 的 parent = -1</text>
+
+          <g id="cells"></g>
+
+          <g id="parentArrow">
+            <path class="arrow" d="M332 182 V222 Q332 232 322 232 H138 Q128 232 128 222 V184" marker-end="url(#arrowhead)"></path>
+            <text class="arrow-label" x="230" y="261" text-anchor="middle">parent = 1 → 数组[1] = B</text>
+          </g>
+
+          <g id="childArrow" class="hidden">
+            <path class="arrow" d="M740 182 V222 Q740 232 730 232 H342 Q332 232 332 222 V184" marker-end="url(#arrowhead)"></path>
+            <text class="arrow-label" x="536" y="261" text-anchor="middle">K 的 parent = 4 → E 的孩子</text>
+          </g>
+
+          <text id="scanStatus" class="svg-status hidden" x="400" y="251" text-anchor="middle"></text>
+        </svg>
+      </div>
+
+      <div class="legend" aria-label="颜色说明">
+        <span><i class="swatch" aria-hidden="true"></i>目标 E · 下标 4</span>
+        <span><i class="swatch blue" aria-hidden="true"></i>当前检查</span>
+        <span><i class="swatch green" aria-hidden="true"></i>找到的节点</span>
+      </div>
+    </section>
+
+    <section class="explanation" aria-live="polite" aria-atomic="true">
+      <p id="explanation">读取下标 4 的 <strong>parent = 1</strong>，直接跳到下标 1 的 B，<strong>找父 O(1)</strong>。</p>
+    </section>
+
+    <div class="controls" role="group" aria-label="动画控制">
+      <button id="previous" disabled>上一步</button>
+      <button id="play" class="primary" aria-label="播放动画">▶ 播放</button>
+      <button id="next">下一步</button>
+      <button id="reset">重置</button>
+    </div>
+  </main>
+
+  <script>
+    const nodes = [
+      { data: 'A', parent: -1 },
+      { data: 'B', parent: 0 },
+      { data: 'C', parent: 0 },
+      { data: 'D', parent: 0 },
+      { data: 'E', parent: 1 },
+      { data: 'F', parent: 1 },
+      { data: 'G', parent: 2 },
+      { data: 'H', parent: 3 },
+      { data: 'I', parent: 3 },
+      { data: 'J', parent: 3 },
+      { data: 'K', parent: 4 }
+    ];
+
+    const steps = [
+      {
+        title: '找 E 的父节点',
+        cost: '找父 O(1)',
+        explanation: '读取下标 4 的 <strong>parent = 1</strong>，直接跳到下标 1 的 B，<strong>找父 O(1)</strong>。'
+      },
+      {
+        title: '找 E 的孩子 · 检查 parent = 4',
+        cost: '逐项扫描',
+        explanation: '从下标 <strong>0</strong> 开始，逐个检查每个节点的 <strong>parent 是否等于 4</strong>。'
+      },
+      {
+        title: '扫描到下标 10 · 找到 K',
+        cost: '已检查 11 / 11 项',
+        explanation: '下标 10 的 <strong>parent = 4</strong>，找到孩子 K，找全孩子需遍历整个数组，<strong>O(n)</strong>。'
+      },
+      {
+        title: '双亲表示法 · 操作复杂度',
+        cost: 'n 为数组中的节点数',
+        explanation: '双亲表示法<strong>找父快 O(1)</strong>，直接按下标访问，<strong>找孩子慢 O(n)</strong>，需要遍历数组。'
+      }
+    ];
+
+    const namespace = 'http://www.w3.org/2000/svg';
+    const cellGroup = document.getElementById('cells');
+    const scrollArea = document.getElementById('scroll');
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    const previousButton = document.getElementById('previous');
+    const playButton = document.getElementById('play');
+    const nextButton = document.getElementById('next');
+    const parentArrow = document.getElementById('parentArrow');
+    const childArrow = document.getElementById('childArrow');
+    const scanStatus = document.getElementById('scanStatus');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let step = 0;
+    let scanIndex = 0;
+    let elapsed = 0;
+    let playing = false;
+    let scanOnly = false;
+    let lastFrame = null;
+    let frameId = null;
+
+    const stepDuration = 1800;
+    const scanInterval = 160;
+
+    const cells = nodes.map((node, index) => {
+      const group = document.createElementNS(namespace, 'g');
+      group.setAttribute('class', 'cell');
+      group.setAttribute('transform', 'translate(' + (30 + index * 68) + ',0)');
+      group.innerHTML =
+        '<text class="index" x="30" y="64" text-anchor="middle">' + index + '</text>' +
+        '<rect x="0" y="80" width="60" height="100" rx="9"></rect>' +
+        '<line class="divider" x1="1" y1="130" x2="59" y2="130"></line>' +
+        '<text class="data" x="30" y="115" text-anchor="middle">' + node.data + '</text>' +
+        '<text class="parent" x="30" y="163" text-anchor="middle">' + node.parent + '</text>' +
+        '<text class="check" x="30" y="205" text-anchor="middle"></text>';
+      cellGroup.appendChild(group);
+      return { group, check: group.querySelector('.check') };
+    });
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    function revealCell(index) {
+      const scale = scrollArea.querySelector('svg').getBoundingClientRect().width / 800;
+      const left = (30 + index * 68) * scale;
+      const right = left + 60 * scale;
+      const visibleLeft = scrollArea.scrollLeft;
+      const visibleRight = visibleLeft + scrollArea.clientWidth;
+      let target = visibleLeft;
+
+      if (left < visibleLeft + 12) target = left - 16;
+      if (right > visibleRight - 12) target = right - scrollArea.clientWidth + 16;
+
+      scrollArea.scrollTo({
+        left: Math.max(0, target),
+        behavior: reducedMotion.matches ? 'auto' : 'smooth'
+      });
+    }
+
+    function renderCells() {
+      cells.forEach((cell, index) => {
+        const classes = ['cell'];
+        let check = '';
+
+        if (index === 4) classes.push('target');
+
+        if (step === 0) {
+          if (index === 4) classes.push('source');
+          if (index === 1) classes.push('parent-hit');
+        }
+
+        if (step === 1) {
+          if (index < scanIndex) {
+            classes.push('visited');
+            check = '≠ 4';
+          }
+          if (index === scanIndex) {
+            classes.push('scanning');
+            check = nodes[index].parent + ' ≠ 4';
+          }
+        }
+
+        if (step === 2) {
+          if (index < 10) {
+            classes.push('visited');
+            check = '≠ 4';
+          } else {
+            classes.push('child-hit');
+            check = '= 4 ✓';
+          }
+        }
+
+        if (step === 3) {
+          if (index === 1) classes.push('parent-hit');
+          if (index === 10) classes.push('child-hit');
+        }
+
+        cell.group.setAttribute('class', classes.join(' '));
+        cell.check.textContent = check;
+      });
+
+      if (step === 1) {
+        scanStatus.textContent = '检查下标 ' + scanIndex + ' · parent = ' +
+          nodes[scanIndex].parent + ' · 已检查 ' + (scanIndex + 1) + ' / 11 项';
+      }
+    }
+
+    function renderControls() {
+      playButton.textContent = playing ? 'Ⅱ 暂停' : '▶ 播放';
+      playButton.setAttribute('aria-label', playing ? '暂停动画' : '播放动画');
+      previousButton.disabled = step === 0;
+      nextButton.disabled = step === steps.length - 1;
+    }
+
+    function renderStep() {
+      document.getElementById('stepBadge').textContent = '步骤 ' + (step + 1) + ' / 4';
+      document.getElementById('stageTitle').textContent = steps[step].title;
+      document.getElementById('cost').textContent = steps[step].cost;
+      document.getElementById('explanation').innerHTML = steps[step].explanation;
+      document.getElementById('svgTitle').textContent = steps[step].title;
+
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === step);
+        dot.classList.toggle('done', index < step);
+        if (index === step) dot.setAttribute('aria-current', 'step');
+        else dot.removeAttribute('aria-current');
+      });
+
+      parentArrow.classList.toggle('hidden', step !== 0 && step !== 3);
+      childArrow.classList.toggle('hidden', step !== 2 && step !== 3);
+      scanStatus.classList.toggle('hidden', step !== 1);
+
+      renderCells();
+      renderControls();
+      revealCell(step === 1 ? scanIndex : step === 2 ? 10 : 4);
+      postHeight();
+    }
+
+    function stop() {
+      playing = false;
+      lastFrame = null;
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      frameId = null;
+      renderControls();
+    }
+
+    function scheduleFrame() {
+      if (playing && frameId === null) frameId = requestAnimationFrame(tick);
+    }
+
+    function tick(timestamp) {
+      frameId = null;
+      if (!playing) return;
+
+      if (lastFrame !== null) elapsed += timestamp - lastFrame;
+      lastFrame = timestamp;
+
+      if (step === 1) {
+        const nextIndex = Math.min(9, Math.floor(elapsed / scanInterval));
+        if (nextIndex !== scanIndex) {
+          scanIndex = nextIndex;
+          renderCells();
+          revealCell(scanIndex);
+        }
+      }
+
+      if (elapsed >= stepDuration) {
+        if (scanOnly || step === steps.length - 1) {
+          stop();
+          return;
+        }
+
+        step += 1;
+        elapsed = 0;
+        scanIndex = 0;
+        if (step === steps.length - 1) playing = false;
+        renderStep();
+      }
+
+      scheduleFrame();
+    }
+
+    function goToStep(index) {
+      stop();
+      step = Math.max(0, Math.min(steps.length - 1, index));
+      elapsed = 0;
+      scanIndex = 0;
+
+      // 手动进入扫描步骤时演示本步，扫描结束后停留等待下一步。
+      scanOnly = step === 1;
+      playing = scanOnly;
+      renderStep();
+      scheduleFrame();
+    }
+
+    previousButton.addEventListener('click', () => goToStep(step - 1));
+    nextButton.addEventListener('click', () => goToStep(step + 1));
+    document.getElementById('reset').addEventListener('click', () => goToStep(0));
+
+    playButton.addEventListener('click', () => {
+      if (playing) {
+        stop();
+        return;
+      }
+
+      if (step === steps.length - 1) {
+        step = 0;
+        elapsed = 0;
+        scanIndex = 0;
+      }
+
+      playing = true;
+      scanOnly = false;
+      lastFrame = null;
+      renderStep();
+      scheduleFrame();
+    });
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => goToStep(index));
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+    });
+
+    renderStep();
+  </script>
+</body>
+</html>

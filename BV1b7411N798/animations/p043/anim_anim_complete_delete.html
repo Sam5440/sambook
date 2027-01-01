@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：完全二叉树删除末尾连续节点与删除中间节点的判定</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c2622;--muted:#60716a;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--red:#b83236;--line:#dfe6df;--edge:#9aafa5;--panel:#f6f9f7;--greenbg:#e6f4eb;--bluebg:#eaf2fc;--amberbg:#fff3dd;--redbg:#fff0ef;--solid:#1f6f54}
+:root.dark{color-scheme:dark;--bg:#151d1a;--ink:#e8f0ec;--muted:#a5b9af;--accent:#7ed9af;--blue:#91bcfa;--warn:#f6bd65;--red:#ff9292;--line:#35473e;--edge:#647e72;--panel:#1b2721;--greenbg:#203f32;--bluebg:#20374e;--amberbg:#422f17;--redbg:#442629;--solid:#226c51}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+.card{max-width:960px;margin:auto;padding:18px 22px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+header,.row,.controls,.heading,.legend{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.5vw,21px);line-height:1.45;margin:0;font-weight:750;letter-spacing:.01em}
+.badge{flex:none;font-weight:700;font-size:13px;color:var(--accent);background:var(--greenbg);border-radius:20px;padding:4px 12px;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:7px;margin:10px 0 12px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;transition:background .2s,border-color .2s,transform .2s;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+button:not(:disabled):hover{border-color:var(--accent);background:var(--panel)}
+button:not(:disabled):active{transform:scale(.97)}
+.dot{position:relative;width:22px;height:18px;border:0;background:transparent;padding:0}
+.dot::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:7px;width:7px;border-radius:8px;background:var(--line);transition:width .3s,background .3s}
+.dot.done::after,.dot[aria-current=step]::after{background:var(--accent)}
+.dot[aria-current=step]::after{width:22px}
+.progress small{margin-left:5px;color:var(--muted);font-size:12px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px;overflow:hidden}
+.heading{gap:8px;font-size:16px;font-weight:700}
+.heading::before{content:'';width:4px;height:17px;background:var(--accent);border-radius:4px}
+.status{font-weight:700;font-size:13px;padding:3px 10px;border-radius:6px;background:var(--bluebg);color:var(--blue);white-space:nowrap}
+.good{color:var(--accent);background:var(--greenbg)}
+.bad{color:var(--red);background:var(--redbg)}
+.warn{color:var(--warn);background:var(--amberbg)}
+.tree{position:relative;height:267px;max-width:800px;margin:4px auto 0;--size:40px;--font:17px}
+.edges{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+.edge{stroke:var(--edge);stroke-width:1.8;vector-effect:non-scaling-stroke;transition:opacity .35s,stroke .35s}
+.edge.removed{opacity:.32;stroke-dasharray:4 5}
+.edge.highlight{stroke:var(--accent);stroke-width:2.3}
+.node{position:absolute;transform:translate(-50%,-50%);width:var(--size);height:var(--size);border:1.8px solid var(--edge);border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:var(--font);font-weight:700;font-variant-numeric:tabular-nums;transition:background .35s,border-color .35s,color .35s,box-shadow .35s;z-index:2}
+.node.root{background:var(--solid);border-color:var(--solid);color:white}
+.node.retained{background:var(--greenbg);color:var(--accent);border-color:var(--accent)}
+.node.gone{background:var(--amberbg);border:2px dashed var(--warn);color:var(--warn)}
+.node.gone .num{opacity:.65}
+.node.gone::after{content:'';width:90%;height:2px;background:var(--warn);position:absolute;transform:rotate(-42deg);border-radius:5px}
+.node.changed{color:var(--blue);background:var(--bluebg);border-color:var(--blue)}
+.node.wrong{color:var(--red);background:var(--redbg);border-color:var(--red)}
+.node.wrong::before{content:'';position:absolute;inset:-6px;border:1.5px dashed var(--red);border-radius:10px}
+.node .sub{position:absolute;top:calc(100% + 7px);font-size:12px;white-space:nowrap;font-weight:600;line-height:1.4;color:var(--muted)}
+.gone .sub{color:var(--warn)}.wrong .sub{color:var(--red)}.changed .sub{color:var(--blue)}
+.num.flip{animation:flip .48s ease both;animation-delay:var(--delay)}
+@keyframes flip{0%{transform:translateY(-7px) scale(.7);opacity:0}65%{transform:translateY(1px) scale(1.18)}100%{transform:none;opacity:1}}
+.node.gone.flash{animation:remove .55s ease both}
+@keyframes remove{0%{transform:translate(-50%,-50%) scale(1)}45%{transform:translate(-50%,-50%) scale(1.16)}100%{transform:translate(-50%,-50%) scale(1)}}
+.legend{justify-content:center;gap:18px;min-height:28px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.key{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor;background:var(--bg)}
+.key.keep{color:var(--accent);background:var(--greenbg)}.key.del{color:var(--warn);border-style:dashed;background:var(--amberbg)}.key.new{color:var(--blue);background:var(--bluebg)}.key.err{color:var(--red);border-style:dashed;border-radius:3px;background:var(--redbg)}
+.explain{margin-top:12px;min-height:64px;display:flex;align-items:center;gap:12px;background:var(--greenbg);border-radius:10px;padding:12px 15px;font-size:15px;line-height:1.65}
+.explain .index{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--solid);color:#fff;font-size:14px;font-weight:700}
+.explain strong{color:var(--accent)}.explain .error{color:var(--red)}.explain .blue{color:var(--blue)}
+.controls{gap:10px;margin-top:15px}
+.controls button{height:42px;min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap;padding:0 8px}
+.controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.controls #play{background:var(--solid);color:#fff;border-color:var(--solid);flex:1.25}
+.controls #play:hover{filter:brightness(1.1)}
+.controls #reset{color:var(--muted);flex:.85}
+.summary{height:267px;display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:700px;margin:4px auto 0}
+[hidden]{display:none!important}
+.example{padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.example .row{font-size:13px;font-weight:600;margin-bottom:8px}
+.example b{padding:2px 8px;border-radius:6px}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.slot{border:1px solid var(--accent);color:var(--accent);background:var(--greenbg);text-align:center;border-radius:6px;line-height:34px;font-weight:700;position:relative;font-size:15px}
+.slot.empty{border:1.5px dashed var(--warn);color:var(--warn);background:var(--amberbg)}
+.slot.mismatch{border:1.5px dashed var(--red);color:var(--red);background:var(--redbg)}
+.summary-note{text-align:center;font-size:13px;color:var(--muted)}
+@media(max-width:600px){.card{padding:14px 12px;border-radius:12px}.stage{padding:10px 6px 7px}.tree{height:240px;--size:clamp(28px,8.7vw,38px);--font:clamp(13px,3.5vw,16px)}.node .sub{font-size:11px}.node.wrong::before{inset:-4px;border-radius:7px}.heading{font-size:14px;gap:5px}.status{font-size:12px;padding:3px 7px}.row{gap:5px}.explain{padding:10px;gap:9px;font-size:14px;min-height:72px}.controls{gap:6px}.controls button{gap:3px;padding:0 4px;font-size:13px}.controls svg{width:15px;height:15px}.legend{gap:10px;font-size:11px}.example{padding:10px 7px}.slots{gap:4px}.slot{font-size:13px}.summary{height:240px;gap:12px}.example .row{font-size:12px}.badge{padding:3px 8px;font-size:12px}header{gap:8px;align-items:flex-start}.progress{margin:7px 0 9px}}
+@media(max-width:370px){.controls button:not(#play) svg{display:none}.card{padding:12px 8px}.node .sub{font-size:10px}.heading{font-size:13px}.status{font-size:11px}.tree{--size:27px;--font:12px}.legend{gap:7px}.example .row{font-size:11px}.slot{font-size:12px}.progress small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+<header><h1 id="title">完全二叉树：删末尾与删中间的判定</h1><span class="badge" id="badge">步骤 1 / 6</span></header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<section class="stage" aria-label="二叉树动态演示">
+<div class="row"><div class="heading" id="heading"></div><div class="status" id="status"></div></div>
+<div class="tree" id="tree" role="img" aria-label="高度为4的满二叉树">
+<svg class="edges" id="edges" viewBox="0 0 800 267" preserveAspectRatio="none" aria-hidden="true"></svg>
+</div>
+<div class="summary" id="summary" hidden>
+<div class="summary-note">对照最后一层的满树位置 8～15</div>
+<div class="example"><div class="row"><span>从末尾删去 15、14</span><b class="good">✓ 完全二叉树</b></div><div class="slots" id="legal"></div></div>
+<div class="example"><div class="row"><span>从中间删去 12</span><b class="bad">✕ 不是完全二叉树</b></div><div class="slots" id="illegal"></div></div>
+</div>
+<div class="legend" id="legend"></div>
+</section>
+<section class="explain" aria-live="polite" aria-atomic="true"><span class="index" id="index">1</span><div id="explanation"></div></section>
+<div class="controls" aria-label="动画播放控制">
+<button id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>上一步</button>
+<button id="play" type="button" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 4 20 12 7 20Z" fill="currentColor" stroke="none"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="reset" type="button" aria-label="重置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $=id=>document.getElementById(id);
+const steps=[
+ {title:'从满二叉树开始',tag:'高度 4 · 共 15 个节点',tone:'',note:'从上到下、每层从左到右编号 <strong>1～15</strong>，每个位置都有节点，满二叉树也是完全二叉树。',legend:[['','按层编号'],['keep','根节点从 1 开始']],alt:'高度为4的满二叉树，第一层为1，第二层为2、3，第三层为4至7，第四层为8至15。'},
+ {title:'从末尾连续删除',tag:'✓ 完全二叉树',tone:'good',note:'依次删去 <strong>15、14</strong>，剩下的 1～13 与满树的前 13 个位置一一对应，仍是<strong>完全二叉树</strong>。',legend:[['keep','位置与编号一致'],['del','末尾已删除']],alt:'删除末尾15和14，保留1至13，最后一层从左到右连续，仍是完全二叉树。'},
+ {title:'恢复满树，改删 12',tag:'中间出现空位',tone:'warn',note:'恢复满树后只删去 <strong>12</strong>，它右边还有 13、14、15，最后一层中间留下了空位。',legend:[['','保留原编号'],['del','原 12 的空位']],alt:'恢复满树并删除原12号节点，6号节点的左孩子为空，右孩子13仍在，14和15也仍在。'},
+ {title:'按层从左到右重新编号',tag:'共 14 个节点',tone:'',note:'跳过空位，原 <strong class="blue">13→12、14→13、15→14</strong>，节点的父子关系和实际位置保持不变。',legend:[['new','圆内为新编号'],['','下方为原编号'],['del','空位']],alt:'按层重新编号，原13变12，原14变13，原15变14，三个节点的实际位置都没有移动。'},
+ {title:'核对满树中的位置',tag:'✕ 不是完全二叉树',tone:'bad',note:'新 12 号位于满树的第 13 个位置，后面两个也错位了，所以这棵树<strong class="error">不是完全二叉树</strong>。',legend:[['err','编号与位置错位'],['del','中间空位']],alt:'第12个位置为空，第13、14、15个位置分别是新编号12、13、14，编号与位置错位，不是完全二叉树。'},
+ {title:'判定口诀',tag:'只能从末尾连续删除',tone:'good',note:'从满二叉树删节点来得到完全二叉树，<strong>只能从末尾连续删除</strong>，最后一层的节点必须从左向右连续排列。',legend:[['keep','保留的满树位置'],['del','空位'],['err','空位后仍有节点']],alt:''}
+];
+const nodes=[],lines=[],coords=[],dots=[];
+let current=0,timer=null;
+const ys=[28,88,148,212];
+for(let i=1;i<=15;i++){
+ const level=Math.floor(Math.log2(i));
+ const count=2**level;
+ const x=(i-count+.5)*800/count,y=ys[level];
+ coords[i]={x,y};
+ if(i>1){
+  const p=coords[Math.floor(i/2)];
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  for(const [k,v] of Object.entries({x1:p.x,y1:p.y,x2:x,y2:y}))line.setAttribute(k,v);
+  line.setAttribute('class','edge');$('edges').appendChild(line);lines[i]=line;
+ }
+ const n=document.createElement('div');n.className='node';n.style.left=x/8+'%';n.style.top=y/267*100+'%';n.setAttribute('aria-hidden','true');
+ n.innerHTML='<span class="num"></span><span class="sub"></span>';
+ $('tree').appendChild(n);nodes[i]=n;
+}
+steps.forEach((s,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='dot';b.title='步骤 '+(i+1)+'：'+s.title;b.setAttribute('aria-label',b.title);b.addEventListener('click',()=>go(i));$('progress').appendChild(b);dots.push(b);
+});
+const hint=document.createElement('small');hint.textContent='点击进度点跳转';$('progress').appendChild(hint);
+for(let i=8;i<=15;i++){
+ for(const type of ['legal','illegal']){
+  const empty=type==='legal'?i>=14:i===12;
+  const mismatch=type==='illegal'&&i>12;
+  const slot=document.createElement('div');slot.className='slot'+(empty?' empty':mismatch?' mismatch':'');
+  slot.textContent=empty?'空':i;
+  slot.setAttribute('aria-label','满树位置 '+i+(empty?' 为空':' 有节点'));
+  $(type).appendChild(slot);
+ }
+}
+function render(){
+ const s=steps[current];
+ $('badge').textContent='步骤 '+(current+1)+' / 6';$('heading').textContent=s.title;
+ $('status').textContent=s.tag;$('status').className='status '+s.tone;
+ $('index').textContent=current+1;$('explanation').innerHTML=s.note;
+ $('legend').innerHTML=s.legend.map(([c,t])=>'<span><i class="key '+c+'" aria-hidden="true"></i>'+t+'</span>').join('');
+ dots.forEach((b,i)=>{b.classList.toggle('done',i<current);if(i===current)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('tree').hidden=current===5;$('summary').hidden=current!==5;
+ $('tree').setAttribute('aria-label',s.alt);
+ if(current!==5){
+  for(let i=1;i<=15;i++){
+   const n=nodes[i],num=n.firstElementChild,sub=n.lastElementChild;
+   const deleted=(current===1&&i>=14)||(current>=2&&i===12);
+   const changed=current>=3&&i>=13;
+   let c='node';
+   if(deleted)c+=' gone';
+   else if(current===1)c+=' retained';
+   else if(changed)c+=current===4?' wrong':' changed';
+   else if(i===1)c+=' root';
+   n.className=c;
+   num.className='num';num.textContent=deleted&&current>=3?'空':changed?i-1:i;
+   sub.textContent=deleted?(current===1?'已删':current===2?'已删':'原 12'):changed?'原 '+i:'';
+   if(i>1)lines[i].setAttribute('class','edge'+(deleted?' removed':current===1?' highlight':''));
+  }
+  void $('tree').offsetWidth;
+  if(current===1||current===2){
+   for(const i of current===1?[15,14]:[12]){
+    nodes[i].style.animationDelay=i===14?'.18s':'0s';nodes[i].classList.add('flash');
+   }
+  }
+  if(current===3){
+   for(let i=13;i<=15;i++){
+    const num=nodes[i].firstElementChild;num.style.setProperty('--delay',(i-13)*.18+'s');num.classList.add('flip');
+   }
+  }
+ }
+ $('prev').disabled=current===0;$('next').disabled=current===steps.length-1;
+ updatePlay();postHeight();requestAnimationFrame(postHeight);
+}
+function updatePlay(){
+ const playing=timer!==null;
+ $('playText').textContent=playing?'暂停':'播放';
+ $('play').setAttribute('aria-label',playing?'暂停':current===5?'从头播放':'播放');
+ $('play').setAttribute('aria-pressed',String(playing));
+ $('playIcon').innerHTML=playing?'<path d="M8 5v14M16 5v14" stroke-width="4"/>':'<path d="M7 4 20 12 7 20Z" fill="currentColor" stroke="none"/>';
+}
+function pause(){if(timer!==null){clearInterval(timer);timer=null}updatePlay()}
+function go(i){pause();current=Math.max(0,Math.min(steps.length-1,i));render()}
+function togglePlay(){
+ if(timer!==null){pause();return}
+ if(current===steps.length-1){current=0;render()}
+ timer=setInterval(()=>{
+  current++;
+  if(current===steps.length-1)pause();
+  render();
+ },1800);
+ updatePlay();
+}
+$('prev').addEventListener('click',()=>go(current-1));
+$('next').addEventListener('click',()=>go(current+1));
+$('play').addEventListener('click',togglePlay);
+$('reset').addEventListener('click',()=>go(0));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'){e.preventDefault();go(current-1)}
+ if(e.key==='ArrowRight'){e.preventDefault();go(current+1)}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)togglePlay()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.body);
+render();
+</script>
+</body>
+</html>

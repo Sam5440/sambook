@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：尾指针 L 让表头表尾访问达到 O(1)</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fff;--ink:#1c2622;--muted:#617169;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--surface:#f6f9f7;--green-bg:#e8f4ed;--blue-bg:#eaf2fc;--warn-bg:#fff3dd;--edge:#84968c;--button-ink:#fff;--shadow:0 3px 14px #173a2810;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17211d;--ink:#e7f0eb;--muted:#a2b5aa;--accent:#70d6ac;--blue:#8ebfff;--warn:#f6be60;--line:#36473e;--surface:#1c2923;--green-bg:#203e32;--blue-bg:#20374e;--warn-bg:#40331e;--edge:#829c8e;--button-ink:#10261e;--shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.card{max-width:960px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow)}
+header,.row,.controls,.progress,.stage-top,.status,.legend{display:flex;align-items:center}
+header,.row,.stage-top{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.7vw,23px);line-height:1.45;margin:0;letter-spacing:-.35px;font-weight:750}
+h1 strong{color:var(--accent);white-space:nowrap}
+.badge{flex-shrink:0;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;border-radius:20px;background:var(--green-bg);color:var(--accent);font-variant-numeric:tabular-nums}
+.row{margin:13px 0 15px}
+.progress{gap:6px}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.dot{position:relative;width:28px;height:22px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+.dot:after{content:'';height:6px;width:100%;border-radius:5px;background:var(--line);transition:background .25s,transform .25s}
+.dot.past:after{background:var(--accent);opacity:.4}
+.dot.active:after{background:var(--accent);transform:scaleY(1.35)}
+.legend{font-size:12px;gap:14px;color:var(--muted)}
+.legend span{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.legend i{height:8px;width:8px;border-radius:50%;background:var(--c)}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage-top{padding:15px 17px 0}
+.stage-title{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700}
+.stage-title:before{content:'';width:4px;height:17px;background:var(--accent);border-radius:3px}
+.cost{font-size:13px;font-weight:650;color:var(--accent);background:var(--green-bg);padding:5px 10px;border-radius:7px;white-space:nowrap}
+.cost.warn{color:var(--warn);background:var(--warn-bg)}
+.mono,code,.cost b{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.diagram{display:block;width:100%;max-height:257px;overflow:visible}
+.diagram text{font-family:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;text-anchor:middle;fill:var(--ink)}
+.diagram .mono{font-family:ui-monospace,Consolas,monospace}
+.node rect{fill:var(--bg);stroke:var(--edge);stroke-width:1.8;transition:fill .25s,stroke .25s}
+.node .divider{stroke:var(--edge);stroke-width:1.5}
+.node .port{fill:var(--edge)}
+.node .name{font-size:24px;font-weight:650}
+.node.green rect{fill:var(--green-bg);stroke:var(--accent);stroke-width:3}
+.node.green .name,.node.green .port{fill:var(--accent)}
+.node.blue rect{fill:var(--blue-bg);stroke:var(--blue);stroke-width:3}
+.node.blue .name,.node.blue .port{fill:var(--blue)}
+.node.orange rect{fill:var(--warn-bg);stroke:var(--warn);stroke-width:3}
+.node.orange .name,.node.orange .port{fill:var(--warn)}
+.node,.edge,.loop,.ptr,#null,#loopLabel,#returnDot,#predLabel{transition:opacity .22s ease,transform .3s ease}
+.edge,.loop,.pointer-line{fill:none;stroke:var(--edge);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#grayArrow)}
+.edge.hot,.loop.hot{stroke:var(--accent);stroke-width:3.5;marker-end:url(#greenArrow)}
+.edge.scan{stroke:var(--warn);stroke-width:3.2;marker-end:url(#orangeArrow)}
+.loop.access{stroke:var(--blue);stroke-width:4;marker-end:url(#blueArrow)}
+#scanPtr .pointer-line{stroke:var(--warn);marker-end:url(#orangeArrow)}
+#tailPtr .pointer-line{stroke:var(--accent);marker-end:url(#greenArrow)}
+#tailPtr text{fill:var(--accent)}
+#scanPtr text,#predLabel{fill:var(--warn)}
+.ptr text{font-size:20px;font-weight:750}
+#loopLabel{font-size:18px;fill:var(--accent);font-weight:650}
+#null text{fill:var(--muted);font-size:20px;font-weight:600}
+#predLabel{font-size:17px;font-weight:700}
+.hidden{opacity:0;pointer-events:none}
+.status{margin:0 16px 15px;padding:10px 13px;min-height:47px;gap:12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.status-label{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+#operation{color:var(--blue);font-weight:650;overflow-wrap:anywhere;line-height:1.6}
+#counter{margin-left:auto;white-space:nowrap;color:var(--warn);font-weight:700;font-size:13px}
+.explanation{margin:13px 0 16px;display:flex;align-items:flex-start;gap:10px;background:var(--green-bg);border-radius:11px;padding:13px 15px;font-size:15px;line-height:1.7;min-height:52px}
+.explanation.warning{background:var(--warn-bg)}
+.explanation strong{color:var(--accent);font-weight:750}
+.explanation.warning strong{color:var(--warn)}
+.explanation svg{flex:none;margin-top:3px;color:var(--accent)}
+.explanation.warning svg{color:var(--warn)}
+.controls{gap:10px}
+.control{height:43px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;flex:1;transition:background .2s,transform .15s,border-color .2s;white-space:nowrap}
+.control svg{width:17px;height:17px;flex-shrink:0}
+.control:hover:not(:disabled){background:var(--surface);border-color:var(--accent)}
+.control:active:not(:disabled){transform:translateY(1px)}
+.control:disabled{opacity:.35;cursor:default}
+#play{background:var(--accent);border-color:var(--accent);color:var(--button-ink);flex:1.25}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{flex:.75;color:var(--muted)}
+@media(max-width:560px){
+  .card{padding:15px 12px;border-radius:13px}
+  header{align-items:flex-start;gap:7px}
+  h1{font-size:17px}
+  .badge{font-size:12px;padding:5px 9px}
+  .legend{gap:8px;font-size:11px}
+  .dot{width:19px}
+  .progress{gap:4px}
+  .row{margin:10px 0}
+  .stage-top{padding:12px 10px 0;gap:5px}
+  .stage-title{font-size:14px;gap:6px}
+  .cost{font-size:11px;padding:5px 7px}
+  .diagram{margin:9px 0;min-height:137px}
+  .status{margin:0 9px 10px;padding:8px 9px;gap:5px 8px;font-size:12px}
+  .status-label{font-size:11px}
+  #counter{font-size:12px}
+  .explanation{font-size:14px;padding:11px 12px;margin:11px 0 13px;gap:7px}
+  .controls{gap:6px}
+  .control{font-size:13px;height:42px;gap:3px;padding:0 4px}
+  .control svg{width:15px;height:15px}
+}
+@media(max-width:365px){.legend{gap:6px;font-size:10px}.dot{width:15px}.control{font-size:12px}.control svg{width:13px}.stage-title{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="循环单链表交互演示">
+  <header>
+    <h1>动态演示：尾指针 <strong>L</strong> 让表头表尾访问达到 <strong>O(1)</strong></h1>
+    <span class="badge" id="badge">步骤 1 / 5</span>
+  </header>
+  <div class="row">
+    <nav class="progress" aria-label="选择演示步骤" id="progress"></nav>
+    <div class="legend" aria-label="颜色图例">
+      <span><i style="--c:var(--accent)"></i>尾指针 L</span>
+      <span><i style="--c:var(--blue)"></i>表头</span>
+      <span><i style="--c:var(--warn)"></i>扫描</span>
+    </div>
+  </div>
+  <section class="stage" aria-label="链表指针变化">
+    <div class="stage-top">
+      <div class="stage-title" id="stageTitle">普通单链表 · 从头找尾</div>
+      <div class="cost warn" id="cost">找尾 <b>O(n)</b></div>
+    </div>
+    <svg class="diagram" viewBox="0 0 800 250" role="img" aria-labelledby="diagramTitle diagramDesc" xmlns="http://www.w3.org/2000/svg">
+      <title id="diagramTitle">链表结构与指针移动</title>
+      <desc id="diagramDesc">从头结点 head 出发，依次扫描 a1、a2、a3。</desc>
+      <defs>
+        <marker id="grayArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--edge)"/></marker>
+        <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--accent)"/></marker>
+        <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--blue)"/></marker>
+        <marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--warn)"/></marker>
+      </defs>
+      <g id="nodes"></g>
+      <g id="edges">
+        <path id="edge0" class="edge" d="M119 111 H180"/>
+        <path id="edge1" class="edge" d="M274 111 H335"/>
+        <path id="edge2" class="edge" d="M429 111 H490"/>
+        <path id="edge3" class="edge hidden" d="M584 111 H645"/>
+      </g>
+      <g id="null">
+        <path class="edge" d="M584 111 H649"/>
+        <text x="702" y="118" class="mono">NULL</text>
+      </g>
+      <path id="loop3" class="loop hidden" d="M584 111 H608 Q625 111 625 128 V177 Q625 195 607 195 H108 Q90 195 90 177 V142"/>
+      <path id="loop4" class="loop hidden" d="M739 111 H755 Q773 111 773 129 V177 Q773 195 755 195 H108 Q90 195 90 177 V142"/>
+      <circle id="returnDot" class="hidden" r="7" fill="var(--blue)" stroke="var(--bg)" stroke-width="2.5"/>
+      <text id="loopLabel" class="mono hidden" x="360" y="226">a3-&gt;next = head</text>
+      <g id="tailPtr" class="ptr hidden" style="transform:translateX(555px)">
+        <rect x="-50" y="8" width="100" height="32" rx="9" fill="var(--green-bg)"/>
+        <text y="31">尾指针 L</text>
+        <path class="pointer-line" d="M0 41 V77"/>
+      </g>
+      <g id="scanPtr" class="ptr" style="transform:translateX(90px)">
+        <rect x="-46" y="8" width="92" height="32" rx="9" fill="var(--warn-bg)"/>
+        <text y="31">扫描 p</text>
+        <path class="pointer-line" d="M0 41 V77"/>
+      </g>
+      <text id="predLabel" class="hidden" x="555" y="167">前驱</text>
+    </svg>
+    <div class="status" aria-label="当前操作">
+      <span class="status-label" id="statusLabel">当前操作</span>
+      <code id="operation">p = head</code>
+      <span id="counter">已走 0 步</span>
+    </div>
+  </section>
+  <div class="explanation warning" id="explanation" aria-live="polite" aria-atomic="true">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.5v.1"/></svg>
+    <div id="caption"></div>
+  </div>
+  <div class="controls" aria-label="动画控制">
+    <button class="control" id="prev" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+    <button class="control" id="play" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M6 4L20 12L6 20Z"/></svg><span id="playText">播放</span></button>
+    <button class="control" id="next" type="button">下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="control" id="reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>重置</button>
+  </div>
+</main>
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const xs=[90,245,400,555,710];
+  const names=['head','a1','a2','a3','a4'];
+  const steps=[
+    {title:'普通单链表 · 从头找尾',cost:'找尾',time:'O(n)',warn:true,caption:'从头结点 <strong>head</strong> 出发，沿 next 走 <strong>3 步</strong>才到 a3，链表越长，找尾越慢。',desc:'普通单链表 head 指向 a1、a2、a3，a3 的 next 为 NULL。扫描指针走三步到达表尾。'},
+    {title:'首尾相连 · L 指向表尾',cost:'访问表尾',time:'O(1)',caption:'让 a3 的 next 指回 head，再用 <strong>L 指向 a3</strong>，以后直接取 L 就能找到表尾。',desc:'a3 的 next 指回头结点 head，形成循环单链表，尾指针 L 指向 a3。'},
+    {title:'从表尾一步到表头',cost:'访问表头',time:'O(1)',caption:'从 L 沿 next 只走 <strong>1 步</strong>，就能通过 <strong>L-&gt;next</strong> 取得头结点 head。',desc:'高亮从尾结点 a3 返回头结点 head 的 next 指针，只需访问一次。'},
+    {title:'表尾插入 · 接入 a4',cost:'尾插',time:'O(1)',caption:'先让 a4 指向 head，再让 a3 指向 a4，最后别忘了<strong>更新 L，让它指向新尾 a4</strong>。',desc:'依次执行 a4 的 next 指向 head，a3 的 next 指向 a4，最后令 L 指向 a4。'},
+    {title:'删除表尾 · 先找前驱',cost:'尾删',time:'O(n)',warn:true,caption:'删除 a4 前，得从 head 扫描到前驱 a3，再接回 head 并更新 L，所以<strong>尾删仍需 O(n)</strong>。',desc:'从 head 逐个检查 next，找到 a4 的前驱 a3，将 a3 的 next 指向 head，再更新 L 为 a3，移除 a4。'}
+  ];
+  const nodeLayer=$('nodes');
+  nodeLayer.innerHTML=xs.map((x,i)=>`<g id="node${i}" class="node${i===4?' hidden':''}" transform="translate(${x} 111)"><rect x="-60" y="-29" width="104" height="58" rx="10"/><path class="divider" d="M13 -28V28"/><circle class="port" cx="29" cy="0" r="4.5"/><text class="name mono" x="-23" y="8"${i===0?' style="font-size:22px"':''}>${names[i]}</text></g>`).join('');
+  const dots=steps.map((s,i)=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='dot';
+    button.title=button.ariaLabel=`步骤 ${i+1}：${s.title}`;
+    button.addEventListener('click',()=>selectStep(i));
+    $('progress').appendChild(button);return button;
+  });
+  let step=0,elapsed=0,playing=false,running=false,frame=0,lastTime=0,lastPhase=-1;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const duration=1900;
+  const completion=[1250,850,1250,1450,1660];
+  function show(id,yes){$(id).classList.toggle('hidden',!yes)}
+  function move(id,index){$(id).style.transform=`translateX(${xs[index]}px)`}
+  function mark(i,kind){
+    const el=$('node'+i);
+    el.classList.remove('green','blue','orange');
+    if(kind)el.classList.add(kind);
+  }
+  function setPath(id,visible,kind=''){
+    const el=$(id);
+    el.setAttribute('class',(id.startsWith('edge')?'edge':'loop')+(kind?' '+kind:'')+(visible?'':' hidden'));
+  }
+  function operation(text,count='',label='当前操作'){
+    $('operation').textContent=text;
+    $('counter').textContent=count;
+    $('statusLabel').textContent=label;
+  }
+  function phaseAt(t){
+    if(step===0)return Math.min(3,Math.floor(t/385));
+    if(step===1)return t<400?0:1;
+    if(step===2)return t<1080?0:1;
+    if(step===3)return t<360?0:t<820?1:t<1250?2:3;
+    return t<260?0:t<520?1:t<780?2:t<1120?3:t<1440?4:5;
+  }
+  function draw(t){
+    const phase=phaseAt(t);
+    if(phase!==lastPhase){
+      lastPhase=phase;
+      for(let i=0;i<5;i++)mark(i,'');
+      for(let i=0;i<3;i++)setPath('edge'+i,true);
+      setPath('edge3',false);
+      setPath('loop3',false);setPath('loop4',false);
+      show('null',step===0);show('node4',false);
+      show('tailPtr',step!==0);show('scanPtr',false);
+      show('loopLabel',step!==0);show('returnDot',false);show('predLabel',false);
+      $('loopLabel').textContent='a3->next = head';
+      $('loopLabel').setAttribute('x','360');
+      $('loopLabel').style.fill='var(--accent)';
+      move('tailPtr',3);
+      mark(0,'blue');
+      if(step===0){
+        show('scanPtr',true);move('scanPtr',phase);mark(phase,'orange');
+        for(let i=0;i<phase;i++)setPath('edge'+i,true,'scan');
+        operation(phase===0?'p = head':phase===3?'p = a3，p->next == NULL':`p = p->next  →  ${names[phase]}`,`已走 ${phase} 步`);
+      }else if(step===1){
+        setPath('loop3',true,'hot');
+        show('tailPtr',phase===1);mark(3,'green');
+        operation(phase===0?'a3->next = head':'L = a3',phase===0?'形成闭环':'直接访问表尾');
+      }else if(step===2){
+        setPath('loop3',true,'access');mark(3,'green');
+        $('loopLabel').textContent='L->next = head';
+        $('loopLabel').style.fill='var(--blue)';
+        operation('head = L->next',phase===0?'沿 next 移动':'只走 1 步');
+      }else if(step===3){
+        show('node4',true);mark(4,'green');
+        setPath('loop3',phase<2);
+        setPath('loop4',phase>=1,'hot');
+        setPath('edge3',phase>=2,'hot');
+        if(phase>=1){$('loopLabel').textContent='a4->next = head';$('loopLabel').setAttribute('x','430')}
+        if(phase===3)move('tailPtr',4);
+        else mark(3,'green');
+        const ops=['新建结点 a4','a4->next = L->next','a3->next = a4','L = a4'];
+        const notes=['准备尾插','① 保存回路','② 接入新结点','③ 更新尾指针'];
+        operation(ops[phase],notes[phase]);
+      }else{
+        const removed=phase===5;
+        show('node4',!removed);move('tailPtr',removed?3:4);
+        setPath('edge3',phase<4);setPath('loop4',phase<4);
+        setPath('loop3',phase>=4,'hot');
+        if(phase<4){$('loopLabel').textContent='a4->next = head';$('loopLabel').setAttribute('x','430')}
+        mark(removed?3:4,'green');
+        if(phase<=3){
+          show('scanPtr',true);move('scanPtr',phase);mark(phase,'orange');
+          for(let i=0;i<phase;i++)setPath('edge'+i,true,'scan');
+          if(phase===3){show('predLabel',true);setPath('edge3',true,'scan')}
+          operation(phase===0?'p = L->next':phase===3?'p = a3，p->next == L':`p = p->next  →  ${names[phase]}`,phase===3?'找到前驱 · 3 步':`已走 ${phase} 步`,'寻找前驱');
+        }else if(phase===4){
+          mark(3,'orange');show('predLabel',true);
+          operation('a3->next = head','绕过 a4');
+        }else{
+          operation('L = a3，释放 a4','扫描 3 步 + 更新 L','删除完成');
+        }
+      }
+      postHeight();
+    }
+    if(step===2){
+      const path=$('loop3');
+      const ratio=Math.min(1,Math.max(0,(t-80)/1000));
+      const point=path.getPointAtLength(path.getTotalLength()*ratio);
+      $('returnDot').setAttribute('cx',point.x);
+      $('returnDot').setAttribute('cy',point.y);
+      show('returnDot',ratio<1&&!reduced.matches);
+    }
+  }
+  function updateControls(){
+    $('prev').disabled=step===0;
+    $('next').disabled=step===4;
+    $('playText').textContent=playing?'暂停':'播放';
+    $('playIcon').setAttribute('d',playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 4L20 12L6 20Z');
+    $('play').setAttribute('aria-label',playing?'暂停自动播放':'播放动画');
+    $('play').setAttribute('aria-pressed',String(playing));
+  }
+  function enter(index){
+    step=index;elapsed=0;lastPhase=-1;
+    const s=steps[step];
+    $('badge').textContent=`步骤 ${step+1} / 5`;
+    $('stageTitle').textContent=s.title;
+    $('cost').innerHTML=s.cost+' <b>'+s.time+'</b>';
+    $('cost').classList.toggle('warn',!!s.warn);
+    $('caption').innerHTML=s.caption;
+    $('explanation').classList.toggle('warning',!!s.warn);
+    $('diagramDesc').textContent=s.desc;
+    dots.forEach((dot,i)=>{
+      dot.classList.toggle('active',i===step);dot.classList.toggle('past',i<step);
+      if(i===step)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');
+    });
+    updateControls();draw(reduced.matches?completion[step]:0);postHeight();
+  }
+  function stopClock(){
+    running=false;cancelAnimationFrame(frame);lastTime=0;
+  }
+  function tick(now){
+    if(!running)return;
+    if(!lastTime)lastTime=now;
+    elapsed+=Math.min(now-lastTime,100);lastTime=now;
+    draw(reduced.matches?completion[step]:elapsed);
+    if(playing&&elapsed>=duration){
+      if(step===4){playing=false;stopClock();updateControls();return}
+      enter(step+1);
+    }else if(!playing&&elapsed>=completion[step]){
+      stopClock();return;
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function startClock(){
+    stopClock();running=true;frame=requestAnimationFrame(tick);
+  }
+  function selectStep(index){
+    if(index<0||index>=steps.length)return;
+    stopClock();playing=false;enter(index);
+    if(!reduced.matches)startClock();else elapsed=completion[step];
+  }
+  $('prev').addEventListener('click',()=>selectStep(step-1));
+  $('next').addEventListener('click',()=>selectStep(step+1));
+  $('reset').addEventListener('click',()=>selectStep(0));
+  $('play').addEventListener('click',()=>{
+    if(playing){playing=false;stopClock();updateControls();return}
+    playing=true;
+    if(step===4&&elapsed>=completion[step])enter(0);
+    else if(elapsed>=completion[step])enter(step);
+    updateControls();startClock();
+  });
+  document.addEventListener('visibilitychange',()=>{lastTime=0});
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  selectStep(0);
+})();
+</script>
+</body>
+</html>

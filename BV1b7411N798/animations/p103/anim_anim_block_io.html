@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记录输出与磁盘块写回的区别</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #f5f8f5;
+    --text: #1c2622;
+    --muted: #647069;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --tint: #edf6f0;
+    --warning-tint: #fff5df;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #18211d;
+    --surface: #202c25;
+    --text: #edf3ee;
+    --muted: #b1beb5;
+    --accent: #75cba4;
+    --blue: #8abaf0;
+    --warning: #efb960;
+    --border: #3a4b40;
+    --tint: #263d30;
+    --warning-tint: #3a3020;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  button { font: inherit; }
+
+  .card {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.7vw, 23px);
+    line-height: 1.4;
+    letter-spacing: -.025em;
+  }
+
+  .step-badge {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--tint);
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 0 16px;
+  }
+
+  .progress-dot {
+    width: 22px;
+    height: 5px;
+    border-radius: 5px;
+    background: var(--border);
+    transition: background .25s, width .25s;
+  }
+
+  .progress-dot.done { background: var(--accent); }
+  .progress-dot.current {
+    width: 35px;
+    background: var(--accent);
+    outline: 2px solid var(--border);
+    outline-offset: 2px;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .metric {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    transition: background .3s, border-color .3s;
+  }
+
+  .metric-label { color: var(--muted); font-size: 12px; }
+
+  .metric-value {
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-value small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .metric.changed {
+    border-color: var(--accent);
+    background: var(--tint);
+  }
+
+  .occupancy-value { display: flex; align-items: center; gap: 10px; }
+  .meter { display: flex; gap: 3px; }
+  .meter i {
+    width: 10px;
+    height: 19px;
+    background: var(--border);
+    border-radius: 3px;
+    transition: background .25s;
+  }
+  .meter i.full { background: var(--accent); }
+
+  .stage-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 3px 3px 9px;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
+    min-width: 720px;
+  }
+
+  .node {
+    position: relative;
+    min-height: 210px;
+    padding: 11px 10px 9px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    transition: border-color .3s, background .3s, box-shadow .3s;
+  }
+
+  .node.active {
+    border-color: var(--accent);
+    background: var(--tint);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .node:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 100px;
+    right: -22px;
+    width: 19px;
+    color: var(--border);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    transition: color .25s, transform .25s;
+  }
+
+  .node.sending::after {
+    color: var(--accent);
+    transform: translateX(2px);
+  }
+
+  .region {
+    margin-bottom: 1px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .region.disk { color: var(--blue); }
+
+  h2 {
+    margin: 0 0 11px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .slots {
+    display: grid;
+    gap: 6px;
+  }
+
+  .slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 31px;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    background: var(--bg);
+    font-size: 17px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    transition: background .3s, color .3s, border-color .3s, transform .3s;
+  }
+
+  .slot.filled {
+    border-style: solid;
+    color: var(--text);
+  }
+
+  .slot.arrived {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--tint);
+    transform: translateY(-1px);
+  }
+
+  .disk-block {
+    padding: 6px;
+    border: 1px solid var(--blue);
+    border-radius: 8px;
+    transition: opacity .3s;
+  }
+
+  .disk-block .slot { height: 26px; }
+  .disk-block .slots { gap: 4px; }
+  .disk-block.read { opacity: .55; }
+
+  .node-caption {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.35;
+    min-height: 15px;
+  }
+
+  .output-files {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .file-block {
+    border: 1px solid var(--blue);
+    border-radius: 7px;
+    padding: 6px 5px;
+    background: var(--bg);
+  }
+
+  .file-block.tail { border-color: var(--warning); }
+
+  .block-label {
+    margin-bottom: 5px;
+    color: var(--blue);
+    font-size: 11px;
+  }
+
+  .tail .block-label { color: var(--warning); }
+
+  .file-records { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+
+  .file-records span {
+    display: grid;
+    place-items: center;
+    min-height: 26px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .file-records .unused {
+    border-style: dashed;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 400;
+  }
+
+  .file-empty {
+    display: grid;
+    place-items: center;
+    min-height: 103px;
+    border: 1px dashed var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  [hidden] { display: none !important; }
+
+  .explanation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 76px;
+    margin-top: 7px;
+    padding: 13px 14px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--surface);
+  }
+
+  .phase {
+    flex-shrink: 0;
+    padding-top: 2px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 750;
+  }
+
+  .explanation p { margin: 0; font-size: 15px; line-height: 1.65; }
+  .explanation strong { color: var(--accent); }
+  .explanation .warn { color: var(--warning); }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+  }
+
+  button {
+    min-height: 40px;
+    padding: 8px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 650;
+    transition: background .2s, border-color .2s, opacity .2s;
+    touch-action: manipulation;
+  }
+
+  button:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { min-width: 100px; color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  button.finish { margin-left: auto; color: var(--warning); }
+  button.finish.ready { border-color: var(--warning); background: var(--warning-tint); }
+
+  .notes {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    .card { padding: 15px 12px; border-radius: 13px; }
+    .heading { align-items: flex-start; gap: 8px; }
+    .step-badge { padding: 4px 7px; font-size: 12px; }
+    .metrics { gap: 6px; }
+    .metric { padding: 8px; }
+    .metric-label { font-size: 11px; }
+    .metric-value { font-size: 18px; }
+    .occupancy-value { gap: 6px; }
+    .meter i { width: 7px; height: 16px; }
+    .explanation { display: block; min-height: 106px; padding: 10px 12px; }
+    .phase { display: block; margin-bottom: 3px; }
+    .explanation p { font-size: 14px; }
+    .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    button { padding: 8px 4px; font-size: 13px; }
+    button.primary { min-width: 0; }
+    button.finish { grid-column: 1 / -1; margin-left: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div class="heading">
+      <h1 id="title">记录输出与磁盘块写回的区别</h1>
+      <span class="step-badge" id="stepBadge">准备 · 0 / 7</span>
+    </div>
+    <div class="progress" id="progress" aria-label="共七个步骤"></div>
+  </header>
+
+  <section class="metrics" aria-label="磁盘操作计数与缓冲区占用">
+    <div class="metric" id="readMetric">
+      <span class="metric-label">磁盘读取</span>
+      <span class="metric-value"><span id="readCount">0</span> <small>次</small></span>
+    </div>
+    <div class="metric" id="writeMetric">
+      <span class="metric-label">磁盘写入</span>
+      <span class="metric-value"><span id="writeCount">0</span> <small>次</small></span>
+    </div>
+    <div class="metric" id="occupancyMetric">
+      <span class="metric-label">输出缓冲占用</span>
+      <span class="occupancy-value">
+        <span class="metric-value" id="occupancy">0 / 3</span>
+        <span class="meter" aria-hidden="true"><i></i><i></i><i></i></span>
+      </span>
+    </div>
+  </section>
+
+  <div class="stage-scroll" tabindex="0" role="region" aria-label="记录流转舞台，窄屏可左右滑动">
+    <div class="stage">
+      <section class="node" id="sourceNode" aria-labelledby="sourceTitle">
+        <div class="region disk">外存</div>
+        <h2 id="sourceTitle">输入块</h2>
+        <div class="disk-block" id="sourceBlock">
+          <div class="slots">
+            <div class="slot filled">12</div>
+            <div class="slot filled">24</div>
+            <div class="slot filled">36</div>
+          </div>
+        </div>
+        <div class="node-caption" id="sourceCaption">1 块 · 3 条记录</div>
+      </section>
+
+      <section class="node" id="inputNode" aria-labelledby="inputTitle">
+        <div class="region">内存</div>
+        <h2 id="inputTitle">输入缓冲区</h2>
+        <div class="slots" id="inputSlots">
+          <div class="slot">—</div>
+          <div class="slot">—</div>
+          <div class="slot">—</div>
+        </div>
+        <div class="node-caption">按需补入工作区</div>
+      </section>
+
+      <section class="node" id="workNode" aria-labelledby="workTitle">
+        <div class="region">内存</div>
+        <h2 id="workTitle">工作区</h2>
+        <div class="slots" id="workSlots">
+          <div class="slot filled">08</div>
+          <div class="slot filled">16</div>
+          <div class="slot">—</div>
+        </div>
+        <div class="node-caption">选择当前最小记录</div>
+      </section>
+
+      <section class="node" id="outputNode" aria-labelledby="outputTitle">
+        <div class="region">内存</div>
+        <h2 id="outputTitle">输出缓冲区</h2>
+        <div class="slots" id="outputSlots">
+          <div class="slot">—</div>
+          <div class="slot">—</div>
+          <div class="slot">—</div>
+        </div>
+        <div class="node-caption" id="outputCaption">满块或结束时写回</div>
+      </section>
+
+      <section class="node" id="fileNode" aria-labelledby="fileTitle">
+        <div class="region disk">外存</div>
+        <h2 id="fileTitle">输出文件</h2>
+        <div class="file-empty" id="fileEmpty">等待写回</div>
+        <div class="output-files">
+          <div class="file-block" id="fullBlock" hidden>
+            <div class="block-label">第 1 块 · 3 条</div>
+            <div class="file-records"><span>08</span><span>12</span><span>16</span></div>
+          </div>
+          <div class="file-block tail" id="tailBlock" hidden>
+            <div class="block-label">尾块 · 2 条有效记录</div>
+            <div class="file-records"><span>24</span><span>36</span><span class="unused">空位</span></div>
+          </div>
+        </div>
+        <div class="node-caption" id="fileCaption">已写回 0 块</div>
+      </section>
+    </div>
+  </div>
+
+  <section class="explanation" aria-label="当前步骤解说" aria-live="polite" aria-atomic="true">
+    <span class="phase" id="phase">准备</span>
+    <p id="description"></p>
+  </section>
+
+  <nav class="controls" aria-label="动画控制">
+    <button type="button" id="previous" disabled>上一步</button>
+    <button type="button" id="play" class="primary" aria-pressed="false">播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" id="reset">重置</button>
+    <button type="button" id="finish" class="finish" disabled>结束并写出</button>
+  </nav>
+
+  <p class="notes">
+    每块容纳 3 条记录仅为本动画设定。工作区预装 08、16，磁盘计数从本演示开始。下一步可单步操作，自动播放每 1.8 秒推进，尾块由“结束并写出”按钮写回。
+  </p>
+</main>
+
+<script>
+  "use strict";
+
+  const scenes = [
+    {
+      phase: "准备",
+      description: "先看清五个位置，工作区已有 08、16，<strong>两端缓冲区都为空</strong>。",
+      input: [null, null, null],
+      workspace: ["08", "16", null],
+      output: [null, null, null],
+      blocks: 0,
+      reads: 0,
+      writes: 0,
+      active: "",
+      flow: ""
+    },
+    {
+      phase: "① 整块读入",
+      description: "把 12、24、36 <strong>一整块读入</strong>输入缓冲区，磁盘读取加 1。",
+      input: ["12", "24", "36"],
+      workspace: ["08", "16", null],
+      output: [null, null, null],
+      blocks: 0,
+      reads: 1,
+      writes: 0,
+      active: "input",
+      flow: "source"
+    },
+    {
+      phase: "② 补入一条",
+      description: "只把 <strong>12</strong> 从输入缓冲区补入工作区，磁盘读写计数都保持。",
+      input: [null, "24", "36"],
+      workspace: ["08", "16", "12"],
+      output: [null, null, null],
+      blocks: 0,
+      reads: 1,
+      writes: 0,
+      active: "work",
+      flow: "input"
+    },
+    {
+      phase: "③ 输出一条",
+      description: "选出最小记录 <strong>08</strong>，放入输出缓冲区，占用变为 <strong>1 / 3</strong>，写入仍为 0 次。",
+      input: [null, "24", "36"],
+      workspace: [null, "16", "12"],
+      output: ["08", null, null],
+      blocks: 0,
+      reads: 1,
+      writes: 0,
+      active: "output",
+      flow: "work"
+    },
+    {
+      phase: "④ 逐条装满",
+      description: "再依次输出 12、16，占用达到 <strong>3 / 3</strong>，<span class=\"warn\">磁盘写入暂时仍为 0 次</span>。",
+      input: [null, "24", "36"],
+      workspace: [null, null, null],
+      output: ["08", "12", "16"],
+      blocks: 0,
+      reads: 1,
+      writes: 0,
+      active: "output",
+      flow: "work"
+    },
+    {
+      phase: "⑤ 满块写回",
+      description: "将三条记录组成<strong>一个块写回外存</strong>，磁盘写入加 1，输出缓冲区清空。",
+      input: [null, "24", "36"],
+      workspace: [null, null, null],
+      output: [null, null, null],
+      blocks: 1,
+      reads: 1,
+      writes: 1,
+      active: "file",
+      flow: "output"
+    },
+    {
+      phase: "⑥ 留下尾块",
+      description: "剩余的 24、36 依次经工作区进入输出缓冲区，占用 <strong>2 / 3</strong>；请点<strong>“结束并写出”</strong>。",
+      input: [null, null, null],
+      workspace: [null, null, null],
+      output: ["24", "36", null],
+      blocks: 1,
+      reads: 1,
+      writes: 1,
+      active: "output",
+      flow: "work"
+    },
+    {
+      phase: "⑦ 结束写回",
+      description: "任务结束，<strong>不足一块的 24、36 也要写出</strong>，磁盘写入再加 1，累计 2 次。",
+      input: [null, null, null],
+      workspace: [null, null, null],
+      output: [null, null, null],
+      blocks: 2,
+      reads: 1,
+      writes: 2,
+      active: "file",
+      flow: "output"
+    }
+  ];
+
+  const elements = {
+    badge: document.getElementById("stepBadge"),
+    progress: document.getElementById("progress"),
+    readCount: document.getElementById("readCount"),
+    writeCount: document.getElementById("writeCount"),
+    readMetric: document.getElementById("readMetric"),
+    writeMetric: document.getElementById("writeMetric"),
+    occupancyMetric: document.getElementById("occupancyMetric"),
+    occupancy: document.getElementById("occupancy"),
+    phase: document.getElementById("phase"),
+    description: document.getElementById("description"),
+    previous: document.getElementById("previous"),
+    play: document.getElementById("play"),
+    next: document.getElementById("next"),
+    reset: document.getElementById("reset"),
+    finish: document.getElementById("finish"),
+    sourceBlock: document.getElementById("sourceBlock"),
+    sourceCaption: document.getElementById("sourceCaption"),
+    outputCaption: document.getElementById("outputCaption"),
+    fileEmpty: document.getElementById("fileEmpty"),
+    fullBlock: document.getElementById("fullBlock"),
+    tailBlock: document.getElementById("tailBlock"),
+    fileCaption: document.getElementById("fileCaption")
+  };
+
+  const slotGroups = {
+    input: Array.from(document.querySelectorAll("#inputSlots .slot")),
+    workspace: Array.from(document.querySelectorAll("#workSlots .slot")),
+    output: Array.from(document.querySelectorAll("#outputSlots .slot"))
+  };
+
+  const nodes = {
+    source: document.getElementById("sourceNode"),
+    input: document.getElementById("inputNode"),
+    work: document.getElementById("workNode"),
+    output: document.getElementById("outputNode"),
+    file: document.getElementById("fileNode")
+  };
+
+  const meterSegments = Array.from(document.querySelectorAll(".meter i"));
+
+  let currentStep = 0;
+  let playing = false;
+  let playbackTimer = null;
+  let frameTimers = [];
+
+  for (let index = 1; index <= 7; index += 1) {
+    const dot = document.createElement("span");
+    dot.className = "progress-dot";
+    dot.setAttribute("aria-hidden", "true");
+    elements.progress.appendChild(dot);
+  }
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  function updateControls() {
+    elements.badge.textContent = currentStep === 0
+      ? "准备 · 0 / 7"
+      : "步骤 " + currentStep + " / 7";
+
+    Array.from(elements.progress.children).forEach((dot, index) => {
+      const stepNumber = index + 1;
+      dot.classList.toggle("done", stepNumber < currentStep);
+      dot.classList.toggle("current", stepNumber === currentStep);
+    });
+
+    elements.progress.setAttribute("aria-label", "当前步骤 " + currentStep + "，共七步");
+    elements.previous.disabled = currentStep === 0;
+    elements.next.disabled = currentStep >= 6;
+    elements.play.disabled = currentStep >= 6;
+    elements.play.textContent = playing ? "暂停" : "播放";
+    elements.play.setAttribute("aria-pressed", String(playing));
+    elements.finish.disabled = currentStep !== 6;
+    elements.finish.classList.toggle("ready", currentStep === 6);
+    elements.finish.textContent = currentStep === 7 ? "已结束" : "结束并写出";
+    elements.next.title = currentStep === 6 ? "请点击结束并写出，完成尾块写回" : "单步前进";
+  }
+
+  function renderScene(scene) {
+    Object.entries(slotGroups).forEach(([name, slots]) => {
+      slots.forEach((slot, index) => {
+        const value = scene[name][index];
+        const newText = value === null ? "—" : value;
+        const arrived = value !== null && slot.textContent !== newText;
+        slot.textContent = newText;
+        slot.classList.toggle("filled", value !== null);
+        slot.classList.toggle("arrived", arrived);
+        slot.setAttribute("aria-label", "第 " + (index + 1) + " 格，" + (value === null ? "空" : "记录 " + value));
+      });
+    });
+
+    Object.entries(nodes).forEach(([name, node]) => {
+      node.classList.toggle("active", scene.active === name);
+      node.classList.toggle("sending", scene.flow === name);
+    });
+
+    const readChanged = Number(elements.readCount.textContent) !== scene.reads;
+    const writeChanged = Number(elements.writeCount.textContent) !== scene.writes;
+    elements.readMetric.classList.toggle("changed", readChanged);
+    elements.writeMetric.classList.toggle("changed", writeChanged);
+    elements.readCount.textContent = scene.reads;
+    elements.writeCount.textContent = scene.writes;
+
+    const occupied = scene.output.filter(value => value !== null).length;
+    elements.occupancy.textContent = occupied + " / 3";
+    elements.occupancyMetric.classList.toggle("changed", scene.active === "output");
+    meterSegments.forEach((segment, index) => {
+      segment.classList.toggle("full", index < occupied);
+    });
+
+    elements.sourceBlock.classList.toggle("read", scene.reads > 0);
+    elements.sourceCaption.textContent = scene.reads > 0 ? "已读入 · 原始块保留" : "1 块 · 3 条记录";
+    elements.fileEmpty.hidden = scene.blocks > 0;
+    elements.fullBlock.hidden = scene.blocks < 1;
+    elements.tailBlock.hidden = scene.blocks < 2;
+    elements.fileCaption.textContent = "已写回 " + scene.blocks + " 块";
+
+    let outputCaption = "满块或结束时写回";
+    if (occupied === 3) outputCaption = "已满 · 等待整块写回";
+    if (currentStep === 6) outputCaption = occupied === 2 ? "不足一块 · 等待结束写回" : "逐条处理剩余记录";
+    if (currentStep === 7) outputCaption = "已清空 · 任务结束";
+    elements.outputCaption.textContent = outputCaption;
+
+    elements.phase.textContent = scene.phase;
+    elements.description.innerHTML = scene.description;
+    postHeight();
+  }
+
+  function clearFrameTimers() {
+    frameTimers.forEach(timer => window.clearTimeout(timer));
+    frameTimers = [];
+  }
+
+  function getFrames(step) {
+    const finalScene = scenes[step];
+
+    if (step === 4) {
+      return [
+        {
+          ...finalScene,
+          workspace: [null, "16", null],
+          output: ["08", "12", null],
+          description: "再选出 <strong>12</strong> 放入输出缓冲区，占用变为 <strong>2 / 3</strong>，磁盘计数保持。"
+        },
+        finalScene
+      ];
+    }
+
+    if (step === 6) {
+      return [
+        {
+          ...finalScene,
+          input: [null, null, "36"],
+          workspace: ["24", null, null],
+          output: [null, null, null],
+          active: "work",
+          flow: "input",
+          description: "从输入缓冲区取出 <strong>24</strong> 补入工作区，磁盘读写计数都保持。"
+        },
+        {
+          ...finalScene,
+          input: [null, null, "36"],
+          output: ["24", null, null],
+          description: "把 <strong>24</strong> 输出到缓冲区，占用变为 <strong>1 / 3</strong>，磁盘写入仍为 1 次。"
+        },
+        {
+          ...finalScene,
+          workspace: ["36", null, null],
+          output: ["24", null, null],
+          active: "work",
+          flow: "input",
+          description: "把最后一条 <strong>36</strong> 补入工作区，磁盘计数继续保持。"
+        },
+        finalScene
+      ];
+    }
+
+    return [finalScene];
+  }
+
+  function goToStep(step, animate) {
+    clearFrameTimers();
+    const isForward = step === currentStep + 1;
+    currentStep = Math.max(0, Math.min(7, step));
+    updateControls();
+
+    const frames = animate && isForward ? getFrames(currentStep) : [scenes[currentStep]];
+    renderScene(frames[0]);
+
+    frames.slice(1).forEach((frame, index) => {
+      const timer = window.setTimeout(() => {
+        renderScene(frame);
+      }, (index + 1) * 400);
+      frameTimers.push(timer);
+    });
+    postHeight();
+  }
+
+  function pause() {
+    playing = false;
+    window.clearTimeout(playbackTimer);
+    playbackTimer = null;
+    updateControls();
+  }
+
+  function scheduleNext() {
+    playbackTimer = window.setTimeout(() => {
+      if (!playing) return;
+      goToStep(currentStep + 1, true);
+      if (currentStep >= 6) {
+        pause();
+      } else {
+        scheduleNext();
+      }
+    }, 1800);
+  }
+
+  elements.play.addEventListener("click", () => {
+    if (playing) {
+      pause();
+      return;
+    }
+    if (currentStep >= 6) return;
+    playing = true;
+    updateControls();
+    scheduleNext();
+  });
+
+  elements.previous.addEventListener("click", () => {
+    pause();
+    goToStep(currentStep - 1, false);
+  });
+
+  elements.next.addEventListener("click", () => {
+    pause();
+    if (currentStep < 6) goToStep(currentStep + 1, true);
+  });
+
+  elements.reset.addEventListener("click", () => {
+    pause();
+    goToStep(0, false);
+  });
+
+  elements.finish.addEventListener("click", () => {
+    if (currentStep !== 6) return;
+    pause();
+    goToStep(7, true);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(postHeight);
+    resizeObserver.observe(document.body);
+  }
+
+  goToStep(0, false);
+</script>
+</body>
+</html>

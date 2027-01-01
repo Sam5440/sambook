@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有序序列的最坏划分与三数取中优化对比</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --muted: #637169;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --danger: #b63838;
+  --border: #dfe6df;
+  --surface: #f5f8f5;
+  --green-bg: #eaf5ee;
+  --red-bg: #fceeee;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211d;
+  --text: #edf4ef;
+  --muted: #aabbb0;
+  --accent: #79cba4;
+  --blue: #8dbcf2;
+  --warn: #edbc68;
+  --danger: #f18e8e;
+  --border: #394b40;
+  --surface: #202e26;
+  --green-bg: #203e2e;
+  --red-bg: #432a2a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+main { max-width: 960px; margin: auto; padding: 20px 24px 16px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h1 { margin: 0; font-size: clamp(17px, 2.6vw, 21px); line-height: 1.5; }
+.step-info { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+#badge {
+  font-size: 12px; font-weight: 700; color: var(--accent);
+  padding: 5px 9px; border: 1px solid var(--border); border-radius: 20px;
+}
+.dots { display: flex; gap: 5px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.dot.done { background: var(--accent); opacity: .45; }
+.dot.active { background: var(--accent); opacity: 1; transform: scale(1.3); }
+.subtitle { margin: 7px 0 13px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.stage { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.panel { padding: 12px 16px 8px; transition: background .25s; }
+.panel + .panel { border-top: 1px solid var(--border); }
+.panel.focus { background: var(--surface); }
+.panel-title { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+h2 { font-size: 14px; margin: 0; font-weight: 650; }
+.status { color: var(--muted); font-size: 12px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: inherit; fill: var(--text); }
+.cell rect { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; transition: fill .2s, stroke .2s, opacity .2s; }
+.cell .value { font-size: 21px; font-weight: 650; text-anchor: middle; }
+.cell .index { font-size: 11px; text-anchor: middle; fill: var(--muted); }
+.cell.pivot rect { fill: var(--accent); stroke: var(--accent); }
+.cell.pivot .value { fill: var(--bg); }
+.cell.candidate rect { stroke: var(--warn); stroke-width: 3; }
+.cell.settled rect { fill: var(--green-bg); stroke: var(--accent); }
+.cell.settled .value { fill: var(--accent); }
+.cell.inactive { opacity: .4; }
+.pointer { transition: transform .14s linear; }
+.pointer text { font-size: 12px; font-weight: 650; text-anchor: middle; }
+.pointer.low text { fill: var(--blue); }
+.pointer.high text { fill: var(--warn); }
+.pointer.low path { fill: var(--blue); }
+.pointer.high path { fill: var(--warn); }
+.bar-track { fill: var(--border); opacity: .55; }
+.bar { transition: y .3s, height .3s; }
+.bar-label { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.bar-value { font-size: 24px; font-weight: 750; text-anchor: middle; }
+.group-line { fill: none; stroke-width: 2; stroke: var(--blue); }
+.group-label { font-size: 12px; text-anchor: middle; fill: var(--blue); }
+.result {
+  min-height: 24px; display: flex; justify-content: space-between;
+  align-items: center; gap: 8px; font-size: 12px; line-height: 1.6;
+}
+.complexity { padding: 1px 7px; border-radius: 5px; font-weight: 700; white-space: nowrap; }
+.complexity.bad { color: var(--danger); background: var(--red-bg); }
+.complexity.good { color: var(--accent); background: var(--green-bg); }
+.caption {
+  margin: 12px 0 8px; padding: 11px 13px; border-left: 4px solid var(--accent);
+  border-radius: 0 7px 7px 0; background: var(--surface);
+  font-size: 14px; line-height: 1.65; min-height: 46px;
+}
+.caption strong { color: var(--accent); }
+.note { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 7px 0 12px; }
+.controls { display: flex; gap: 9px; }
+button {
+  padding: 9px 15px; min-height: 40px; border: 1px solid var(--border);
+  border-radius: 7px; background: var(--bg); color: var(--text);
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { opacity: .35; cursor: default; }
+#play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 100px; }
+#reset { margin-left: auto; }
+@media (max-width: 540px) {
+  main { padding: 14px 12px; }
+  header { align-items: flex-start; gap: 8px; }
+  .step-info { flex-direction: column; gap: 8px; }
+  .panel { padding: 10px 8px 7px; }
+  .status { font-size: 10px; }
+  .result { flex-wrap: wrap; gap: 2px; }
+  button { padding: 9px 10px; }
+  #play { min-width: 90px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main aria-label="快速排序交互演示">
+  <header>
+    <h1>有序序列的最坏划分与三数取中优化对比</h1>
+    <div class="step-info">
+      <span id="badge">步骤 1 / 5</span>
+      <div class="dots" aria-hidden="true">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+  </header>
+  <p class="subtitle">初始序列 1–8 · 上方观察单边递归，下方观察三数取中的划分。</p>
+
+  <div class="stage">
+    <section class="panel focus" id="plainPanel" aria-labelledby="plainTitle">
+      <div class="panel-title">
+        <h2 id="plainTitle">首元素作枢轴</h2>
+        <span class="status" id="plainStatus">枢轴 1</span>
+      </div>
+      <svg viewBox="0 0 800 128" role="img" aria-label="首元素作枢轴的数组、low 和 high 指针及递归深度" id="plainSvg"></svg>
+      <div class="result">
+        <span id="plainResult">high 从右端开始检查。</span>
+        <span class="complexity bad" id="plainComplexity" hidden>时间 O(n²)，空间 O(n)</span>
+      </div>
+    </section>
+
+    <section class="panel" id="medianPanel" aria-labelledby="medianTitle">
+      <div class="panel-title">
+        <h2 id="medianTitle">首、中、尾三数取中</h2>
+        <span class="status" id="medianStatus">等待比较 1、4、8</span>
+      </div>
+      <svg viewBox="0 0 800 128" role="img" aria-label="三数取中的候选元素、划分结果及划分层数" id="medianSvg"></svg>
+      <div class="result">
+        <span id="medianResult">中间位置取 ⌊(0 + 7) / 2⌋ = 3。</span>
+        <span class="complexity good" id="medianComplexity" hidden>时间 O(n log n)</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="caption" id="caption" aria-live="polite" aria-atomic="true"></div>
+  <p class="note">深度口径说明：上方栈深包含单元素调用；下方显示实际执行划分的层数，完成时为 3 层，若含单元素调用则栈深为 4。三数取中仍可能出现最坏划分。</p>
+  <nav class="controls" aria-label="动画控制">
+    <button type="button" id="prev" disabled>上一步</button>
+    <button type="button" id="play" aria-pressed="false">▶ 播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" id="reset">重置</button>
+  </nav>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  const total = 5;
+  const duration = 1800;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const byId = id => document.getElementById(id);
+  const plainSvg = byId("plainSvg");
+  const medianSvg = byId("medianSvg");
+  let step = 0;
+  let elapsed = 0;
+  let previousTime = null;
+  let autoplay = false;
+  let moving = true;
+  let lastScene = "";
+
+  function createStage(svg, prefix, label, color) {
+    let cells = "";
+    for (let index = 0; index < 8; index++) {
+      const x = 30 + index * 72;
+      cells += `<g class="cell" id="${prefix}Cell${index}" transform="translate(${x},36)">
+        <rect width="56" height="42" rx="7"/>
+        <text class="value" x="28" y="28">${index + 1}</text>
+        <text class="index" x="28" y="59">${index}</text>
+      </g>`;
+    }
+    svg.innerHTML = cells + `
+      <g id="${prefix}Low" class="pointer low">
+        <text x="0" y="14">low</text><path d="M -4 19 L 4 19 L 0 26 Z"/>
+      </g>
+      <g id="${prefix}High" class="pointer high">
+        <path d="M -4 105 L 4 105 L 0 98 Z"/><text x="0" y="121">high</text>
+      </g>
+      <path class="group-line" id="${prefix}Left" d="M30 102 V107 H230 V102" visibility="hidden"/>
+      <path class="group-line" id="${prefix}Right" d="M318 102 V107 H590 V102" visibility="hidden"/>
+      <text class="group-label" id="${prefix}LeftText" x="130" y="124" visibility="hidden">左子表 3 个</text>
+      <text class="group-label" id="${prefix}RightText" x="454" y="124" visibility="hidden">右子表 4 个</text>
+      <line x1="628" y1="10" x2="628" y2="120" stroke="var(--border)"/>
+      <text class="bar-label" x="708" y="17">${label}</text>
+      <rect class="bar-track" x="666" y="31" width="25" height="80" rx="4"/>
+      <rect class="bar" id="${prefix}Bar" x="666" y="111" width="25" height="0" rx="4" fill="${color}"/>
+      <text class="bar-value" id="${prefix}Depth" x="722" y="76">0</text>
+      <text class="bar-label" x="708" y="125">${prefix === "p" ? "含单元素调用" : "仅计划分调用"}</text>`;
+  }
+
+  createStage(plainSvg, "p", "递归栈深", "var(--danger)");
+  createStage(medianSvg, "m", "划分层数", "var(--accent)");
+
+  function pointer(prefix, name, index, visible) {
+    const element = byId(prefix + name);
+    element.style.visibility = visible ? "visible" : "hidden";
+    element.style.transform = `translateX(${58 + index * 72}px)`;
+  }
+
+  function setBar(prefix, depth) {
+    const bar = byId(prefix + "Bar");
+    bar.setAttribute("y", 111 - depth * 10);
+    bar.setAttribute("height", depth * 10);
+    byId(prefix + "Depth").textContent = depth;
+  }
+
+  function setCell(prefix, index, className) {
+    byId(prefix + "Cell" + index).setAttribute("class", "cell " + className);
+  }
+
+  function renderScene() {
+    const phase = Math.min(1, elapsed / 1400);
+    const scan = Math.min(7, Math.floor(phase * 8));
+    const secondScan = Math.min(6, Math.floor(phase * 7));
+    const chainDepth = Math.min(8, 2 + Math.floor(phase * 7));
+    const medianSplit = step === 3 && elapsed >= 700;
+    const medianDepth = step === 4 ? Math.min(3, 1 + Math.floor(phase * 3)) : (medianSplit ? 1 : 0);
+    const scene = [step, scan, secondScan, chainDepth, medianSplit, medianDepth].join("-");
+    if (scene === lastScene) return;
+    lastScene = scene;
+
+    for (let index = 0; index < 8; index++) {
+      setCell("p", index, "");
+      setCell("m", index, "");
+    }
+
+    let depth = 1;
+    let low = 0;
+    let high = 7 - scan;
+    let showPointers = step < 3;
+    let plainResult = "";
+    let plainStatus = "";
+
+    if (step === 0) {
+      setCell("p", 0, scan === 7 ? "settled" : "pivot");
+      plainStatus = scan === 7 ? "枢轴 1 归位" : "枢轴 1 · high 向左扫描";
+      plainResult = scan === 7 ? "左子表 0 个，右子表 7 个。" : `a[${high}] ≥ 1，high 继续左移。`;
+    } else if (step === 1) {
+      low = 1;
+      high = 7 - secondScan;
+      depth = 2;
+      setCell("p", 0, "inactive");
+      setCell("p", 1, secondScan === 6 ? "settled" : "pivot");
+      plainStatus = secondScan === 6 ? "枢轴 2 归位" : "对子表 2–8 继续划分";
+      plainResult = secondScan === 6 ? "左子表 0 个，右子表 6 个。" : `a[${high}] ≥ 2，high 继续左移。`;
+    } else {
+      depth = step === 2 ? chainDepth : 8;
+      low = depth - 1;
+      high = 7;
+      showPointers = false;
+      for (let index = 0; index < 8; index++) {
+        setCell("p", index, index < depth - 1 ? "settled" : "");
+      }
+      setCell("p", depth - 1, "pivot");
+      plainStatus = depth === 8 ? "单边递归到底" : `继续处理 ${depth}–8`;
+      plainResult = depth === 8 ? "子表长度 8 → 7 → … → 1，栈深达到 8。" : `子表每次只减少 1 个元素，当前栈深 ${depth}。`;
+    }
+
+    pointer("p", "Low", low, showPointers);
+    pointer("p", "High", high, showPointers);
+    setBar("p", depth);
+    byId("plainStatus").textContent = plainStatus;
+    byId("plainResult").textContent = plainResult;
+    byId("plainComplexity").hidden = depth < 8;
+
+    pointer("m", "Low", 0, false);
+    pointer("m", "High", 7, false);
+    const split = medianSplit || step === 4;
+    ["Left", "Right", "LeftText", "RightText"].forEach(name => {
+      byId("m" + name).setAttribute("visibility", split ? "visible" : "hidden");
+    });
+    setBar("m", medianDepth);
+    byId("medianComplexity").hidden = step !== 4 || medianDepth !== 3;
+
+    if (step < 3) {
+      byId("medianStatus").textContent = "等待比较 1、4、8";
+      byId("medianResult").textContent = "中间位置取 ⌊(0 + 7) / 2⌋ = 3。";
+    } else if (!split) {
+      [0, 3, 7].forEach(index => setCell("m", index, "candidate"));
+      byId("medianStatus").textContent = "比较首 1、中 4、尾 8";
+      byId("medianResult").textContent = "1 < 4 < 8，选中值 4 作枢轴。";
+    } else {
+      setCell("m", 3, "settled");
+      byId("medianStatus").textContent = step === 3 ? "枢轴 4 归位至下标 3" : "继续对子表递归";
+      if (step === 4 && medianDepth >= 2) {
+        setCell("m", 1, "settled");
+        setCell("m", 5, "settled");
+      }
+      if (step === 4 && medianDepth === 3) setCell("m", 6, "settled");
+      const descriptions = [
+        "",
+        "第 1 层划分 1–8，枢轴为 4。",
+        "第 2 层划分 1–3 和 5–8，枢轴为 2、6。",
+        "第 3 层划分 7–8，枢轴为 7；随后仅剩单元素调用。"
+      ];
+      byId("medianResult").textContent = step === 3
+        ? "左子表 1–3 共 3 个，右子表 5–8 共 4 个。"
+        : descriptions[medianDepth];
+    }
+  }
+
+  const captions = [
+    "选 <strong>1</strong> 作枢轴，high 一路左移，最终与 low 在 <strong>0 号位</strong> 相遇。",
+    "对子表 2–8 选 <strong>2</strong> 作枢轴，又得到<strong>左空、右剩 6 个</strong>的划分。",
+    "每层只排除一个元素，递归栈深增长到 <strong>8</strong>，形成最坏情况。",
+    "首、中、尾为 1、4、8，选 <strong>4</strong> 后划分为<strong>左 3 个、右 4 个</strong>。",
+    "这个有序示例只需 <strong>3 层划分</strong>，各层处理总量受 O(n) 约束，时间为 <strong>O(n log n)</strong>。"
+  ];
+
+  function updateControls() {
+    byId("play").textContent = autoplay ? "Ⅱ 暂停" : "▶ 播放";
+    byId("play").setAttribute("aria-pressed", String(autoplay));
+    byId("prev").disabled = step === 0;
+    byId("next").disabled = step === total - 1;
+  }
+
+  function enterStep(index) {
+    step = index;
+    elapsed = 0;
+    previousTime = null;
+    moving = true;
+    lastScene = "";
+    byId("badge").textContent = `步骤 ${step + 1} / ${total}`;
+    document.querySelectorAll(".dot").forEach((dot, dotIndex) => {
+      dot.classList.toggle("active", dotIndex === step);
+      dot.classList.toggle("done", dotIndex < step);
+    });
+    byId("plainPanel").classList.toggle("focus", step < 3);
+    byId("medianPanel").classList.toggle("focus", step >= 3);
+    byId("caption").innerHTML = captions[step];
+    updateControls();
+    renderScene();
+    postHeight();
+  }
+
+  byId("prev").addEventListener("click", () => {
+    autoplay = false;
+    enterStep(Math.max(0, step - 1));
+  });
+  byId("next").addEventListener("click", () => {
+    autoplay = false;
+    enterStep(Math.min(total - 1, step + 1));
+  });
+  byId("reset").addEventListener("click", () => {
+    autoplay = false;
+    enterStep(0);
+  });
+  byId("play").addEventListener("click", () => {
+    if (autoplay) {
+      autoplay = false;
+      moving = false;
+    } else {
+      autoplay = true;
+      if (step === total - 1 && elapsed >= duration) enterStep(0);
+      moving = true;
+      previousTime = null;
+    }
+    updateControls();
+  });
+
+  function frame(time) {
+    if (previousTime === null) previousTime = time;
+    const delta = Math.min(time - previousTime, 100);
+    previousTime = time;
+    if (moving) {
+      elapsed += delta;
+      if (reducedMotion && !autoplay) elapsed = duration;
+      renderScene();
+      if (elapsed >= duration) {
+        if (autoplay && step < total - 1) {
+          enterStep(step + 1);
+        } else {
+          moving = false;
+          autoplay = false;
+          updateControls();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if (window.ResizeObserver) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  enterStep(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

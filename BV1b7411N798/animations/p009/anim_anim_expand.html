@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：顺序表扩容的指针切换与数据搬移</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--red:#b64343;--line:#dfe6df;--muted:#61716a;--panel:#f6f9f7;--green-bg:#e7f4ed;--blue-bg:#eaf2fc;--warn-bg:#fff4dc;--red-bg:#fff0ef;--empty:#f9fbfa;--grid:#c5d3ca;--on:#fff}
+:root.dark{color-scheme:dark;--bg:#151d1a;--ink:#e5eee9;--accent:#70d4ac;--blue:#83baff;--warn:#f3bd62;--red:#ff9494;--line:#35473e;--muted:#a2b6ab;--panel:#1c2822;--green-bg:#203e31;--blue-bg:#1d354f;--warn-bg:#3c321f;--red-bg:#432928;--empty:#1b2520;--grid:#50685a;--on:#10231a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.38;cursor:default}.card{max-width:1000px;margin:auto;padding:18px 22px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}header,.metrics,.control,.status,.codebar{display:flex;align-items:center;gap:12px}header{justify-content:space-between}h1{font-size:clamp(16px,2.6vw,21px);line-height:1.4;margin:0;font-weight:750;letter-spacing:.1px}.badge{font-size:13px;font-weight:700;white-space:nowrap;background:var(--green-bg);color:var(--accent);padding:5px 12px;border-radius:20px}.steps{display:grid;grid-template-columns:repeat(7,1fr);margin:15px 0 14px;position:relative}.steps:before{content:'';height:2px;background:var(--line);position:absolute;top:7px;left:7.14%;right:7.14%}.step{position:relative;background:none;border:0;padding:0;display:flex;align-items:center;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}.step i{display:block;width:16px;height:16px;border-radius:50%;border:3px solid var(--bg);background:var(--line);transition:.25s}.step.done i{background:var(--accent)}.step.active{color:var(--accent);font-weight:750}.step.active i{background:var(--accent);box-shadow:0 0 0 2px var(--accent)}.stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}.metrics{padding:10px 14px;flex-wrap:wrap;gap:8px 20px;border-bottom:1px solid var(--line)}.metric{font:13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);white-space:nowrap}.metric b{font-size:18px;color:var(--ink)}.metric.changed{background:var(--green-bg);padding:2px 7px;border-radius:6px;color:var(--accent)}.metric.changed b{color:var(--accent)}.status{margin-left:auto;color:var(--warn);font-size:13px;font-weight:700;gap:6px}.status:before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%}.memory{padding:0 10px}.memory svg{width:100%;display:block;max-height:285px;overflow:visible}svg text{font-family:inherit;fill:var(--ink);font-size:15px}svg .mono{font-family:ui-monospace,Consolas,monospace;font-weight:700}svg .small{font-size:13px;fill:var(--muted)}svg .label{font-size:15px;font-weight:700}svg .cell{fill:var(--empty);stroke:var(--grid);stroke-width:1.2;transition:fill .18s,stroke .18s}svg .oldCell{fill:var(--green-bg);stroke:var(--accent)}svg .newCell{fill:var(--blue-bg);stroke:var(--blue)}svg .value{font-size:16px;font-weight:650;fill:var(--accent)}svg .copied{fill:var(--blue)}svg .pointer{transition:transform .42s cubic-bezier(.2,.8,.25,1),opacity .2s}svg .pointer rect{fill:var(--green-bg);stroke:var(--accent);stroke-width:1.5}svg .pointer text{fill:var(--accent)}svg .pointer path{stroke:var(--accent);fill:none;stroke-width:2.4}svg #backup rect{fill:var(--warn-bg);stroke:var(--warn)}svg #backup text{fill:var(--warn)}svg #backup path{stroke:var(--warn)}svg .focus{stroke-width:3;stroke:var(--warn);fill:var(--warn-bg)}svg .arrow{stroke:var(--blue);stroke-width:2;fill:none;transition:opacity .15s}svg .moving{stroke-width:3;stroke-dasharray:6 4;animation:flow .45s linear infinite}svg .released{fill:var(--red-bg);stroke:var(--red);stroke-width:1.8;stroke-dasharray:6 5}svg .freedText{fill:var(--red);font-weight:700}svg .appear{animation:appear .25s ease-out}svg .extra{stroke:var(--accent);fill:none;stroke-width:1.5}svg .extraText{fill:var(--accent);font-weight:700}svg .ghost{fill:none;stroke:var(--grid);stroke-width:1.4;stroke-dasharray:5 5}svg .copyText{fill:var(--blue);font-weight:700}svg .hot{fill:var(--warn);font-weight:750}@keyframes flow{to{stroke-dashoffset:-10}}@keyframes appear{from{opacity:0}to{opacity:1}}.codebar{padding:10px 14px;min-height:44px;border-top:1px solid var(--line);background:var(--bg);gap:10px}.codebar span{font-size:12px;color:var(--muted);white-space:nowrap}.codebar code{font:600 13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--blue)}.explain{display:flex;align-items:center;gap:12px;border-left:4px solid var(--accent);background:var(--green-bg);border-radius:0 9px 9px 0;padding:12px 15px;margin:12px 0;min-height:64px;font-size:15px}.explain strong{color:var(--accent)}.explain .number{flex:none;display:grid;place-items:center;background:var(--accent);color:var(--on);border-radius:50%;width:26px;height:26px;font-size:14px;font-weight:750}.control{justify-content:center;gap:10px}.control button{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:9px 20px;min-height:42px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-weight:600;transition:background .15s,transform .15s}.control button:not(:disabled):hover{background:var(--panel)}.control button:not(:disabled):active{transform:translateY(1px)}.control #play{background:var(--accent);border-color:var(--accent);color:var(--on);min-width:110px}.control #play:hover{filter:brightness(1.08)}.control svg{height:17px;width:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.control #reset{color:var(--muted)}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:11px}.foot b{color:var(--accent);font-weight:650}
+@media(max-width:600px){.card{padding:13px 10px;border-radius:12px}header{gap:6px}.badge{padding:4px 8px;font-size:12px}.step{font-size:11px}.metrics{gap:6px 12px;padding:8px 10px}.metric{font-size:12px}.metric b{font-size:16px}.status{font-size:12px}.memory{padding:0 3px}.control{gap:6px}.control button{padding:9px 6px;gap:3px;flex:1;font-size:13px;white-space:nowrap}.control #play{min-width:0;flex:1.1}.control svg{width:14px;height:14px}.explain{padding:10px;gap:8px;font-size:14px}.codebar{padding:10px;gap:6px}.codebar code{font-size:12px}.foot{font-size:11px}.memory svg{max-height:none}.steps{margin:13px 0}.step i{width:14px;height:14px}.steps:before{top:6px}}
+@media(max-width:410px){.status{width:100%;margin-left:0}.control button{font-size:12px}.control svg{width:12px}.step{font-size:10px}.foot{line-height:1.7}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+<header><h1>动态演示：顺序表扩容的指针切换与数据搬移</h1><span class="badge" id="badge">步骤 1 / 7</span></header>
+<nav class="steps" id="steps" aria-label="选择演示步骤"></nav>
+<section class="stage" aria-label="顺序表内存变化">
+<div class="metrics"><span class="metric">length = <b>10</b></span><span class="metric" id="capacity">maxSize = <b id="maxSize">10</b></span><span class="status" id="status">旧区已满</span></div>
+<div class="memory">
+<svg id="diagram" viewBox="0 0 800 275" role="img" aria-labelledby="diagramTitle diagramDesc">
+<title id="diagramTitle">顺序表扩容内存示意图</title><desc id="diagramDesc"></desc>
+<defs>
+<marker id="greenHead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--accent)"/></marker>
+<marker id="goldHead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--warn)"/></marker>
+<marker id="blueHead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--blue)"/></marker>
+</defs>
+<text x="122" y="27" class="label">旧内存区 · 10 格</text>
+<text id="oldNote" x="542" y="27" text-anchor="end" class="hot">10 / 10 已满</text>
+<g id="oldCells"></g>
+<g id="released" style="display:none"><rect class="released" x="122" y="42" width="420" height="46" rx="5"/><text x="332" y="71" text-anchor="middle" class="freedText">free(p) · 旧空间已归还系统</text></g>
+<g id="backup" class="pointer" style="opacity:0"><rect x="15" y="18" rx="6" width="67" height="29"/><text class="mono" x="48.5" y="38" text-anchor="middle">p</text><path d="M82 32H100V54H119" marker-end="url(#goldHead)"/></g>
+<g id="dataPtr" class="pointer"><rect x="15" y="64" rx="6" width="67" height="29"/><text class="mono" x="48.5" y="84" text-anchor="middle">data</text><path d="M82 78H100V75H119" marker-end="url(#greenHead)"/></g>
+<g id="arrows"></g>
+<g id="side"><text x="662" y="112" text-anchor="middle" class="copyText" id="sideTitle"></text><text x="662" y="136" text-anchor="middle" class="small" id="sideNote"></text></g>
+<g id="pending"><rect x="122" y="176" width="630" height="46" rx="5" class="ghost"/><text x="437" y="205" class="small" text-anchor="middle">尚未申请新空间</text></g>
+<g id="newArea" style="display:none"><g id="newCells"></g><text x="122" y="250" class="label">新内存区 · 15 格</text><text id="newNote" x="542" y="250" text-anchor="end" class="small"></text><path d="M544 228V235H750V228" class="extra"/><text x="647" y="255" text-anchor="middle" class="extraText">新增空位 +5</text></g>
+<g id="tempPtr" style="display:none"><rect x="15" y="186" width="67" height="29" rx="6" fill="var(--blue-bg)" stroke="var(--blue)"/><text x="48.5" y="206" text-anchor="middle" class="mono" style="fill:var(--blue)">q</text><path d="M82 200H119" fill="none" stroke="var(--blue)" stroke-width="2.4" marker-end="url(#blueHead)"/></g>
+</svg>
+</div>
+<div class="codebar"><span>当前操作</span><code id="code"></code></div>
+</section>
+<div class="explain" aria-live="polite" aria-atomic="true"><span class="number" id="num">1</span><div id="caption"></div></div>
+<div class="control" role="group" aria-label="动画播放控制">
+<button type="button" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg>上一步</button>
+<button type="button" id="play"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 4L20 12L7 20Z" fill="currentColor"/></svg><span id="playText">播放</span></button>
+<button type="button" id="next">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+<button type="button" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12A9 9 0 1 0 6 5L3 8M3 3V8H8"/></svg>重置</button>
+</div>
+<div class="foot"><b>先备份 p</b> → 申请新区 → 切换 data → 复制数据 → 更新容量 → 释放旧区</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $=id=>document.getElementById(id);
+const content=[
+ {name:'初始',status:'旧区已满',code:'length = 10;  maxSize = 10;',caption:'旧区的 10 个位置全都用完了，<strong>再插入一个元素就得扩容</strong>。',side:'没有空位',note:'还要再加 5 格'},
+ {name:'备份',status:'已保存旧地址',code:'p = data;',caption:'先用 <strong>p 记住旧区的首地址</strong>，这样 data 改指向后，还能找到原来的数据。',side:'共用首地址',note:'只复制地址，不复制元素'},
+ {name:'申请',status:'新区已申请',code:'q = malloc(15 * sizeof *data);',caption:'申请一块能放 15 个元素的连续空间，先用 <strong>q 保存新区首地址</strong>，里面还没写入元素。',side:'申请成功',note:'15 格连续空间'},
+ {name:'改指向',status:'data 指向新区',code:'data = q;',caption:'把 <strong>data 改指新区</strong>，旧区仍由 p 指着，原来的 10 个元素都还在。',side:'指针已切换',note:'元素还在旧区'},
+ {name:'复制',status:'正在逐个复制',code:'for (int i = 0; i < length; ++i) data[i] = p[i];',caption:'沿着蓝色箭头，把 <strong>p[i] 复制给 data[i]</strong>，从第一个元素一直复制到第十个。',side:'逐个复制',note:'已复制 0 / 10'},
+ {name:'更新',status:'容量增加 5 格',code:'maxSize = maxSize + 5;',caption:'把 <strong>maxSize 从 10 更新为 15</strong>，元素个数没变，所以 length 仍是 10。',side:'10 → 15',note:'现在还能放 5 个元素'},
+ {name:'释放',status:'扩容完成',code:'free(p);',caption:'用 <strong>free(p)</strong> 归还旧空间；每个元素都要复制一次，因此<strong>复制带来 O(n) 时间开销</strong>。',side:'O(n)',note:'n 个元素，复制 n 次'}
+];
+const ns='http://www.w3.org/2000/svg';
+function node(tag,attrs,parent,text){const e=document.createElementNS(ns,tag);for(const key in attrs)e.setAttribute(key,attrs[key]);if(text!==undefined)e.textContent=text;parent.appendChild(e);return e}
+const old=[],fresh=[],arrows=[];
+function cell(parent,i,y,filled){const x=122+i*42;const rect=node('rect',{x,y,width:42,height:46,class:filled?'cell oldCell':'cell'},parent);const text=node('text',{x:x+21,y:y+29,'text-anchor':'middle',class:filled?'value':'value copied'},parent,filled?'a'+(i+1):'');return {rect,text}}
+for(let i=0;i<15;i++){
+ if(i<10){old.push(cell($('oldCells'),i,42,true));const x=143+i*42;arrows.push(node('path',{d:`M${x} 94V169`,class:'arrow','marker-end':'url(#blueHead)',opacity:0},$('arrows')))}
+ fresh.push(cell($('newCells'),i,176,false));
+}
+const dots=content.map((item,i)=>{const b=document.createElement('button');b.type='button';b.className='step';b.innerHTML='<i></i><span>'+item.name+'</span>';b.setAttribute('aria-label','步骤 '+(i+1)+'，'+item.name);b.addEventListener('click',()=>jump(i));$('steps').appendChild(b);return b});
+let step=0,playing=false,elapsed=0,last=0,frame=0,copyRunning=false,copied=-1;
+function show(id,visible){$(id).style.display=visible?'':'none'}
+function paintCopy(count){
+ if(copied===count)return;copied=count;
+ for(let i=0;i<10;i++){
+  const done=i<count,active=step===4&&i===count&&count<10;
+  old[i].rect.setAttribute('class','cell oldCell'+(active?' focus':''));
+  fresh[i].rect.setAttribute('class','cell'+(done?' newCell':'')+(active?' focus':''));
+  fresh[i].text.textContent=done?'a'+(i+1):'';
+  arrows[i].setAttribute('opacity',step===4?(active?'1':done?'.35':'0'):'0');
+  arrows[i].setAttribute('class','arrow'+(active?' moving':''));
+ }
+ if(step===4){$('sideNote').textContent='已复制 '+count+' / 10';$('sideTitle').textContent=count===10?'复制完成':'i = '+count;$('status').textContent=count===10?'10 个元素已复制':'正在逐个复制';$('newNote').textContent='已写入 '+count+' 个元素'}
+}
+function render(){
+ const s=content[step];$('badge').textContent='步骤 '+(step+1)+' / 7';$('num').textContent=step+1;$('caption').innerHTML=s.caption;$('code').textContent=s.code;$('status').textContent=s.status;$('status').style.color=step<2?'var(--warn)':step===4?'var(--blue)':'var(--accent)';
+ $('maxSize').textContent=step>=5?'15':'10';$('capacity').classList.toggle('changed',step>=5);
+ dots.forEach((b,i)=>{b.className='step'+(i<step?' done':i===step?' active':'');if(i===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('prev').disabled=step===0;$('next').disabled=step===6;
+ $('backup').style.opacity=step>=1&&step<6?'1':'0';$('dataPtr').style.transform=step>=3?'translateY(124px)':'translateY(0px)';
+ show('oldCells',step<6);show('released',step===6);show('pending',step<2);show('newArea',step>=2);show('tempPtr',step===2);
+ $('oldNote').textContent=step===6?'已释放':step===1?'p 与 data 共指首址':step>=3?'由 p 保留旧地址':'10 / 10 已满';
+ $('oldNote').setAttribute('class',step===6?'freedText':'hot');
+ $('newNote').textContent=step<4?'尚未写入元素':'已写入 10 个元素';$('sideTitle').textContent=s.side;$('sideNote').textContent=s.note;
+ $('sideTitle').setAttribute('class',step===0?'hot':step>=5?'extraText':'copyText');
+ $('diagramDesc').textContent=s.caption.replace(/<[^>]+>/g,'');
+ copied=-1;paintCopy(step>=5?10:0);
+ if(step===1||step===2){old[0].rect.setAttribute('class','cell focus')}
+ if(step===2||step===3){fresh[0].rect.setAttribute('class','cell focus')}
+ if(step===2||step===6){const e=$(step===2?'newArea':'released');e.classList.remove('appear');void e.getBoundingClientRect();e.classList.add('appear')}
+ updatePlay();postHeight();
+}
+function updatePlay(){const busy=playing||copyRunning;$('playText').textContent=busy?'暂停':step===6?'重播':'播放';$('playIcon').innerHTML=busy?'<path d="M8 5V19M16 5V19" stroke-width="4"/>':'<path d="M7 4L20 12L7 20Z" fill="currentColor"/>';$('play').setAttribute('aria-label',busy?'暂停演示':step===6?'重新播放':'播放演示');$('arrows').style.setProperty('animation-play-state',busy?'running':'paused');arrows.forEach(a=>a.style.animationPlayState=busy?'running':'paused')}
+function schedule(){cancelAnimationFrame(frame);last=performance.now();frame=requestAnimationFrame(tick)}
+function tick(now){
+ const dt=Math.min(now-last,100);last=now;elapsed+=dt;
+ if(step===4){paintCopy(Math.min(10,Math.floor(elapsed/155)));if(elapsed>=1550&&copyRunning){copyRunning=false;updatePlay()}}
+ if(playing&&elapsed>=1800){step++;elapsed=0;if(step===6)playing=false;render()}
+ if(playing||copyRunning)frame=requestAnimationFrame(tick);
+}
+function jump(n){cancelAnimationFrame(frame);playing=false;step=Math.max(0,Math.min(6,n));elapsed=0;copyRunning=step===4;render();if(copyRunning)schedule()}
+$('prev').addEventListener('click',()=>jump(step-1));$('next').addEventListener('click',()=>jump(step+1));$('reset').addEventListener('click',()=>jump(0));
+$('play').addEventListener('click',()=>{
+ if(playing||copyRunning){playing=false;copyRunning=false;cancelAnimationFrame(frame);updatePlay();return}
+ if(step===6){step=0;elapsed=0;render()}
+ playing=true;updatePlay();schedule();
+});
+function adapt(){const narrow=$('diagram').getBoundingClientRect().width<510;$('diagram').setAttribute('viewBox',narrow?'0 0 770 275':'0 0 800 275');document.querySelectorAll('#diagram text').forEach(t=>{t.style.fontSize=narrow?(t.classList.contains('value')?'19px':t.classList.contains('small')?'17px':'18px'):''});postHeight()}
+window.addEventListener('resize',adapt);render();adapt();
+</script>
+</body>
+</html>

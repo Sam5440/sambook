@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：第五趟零交换触发提前结束</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #64726a;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --green-soft: #e8f3ec;
+    --blue-soft: #edf4fc;
+    --red: #bb3c3c;
+    --red-soft: #fff0ee;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #161e1a;
+    --text: #e6eee8;
+    --muted: #a8b8ad;
+    --accent: #76cba6;
+    --blue: #86baff;
+    --warning: #f1bb64;
+    --border: #35473b;
+    --surface: #1e2a23;
+    --green-soft: #233e30;
+    --blue-soft: #213449;
+    --red: #ff9390;
+    --red-soft: #402826;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  button { font: inherit; }
+  .card {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  header { display: flex; align-items: flex-start; gap: 16px; justify-content: space-between; }
+  .course { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+  h1 { font-size: clamp(18px, 3vw, 24px); line-height: 1.4; margin: 0; }
+  .badge {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress { display: flex; gap: 8px; padding: 16px 0; }
+  .dot {
+    height: 6px;
+    flex: 1;
+    border: 0;
+    border-radius: 6px;
+    background: var(--border);
+    transition: background .25s;
+  }
+  .dot.done { background: var(--accent); }
+  .dot.current { background: var(--blue); }
+  .stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pass { font-weight: 700; font-size: 15px; }
+  .flag {
+    font-family: ui-monospace, Consolas, monospace;
+    color: var(--muted);
+    font-size: 13px;
+    border-radius: 7px;
+    padding: 6px 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: color .25s, border-color .25s;
+  }
+  .flag.active { color: var(--blue); border-color: var(--blue); }
+  .array { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; margin-top: 20px; }
+  .item { min-width: 0; text-align: center; }
+  .index { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+  .cell {
+    height: 57px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 700;
+    background: var(--bg);
+    transition: background .3s, border-color .3s, color .3s, transform .3s;
+  }
+  .locked .cell { background: var(--green-soft); color: var(--accent); border-color: var(--accent); }
+  .selected .cell {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+    transform: translateY(-3px);
+  }
+  .complete .cell { background: var(--green-soft); border-color: var(--accent); color: var(--accent); }
+  .marker { height: 20px; padding-top: 4px; font-size: 11px; color: var(--accent); }
+  .selected .marker { color: var(--blue); font-weight: 700; }
+  .legend { margin-top: 10px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 10px; }
+  .legend span:first-child { color: var(--accent); }
+  .compare {
+    margin-top: 15px;
+    min-height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+    padding: 9px;
+  }
+  .expression { font-size: 20px; color: var(--blue); font-weight: 750; }
+  .result { color: var(--muted); font-size: 13px; }
+  .stats { display: flex; gap: 18px; margin-top: 13px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+  .stats strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  .stats .zero { color: var(--accent); }
+  .explanation {
+    margin: 14px 0 0;
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    line-height: 1.7;
+    font-size: 15px;
+    min-height: 71px;
+    background: var(--green-soft);
+    border-radius: 0 9px 9px 0;
+  }
+  .explanation strong { color: var(--accent); }
+  .outcome {
+    margin-top: 12px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .outcome-text { color: var(--muted); line-height: 1.6; }
+  .outcome.finished { border-color: var(--accent); background: var(--green-soft); }
+  .finished .outcome-text { color: var(--accent); font-weight: 650; }
+  .finished { animation: reveal .3s ease-out; }
+  .sixth {
+    flex-shrink: 0;
+    position: relative;
+    border: 1px dashed var(--border);
+    border-radius: 7px;
+    padding: 7px 13px;
+    color: var(--muted);
+  }
+  .cross {
+    display: none;
+    position: absolute;
+    inset: -7px 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--red);
+    font-size: 47px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .finished .sixth { background: var(--red-soft); color: var(--red); border-color: var(--red); text-decoration: line-through; }
+  .finished .cross { display: flex; }
+  .controls { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr; gap: 9px; margin-top: 18px; }
+  .controls button {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 8px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .controls .primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .controls button:hover:not(:disabled):not(.primary) { background: var(--surface); border-color: var(--accent); }
+  @keyframes reveal { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 520px) {
+    .card { padding: 16px 12px; }
+    header { gap: 8px; }
+    .badge { font-size: 11px; padding: 6px 8px; margin-top: 2px; }
+    .stage { padding: 14px 10px; }
+    .array { gap: 4px; }
+    .cell { height: 46px; border-radius: 7px; }
+    .marker { font-size: 10px; }
+    .legend { font-size: 11px; }
+    .explanation { font-size: 14px; min-height: 82px; }
+    .outcome { font-size: 12px; gap: 8px; }
+    .controls { gap: 6px; }
+    .controls button { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div>
+      <div class="course">王道计算机考研 · 数据结构 · 8.3.1 冒泡排序</div>
+      <h1 id="title">第五趟零交换触发提前结束</h1>
+    </div>
+    <span class="badge" id="stepBadge">步骤 1 / 6</span>
+  </header>
+  <div class="progress" id="progress" role="progressbar" aria-label="演示进度" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <section class="stage" aria-label="冒泡排序数组演示">
+    <div class="stage-head">
+      <span class="pass" id="passLabel">第 4 趟结束</span>
+      <span class="flag" id="flag">flag 待初始化</span>
+    </div>
+    <div class="array" id="array" aria-label="数组，下标从 0 开始"></div>
+    <div class="legend">
+      <span>绿色 · 已确定最终位置</span>
+      <span id="direction">下一趟从右向左比较 ←</span>
+    </div>
+    <div class="compare">
+      <span class="expression" id="expression">准备第 5 趟</span>
+      <span class="result" id="comparisonResult">剩余 4 个元素</span>
+    </div>
+    <div class="stats">
+      <span>第 5 趟比较 <strong id="count">0 / 3</strong></span>
+      <span>第 5 趟交换 <strong class="zero">0 次</strong></span>
+      <span id="loop">待进入内层循环</span>
+    </div>
+  </section>
+
+  <p class="explanation" id="explanation" aria-live="polite" aria-atomic="true"></p>
+
+  <div class="outcome" id="outcome">
+    <span class="outcome-text" id="outcomeText">等待本趟扫描结束，再判断是否提前返回。</span>
+    <span class="sixth" id="sixth">第 6 趟<span class="cross" aria-hidden="true">×</span></span>
+  </div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button type="button" id="previous">上一步</button>
+    <button type="button" id="play" class="primary" aria-pressed="false">播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" id="reset">重置</button>
+  </nav>
+</main>
+<script>
+(function () {
+  const values = [13, 27, 38, 49, 49, 65, 76, 97];
+  const steps = [
+    {
+      pass: "第 4 趟结束", pair: [], count: 0,
+      expression: "准备第 5 趟", result: "剩余 4 个元素",
+      loop: "待进入内层循环",
+      explanation: "前 4 格已锁定最终位置，第 5 趟只需检查右侧的 <strong>4 个元素</strong>。"
+    },
+    {
+      pass: "进入第 5 趟", pair: [6, 7], count: 0,
+      expression: "76 与 97", result: "准备比较",
+      loop: "i = 4，j = 7",
+      explanation: "先把 <strong>flag 设为 false</strong>，从下标 7 和 6 开始向左检查。"
+    },
+    {
+      pass: "第 5 趟 · 第 1 次比较", pair: [6, 7], count: 1,
+      expression: "76 < 97", result: "无需交换",
+      loop: "j = 7，检查 a[6] 与 a[7]",
+      explanation: "<strong>76 &lt; 97，无需交换</strong>，flag 仍为 false。"
+    },
+    {
+      pass: "第 5 趟 · 第 2 次比较", pair: [5, 6], count: 2,
+      expression: "65 < 76", result: "无需交换",
+      loop: "j = 6，检查 a[5] 与 a[6]",
+      explanation: "向左移动一格，<strong>65 &lt; 76，无需交换</strong>，flag 仍为 false。"
+    },
+    {
+      pass: "第 5 趟 · 第 3 次比较", pair: [4, 5], count: 3,
+      expression: "49 < 65", result: "无需交换",
+      loop: "j = 5，检查 a[4] 与 a[5]",
+      explanation: "<strong>49 &lt; 65，也无需交换</strong>，三次比较全部完成，flag 仍为 false。"
+    },
+    {
+      pass: "第 5 趟结束 · 提前返回", pair: [], count: 3,
+      expression: "flag == false", result: "成立 → return",
+      loop: "j = 4，内层循环结束",
+      explanation: "未锁定区相邻元素均有序，加上左侧已锁定部分，<strong>整表已有序，立即结束排序</strong>。"
+    }
+  ];
+
+  const get = (id) => document.getElementById(id);
+  const array = get("array");
+  values.forEach((value, index) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    item.innerHTML = '<div class="index">' + index + '</div><div class="cell">' + value + '</div><div class="marker"></div>';
+    array.appendChild(item);
+  });
+
+  let current = 0;
+  let timer = null;
+
+  function stop() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    get("play").textContent = "播放";
+    get("play").setAttribute("aria-pressed", "false");
+  }
+
+  function render() {
+    const step = steps[current];
+    const finished = current === steps.length - 1;
+    get("stepBadge").textContent = "步骤 " + (current + 1) + " / 6";
+    get("progress").setAttribute("aria-valuenow", String(current + 1));
+    document.querySelectorAll(".dot").forEach((dot, index) => {
+      dot.className = "dot" + (index < current ? " done" : "") + (index === current ? " current" : "");
+    });
+    Array.from(array.children).forEach((item, index) => {
+      const selected = step.pair.includes(index);
+      item.className = "item" + (index < 4 ? " locked" : "") + (selected ? " selected" : "") + (finished ? " complete" : "");
+      item.querySelector(".marker").textContent = finished ? "有序" : index < 4 ? "锁定" : selected ? "比较" : "";
+      item.setAttribute("aria-label", "下标 " + index + "，数值 " + values[index] + (finished ? "，已确认有序" : index < 4 ? "，已锁定" : selected ? "，当前比较" : ""));
+    });
+    get("passLabel").textContent = step.pass;
+    get("flag").textContent = current === 0 ? "flag 待初始化" : "flag = false";
+    get("flag").classList.toggle("active", current > 0);
+    get("expression").textContent = step.expression;
+    get("comparisonResult").textContent = step.result;
+    get("count").textContent = step.count + " / 3";
+    get("loop").textContent = step.loop;
+    get("direction").textContent = finished ? "全表已确认有序" : "下一对比较向左移动 ←";
+    get("explanation").innerHTML = step.explanation;
+    get("outcome").classList.toggle("finished", finished);
+    get("outcomeText").textContent = finished
+      ? "本趟零交换 → 整体已有序 → 直接 return，不再执行第 6 趟"
+      : "等待本趟扫描结束，再判断是否提前返回。";
+    get("sixth").setAttribute("aria-label", finished ? "第 6 趟已取消" : "原计划的第 6 趟");
+    get("previous").disabled = current === 0;
+    get("next").disabled = finished;
+    if (finished) stop();
+    postHeight();
+  }
+
+  get("previous").addEventListener("click", () => {
+    stop();
+    current = Math.max(0, current - 1);
+    render();
+  });
+  get("next").addEventListener("click", () => {
+    stop();
+    current = Math.min(steps.length - 1, current + 1);
+    render();
+  });
+  get("reset").addEventListener("click", () => {
+    stop();
+    current = 0;
+    render();
+  });
+  get("play").addEventListener("click", () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (current === steps.length - 1) {
+      current = 0;
+      render();
+    }
+    get("play").textContent = "暂停";
+    get("play").setAttribute("aria-pressed", "true");
+    timer = window.setInterval(() => {
+      current += 1;
+      render();
+    }, 1800);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

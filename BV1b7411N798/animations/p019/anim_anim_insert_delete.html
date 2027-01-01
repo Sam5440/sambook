@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：插入删除的移动元素与改指针</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--muted:#63736b;--soft:#f6f9f7;--greenbg:#e5f4ec;--bluebg:#eaf2fc;--amberbg:#fff2d9;--red:#b74640;--redbg:#fceae7;--arrow:#8a9e94}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e6efe9;--accent:#75d6ac;--blue:#8cbfff;--warn:#ffc16a;--line:#35493f;--muted:#adc1b6;--soft:#1d2b26;--greenbg:#203f33;--bluebg:#203851;--amberbg:#47351f;--red:#ff9991;--redbg:#472d2c;--arrow:#839e90}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}main{max-width:960px;margin:auto;padding:18px 22px 16px}header,.row,.controls,.progress,.legend{display:flex;align-items:center}header,.row{justify-content:space-between;gap:10px}h1{font-size:clamp(17px,2.7vw,23px);line-height:1.4;margin:0;font-weight:750;letter-spacing:-.4px}.badge{white-space:nowrap;color:var(--accent);background:var(--greenbg);border-radius:20px;font-size:13px;font-weight:700;padding:5px 12px;font-variant-numeric:tabular-nums}.progress{gap:6px;margin:13px 0 15px}.progress button{position:relative;flex:1;height:16px;border:0;background:none;padding:0;cursor:pointer}.progress button:before{content:'';display:block;height:5px;border-radius:6px;background:var(--line);transition:background .25s}.progress .done:before{background:var(--accent);opacity:.44}.progress .current:before{background:var(--accent);height:7px}.stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--soft)}section{padding:11px 15px 3px;transition:background .25s}section+section{border-top:1px solid var(--line)}section.active{background:var(--bg)}.name{font-weight:750;font-size:15px;display:flex;align-items:center;gap:8px}.name:before{content:'';height:15px;width:4px;border-radius:4px;background:var(--accent)}#linked .name:before{background:var(--blue)}.tag{font-size:13px;font-weight:650;border-radius:6px;padding:3px 9px;color:var(--muted);background:var(--soft)}.active .tag{color:var(--warn);background:var(--amberbg)}#linked.active .tag{color:var(--blue);background:var(--bluebg)}svg{display:block;width:100%;overflow:visible;max-height:128px}#arraySvg{max-height:112px}svg text{font-family:inherit;text-anchor:middle;dominant-baseline:central;fill:var(--ink);font-size:21px;font-weight:650}svg .small{fill:var(--muted);font-size:15px;font-weight:500}svg .label{font-size:17px;fill:var(--accent);font-weight:700}svg .code{font:600 16px ui-monospace,Consolas,monospace;fill:var(--blue)}.caption{display:flex;align-items:center;gap:12px;padding:13px 15px;margin:12px 0 14px;border-radius:10px;background:var(--greenbg);min-height:66px}.caption strong{color:var(--accent)}.caption .index{flex:none;display:grid;place-items:center;border:1px solid var(--accent);color:var(--accent);font-size:14px;font-weight:750;width:29px;height:29px;border-radius:50%}.caption p{margin:0;font-size:15px}.controls{gap:9px}.controls button{appearance:none;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;height:42px;color:var(--ink);background:var(--bg);font:600 14px inherit;font-family:inherit;font-size:14px;font-weight:650;cursor:pointer;transition:background .2s,transform .15s;white-space:nowrap}.controls button:hover:not(:disabled){background:var(--soft);transform:translateY(-1px)}.controls button:active:not(:disabled){transform:translateY(1px)}.controls #play{background:var(--accent);color:var(--bg);border-color:var(--accent);flex:1.15}.controls #play:hover{background:var(--accent);filter:brightness(1.08)}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.symbol{display:inline-block;margin-right:6px;font-size:13px}.legend{justify-content:center;gap:18px;color:var(--muted);font-size:12px;margin-top:10px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:5px}.legend i{height:9px;width:9px;border-radius:3px;background:var(--warn)}.legend span:nth-child(2) i{background:var(--blue)}.legend span:nth-child(3) i{background:var(--accent)}.detail{font-size:12px;color:var(--muted);text-align:center;min-height:21px;margin:0 0 4px}.detail code{font-family:ui-monospace,Consolas,monospace;color:var(--blue);font-size:13px;font-weight:600}
+@media(max-width:540px){main{padding:13px 10px}.badge{font-size:11px;padding:4px 8px}h1{font-size:16px}section{padding:10px 8px 4px}.name{font-size:14px}.tag{font-size:11px;padding:3px 6px}.caption{padding:11px 10px;gap:8px}.caption p{font-size:14px}.controls{gap:6px}.controls button{font-size:13px;padding:0 3px}.symbol{margin-right:3px;font-size:11px}.legend{gap:12px;font-size:11px}.detail{font-size:12px}.detail code{font-size:11px}svg{min-height:85px}#arraySvg{min-height:75px}.progress{margin:8px 0 11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>插入删除的移动元素与改指针</h1><span class="badge" id="badge">初始状态</span></header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<div class="stage">
+<section id="array">
+<div class="row"><div class="name">顺序表</div><div class="tag" id="arrayTag">连续存储</div></div>
+<svg id="arraySvg" viewBox="0 0 760 112" role="img" aria-label="顺序表中的元素移动"></svg>
+<div class="detail" id="arrayDetail"></div>
+</section>
+<section id="linked">
+<div class="row"><div class="name">单链表</div><div class="tag" id="linkTag">指针相连</div></div>
+<svg id="linkSvg" viewBox="0 0 760 141" role="img" aria-label="带头结点的单链表及指针变化"></svg>
+<div class="detail" id="linkDetail"></div>
+</section>
+</div>
+<div class="caption" aria-live="polite" aria-atomic="true"><span class="index" id="index">始</span><p id="caption"></p></div>
+<div class="controls">
+<button id="prev" type="button"><span class="symbol" aria-hidden="true">◀</span>上一步</button>
+<button id="play" type="button"><span class="symbol" aria-hidden="true">▶</span>播放</button>
+<button id="next" type="button">下一步 <span aria-hidden="true">▶</span></button>
+<button id="reset" type="button"><span class="symbol" aria-hidden="true">↻</span>重置</button>
+</div>
+<div class="legend"><span><i></i>移动元素</span><span><i></i>查找与改指针</span><span><i></i>新插入的 x</span></div>
+</main>
+<script>
+'use strict';
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $=id=>document.getElementById(id);
+const names=['初始状态','顺序表插入','顺序表删除','查找插入位置','链表插入','链表删除','实际耗时对比'];
+const explanations=[
+'两张表都存着 <strong>a₁ 到 a₅</strong>，顺序表靠相邻位置排列，链表靠指针连接。',
+'在 a₃ 前插入 x，要<strong>从后往前</strong>依次搬动 a₅、a₄、a₃，给 x 腾出空位。',
+'删除 a₂ 后，<strong>从前往后</strong>依次把 x、a₃、a₄、a₅ 左移一格，填上空位。',
+'要在 a₃ 前插入 x，先从头结点沿指针找到<strong>前驱 p，也就是 a₂</strong>。',
+'先让新结点 s 指向 a₃，再让 p 指向 s，<strong>只改两处指针</strong>就接好了。',
+'删除 x 时，先找到前驱 p，让它绕过 x 指向 a₃，再用 <strong>free</strong> 释放 x。',
+'两者一般都是 <strong>O(n)</strong>，大元素搬移成本高；链表改指针快，但逐结点查找也耗时。'
+];
+const arrayTags=['连续存储','移动元素 · 后移','移动元素 · 前移','删除完成','删除完成','删除完成','移动大元素慢'];
+const linkTags=['指针相连','指针相连','指针相连','查找 O(n)','改指针 O(1)','查找 O(n) + 改指针 O(1)','指针跳转快 · 已知前驱'];
+const labels=['a₁','a₂','a₃','a₄','a₅'];
+const duration=1900;
+let step=0,playing=false,elapsed=0,last=0,frame=0,paused=false;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+const tween=(t,start,end)=>ease((t-start)/(end-start));
+const V=n=>'var(--'+n+')';
+function rect(x,y,w,h,fill,stroke,r=7,sw=1.5,extra=''){
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${V(fill)}" stroke="${V(stroke)}" stroke-width="${sw}" ${extra}/>`;
+}
+function text(x,y,s,cls='',style=''){
+ return `<text x="${x}" y="${y}" class="${cls}" style="${style}">${s}</text>`;
+}
+function arrow(x1,y1,x2,y2,color='arrow',width=2.5,opacity=1){
+ const a=Math.atan2(y2-y1,x2-x1),u=Math.cos(a),v=Math.sin(a),l=8;
+ return `<g opacity="${opacity}" fill="${V(color)}"><path d="M${x1} ${y1} L${x2-6*u} ${y2-6*v}" stroke="${V(color)}" stroke-width="${width}" stroke-linecap="round"/><path d="M${x2} ${y2} L${x2-l*u+4.8*v} ${y2-l*v-4.8*u} L${x2-l*u-4.8*v} ${y2-l*v+4.8*u} Z"/></g>`;
+}
+function detail(id,html){if($(id).innerHTML!==html)$(id).innerHTML=html}
+function drawArray(t){
+ let out='',start=47,pitch=111;
+ const cx=i=>start+pitch*i+55.5;
+ for(let i=0;i<6;i++){
+  out+=rect(start+i*pitch,31,pitch,49,'soft','line',2,1.5);
+  out+=text(cx(i),97,i+1,'small');
+ }
+ function cell(name,i,mode='',opacity=1,dy=0){
+  const fill=mode==='move'?'amberbg':mode==='remove'?'redbg':name==='x'?'greenbg':'bg';
+  const stroke=mode==='move'?'warn':mode==='remove'?'red':name==='x'?'accent':'line';
+  const color=mode==='move'?'warn':mode==='remove'?'red':name==='x'?'accent':'ink';
+  out+=`<g opacity="${opacity}" transform="translate(${cx(i)} ${dy})">`+rect(-52.5,34,105,43,fill,stroke,5,mode?2.3:1.5)+text(0,55,name,'',`fill:${V(color)}`)+'</g>';
+ }
+ let note='5 个元素连续存放，右侧预留 1 个空位';
+ if(step===0){labels.forEach((n,i)=>cell(n,i));out+=text(cx(5),55,'空','small')}
+ else if(step===1){
+  cell('a₁',0);cell('a₂',1);
+  let count=0;
+  for(let i=4;i>=2;i--){
+   const a=.04+(4-i)*.21,q=tween(t,a,a+.19);
+   if(q===1)count++;
+   cell(labels[i],i+q,t>=a?'move':'',1,-5*Math.sin(q*Math.PI));
+   if(t>=a&&t<a+.21)out+=arrow(cx(i)-5,16,cx(i+1)+5,16,'warn',3);
+  }
+  const q=tween(t,.69,.89);cell('x',2,'',q,-25*(1-q));
+  if(t>=.68)out+=text(cx(2),14,'插入 x','label');
+  note=`从表尾开始后移 · 已移动 ${count} / 3 个元素`;
+ }else if(step===2){
+  cell('a₁',0);
+  const fade=tween(t,.02,.17);cell('a₂',1,'remove',1-fade,-17*fade);
+  if(t<.2)out+=text(cx(1),14,'删除 a₂','label','fill:var(--red)');
+  let count=0;
+  ['x','a₃','a₄','a₅'].forEach((n,j)=>{
+   const a=.18+j*.175,q=tween(t,a,a+.16);
+   if(q===1)count++;
+   cell(n,j+2-q,t>=a?'move':'',1,-4*Math.sin(q*Math.PI));
+   if(t>=a&&t<a+.175)out+=arrow(cx(j+2)+4,16,cx(j+1)-4,16,'warn',3);
+  });
+  note=`接着上一步删除 a₂ · 已移动 ${count} / 4 个元素`;
+ }else{
+  ['a₁','x','a₃','a₄','a₅'].forEach((n,i)=>cell(n,i,step===6&&i>0?'move':''));
+  if(step===6){
+   out+=arrow(cx(5),15,cx(1),15,'warn',3);
+   note='本例删除 a₂ 搬了 4 个元素，元素越大，复制的数据越多';
+  }else note='删除 a₂ 后，剩余 5 个元素仍然连续存放';
+ }
+ $('arraySvg').innerHTML=out;detail('arrayDetail',note);
+}
+function drawLink(t){
+ const centers=[57,170,283,425,538,651],y=48,sx=354,sy=115;
+ let out='',note='头指针指向头结点，每个结点保存下一个结点的地址';
+ const insert=step===4,del=step===5;
+ const first=insert?tween(t,.12,.39):del?1:0;
+ const second=insert?tween(t,.48,.75):del?1-tween(t,.47,.65):0;
+ const free=del?tween(t,.72,.9):0;
+ const scan=step===3?2*clamp((t-.08)/.7):del?2*clamp((t-.02)/.33):insert?2:-1;
+ const pFound=scan>=2;
+ const ac=step===3||step===4||step===5;
+ function node(x,yy,name,mode='',opacity=1){
+  const fill=mode==='new'?'greenbg':mode==='hit'?'bluebg':mode==='remove'?'redbg':'bg';
+  const stroke=mode==='new'?'accent':mode==='hit'?'blue':mode==='remove'?'red':'line';
+  const color=mode==='new'?'accent':mode==='hit'?'blue':mode==='remove'?'red':'ink';
+  return `<g opacity="${opacity}">`+rect(x-37,yy-20,74,40,fill,stroke,6,mode?2.3:1.6)+`<path d="M${x+13} ${yy-19}v38" stroke="${V(stroke)}" stroke-width="1.5"/>`+text(x-12,yy,name,'',`fill:${V(color)};font-size:${name==='头'?17:21}px`)+`<circle cx="${x+25}" cy="${yy}" r="3.1" fill="${V(mode?stroke:'arrow')}"/></g>`;
+ }
+ for(let i=0;i<6;i++){
+  const hit=ac&&i<=2&&scan>=i;
+  out+=node(centers[i],y,i===0?'头':labels[i-1],hit?'hit':'');
+ }
+ out+=text(57,12,'头指针','small');
+ out+=arrow(57,20,57,28,'arrow',2);
+ for(let i=0;i<5;i++){
+  if(i===2&&(insert||del))continue;
+  const visited=ac&&i<2&&scan>=i+1;
+  const highlight=step===6&&i===2;
+  out+=arrow(centers[i]+25,y,centers[i+1]-38,y,visited||highlight?'blue':'arrow',visited||highlight?3.5:2.4);
+ }
+ out+=arrow(676,y,710,y);out+=text(731,y,'∅','', 'fill:var(--muted);font-size:24px');
+ if(ac){
+  const px=scan<=1?centers[0]+(centers[1]-centers[0])*ease(scan):centers[1]+(centers[2]-centers[1])*ease(scan-1);
+  out+=text(px,12,pFound?'p · 前驱':'p','label','fill:var(--blue)');
+  out+=arrow(px,20,px,28,'blue',2.5);
+ }
+ if(step===3){
+  const n=Math.floor(scan);
+  if(n<2){const a=centers[n]+25,b=centers[n+1]-38;out+=arrow(a,y,a+(b-a)*ease(scan-n),y,'blue',3.5)}
+  out+=text(380,106,pFound?'找到 a₂，准备在它后面插入 x':'头结点 → a₁ → a₂','code');
+  note=pFound?'已找到前驱 p = a₂，查找结束':'沿 next 逐个访问，最坏需要遍历整张表';
+ }
+ if(insert||del){
+  const show=insert?tween(t,0,.12):1-free;
+  const direct=1-second;
+  if(direct>0)out+=arrow(308,48,387,48,del?'blue':'arrow',del?3.5:2.4,direct);
+  if(second>0)out+=arrow(308,48,326,95,'blue',3.5,second);
+  if(first>0&&free<1)out+=arrow(379,115,411,69,'blue',3.5,first*(1-free));
+  out+=node(sx,sy,'x',del&&t>.4?'remove':'new',show);
+  if(show>0)out+=`<g opacity="${show}">`+text(287,115,del?'q':'s','label',del?'fill:var(--red)':'')+'</g>';
+  if(insert){
+   if(t<.45)note='<code>s-&gt;next = p-&gt;next</code>　先让 x 指向 a₃';
+   else if(t<.78)note='<code>p-&gt;next = s</code>　再让 a₂ 指向 x';
+   else note='<code>s-&gt;next = p-&gt;next</code>　→　<code>p-&gt;next = s</code>';
+  }else{
+   if(t<.36)note='先沿 next 查找 x 的前驱 p';
+   else if(t<.48)note='<code>q = p-&gt;next</code>　记住待删除的 x';
+   else if(t<.72)note='<code>p-&gt;next = q-&gt;next</code>　让 a₂ 直接指向 a₃';
+   else note='<code>free(q)</code>　释放 x，其他结点都留在原位';
+   if(free>0)out+=`<g opacity="${free}">`+text(354,111,'free(q)','code','fill:var(--red)')+'</g>';
+  }
+ }else if(step===6){
+  out+=text(354,93,'只改 next','code');
+  out+=arrow(354,80,354,56,'blue',2.5);
+  note='已知前驱时改指针只需 O(1)，实际速度还受查找和缓存命中率影响';
+ }else if(step!==3){
+  out+=text(380,108,'头结点 → a₁ → a₂ → a₃ → a₄ → a₅ → ∅','small');
+ }
+ $('linkSvg').innerHTML=out;detail('linkDetail',note);
+}
+function draw(){
+ const t=reduced.matches?1:clamp(elapsed/duration);
+ drawArray(t);drawLink(t);
+}
+function updateControls(){
+ $('prev').disabled=step===0;
+ $('next').disabled=step===6;
+ $('play').innerHTML=playing?'<span class="symbol" aria-hidden="true">Ⅱ</span>暂停':'<span class="symbol" aria-hidden="true">▶</span>'+(step===6?'重播':'播放');
+ $('play').setAttribute('aria-pressed',String(playing));
+}
+function renderStep(){
+ $('badge').textContent=step===0?'初始状态':`步骤 ${step} / 6`;
+ $('index').textContent=step||'始';
+ $('caption').innerHTML=explanations[step];
+ $('arrayTag').textContent=arrayTags[step];$('linkTag').textContent=linkTags[step];
+ $('array').classList.toggle('active',step===0||step<=2||step===6);
+ $('linked').classList.toggle('active',step===0||step>=3);
+ [...$('progress').children].forEach((b,i)=>{
+  b.className=i===step?'current':i<step?'done':'';
+  if(i===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+ });
+ updateControls();draw();postHeight();
+}
+function tick(now){
+ if(paused)return;
+ elapsed=Math.min(duration,elapsed+Math.max(0,now-last));last=now;
+ draw();
+ if(elapsed>=duration){
+  if(playing&&step<6){step++;elapsed=0;renderStep();if(step===6){playing=false;updateControls();postHeight();return}}
+  else{playing=false;updateControls();postHeight();return}
+ }
+ frame=requestAnimationFrame(tick);
+}
+function start(){cancelAnimationFrame(frame);paused=false;last=performance.now();frame=requestAnimationFrame(tick)}
+function go(n,auto=false){
+ cancelAnimationFrame(frame);playing=auto;paused=false;step=Math.max(0,Math.min(6,n));elapsed=0;renderStep();
+ if(step>0&&step<6)start();
+}
+names.forEach((name,i)=>{
+ const b=document.createElement('button');b.type='button';b.title=i?`步骤 ${i} · ${name}`:name;b.setAttribute('aria-label',b.title);b.addEventListener('click',()=>go(i));$('progress').appendChild(b);
+});
+$('prev').onclick=()=>go(step-1);
+$('next').onclick=()=>go(step+1);
+$('reset').onclick=()=>go(0);
+$('play').onclick=()=>{
+ if(playing){playing=false;paused=true;cancelAnimationFrame(frame);updateControls();return}
+ if(step===0||step===6){go(1,true);return}
+ if(elapsed>=duration){go(step+1,step+1<6);return}
+ playing=true;updateControls();start();
+};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight'&&step<6){e.preventDefault();go(step+1)}
+ if(e.key==='ArrowLeft'&&step>0){e.preventDefault();go(step-1)}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.body);
+renderStep();
+</script>
+</body>
+</html>

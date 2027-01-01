@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b076",
+  "order": 76,
+  "type": "mermaid",
+  "section_id": "sec_04",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "sequenceDiagram\n  participant M as main\n  participant L as SqList\n  participant H as 堆内存\n  M->>L: 声明顺序表\n  M->>L: InitList(&L)\n  L->>H: malloc(10 × sizeof(int))\n  H-->>L: 返回起始地址\n  L->>L: data 指向新空间，length=0，maxSize=10\n  M->>L: 插入数据直到填满\n  L->>L: length=10，maxSize=10\n  M->>L: IncreaseSize(&L, 5)\n  L->>L: p = data（备份旧地址）\n  L->>H: malloc(15 × sizeof(int))\n  H-->>L: 返回新起始地址\n  L->>L: data 指向新空间\n  L->>L: for 循环复制 10 个旧元素\n  L->>L: maxSize = 15\n  L->>H: free(p) 释放旧空间",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "mermaid",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```mermaid\nsequenceDiagram\n  participant M as main\n  participant L as SqList\n  participant H as 堆内存\n  M->>L: 声明顺序表\n  M->>L: InitList(&L)\n  L->>H: malloc(10 × sizeof(int))\n  H-->>L: 返回起始地址\n  L->>L: data 指向新空间，length=0，maxSize=10\n  M->>L: 插入数据直到填满\n  L->>L: length=10，maxSize=10\n  M->>L: IncreaseSize(&L, 5)\n  L->>L: p = data（备份旧地址）\n  L->>H: malloc(15 × sizeof(int))\n  H-->>L: 返回新起始地址\n  L->>L: data 指向新空间\n  L->>L: for 循环复制 10 个旧元素\n  L->>L: maxSize = 15\n  L->>H: free(p) 释放旧空间\n```"
+}

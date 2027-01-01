@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：分支节点逐层展开先序遍历</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c2622;--muted:#64746c;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--stage:#f7faf8;--soft:#e8f4ed;--warm:#fff3d9;--edge:#c1cec6;--white:#fff}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#edf5f0;--muted:#a5b9ae;--accent:#70d6aa;--blue:#91c3ff;--warn:#ffc166;--line:#354a40;--stage:#1c2a24;--soft:#233e33;--warm:#45361f;--edge:#536b60;--white:#14251e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.card{max-width:900px;margin:auto;padding:18px 22px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+header,.title-row,.progress,.legend,.rule,.output,.sequence,footer,button,.key{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;margin-bottom:15px}
+h1{font-size:clamp(16px,2.7vw,21px);line-height:1.45;letter-spacing:.01em;margin:0;font-weight:750}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:650;letter-spacing:.08em;margin-bottom:4px}
+.status{flex-shrink:0;text-align:center}
+#badge{display:block;background:var(--soft);color:var(--accent);border-radius:20px;font-size:13px;font-weight:700;padding:5px 12px;font-variant-numeric:tabular-nums}
+.progress{gap:5px;justify-content:center;margin-top:8px}
+.progress i{height:6px;width:6px;border-radius:6px;background:var(--line);transition:width .25s,background .25s}
+.progress i.past{background:var(--accent);opacity:.45}
+.progress i.now{background:var(--accent);width:18px}
+.stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--stage)}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
+.rule{gap:6px;font-size:13px;font-weight:650;color:var(--muted)}
+.rule b{color:var(--accent);font-size:14px}
+.rule span{color:var(--muted);font-weight:400}
+.legend{gap:14px;color:var(--muted);font-size:12px}
+.key{gap:5px;white-space:nowrap}
+.key i{width:10px;height:10px;border:1.5px solid var(--edge);border-radius:50%;background:var(--bg)}
+.key .current{background:var(--accent);border-color:var(--accent)}
+.key .visited{background:var(--soft);border-color:var(--accent)}
+.tree{display:block;width:100%;max-width:690px;height:auto;margin:0 auto;overflow:visible}
+.edge{stroke:var(--edge);stroke-width:2.5;stroke-linecap:round;fill:none;transition:stroke .3s,stroke-width .3s}
+.edge.done{stroke:var(--accent);opacity:.52}
+.edge.active{stroke:var(--accent);stroke-width:4;opacity:1;stroke-dasharray:1;stroke-dashoffset:0;animation:draw .4s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.node .disc{fill:var(--bg);stroke:var(--edge);stroke-width:2;transition:fill .25s,stroke .25s}
+.node .letter{font:700 23px system-ui,sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:central;transition:fill .25s}
+.node .halo{fill:var(--accent);opacity:0;transition:opacity .25s}
+.node.done .disc{fill:var(--soft);stroke:var(--accent)}
+.node.done .letter{fill:var(--accent)}
+.node.active .halo{opacity:.15}
+.node.active .disc{fill:var(--accent);stroke:var(--accent);animation:focus .32s ease-out;transform-box:fill-box;transform-origin:center}
+.node.active .letter{fill:var(--white)}
+@keyframes focus{from{transform:scale(.8)}60%{transform:scale(1.08)}to{transform:scale(1)}}
+.order{opacity:0;transition:opacity .25s}
+.done .order,.active .order{opacity:1}
+.order circle{fill:var(--bg);stroke:var(--accent);stroke-width:1.5}
+.order text{font:700 12px system-ui,sans-serif;fill:var(--accent);text-anchor:middle;dominant-baseline:central}
+.branch-box{fill:var(--soft);fill-opacity:.55;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 5;opacity:0;transition:opacity .3s}
+.branch-box.show{opacity:1}
+.side-label{font:600 15px system-ui,sans-serif;fill:var(--muted);text-anchor:middle}
+.side-label.selected{fill:var(--accent)}
+.output{gap:16px;padding:13px 16px;border-top:1px solid var(--line);background:var(--bg);justify-content:center}
+.output-label{font-size:13px;font-weight:650;white-space:nowrap;color:var(--muted)}
+.sequence{gap:7px;justify-content:center;flex:0 1 372px;min-width:0}
+.slot{flex:1;max-width:43px;min-width:0;height:38px;display:grid;place-items:center;border:1px dashed var(--edge);border-radius:7px;color:var(--muted);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.slot.filled{background:var(--soft);color:var(--accent);border:1px solid transparent;font-size:19px}
+.slot.latest{background:var(--accent);color:var(--white);animation:appear .32s ease-out}
+@keyframes appear{from{opacity:.35;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+#count{color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.explain{display:flex;align-items:center;gap:12px;margin:13px 0 16px;padding:12px 15px;min-height:60px;border-left:4px solid var(--accent);background:var(--soft);border-radius:4px 9px 9px 4px;font-size:15px;line-height:1.65}
+#action{flex-shrink:0;font-size:12px;font-weight:700;color:var(--blue);padding:3px 8px;background:var(--bg);border-radius:5px}
+#caption strong{color:var(--accent);font-weight:750}
+#caption em{font-style:normal;color:var(--warn);font-weight:750}
+footer{gap:10px;justify-content:center}
+button{flex:1;max-width:155px;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;font:600 14px system-ui,'Microsoft YaHei',sans-serif;cursor:pointer;transition:background .2s,transform .15s,border-color .2s;touch-action:manipulation;white-space:nowrap}
+button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button:hover:not(:disabled){background:var(--soft);border-color:var(--accent)}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+#play{background:var(--accent);border-color:var(--accent);color:var(--white);flex:1.2}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{color:var(--muted)}
+@media(max-width:540px){.card{padding:14px 12px;border-radius:12px}header{gap:7px;margin-bottom:12px}.eyebrow{font-size:11px}#badge{font-size:12px;padding:5px 9px}.stage-top{padding:10px 10px 0}.legend{gap:9px;font-size:11px}.rule{font-size:12px;gap:4px}.rule b{font-size:13px}.tree{margin:6px auto}.output{gap:8px;padding:11px 9px}.output-label{font-size:12px}.sequence{gap:4px}.slot{height:32px;border-radius:6px}.slot.filled{font-size:16px}#count{display:none}.explain{padding:10px;gap:8px;font-size:14px;margin:11px 0 13px;align-items:flex-start}#action{margin-top:1px;padding:2px 5px}footer{gap:6px}button{font-size:13px;padding:9px 5px;gap:4px}button svg{width:15px;height:15px}}
+@media(max-width:370px){button svg{display:none}.stage-top{justify-content:center}.explain{display:block}#action{display:inline-block;margin:0 5px 3px 0}.legend{width:100%;justify-content:center}.output{gap:5px}.sequence{gap:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+<header>
+<div><div class="eyebrow">二叉树遍历 · 先序</div><h1 id="title">动态演示：分支节点逐层展开先序遍历</h1></div>
+<div class="status"><span id="badge">步骤 1 / 6</span><div class="progress" id="progress" aria-hidden="true"></div></div>
+</header>
+<section class="stage" aria-label="先序遍历演示舞台">
+<div class="stage-top">
+<div class="rule">访问顺序 <b>根</b><span>→</span><b>左</b><span>→</span><b>右</b></div>
+<div class="legend"><span class="key"><i class="current"></i>当前访问</span><span class="key"><i class="visited"></i>已输出</span><span class="key"><i></i>待访问</span></div>
+</div>
+<svg class="tree" viewBox="0 0 620 254" role="img" aria-labelledby="treeTitle treeDesc">
+<title id="treeTitle">二叉树 A(B(D,E),C(F,G))</title>
+<desc id="treeDesc">根节点 A 的左、右孩子分别为 B、C，B 的左右孩子为 D、E，C 的左右孩子为 F、G。节点右上角的数字表示输出次序。</desc>
+<rect id="leftBox" class="branch-box" x="30" y="89" width="264" height="157" rx="20"/>
+<rect id="rightBox" class="branch-box" x="326" y="89" width="264" height="157" rx="20"/>
+<g id="edges"></g>
+<text id="leftLabel" class="side-label" x="184" y="62">左子树</text>
+<text id="rightLabel" class="side-label" x="436" y="62">右子树</text>
+<g id="nodes"></g>
+</svg>
+<div class="output">
+<span class="output-label">先序输出</span>
+<div class="sequence" id="sequence" aria-label="当前先序输出"></div>
+<span id="count">1 / 7</span>
+</div>
+</section>
+<div class="explain" role="status" aria-live="polite" aria-atomic="true"><span id="action">访问根</span><span id="caption"></span></div>
+<footer aria-label="动画控制">
+<button id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>重置</button>
+</footer>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const sequence = ['A','B','D','E','C','F','G'];
+  const points = {A:[310,38],B:[162,123],C:[458,123],D:[88,210],E:[236,210],F:[384,210],G:[532,210]};
+  const parent = {B:'A',C:'A',D:'B',E:'B',F:'C',G:'C'};
+  const steps = [
+    {start:1,end:1,side:'',action:'访问根',text:'先序遍历先访问根节点，所以第一个输出 <strong>A</strong>。'},
+    {start:2,end:2,side:'left',action:'进入左树',text:'沿 A 的左边向下，先输出左子树的根 <strong>B</strong>。'},
+    {start:3,end:4,side:'left',action:'展开 B',text:'B 是<em>分支节点</em>，先访问左孩子 <strong>D</strong>，再访问右孩子 E。',after:'B 的左孩子 D 已输出，再输出右孩子 <strong>E</strong>，得到 <strong>B → D → E</strong>。'},
+    {start:5,end:5,side:'right',action:'返回 A',text:'左子树已经遍历完，回到 A，进入右子树并输出 <strong>C</strong>。'},
+    {start:6,end:7,side:'right',action:'展开 C',text:'C 也是<em>分支节点</em>，先访问左孩子 <strong>F</strong>，再访问右孩子 G。',after:'接着输出右孩子 <strong>G</strong>，右子树的先序序列为 <strong>C → F → G</strong>。'},
+    {start:7,end:7,side:'both',action:'遍历完成',text:'<strong>分支节点必须继续按根左右展开</strong>，最终得到 <strong>A B D E C F G</strong>。'}
+  ];
+  const ns = 'http://www.w3.org/2000/svg';
+  function svg(tag,attrs,container,text){
+    const el = document.createElementNS(ns,tag);
+    Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+    if(text!==undefined) el.textContent=text;
+    container.appendChild(el);
+    return el;
+  }
+  const nodes={}, edges={}, slots=[], dots=[];
+  Object.keys(parent).forEach(name=>{
+    const a=points[parent[name]], b=points[name];
+    edges[name]=svg('path',{d:`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`,class:'edge',pathLength:1},$('edges'));
+  });
+  sequence.forEach((name,i)=>{
+    const [x,y]=points[name];
+    const g=svg('g',{class:'node',transform:`translate(${x} ${y})`},$('nodes'));
+    nodes[name]=g;
+    svg('circle',{class:'halo',r:32},g);
+    svg('circle',{class:'disc',r:23},g);
+    svg('text',{class:'letter',x:0,y:-1},g,name);
+    const order=svg('g',{class:'order',transform:'translate(20 -19)'},g);
+    svg('circle',{r:10},order);
+    svg('text',{x:0,y:0},order,i+1);
+    const slot=document.createElement('span');
+    slot.className='slot';slot.setAttribute('aria-hidden','true');
+    $('sequence').appendChild(slot);slots.push(slot);
+  });
+  steps.forEach(()=>{const dot=document.createElement('i');$('progress').appendChild(dot);dots.push(dot)});
+  let step=0, count=1, playing=false, timer=null, phaseTimer=null;
+  let phaseDue=0, remainingPhase=0, due=0, remaining=1800;
+  const interval=1800, phaseDelay=800;
+  function render(){
+    const s=steps[step];
+    const finished=step===steps.length-1;
+    const active=finished?'':sequence[count-1];
+    $('badge').textContent=`步骤 ${step+1} / ${steps.length}`;
+    dots.forEach((dot,i)=>dot.className=i===step?'now':i<step?'past':'');
+    sequence.forEach((name,i)=>{
+      const state=name===active?'active':i<count?'done':'';
+      nodes[name].setAttribute('class','node '+state);
+      if(edges[name]) edges[name].setAttribute('class','edge '+state);
+      const slot=slots[i];
+      const cls='slot'+(i<count?' filled':'')+(name===active?' latest':'');
+      if(slot.className!==cls)slot.className=cls;
+      slot.textContent=i<count?name:'·';
+    });
+    ['left','right'].forEach(side=>{
+      const on=s.side===side||s.side==='both';
+      $(side+'Box').classList.toggle('show',on);
+      $(side+'Label').classList.toggle('selected',on);
+    });
+    $('sequence').setAttribute('aria-label','先序输出 '+sequence.slice(0,count).join(' '));
+    $('count').textContent=count+' / 7';
+    $('action').textContent=s.action;
+    $('caption').innerHTML=(count===s.end&&s.after)?s.after:s.text;
+    $('prev').disabled=step===0;
+    $('next').disabled=finished;
+    $('playText').textContent=playing?'暂停':finished?'重播':'播放';
+    $('playIcon').setAttribute('d',playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M7 4l13 8-13 8z');
+    $('play').setAttribute('aria-label',playing?'暂停自动播放':finished?'重新播放':'自动播放');
+    postHeight();
+  }
+  function clearTimers(){
+    clearTimeout(timer);clearTimeout(phaseTimer);timer=null;phaseTimer=null;
+  }
+  function schedulePhase(delay){
+    if(count>=steps[step].end)return;
+    phaseDue=performance.now()+delay;
+    phaseTimer=setTimeout(()=>{
+      phaseTimer=null;remainingPhase=0;count=steps[step].end;render();
+    },delay);
+  }
+  function scheduleNext(delay){
+    if(!playing||step===steps.length-1)return;
+    due=performance.now()+delay;
+    timer=setTimeout(()=>{timer=null;enter(step+1)},delay);
+  }
+  function enter(index,backwards=false){
+    clearTimers();
+    step=Math.max(0,Math.min(steps.length-1,index));
+    const s=steps[step];
+    count=backwards?s.end:s.start;
+    remaining=interval;
+    remainingPhase=count<s.end?phaseDelay:0;
+    if(step===steps.length-1)playing=false;
+    render();
+    if(remainingPhase)schedulePhase(remainingPhase);
+    if(playing)scheduleNext(interval);
+  }
+  function pause(){
+    const now=performance.now();
+    if(timer!==null)remaining=Math.max(0,due-now);
+    if(phaseTimer!==null)remainingPhase=Math.max(0,phaseDue-now);
+    clearTimers();playing=false;render();
+  }
+  $('play').addEventListener('click',()=>{
+    if(playing){pause();return;}
+    playing=true;
+    if(step===steps.length-1){enter(0);return;}
+    if(count<steps[step].end&&phaseTimer===null)schedulePhase(remainingPhase);
+    render();scheduleNext(remaining);
+  });
+  $('prev').addEventListener('click',()=>{playing=false;enter(step-1,true)});
+  $('next').addEventListener('click',()=>{playing=false;enter(step+1)});
+  $('reset').addEventListener('click',()=>{playing=false;enter(0)});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});
+  if('ResizeObserver' in window){const observer=new ResizeObserver(postHeight);observer.observe(document.body)}
+  enter(0);
+})();
+</script>
+</body>
+</html>

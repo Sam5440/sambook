@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="loveYou 的递归空间开销。调用深入到 loveYou(1) 时，五个等大的栈帧同时存在。推广到 n 层，每层 k 字节，峰值栈空间为 kn 字节。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1f6f54"/></marker>
+    <marker id="return" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#225fa3"/></marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}.mono{font-family:'JetBrains Mono',ui-monospace,monospace}.section{font-size:17px;font-weight:700}.note{font-size:13px;fill:#53615b}.green{fill:#1f6f54}.blue{fill:#225fa3}.card{fill:white;stroke:#d2ddd5}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="38" font-size="22" font-weight="700">函数递归调用带来的内存开销</text>
+  <text x="32" y="63" class="note">调用深入时，外层函数还在等待返回。计算峰值空间，要把此时仍在栈上的各层空间相加。</text>
+  <rect x="32" y="81" width="378" height="257" rx="12" class="card"/>
+  <text x="52" y="111" class="section">递归代码</text>
+  <rect x="48" y="180" width="342" height="22" rx="4" fill="#e4f1ea"/>
+  <rect x="48" y="222" width="342" height="22" rx="4" fill="#e3eefb"/>
+  <text class="mono" font-size="14" xml:space="preserve"><tspan x="54" y="150">void loveYou(int n) {</tspan><tspan x="54" y="171">    int a, b, c;</tspan><tspan x="54" y="196" class="green">    if (n &gt; 1) { loveYou(n - 1); }</tspan><tspan x="54" y="238" class="blue">    printf("I Love You %d\n", n);</tspan><tspan x="54" y="259">}</tspan><tspan x="54" y="307">int main() { loveYou(5); }</tspan></text>
+  <rect x="426" y="81" width="502" height="257" rx="12" class="card"/>
+  <text x="446" y="111" class="section">到达 loveYou(1) 时的内存</text>
+  <rect x="446" y="126" width="144" height="36" rx="6" fill="#e3eefb"/>
+  <text x="518" y="149" text-anchor="middle" font-size="14" class="blue">程序代码</text>
+  <text x="615" y="149" class="note">装入一次，大小与问题规模无关。</text>
+  <rect x="446" y="171" width="144" height="150" rx="6" fill="#e4f1ea"/>
+  <path d="M446 201H590 M446 231H590 M446 261H590 M446 291H590" stroke="#a9c9b9"/>
+  <g class="mono green" font-size="14" text-anchor="middle"><text class="mono green" x="518" y="191">n = 5</text><text class="mono green" x="518" y="221">n = 4</text><text class="mono green" x="518" y="251">n = 3</text><text class="mono green" x="518" y="281">n = 2</text><text class="mono green" x="518" y="311">n = 1</text></g>
+  <path d="M596 172h7v148h-7" fill="none" stroke="#1f6f54" stroke-width="1.5"/>
+  <text x="615" y="192" class="green" font-size="16" font-weight="700">每格是一个调用栈帧</text>
+  <text x="615" y="219" font-size="14">参数 n 与局部变量 a、b、c 共 4 个 int。</text>
+  <text x="615" y="242" font-size="14">按每个 int 占 4 字节计，共 16 字节。</text>
+  <text x="615" y="277" font-size="14">计入返回地址等开销，</text>
+  <text x="615" y="301" font-size="14">每层占用可记作常数 <tspan font-weight="700" fill="#1f6f54">k 字节</tspan>。</text>
+  <text x="32" y="367" class="section">调用与返回</text>
+  <text x="187" y="366" class="note">向右调用时保留当前栈帧，返回前执行 printf，依次输出 I Love You 1 至 I Love You 5。</text>
+  <g fill="#e4f1ea" stroke="#c3d9cc"><rect x="32" y="390" width="136" height="43" rx="10"/><rect x="222" y="390" width="136" height="43" rx="10"/><rect x="412" y="390" width="136" height="43" rx="10"/><rect x="602" y="390" width="136" height="43" rx="10"/><rect x="792" y="390" width="136" height="43" rx="10"/></g>
+  <g text-anchor="middle" font-size="16"><text x="100" y="417" class="mono">loveYou(5)</text><text x="290" y="417" class="mono">loveYou(4)</text><text x="480" y="417" class="mono">loveYou(3)</text><text x="670" y="417" class="mono">loveYou(2)</text><text x="860" y="417" class="mono">loveYou(1)</text></g>
+  <g fill="none" stroke-width="1.7"><g stroke="#1f6f54" marker-end="url(#arrow)"><path d="M168 404H222"/><path d="M358 404H412"/><path d="M548 404H602"/><path d="M738 404H792"/></g><g stroke="#225fa3" marker-end="url(#return)"><path d="M222 421Q195 449 168 421"/><path d="M412 421Q385 449 358 421"/><path d="M602 421Q575 449 548 421"/><path d="M792 421Q765 449 738 421"/></g></g>
+  <g text-anchor="middle" font-size="12"><text x="195" y="397" class="green">调用</text><text x="195" y="452" class="blue">返回</text></g>
+  <rect x="32" y="469" width="896" height="51" rx="12" fill="#e4f1ea"/>
+  <text x="52" y="501" font-size="16">峰值栈空间</text><text x="174" y="501" font-size="16">n 层 × 每层 k 字节 = kn 字节</text>
+  <text x="715" y="501" font-size="16">空间复杂度</text><text x="814" y="503" class="mono green" font-size="24" font-weight="700">O(n)</text>
+</svg>

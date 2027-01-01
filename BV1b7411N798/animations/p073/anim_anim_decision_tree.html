@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：在查找判定树上查找 21 的路径</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #f6f8f6;
+      --text: #1c2622;
+      --muted: #5f6c65;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --danger: #b83232;
+      --border: #dfe6df;
+      --node: #ffffff;
+      --success-fill: #eaf3ed;
+      --failure-fill: #f4f5f3;
+      --line: #b7c4ba;
+      --shadow: 0 12px 32px rgba(28, 38, 34, 0.08);
+      font-family: "Atkinson Hyperlegible Next", "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #141a17;
+      --surface: #1d2621;
+      --text: #edf3ef;
+      --muted: #adbbb2;
+      --accent: #66c49a;
+      --blue: #83b8f0;
+      --warning: #f0b451;
+      --danger: #ff7777;
+      --border: #35443a;
+      --node: #202b25;
+      --success-fill: #24382d;
+      --failure-fill: #342626;
+      --line: #607066;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      padding: 16px;
+      font-size: 15px;
+    }
+
+    .card {
+      width: min(100%, 920px);
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px 14px;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(19px, 3vw, 25px);
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+
+    .step-badge {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress {
+      display: flex;
+      gap: 7px;
+      padding: 0 22px 14px;
+    }
+
+    .progress button {
+      width: 25px;
+      height: 7px;
+      padding: 0;
+      border: 0;
+      border-radius: 99px;
+      background: var(--border);
+      cursor: pointer;
+      transition: background .25s ease, transform .25s ease;
+    }
+
+    .progress button.active {
+      background: var(--accent);
+      transform: scaleY(1.35);
+    }
+
+    .progress button.done { background: color-mix(in srgb, var(--accent) 52%, var(--border)); }
+
+    .stage-wrap {
+      margin: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 58%),
+        var(--surface);
+      overflow: hidden;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 230px;
+    }
+
+    .edge {
+      stroke: var(--line);
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke .25s ease, stroke-width .25s ease;
+    }
+
+    .edge.active {
+      stroke: var(--accent);
+      stroke-width: 4;
+    }
+
+    .edge.failure-active {
+      stroke: var(--danger);
+      stroke-width: 4;
+    }
+
+    .node circle {
+      fill: var(--node);
+      stroke: var(--border);
+      stroke-width: 2;
+      transition: fill .25s ease, stroke .25s ease, stroke-width .25s ease, transform .25s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .node.success circle { fill: var(--success-fill); }
+    .node.failure circle { fill: var(--failure-fill); }
+    .node text {
+      fill: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .node .small-label {
+      fill: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .node.active circle {
+      stroke: var(--accent);
+      stroke-width: 4;
+      transform: scale(1.12);
+    }
+
+    .node.hit circle {
+      stroke: var(--blue);
+      stroke-width: 4;
+      fill: color-mix(in srgb, var(--blue) 14%, var(--node));
+      transform: scale(1.12);
+    }
+
+    .node.failed circle {
+      stroke: var(--danger);
+      stroke-width: 4;
+      fill: color-mix(in srgb, var(--danger) 17%, var(--node));
+      transform: scale(1.12);
+    }
+
+    .layer-label {
+      fill: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .compare-pill {
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .compare-pill.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .compare-pill rect {
+      fill: var(--bg);
+      stroke: var(--border);
+      rx: 10;
+    }
+
+    .compare-pill text {
+      fill: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .explanation {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin: 12px 14px 0;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      background: var(--surface);
+      min-height: 58px;
+    }
+
+    .explanation .dot {
+      flex: 0 0 auto;
+      width: 9px;
+      height: 9px;
+      margin-top: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent);
+    }
+
+    .explanation p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .explanation strong { color: var(--accent); }
+    .explanation.failure { border-left-color: var(--danger); }
+    .explanation.failure .dot { background: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 15%, transparent); }
+    .explanation.failure strong { color: var(--danger); }
+
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 14px 14px 0;
+    }
+
+    .mode-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 5px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+
+    .mode-switch button {
+      min-height: 34px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .mode-switch button.selected {
+      background: var(--bg);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,.10);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 15px 14px 18px;
+    }
+
+    .controls button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, transform .15s ease;
+    }
+
+    .controls button:hover { background: var(--surface); border-color: var(--accent); }
+    .controls button:active { transform: translateY(1px); }
+    .controls button.primary {
+      min-width: 112px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+    .controls button.primary:hover { filter: brightness(1.06); }
+    .controls button:disabled { opacity: .45; cursor: default; }
+
+    button:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--blue) 60%, transparent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 8px; }
+      .topbar { padding: 16px 15px 12px; }
+      .progress { padding: 0 15px 12px; }
+      .stage-wrap { margin: 0 8px; }
+      .explanation { margin-left: 8px; margin-right: 8px; }
+      .mode-row { margin-left: 8px; margin-right: 8px; }
+      .controls { gap: 6px; padding-left: 8px; padding-right: 8px; }
+      .controls button { padding: 8px 10px; font-size: 13px; }
+      .controls button.primary { min-width: 96px; }
+      .node text { font-size: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="顺序查找判定树交互演示">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">王道计算机考研：数据结构 · 7.2.1 顺序查找</p>
+        <h1>动态演示：在查找判定树上查找 <span id="titleTarget">21</span> 的路径</h1>
+      </div>
+      <div class="step-badge" id="stepBadge" aria-live="polite">步骤 1 / 5</div>
+    </header>
+
+    <nav class="progress" id="progress" aria-label="动画步骤"></nav>
+
+    <section class="stage-wrap" aria-label="查找判定树">
+      <svg viewBox="0 0 800 320" role="img" aria-labelledby="treeTitle treeDesc">
+        <title id="treeTitle">查找判定树</title>
+        <desc id="treeDesc">成功节点沿主链排列，失败区间节点挂在相邻成功节点之间。</desc>
+
+        <text class="layer-label" x="53" y="49">第 1 层</text>
+        <text class="layer-label" x="53" y="101">第 2 层</text>
+        <text class="layer-label" x="53" y="153">第 3 层</text>
+        <text class="layer-label" x="53" y="205">第 4 层</text>
+        <text class="layer-label" x="53" y="257">第 5 层</text>
+
+        <path class="edge" id="e7-13" d="M400 64 L400 91"/>
+        <path class="edge" id="e13-19" d="M400 116 L400 143"/>
+        <path class="edge" id="e19-29" d="M400 168 L400 195"/>
+        <path class="edge" id="e29-37" d="M400 220 L400 247"/>
+        <path class="edge" id="e37-43" d="M400 272 L400 299"/>
+
+        <path class="edge" id="f0-7" d="M372 51 C320 51 278 51 248 51"/>
+        <path class="edge" id="f7-13" d="M372 103 C320 103 278 103 248 103"/>
+        <path class="edge" id="f13-19" d="M372 155 C320 155 278 155 248 155"/>
+        <path class="edge" id="f19-29" d="M428 207 C480 207 522 207 552 207"/>
+        <path class="edge" id="f29-37" d="M428 259 C480 259 522 259 552 259"/>
+        <path class="edge" id="f37-43" d="M428 307 C480 307 522 307 552 307"/>
+
+        <g class="node failure" id="fail-before" transform="translate(220 51)">
+          <circle r="25"/><text>−∞~7</text>
+          <text class="small-label" y="40">失败</text>
+        </g>
+        <g class="node success" id="n7" transform="translate(400 51)">
+          <circle r="24"/><text>7</text>
+        </g>
+
+        <g class="node failure" id="fail-7-13" transform="translate(220 103)">
+          <circle r="25"/><text>7~13</text>
+          <text class="small-label" y="40">失败</text>
+        </g>
+        <g class="node success" id="n13" transform="translate(400 103)">
+          <circle r="24"/><text>13</text>
+        </g>
+
+        <g class="node failure" id="fail-13-19" transform="translate(220 155)">
+          <circle r="25"/><text>13~19</text>
+          <text class="small-label" y="40">失败</text>
+        </g>
+        <g class="node success" id="n19" transform="translate(400 155)">
+          <circle r="24"/><text>19</text>
+        </g>
+
+        <g class="node success" id="n29" transform="translate(400 207)">
+          <circle r="24"/><text>29</text>
+        </g>
+        <g class="node failure" id="fail-19-29" transform="translate(580 207)">
+          <circle r="29"/><text>19~29</text>
+          <text class="small-label" y="44">失败节点</text>
+        </g>
+
+        <g class="node success" id="n37" transform="translate(400 259)">
+          <circle r="24"/><text>37</text>
+        </g>
+        <g class="node failure" id="fail-29-37" transform="translate(580 259)">
+          <circle r="25"/><text>29~37</text>
+          <text class="small-label" y="40">失败</text>
+        </g>
+
+        <g class="node success" id="n43" transform="translate(400 307)">
+          <circle r="24"/><text>43</text>
+        </g>
+        <g class="node failure" id="fail-37-43" transform="translate(580 307)">
+          <circle r="25"/><text>37~43</text>
+          <text class="small-label" y="40">失败</text>
+        </g>
+
+        <g class="compare-pill" id="comparePill" transform="translate(450 48)">
+          <rect x="-48" y="-13" width="96" height="26"/>
+          <text id="compareText">21 &gt; 7</text>
+        </g>
+      </svg>
+    </section>
+
+    <section class="explanation" id="explanation" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <p id="explanationText">从根节点 <strong>7</strong> 开始，先比较目标值与 7。</p>
+    </section>
+
+    <div class="mode-row">
+      <span class="mode-label">演示目标</span>
+      <div class="mode-switch" role="group" aria-label="选择查找目标">
+        <button type="button" id="mode21" class="selected" aria-pressed="true">查找 21</button>
+        <button type="button" id="mode19" aria-pressed="false">查找 19</button>
+      </div>
+    </div>
+
+    <div class="controls" aria-label="播放控制">
+      <button type="button" id="prevBtn" aria-label="上一步">← <span>上一步</span></button>
+      <button type="button" id="playBtn" class="primary" aria-label="播放动画">▶ <span>播放</span></button>
+      <button type="button" id="nextBtn" aria-label="下一步"><span>下一步</span> →</button>
+      <button type="button" id="resetBtn" aria-label="重置动画">↺ <span>重置</span></button>
+    </div>
+  </main>
+
+  <script>
+    const modes = {
+      21: [
+        {
+          active: ["n7"], edges: [], compare: "21 > 7",
+          text: "从根节点 <strong>7</strong> 开始，21 比 7 大，沿判定树向下查找。"
+        },
+        {
+          active: ["n13"], edges: ["e7-13"], compare: "21 > 13",
+          text: "到达 <strong>13</strong>，21 仍然更大，继续沿主链向下。"
+        },
+        {
+          active: ["n19"], edges: ["e13-19"], compare: "21 > 19",
+          text: "到达 <strong>19</strong>，21 还是更大，下一步比较 29。"
+        },
+        {
+          active: ["n29", "fail-19-29"], edges: ["e19-29", "f19-29"], compare: "21 < 29",
+          failed: true,
+          text: "21 小于 <strong>29</strong>，落入旁挂区间 <strong>19~29</strong>：查找失败，共比较 <strong>4 次</strong>。"
+        },
+        {
+          active: ["n29", "fail-19-29"], edges: ["e19-29", "f19-29"], compare: "",
+          failed: true,
+          text: "结论：失败节点的查找长度等于父节点所在层数。父节点 <strong>29</strong> 在第 <strong>4 层</strong>，所以比较 <strong>4 次</strong>。"
+        }
+      ],
+      19: [
+        {
+          active: ["n7"], edges: [], compare: "19 > 7",
+          text: "从根节点 <strong>7</strong> 开始，19 比 7 大，沿判定树向下。"
+        },
+        {
+          active: ["n13"], edges: ["e7-13"], compare: "19 > 13",
+          text: "到达 <strong>13</strong>，19 更大，继续向下查找。"
+        },
+        {
+          active: ["n19"], edges: ["e13-19"], compare: "19 = 19",
+          hit: true,
+          text: "到达成功节点 <strong>19</strong>，命中！该节点在第 <strong>3 层</strong>，查找长度为 <strong>3</strong>。"
+        }
+      ]
+    };
+
+    let target = 21;
+    let step = 0;
+    let timer = null;
+
+    const progress = document.getElementById("progress");
+    const stepBadge = document.getElementById("stepBadge");
+    const explanation = document.getElementById("explanation");
+    const explanationText = document.getElementById("explanationText");
+    const comparePill = document.getElementById("comparePill");
+    const compareText = document.getElementById("compareText");
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    function currentSteps() {
+      return modes[target];
+    }
+
+    function stopPlayback() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      playBtn.innerHTML = "▶ <span>播放</span>";
+      playBtn.setAttribute("aria-label", "播放动画");
+    }
+
+    function buildProgress() {
+      progress.innerHTML = "";
+      currentSteps().forEach((_, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", "跳到步骤 " + (index + 1));
+        dot.addEventListener("click", () => {
+          stopPlayback();
+          step = index;
+          render();
+        });
+        progress.appendChild(dot);
+      });
+    }
+
+    function render() {
+      const steps = currentSteps();
+      const state = steps[step];
+
+      document.querySelectorAll(".node").forEach(node => {
+        node.classList.remove("active", "hit", "failed");
+      });
+      document.querySelectorAll(".edge").forEach(edge => {
+        edge.classList.remove("active", "failure-active");
+      });
+
+      state.active.forEach(id => {
+        const node = document.getElementById(id);
+        if (node) node.classList.add(state.failed ? "failed" : state.hit ? "hit" : "active");
+      });
+
+      state.edges.forEach(id => {
+        const edge = document.getElementById(id);
+        if (edge) edge.classList.add(id.startsWith("f") && state.failed ? "failure-active" : "active");
+      });
+
+      compareText.textContent = state.compare;
+      comparePill.classList.toggle("show", Boolean(state.compare));
+      comparePill.setAttribute("transform", state.failed ? "translate(475 185)" : "translate(450 48)");
+
+      explanation.classList.toggle("failure", Boolean(state.failed));
+      explanationText.innerHTML = state.text;
+      stepBadge.textContent = "步骤 " + (step + 1) + " / " + steps.length;
+      document.getElementById("titleTarget").textContent = target;
+
+      [...progress.children].forEach((dot, index) => {
+        dot.classList.toggle("active", index === step);
+        dot.classList.toggle("done", index < step);
+        dot.setAttribute("aria-current", index === step ? "step" : "false");
+      });
+
+      prevBtn.disabled = step === 0;
+      nextBtn.disabled = step === steps.length - 1;
+      postHeight();
+    }
+
+    function setTarget(nextTarget) {
+      stopPlayback();
+      target = nextTarget;
+      step = 0;
+      document.getElementById("mode21").classList.toggle("selected", target === 21);
+      document.getElementById("mode21").setAttribute("aria-pressed", target === 21);
+      document.getElementById("mode19").classList.toggle("selected", target === 19);
+      document.getElementById("mode19").setAttribute("aria-pressed", target === 19);
+      buildProgress();
+      render();
+    }
+
+    prevBtn.addEventListener("click", () => {
+      stopPlayback();
+      if (step > 0) {
+        step -= 1;
+        render();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      stopPlayback();
+      if (step < currentSteps().length - 1) {
+        step += 1;
+        render();
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopPlayback();
+      step = 0;
+      render();
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (timer !== null) {
+        stopPlayback();
+        return;
+      }
+      if (step >= currentSteps().length - 1) step = 0;
+      playBtn.innerHTML = "Ⅱ <span>暂停</span>";
+      playBtn.setAttribute("aria-label", "暂停动画");
+      render();
+      timer = setInterval(() => {
+        if (step >= currentSteps().length - 1) {
+          stopPlayback();
+          return;
+        }
+        step += 1;
+        render();
+      }, 1800);
+    });
+
+    document.getElementById("mode21").addEventListener("click", () => setTarget(21));
+    document.getElementById("mode19").addEventListener("click", () => setTarget(19));
+
+    buildProgress();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="求入度需扫描全部边表示意图。依次检查 A、B、C、D 的七个边结点，发现 C 和 D 各有一条弧指向 A，因此 A 的入度为 2。">
+  <title>求入度需扫描全部边表示意图</title>
+  <desc>每行顶点是弧的起点，边结点中的 adjvex 是终点编号。红色虚线表示检查次序，绿色勾号表示终点编号等于 0。检查全部边结点需要 O(|E|) 时间，计入遍历顶点表的总时间为 O(|V|+|E|)。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#53615b"/>
+    </marker>
+    <marker id="scanArrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#be123c"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .small{font-size:13px;fill:#53615b}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .value{font-size:19px;font-weight:700;text-anchor:middle;fill:#225fa3}
+      .vertex{font-size:17px;font-weight:650;text-anchor:middle}
+      .link{fill:none;stroke:#53615b;stroke-width:1.6;marker-end:url(#arrow)}
+      .scan{fill:none;stroke:#be123c;stroke-width:1.7;stroke-dasharray:5 5;stroke-linecap:round;marker-end:url(#scanArrow)}
+    </style>
+    <g id="vertexBox">
+      <rect width="102" height="38" rx="7" fill="#f4f7f5" stroke="#acbeb3"/>
+      <path d="M74 0V38" stroke="#acbeb3"/>
+      <circle cx="88" cy="19" r="3.2" fill="#53615b"/>
+      <path class="link" d="M88 19H138"/>
+    </g>
+    <g id="node">
+      <rect width="94" height="38" rx="7" fill="#e3eefb" stroke="#9ab6d5"/>
+      <path d="M65 0V38" stroke="#9ab6d5"/>
+      <circle cx="80" cy="19" r="3.2" fill="#53615b"/>
+    </g>
+    <g id="hit">
+      <rect width="94" height="38" rx="7" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+      <path d="M65 0V38" stroke="#86ad98"/>
+      <circle cx="80" cy="19" r="3.2" fill="#53615b"/>
+      <text class="mono" x="15" y="26" font-size="19" font-weight="700" fill="#1f6f54">0</text>
+      <path d="M36 19l5 5 11-13" fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="30" y="38" font-size="22" font-weight="700">求入度需扫描全部边表示意图</text>
+  <text x="30" y="62" class="small">6.2.2 邻接表法 · 每条链表记录从本行顶点发出的弧，adjvex 存放弧的终点编号。</text>
+
+  <rect x="28" y="82" width="904" height="50" rx="12" fill="#fff1f3" stroke="#efc5cf"/>
+  <g fill="none" stroke="#be123c" stroke-width="3" stroke-linecap="round">
+    <circle cx="54" cy="104" r="8"/>
+    <path d="M60 110l8 8"/>
+  </g>
+  <text x="82" y="113" font-size="17" font-weight="700" style="fill:#971434">目标：统计指向 0 号顶点 A 的弧</text>
+  <text x="908" y="113" text-anchor="end" font-size="15" style="fill:#971434">每遇到一次 <tspan class="mono">adjvex = 0</tspan>，入度加 1</text>
+
+  <rect x="28" y="148" width="592" height="365" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="48" y="177" font-size="15" font-weight="700">顶点表</text>
+  <text x="186" y="177" font-size="15" font-weight="700">边链表</text>
+  <text x="252" y="177" class="small">终点编号 | 后继指针</text>
+  <path d="M48 190H600" stroke="#d2ddd5"/>
+
+  <g transform="translate(48 214)">
+    <use href="#vertexBox"/>
+    <text x="37" y="25" class="vertex mono">A(0)</text>
+    <use href="#node" x="138"/>
+    <text x="170" y="26" class="value mono">1</text>
+    <path class="link" d="M218 19H287"/>
+    <use href="#node" x="288"/>
+    <text x="320" y="26" class="value mono">2</text>
+    <path class="link" d="M368 19H410"/>
+    <text x="422" y="24" class="mono small">NULL</text>
+  </g>
+  <g transform="translate(48 282)">
+    <use href="#vertexBox"/>
+    <text x="37" y="25" class="vertex mono">B(1)</text>
+    <use href="#node" x="138"/>
+    <text x="170" y="26" class="value mono">3</text>
+    <path class="link" d="M218 19H260"/>
+    <text x="272" y="24" class="mono small">NULL</text>
+  </g>
+  <g transform="translate(48 350)">
+    <use href="#vertexBox"/>
+    <text x="37" y="25" class="vertex mono">C(2)</text>
+    <use href="#hit" x="138"/>
+    <path class="link" d="M218 19H287"/>
+    <use href="#node" x="288"/>
+    <text x="320" y="26" class="value mono">3</text>
+    <path class="link" d="M368 19H410"/>
+    <text x="422" y="24" class="mono small">NULL</text>
+  </g>
+  <g transform="translate(48 418)">
+    <use href="#vertexBox"/>
+    <text x="37" y="25" class="vertex mono">D(3)</text>
+    <use href="#node" x="138"/>
+    <text x="170" y="26" class="value mono">1</text>
+    <path class="link" d="M218 19H287"/>
+    <use href="#hit" x="288"/>
+    <path class="link" d="M368 19H410"/>
+    <text x="422" y="24" class="mono small">NULL</text>
+  </g>
+
+  <g class="scan">
+    <path d="M168 202H211Q218 202 218 209V213"/>
+    <path d="M247 213V209Q247 202 254 202H361Q368 202 368 209V213"/>
+    <path d="M368 253V260Q368 267 361 267H225Q218 267 218 274V281"/>
+    <path d="M218 321V349"/>
+    <path d="M247 349V342Q247 335 254 335H361Q368 335 368 342V349"/>
+    <path d="M368 389V396Q368 403 361 403H225Q218 403 218 410V417"/>
+    <path d="M247 417V410Q247 403 254 403H397Q404 403 404 410V417"/>
+  </g>
+
+  <path d="M48 472H600" stroke="#d2ddd5"/>
+  <path class="link" d="M49 492H78"/>
+  <text x="87" y="497" class="small">链表指针</text>
+  <path class="scan" d="M188 492H220"/>
+  <text x="231" y="497" class="small">逐结点检查</text>
+  <path d="M367 491l4 5 9-11" fill="none" stroke="#1f6f54" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="390" y="497" class="small">终点是 A</text>
+
+  <rect x="636" y="148" width="296" height="132" rx="12" fill="#e4f1ea" stroke="#bad4c4"/>
+  <text x="657" y="177" font-size="15" font-weight="700" style="fill:#1f6f54">扫描结果</text>
+  <text x="657" y="219" font-size="25" font-weight="700">A 的入度 = <tspan class="mono" font-size="34" style="fill:#1f6f54">2</tspan></text>
+  <text x="657" y="255" font-size="15">命中的两条弧　<tspan class="mono" style="fill:#1f6f54">C → A</tspan>、<tspan class="mono" style="fill:#1f6f54">D → A</tspan></text>
+
+  <rect x="636" y="294" width="296" height="219" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="657" y="323" font-size="16" font-weight="700">扫描代价</text>
+  <text x="657" y="350" font-size="14">需遍历全部 <tspan class="mono">|E|</tspan> 个边结点。</text>
+  <text x="657" y="374" class="small">本例检查 7 个结点，命中 2 次。</text>
+  <text x="657" y="411" font-size="15">边结点检查耗时</text>
+  <text x="797" y="412" class="mono" font-size="22" font-weight="700" style="fill:#225fa3">O(|E|)</text>
+  <text x="657" y="439" class="small">计入遍历顶点表，总耗时 <tspan class="mono">O(|V|+|E|)</tspan>。</text>
+  <path d="M657 457H911" stroke="#d2ddd5"/>
+  <text x="657" y="486" font-size="14" font-weight="650" style="fill:#971434">邻接表存有向图的主要缺点之一</text>
+</svg>

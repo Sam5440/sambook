@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="静态分配 SqList 内存布局与脏数据示意图。data 数组包含十个连续的四字节存储单元，length 占四字节。局部变量声明后，未初始化的存储单元可能含有脏数据，初始化顺序表时必须将 length 置零。">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#1f6f54"/>
+    </marker>
+    <clipPath id="memoryClip">
+      <rect x="51" y="176" width="858" height="76" rx="8"/>
+    </clipPath>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .muted{fill:#53615b}
+      .green{fill:#1f6f54}
+      .blue{fill:#225fa3}
+      .red{fill:#be123c}
+      .center{text-anchor:middle}
+      .bold{font-weight:700}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g>
+    <rect x="32" y="24" width="5" height="28" rx="2.5" fill="#1f6f54"/>
+    <text x="49" y="46" font-size="22" font-weight="700">静态分配 SqList 内存布局与脏数据示意图</text>
+    <text x="49" y="70" font-size="13" class="muted">MaxSize = 10，ElemType 为 int。假设 int 占 4 字节，结构体无额外填充。</text>
+    <rect x="774" y="26" width="154" height="32" rx="16" fill="#e4f1ea"/>
+    <text x="851" y="47" class="green center bold" font-size="13">顺序表 · 静态分配</text>
+  </g>
+  <rect x="28" y="88" width="904" height="246" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+  <g>
+    <text x="51" y="116" font-size="15" font-weight="700">SqList L 的内存布局</text>
+    <text x="909" y="116" text-anchor="end" font-size="13" class="muted">连续存储 · 共 44 字节</text>
+    <path d="M51 145 V136 H831 V145" fill="none" stroke="#225fa3" stroke-width="1.5"/>
+    <rect x="331" y="124" width="220" height="23" rx="11.5" fill="#e3eefb"/>
+    <text x="441" y="140" font-size="13" class="blue center bold">data 数组 · 10 个元素</text>
+    <path d="M837 145 V136 H909 V145" fill="none" stroke="#1f6f54" stroke-width="1.5"/>
+    <rect x="844" y="124" width="58" height="23" rx="11.5" fill="#e4f1ea"/>
+    <text x="873" y="140" font-size="12" class="green center bold">长度</text>
+  </g>
+  <g class="mono center" font-size="13" font-weight="600">
+    <text x="90" y="166" class="mono blue">data[0]</text>
+    <text x="168" y="166" class="mono blue">data[1]</text>
+    <text x="246" y="166" class="mono blue">data[2]</text>
+    <text x="324" y="166" class="mono blue">data[3]</text>
+    <text x="402" y="166" class="mono blue">data[4]</text>
+    <text x="480" y="166" class="mono blue">data[5]</text>
+    <text x="558" y="166" class="mono blue">data[6]</text>
+    <text x="636" y="166" class="mono blue">data[7]</text>
+    <text x="714" y="166" class="mono red">data[8]</text>
+    <text x="792" y="166" class="mono red">data[9]</text>
+    <text x="870" y="166" class="mono green">length</text>
+  </g>
+  <g clip-path="url(#memoryClip)">
+    <rect x="51" y="176" width="624" height="76" fill="#e3eefb"/>
+    <rect x="675" y="176" width="156" height="76" fill="#ffe4e6"/>
+    <rect x="831" y="176" width="78" height="76" fill="#e4f1ea"/>
+    <path d="M129 176 V252 M207 176 V252 M285 176 V252 M363 176 V252 M441 176 V252 M519 176 V252 M597 176 V252" stroke="#9db9d8" stroke-width="1.2"/>
+    <path d="M675 176 V252 M753 176 V252" stroke="#d88196" stroke-width="1.3"/>
+    <path d="M831 176 V252" stroke="#1f6f54" stroke-width="2.5"/>
+  </g>
+  <rect x="51" y="176" width="858" height="76" rx="8" stroke="#829c91" stroke-width="1.4" fill="none"/>
+  <g class="center" font-size="28" font-weight="700">
+    <text x="90" y="211" class="mono blue">0</text>
+    <text x="168" y="211" class="mono blue">0</text>
+    <text x="246" y="211" class="mono blue">0</text>
+    <text x="324" y="211" class="mono blue">0</text>
+    <text x="402" y="211" class="mono blue">0</text>
+    <text x="480" y="211" class="mono blue">0</text>
+    <text x="558" y="211" class="mono blue">0</text>
+    <text x="636" y="211" class="mono blue">0</text>
+    <text x="714" y="212" class="mono red" font-size="32">?</text>
+    <text x="792" y="212" class="mono red" font-size="32">?</text>
+    <text x="870" y="212" class="mono green" font-size="32">?</text>
+  </g>
+  <g font-size="12" class="center">
+    <text x="90" y="238" class="muted">4 字节</text>
+    <text x="168" y="238" class="muted">4 字节</text>
+    <text x="246" y="238" class="muted">4 字节</text>
+    <text x="324" y="238" class="muted">4 字节</text>
+    <text x="402" y="238" class="muted">4 字节</text>
+    <text x="480" y="238" class="muted">4 字节</text>
+    <text x="558" y="238" class="muted">4 字节</text>
+    <text x="636" y="238" class="muted">4 字节</text>
+    <text x="714" y="238" class="red">4 字节</text>
+    <text x="792" y="238" class="red">4 字节</text>
+    <text x="870" y="238" class="green">4 字节</text>
+  </g>
+  <g>
+    <path d="M51 259 V266 H675 V259" stroke="#9db9d8" stroke-width="1.4" fill="none"/>
+    <path d="M675 259 V266 H831 V259 M753 266 V274" stroke="#be123c" stroke-width="1.4" fill="none"/>
+    <path d="M870 253 V274" stroke="#1f6f54" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="363" y="286" font-size="13" class="blue center bold">示例中前 8 格为 0</text>
+    <text x="753" y="290" font-size="14" class="red center bold">未初始化脏数据</text>
+    <text x="870" y="290" font-size="13" class="green center bold">待置零</text>
+    <circle cx="57" cy="311" r="4" fill="#b45309"/>
+    <text x="69" y="316" font-size="13" class="muted">图中数值仅为示意。未显式初始化的局部数组内容不确定，即使碰巧为 0，也不能依赖。</text>
+  </g>
+  <g>
+    <rect x="28" y="370" width="312" height="76" rx="12" fill="#ffffff" stroke="#a8c8b7" stroke-width="1.3"/>
+    <text x="48" y="393" font-size="13" class="green bold">① 在 main 函数中声明局部变量</text>
+    <text x="48" y="426" font-size="21" class="mono bold"><tspan fill="#225fa3">SqList</tspan><tspan fill="#1c2622"> L;</tspan></text>
+    <path d="M184 370 V337" fill="none" stroke="#1f6f54" stroke-width="2.3" marker-end="url(#arrow)"/>
+    <text x="199" y="357" font-size="13" class="green bold">系统分配空间</text>
+    <rect x="356" y="370" width="576" height="76" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <text x="376" y="394" font-size="13" class="muted bold">结构体占用空间</text>
+    <text x="376" y="425" font-size="16" class="blue bold">data 占 10 × 4 字节</text>
+    <text x="546" y="425" font-size="19" class="muted center">+</text>
+    <text x="567" y="425" font-size="16" class="green bold">length 占 4 字节</text>
+    <text x="718" y="425" font-size="19" class="muted center">=</text>
+    <rect x="742" y="386" width="169" height="44" rx="9" fill="#e4f1ea"/>
+    <text x="826.5" y="415" font-size="20" class="green center bold">共 44 字节</text>
+  </g>
+  <g>
+    <rect x="28" y="462" width="904" height="60" rx="12" fill="#e4f1ea" stroke="#b7d5c3"/>
+    <circle cx="55" cy="492" r="13" fill="#1f6f54"/>
+    <path d="M49 492 L53 496 L61 487" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="78" y="498" class="green bold" font-size="16">② InitList 初始化</text>
+    <rect x="239" y="474" width="196" height="36" rx="7" fill="#ffffff" stroke="#b7d5c3"/>
+    <text x="337" y="498" class="mono green center bold" font-size="18">L.length = 0;</text>
+    <path d="M456 476 V508" stroke="#a8c8b7"/>
+    <text x="476" y="488" font-size="14" class="bold">必须将当前长度置零，表示顺序表为空。</text>
+    <text x="476" y="508" font-size="13" class="muted">data 数组可按需赋初值，无须逐个清零。</text>
+  </g>
+</svg>

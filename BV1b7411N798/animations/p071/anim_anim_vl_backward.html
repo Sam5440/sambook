@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：按逆拓扑序列反推各事件最迟发生时间 vl</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #ffffff;
+      --surface: #f7f9f7;
+      --text: #1c2622;
+      --muted: #5e6d65;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --line: #aebbb2;
+      --node: #ffffff;
+      --soft-accent: #e7f2ec;
+      --soft-blue: #eaf1f8;
+      --soft-warning: #fff2da;
+      --shadow: 0 10px 28px rgba(25, 46, 34, 0.08);
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --page: #151b18;
+      --surface: #1d2621;
+      --text: #edf4ef;
+      --muted: #a7b6ac;
+      --accent: #65c99a;
+      --blue: #82b8f0;
+      --warning: #f0b34b;
+      --border: #34443a;
+      --line: #64776a;
+      --node: #202b25;
+      --soft-accent: #263d31;
+      --soft-blue: #26384b;
+      --soft-warning: #44351e;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    :root {
+      --accent: #1f6f54;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--page);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .card {
+      width: min(900px, 100%);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--page);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 3vw, 24px);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .step-badge {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .progress {
+      display: flex;
+      gap: 7px;
+      padding: 0 22px 15px;
+    }
+
+    .progress-dot {
+      width: 22px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 220ms ease, transform 220ms ease;
+    }
+
+    .progress-dot.done {
+      background: var(--accent);
+      opacity: 0.62;
+    }
+
+    .progress-dot.active {
+      background: var(--accent);
+      transform: scaleY(1.45);
+    }
+
+    .stage-wrap {
+      padding: 0 18px;
+    }
+
+    .stage {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 220px;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 2.5;
+      transition: stroke 260ms ease, stroke-width 260ms ease, opacity 260ms ease;
+    }
+
+    .edge.active {
+      stroke: var(--accent);
+      stroke-width: 4;
+    }
+
+    .edge.candidate {
+      stroke: var(--warning);
+      stroke-width: 3.5;
+      stroke-dasharray: 7 5;
+    }
+
+    .edge-label {
+      fill: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+      text-anchor: middle;
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 5px;
+      stroke-linejoin: round;
+    }
+
+    .node circle {
+      fill: var(--node);
+      stroke: var(--border);
+      stroke-width: 2;
+      transition: fill 260ms ease, stroke 260ms ease, stroke-width 260ms ease;
+    }
+
+    .node text {
+      fill: var(--text);
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-size: 15px;
+      font-weight: 750;
+      pointer-events: none;
+    }
+
+    .node .value {
+      fill: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .node.active circle {
+      fill: var(--soft-accent);
+      stroke: var(--accent);
+      stroke-width: 4;
+    }
+
+    .node.active text:first-of-type {
+      fill: var(--accent);
+    }
+
+    .node.candidate circle {
+      fill: var(--soft-warning);
+      stroke: var(--warning);
+      stroke-width: 3;
+    }
+
+    .node.final circle {
+      fill: var(--soft-blue);
+      stroke: var(--blue);
+      stroke-width: 3;
+    }
+
+    .formula-box {
+      fill: var(--page);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      rx: 10;
+    }
+
+    .formula-title {
+      fill: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .formula-main {
+      fill: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .formula-highlight {
+      fill: var(--accent);
+    }
+
+    .formula-min {
+      fill: var(--warning);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding: 10px 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      background: var(--soft-accent);
+    }
+
+    .legend-line {
+      width: 18px;
+      border-top: 3px dashed var(--warning);
+    }
+
+    .explanation {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 15px 18px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      background: var(--soft-accent);
+      line-height: 1.55;
+    }
+
+    .explanation-mark {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .explanation p {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 16px 18px 20px;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--page);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: var(--soft-accent);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--warning);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      min-width: 132px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 10px;
+      }
+
+      .topbar {
+        padding: 16px 15px 13px;
+      }
+
+      .progress {
+        padding: 0 15px 13px;
+      }
+
+      .stage-wrap {
+        padding: 0 10px;
+      }
+
+      .explanation {
+        margin: 12px 10px 0;
+        padding: 12px;
+      }
+
+      .controls {
+        padding: 13px 10px 15px;
+      }
+
+      button {
+        padding: 8px 12px;
+      }
+
+      .step-badge {
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="关键路径最迟发生时间交互动画">
+    <header class="topbar">
+      <div class="title-wrap">
+        <h1>动态演示：按逆拓扑序列反推各事件最迟发生时间 vl</h1>
+        <p class="subtitle">从汇点向前反推，每个事件取所有后继候选值中的最小值</p>
+      </div>
+      <div id="stepBadge" class="step-badge" aria-live="polite">步骤 1 / 6</div>
+    </header>
+
+    <nav id="progress" class="progress" aria-label="动画步骤进度"></nav>
+
+    <section class="stage-wrap" aria-label="事件网络舞台">
+      <div class="stage">
+        <svg viewBox="0 0 800 320" role="img" aria-labelledby="svgTitle svgDesc">
+          <title id="svgTitle">按逆拓扑序列计算各事件的最迟发生时间</title>
+          <desc id="svgDesc">有向无环网包含事件 v1 到 v6，边上的数字表示活动持续时间。</desc>
+
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 z" fill="var(--line)"></path>
+            </marker>
+            <marker id="arrowActive" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"></path>
+            </marker>
+            <marker id="arrowCandidate" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 z" fill="var(--warning)"></path>
+            </marker>
+          </defs>
+
+          <g id="edges">
+            <path id="e12" class="edge" d="M133 160 C205 160 230 84 305 84" marker-end="url(#arrow)"></path>
+            <path id="e13" class="edge" d="M133 160 C205 160 230 236 305 236" marker-end="url(#arrow)"></path>
+            <path id="e24" class="edge" d="M365 84 C430 84 455 120 515 120" marker-end="url(#arrow)"></path>
+            <path id="e25" class="edge" d="M365 84 C430 84 455 200 515 200" marker-end="url(#arrow)"></path>
+            <path id="e34" class="edge" d="M365 236 C430 236 455 142 515 128" marker-end="url(#arrow)"></path>
+            <path id="e36" class="edge" d="M365 236 C500 290 570 260 665 174" marker-end="url(#arrow)"></path>
+            <path id="e46" class="edge" d="M575 120 C615 120 630 145 665 158" marker-end="url(#arrow)"></path>
+            <path id="e56" class="edge" d="M575 200 C615 200 630 180 665 171" marker-end="url(#arrow)"></path>
+          </g>
+
+          <g aria-hidden="true">
+            <text class="edge-label" x="211" y="116">3</text>
+            <text class="edge-label" x="211" y="211">2</text>
+            <text class="edge-label" x="441" y="93">2</text>
+            <text class="edge-label" x="441" y="174">3</text>
+            <text class="edge-label" x="438" y="202">4</text>
+            <text class="edge-label" x="512" y="281">3</text>
+            <text class="edge-label" x="620" y="125">2</text>
+            <text class="edge-label" x="620" y="207">1</text>
+          </g>
+
+          <g id="v1" class="node" transform="translate(105 160)">
+            <circle r="29"></circle>
+            <text y="-5">v1</text>
+            <text class="value" y="15">vl = —</text>
+          </g>
+          <g id="v2" class="node" transform="translate(335 84)">
+            <circle r="29"></circle>
+            <text y="-5">v2</text>
+            <text class="value" y="15">vl = —</text>
+          </g>
+          <g id="v3" class="node" transform="translate(335 236)">
+            <circle r="29"></circle>
+            <text y="-5">v3</text>
+            <text class="value" y="15">vl = —</text>
+          </g>
+          <g id="v4" class="node" transform="translate(545 120)">
+            <circle r="29"></circle>
+            <text y="-5">v4</text>
+            <text class="value" y="15">vl = —</text>
+          </g>
+          <g id="v5" class="node" transform="translate(545 200)">
+            <circle r="29"></circle>
+            <text y="-5">v5</text>
+            <text class="value" y="15">vl = —</text>
+          </g>
+          <g id="v6" class="node" transform="translate(695 164)">
+            <circle r="29"></circle>
+            <text y="-5">v6</text>
+            <text class="value" y="15">vl = —</text>
+          </g>
+
+          <rect class="formula-box" x="18" y="18" width="244" height="46"></rect>
+          <text class="formula-title" x="34" y="37">当前反推</text>
+          <text id="formulaText" class="formula-main" x="34" y="55">vl(v6) = ve(v6) = 8</text>
+        </svg>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span class="legend-item"><span class="legend-dot"></span>当前事件</span>
+        <span class="legend-item"><span class="legend-line"></span>候选活动与比较</span>
+      </div>
+    </section>
+
+    <section class="explanation" aria-live="polite" aria-atomic="true">
+      <div class="explanation-mark">i</div>
+      <p id="explanationText">汇点 v6 没有后继，不能推迟汇点，所以取最小；因此 vl(v6)=ve(v6)=8。</p>
+    </section>
+
+    <footer class="controls">
+      <button id="prevButton" type="button" aria-label="上一步">上一步</button>
+      <button id="playButton" class="primary" type="button" aria-label="播放动画">▶ 播放</button>
+      <button id="nextButton" type="button" aria-label="下一步">下一步</button>
+      <button id="resetButton" type="button" aria-label="重置动画">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    const steps = [
+      {
+        active: ["v6"],
+        final: ["v6"],
+        edges: [],
+        formula: "vl(v6) = ve(v6) = 8",
+        narration: "汇点 v6 没有后继，不能推迟汇点，所以取最小；因此 vl(v6)=ve(v6)=8。"
+      },
+      {
+        active: ["v5"],
+        final: ["v6", "v5"],
+        edges: ["e56"],
+        formula: "vl(v5) = 8 − 1 = 7",
+        narration: "沿 v5→v6 反推：8−1=7。不能推迟汇点，所以取最小，得到 vl(v5)=7。"
+      },
+      {
+        active: ["v4"],
+        final: ["v6", "v5", "v4"],
+        edges: ["e46"],
+        formula: "vl(v4) = 8 − 2 = 6",
+        narration: "沿 v4→v6 反推：8−2=6。不能推迟汇点，所以取最小，得到 vl(v4)=6。"
+      },
+      {
+        active: ["v2"],
+        candidates: ["v4", "v5"],
+        final: ["v6", "v5", "v4", "v2"],
+        edges: ["e24", "e25"],
+        formula: "min(7−3, 6−2) = 4",
+        narration: "v2 有两个候选：v5−3=4、v4−2=4。不能推迟汇点，所以取最小，vl(v2)=4。"
+      },
+      {
+        active: ["v3"],
+        candidates: ["v4", "v6"],
+        final: ["v6", "v5", "v4", "v2", "v3"],
+        edges: ["e34", "e36"],
+        formula: "min(6−4, 8−3) = 2",
+        narration: "v3 有两个候选：v4−4=2、v6−3=5。不能推迟汇点，所以取最小，vl(v3)=2。"
+      },
+      {
+        active: ["v1"],
+        candidates: ["v2", "v3"],
+        final: ["v6", "v5", "v4", "v2", "v3", "v1"],
+        edges: ["e12", "e13"],
+        formula: "min(4−3, 2−2) = 0",
+        narration: "v1 有两个候选：v2−3=1、v3−2=0。不能推迟汇点，所以取最小，vl(v1)=0。"
+      }
+    ];
+
+    const values = {
+      v1: "0",
+      v2: "4",
+      v3: "2",
+      v4: "6",
+      v5: "7",
+      v6: "8"
+    };
+
+    let currentStep = 0;
+    let timer = null;
+
+    const progress = document.getElementById("progress");
+    const stepBadge = document.getElementById("stepBadge");
+    const explanationText = document.getElementById("explanationText");
+    const formulaText = document.getElementById("formulaText");
+    const playButton = document.getElementById("playButton");
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    function buildProgress() {
+      progress.replaceChildren();
+      steps.forEach((step, index) => {
+        const dot = document.createElement("span");
+        dot.className = "progress-dot";
+        dot.setAttribute("aria-hidden", "true");
+        progress.appendChild(dot);
+      });
+    }
+
+    function stopPlayback() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      playButton.textContent = "▶ 播放";
+      playButton.setAttribute("aria-label", "播放动画");
+    }
+
+    function updateView() {
+      const step = steps[currentStep];
+      stepBadge.textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+      explanationText.textContent = step.narration;
+      formulaText.textContent = step.formula;
+
+      Array.from(progress.children).forEach((dot, index) => {
+        dot.classList.toggle("active", index === currentStep);
+        dot.classList.toggle("done", index < currentStep);
+      });
+
+      document.querySelectorAll(".node").forEach((node) => {
+        const id = node.id;
+        node.classList.toggle("active", step.active.includes(id));
+        node.classList.toggle("candidate", (step.candidates || []).includes(id));
+        node.classList.toggle("final", step.final.includes(id) && !step.active.includes(id));
+        const valueLabel = node.querySelector(".value");
+        valueLabel.textContent = step.final.includes(id) ? `vl = ${values[id]}` : "vl = —";
+      });
+
+      document.querySelectorAll(".edge").forEach((edge) => {
+        const isActive = step.edges.includes(edge.id);
+        const candidateEdge = currentStep >= 3 && isActive;
+        edge.classList.toggle("active", isActive && !candidateEdge);
+        edge.classList.toggle("candidate", candidateEdge);
+        if (isActive && !candidateEdge) {
+          edge.setAttribute("marker-end", "url(#arrowActive)");
+        } else if (candidateEdge) {
+          edge.setAttribute("marker-end", "url(#arrowCandidate)");
+        } else {
+          edge.setAttribute("marker-end", "url(#arrow)");
+        }
+      });
+
+      postHeight();
+    }
+
+    function goToStep(index) {
+      currentStep = Math.max(0, Math.min(steps.length - 1, index));
+      updateView();
+      if (currentStep === steps.length - 1) {
+        stopPlayback();
+      }
+    }
+
+    function togglePlayback() {
+      if (timer !== null) {
+        stopPlayback();
+        return;
+      }
+
+      if (currentStep === steps.length - 1) {
+        goToStep(0);
+      }
+
+      playButton.textContent = "Ⅱ 暂停";
+      playButton.setAttribute("aria-label", "暂停动画");
+      timer = window.setInterval(() => {
+        if (currentStep >= steps.length - 1) {
+          stopPlayback();
+          return;
+        }
+        goToStep(currentStep + 1);
+      }, 1800);
+    }
+
+    document.getElementById("prevButton").addEventListener("click", () => {
+      stopPlayback();
+      goToStep(currentStep - 1);
+    });
+
+    document.getElementById("nextButton").addEventListener("click", () => {
+      stopPlayback();
+      goToStep(currentStep + 1);
+    });
+
+    document.getElementById("playButton").addEventListener("click", togglePlayback);
+
+    document.getElementById("resetButton").addEventListener("click", () => {
+      stopPlayback();
+      goToStep(0);
+    });
+
+    buildProgress();
+    updateView();
+  </script>
+</body>
+</html>

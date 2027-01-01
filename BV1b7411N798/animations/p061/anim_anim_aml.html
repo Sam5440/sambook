@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：邻接多重表遍历 a 与 b 的边链</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --muted: #626f68;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --border: #dfe6df;
+  --panel: #f5f8f5;
+  --green-tint: #e7f3ed;
+  --blue-tint: #eaf2fc;
+  --warn-tint: #fff4dc;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #18211d;
+  --text: #ecf2ee;
+  --muted: #b0beb5;
+  --accent: #79caa7;
+  --blue: #8abaf0;
+  --warn: #f2bf68;
+  --border: #3b4b41;
+  --panel: #202d25;
+  --green-tint: #263f32;
+  --blue-tint: #25394f;
+  --warn-tint: #443821;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.card { max-width: 960px; margin: auto; padding: 22px 24px 18px; }
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+h1 { font-size: 20px; line-height: 1.45; margin: 0; font-weight: 750; }
+.badge {
+  white-space: nowrap;
+  background: var(--green-tint);
+  color: var(--accent);
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.progress { display: flex; gap: 7px; margin-top: 13px; }
+.dot { width: 25px; height: 5px; border-radius: 4px; background: var(--border); transition: background .3s; }
+.dot.past { background: var(--accent); opacity: .4; }
+.dot.current { background: var(--accent); opacity: 1; }
+.stage-head { display: flex; justify-content: space-between; gap: 10px; margin: 18px 0 8px; font-size: 13px; }
+#focus { color: var(--accent); font-weight: 700; }
+.hint { color: var(--muted); }
+.stage { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+svg { display: block; width: 100%; min-width: 660px; height: auto; }
+svg text { fill: var(--text); font-family: inherit; font-size: 14px; }
+svg .small { fill: var(--muted); font-size: 12px; }
+svg .mono { font-family: ui-monospace, Consolas, monospace; }
+.vertex rect, .edge .base { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.vertex.active rect { stroke: var(--accent); fill: var(--green-tint); stroke-width: 2.5; }
+.edge .divider { stroke: var(--border); }
+.edge .cell { fill: transparent; transition: fill .35s; }
+.edge .cell.i-on { fill: var(--green-tint); }
+.edge .cell.j-on { fill: var(--blue-tint); }
+.edge .cell.end-on { fill: var(--warn-tint); }
+.edge.i-active .base { stroke: var(--accent); stroke-width: 2; }
+.edge.j-active .base { stroke: var(--blue); stroke-width: 2; }
+.edge .i-on + text { fill: var(--accent); font-weight: 800; }
+.edge .j-on + text { fill: var(--blue); font-weight: 800; }
+.edge .end-on + text { fill: var(--warn); font-weight: 800; }
+.route { fill: none; stroke: var(--border); stroke-width: 2; opacity: .65; transition: stroke .3s, opacity .3s; }
+.route.on { stroke: var(--accent); opacity: 1; stroke-width: 3; marker-end: url(#arrowGreen); }
+.route.blue.on { stroke: var(--blue); marker-end: url(#arrowBlue); }
+.route.on.flow { stroke-dasharray: 8 5; animation: flow 1.1s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -26; } }
+.explain { margin-top: 12px; padding: 13px 15px; border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--green-tint); min-height: 74px; font-size: 16px; line-height: 1.65; }
+.explain strong { color: var(--accent); }
+.explain .blue { color: var(--blue); }
+.rule { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--muted); min-height: 22px; }
+.controls { display: flex; gap: 9px; margin-top: 15px; }
+button {
+  min-height: 42px;
+  padding: 9px 17px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .2s, opacity .2s;
+}
+button:hover:not(:disabled) { background: var(--panel); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { opacity: .38; cursor: default; }
+#play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 102px; font-weight: 700; }
+#play:hover { filter: brightness(1.08); background: var(--accent); }
+#reset { margin-left: auto; }
+@media (max-width: 560px) {
+  .card { padding: 16px 12px; }
+  h1 { font-size: 17px; }
+  .badge { padding: 5px 8px; font-size: 12px; }
+  .stage-head { flex-wrap: wrap; }
+  button { padding: 9px 11px; flex: 1; }
+  #play { min-width: 94px; }
+  .explain { font-size: 15px; min-height: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <header>
+    <div>
+      <h1>邻接多重表遍历 a 与 b 的边链</h1>
+      <div class="progress" aria-hidden="true">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+    <span class="badge" id="badge">步骤 1 / 5</span>
+  </header>
+
+  <div class="stage-head">
+    <span id="focus">建立顶点数组与共享边节点</span>
+    <span class="hint">箭头表示指针 · 小屏可左右滑动</span>
+  </div>
+
+  <div class="stage">
+    <svg viewBox="0 0 800 310" role="img" aria-labelledby="diagramTitle diagramDesc">
+      <title id="diagramTitle">邻接多重表的顶点数组与四个共享边节点</title>
+      <desc id="diagramDesc">a 的边链为 E1、E2，沿 ilink。b 的边链为 E1、E3、E4，沿 jlink。顶点表中的 firstedge 保存首条边的编号。</desc>
+      <defs>
+        <marker id="arrowGreen" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0 0 L7 3.5 L0 7Z" fill="var(--accent)"/>
+        </marker>
+        <marker id="arrowBlue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0 0 L7 3.5 L0 7Z" fill="var(--blue)"/>
+        </marker>
+      </defs>
+
+      <text x="26" y="22" class="small">顶点数组</text>
+      <text x="116" y="22" class="small mono">firstedge</text>
+      <g id="vertices"></g>
+
+      <text x="325" y="22" text-anchor="middle" class="small mono">ivex</text>
+      <text x="415" y="22" text-anchor="middle" class="small mono">ilink</text>
+      <text x="505" y="22" text-anchor="middle" class="small mono">jvex</text>
+      <text x="595" y="22" text-anchor="middle" class="small mono">jlink</text>
+
+      <path id="aStart" class="route" d="M195 57 H236 V53 H277"/>
+      <path id="bStart" class="route blue" d="M195 103 H211 V29 H725 V53 H643"/>
+      <path id="aNext" class="route" d="M415 76 V86 H256 V119 H277"/>
+      <path id="bNext" class="route blue" d="M595 76 V86 H699 V185 H643"/>
+      <path id="bLast" class="route blue" d="M595 208 V218 H699 V251 H643"/>
+
+      <g id="edges"></g>
+
+      <text x="27" y="293" class="small">E1～E4 是边节点标识；每条无向边仅存一份。</text>
+      <text x="735" y="187" text-anchor="middle" class="small">b 链</text>
+      <text x="238" y="151" text-anchor="middle" class="small">a 链</text>
+    </svg>
+  </div>
+
+  <div id="explain" class="explain" aria-live="polite" aria-atomic="true"></div>
+  <div id="rule" class="rule"></div>
+
+  <nav class="controls" aria-label="动画播放控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const vertices = [
+    { name: 'a', first: 'E1' },
+    { name: 'b', first: 'E1' },
+    { name: 'c', first: 'E3' },
+    { name: 'd', first: 'E2' },
+    { name: 'e', first: 'E4' }
+  ];
+  const edges = [
+    { id: 'E1', values: ['0 (a)', 'E2', '1 (b)', 'E3'] },
+    { id: 'E2', values: ['0 (a)', 'NULL', '3 (d)', 'NULL'] },
+    { id: 'E3', values: ['2 (c)', 'NULL', '1 (b)', 'E4'] },
+    { id: 'E4', values: ['4 (e)', 'NULL', '1 (b)', 'NULL'] }
+  ];
+
+  document.getElementById('vertices').innerHTML = vertices.map((vertex, index) => {
+    const y = 38 + index * 46;
+    return `<g class="vertex" id="vertex-${index}">
+      <rect x="23" y="${y}" width="172" height="38" rx="6"/>
+      <text x="39" y="${y + 24}">${index} (${vertex.name})</text>
+      <text x="151" y="${y + 24}" text-anchor="middle" class="mono">${vertex.first}</text>
+    </g>`;
+  }).join('');
+
+  document.getElementById('edges').innerHTML = edges.map((edge, index) => {
+    const y = 30 + index * 66;
+    const cells = edge.values.map((value, column) => {
+      const x = 280 + column * 90;
+      return `<rect class="cell" id="cell-${index}-${column}" x="${x + 2}" y="${y + 2}" width="86" height="42" rx="4"/>
+        <text x="${x + 45}" y="${y + 28}" text-anchor="middle" class="mono">${value}</text>`;
+    }).join('');
+    return `<g class="edge" id="edge-${index}">
+      <text x="268" y="${y + 27}" text-anchor="end" class="small mono">${edge.id}</text>
+      <rect class="base" x="280" y="${y}" width="360" height="46" rx="7"/>
+      ${cells}
+      <path class="divider" d="M370 ${y}v46 M460 ${y}v46 M550 ${y}v46"/>
+    </g>`;
+  }).join('');
+
+  const steps = [
+    {
+      focus: '建立顶点数组与共享边节点',
+      text: '先认位置，顶点表保存 <strong>firstedge</strong>，四条无向边各用一个边节点，a 和 b 的首指针都指向 <strong>E1 (0,1)</strong>。',
+      rule: '边节点依次显示 ivex、ilink、jvex、jlink；NULL 表示该端点的边链到头。',
+      vertex: [], i: [], j: [], ends: [], routes: []
+    },
+    {
+      focus: '遍历 a · 当前顶点编号为 0',
+      text: '从 a 的 <strong>firstedge</strong> 到 E1，0 在左侧 <strong>ivex</strong>，沿 <strong>ilink</strong> 到 E2 (0,3)，再到 NULL。',
+      rule: 'a 的访问顺序为 E1 (a—b) → E2 (a—d) → NULL。',
+      vertex: [0], i: [0, 1], j: [], ends: [[1, 1]], routes: ['aStart', 'aNext']
+    },
+    {
+      focus: '遍历 b · 当前顶点编号为 1',
+      text: '从 b 的 firstedge 也进入 E1，1 在右侧 <strong class="blue">jvex</strong>，沿 <strong class="blue">jlink</strong> 到 E3 (2,1)，也就是 c—b。',
+      rule: 'E1 同时属于 a 和 b 的边链；遍历 b 时读取 E1 的 jlink。',
+      vertex: [1], i: [], j: [0, 2], ends: [], routes: ['bStart', 'bNext']
+    },
+    {
+      focus: '继续遍历 b · 沿 jlink 到链尾',
+      text: 'E3 中的 1 仍在右侧，沿 <strong class="blue">jlink</strong> 到 E4 (4,1)，也就是 e—b，再沿 jlink 到 NULL。',
+      rule: 'b 的完整访问顺序为 E1 (a—b) → E3 (c—b) → E4 (e—b) → NULL。',
+      vertex: [1], i: [], j: [2, 3], ends: [[3, 3]], routes: ['bLast']
+    },
+    {
+      focus: '记住选链规则 · 每到一个节点都判断一次',
+      text: '无向图中端点编号在左或在右逻辑等价；匹配 <strong>ivex 就沿 ilink</strong>，匹配 <strong class="blue">jvex 就沿 jlink</strong>，带权图可在边节点加 <strong>weight</strong> 字段。',
+      rule: '例如 E1 的 weight 同时供 a、b 使用，一条边的权值只需存一份。',
+      vertex: [], i: [0], j: [0], ends: [], routes: []
+    }
+  ];
+
+  let current = 0;
+  let timer = null;
+  const prevButton = document.getElementById('prev');
+  const nextButton = document.getElementById('next');
+  const playButton = document.getElementById('play');
+
+  function stop() {
+    window.clearInterval(timer);
+    timer = null;
+    playButton.textContent = '播放';
+    playButton.setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    const step = steps[current];
+    document.getElementById('badge').textContent = `步骤 ${current + 1} / ${steps.length}`;
+    document.getElementById('focus').textContent = step.focus;
+    document.getElementById('explain').innerHTML = step.text;
+    document.getElementById('rule').textContent = step.rule;
+
+    document.querySelectorAll('.dot').forEach((dot, index) => {
+      dot.classList.toggle('current', index === current);
+      dot.classList.toggle('past', index < current);
+    });
+    document.querySelectorAll('.vertex').forEach((vertex, index) => {
+      vertex.classList.toggle('active', step.vertex.includes(index));
+    });
+    document.querySelectorAll('.edge').forEach((edge, index) => {
+      edge.classList.toggle('i-active', step.i.includes(index));
+      edge.classList.toggle('j-active', step.j.includes(index));
+    });
+    document.querySelectorAll('.cell').forEach(cell => {
+      cell.classList.remove('i-on', 'j-on', 'end-on');
+    });
+    step.i.forEach(index => {
+      [0, 1].forEach(column => document.getElementById(`cell-${index}-${column}`).classList.add('i-on'));
+    });
+    step.j.forEach(index => {
+      [2, 3].forEach(column => document.getElementById(`cell-${index}-${column}`).classList.add('j-on'));
+    });
+    step.ends.forEach(([index, column]) => {
+      const cell = document.getElementById(`cell-${index}-${column}`);
+      cell.classList.remove('i-on', 'j-on');
+      cell.classList.add('end-on');
+    });
+    document.querySelectorAll('.route').forEach(route => {
+      const active = step.routes.includes(route.id);
+      route.classList.toggle('on', active);
+      route.classList.toggle('flow', active);
+    });
+    prevButton.disabled = current === 0;
+    nextButton.disabled = current === steps.length - 1;
+    if (current === steps.length - 1) stop();
+    postHeight();
+  }
+
+  prevButton.addEventListener('click', () => {
+    stop();
+    current = Math.max(0, current - 1);
+    render();
+  });
+  nextButton.addEventListener('click', () => {
+    stop();
+    current = Math.min(steps.length - 1, current + 1);
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    stop();
+    current = 0;
+    render();
+  });
+  playButton.addEventListener('click', () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (current === steps.length - 1) {
+      current = 0;
+      render();
+    }
+    playButton.textContent = '暂停';
+    playButton.setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(() => {
+      current += 1;
+      render();
+    }, 1800);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      requestAnimationFrame(postHeight);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

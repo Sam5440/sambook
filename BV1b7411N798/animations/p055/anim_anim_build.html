@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：哈夫曼树合并过程</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #1c2622;
+      --muted: #52645b;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --amber: #965a00;
+      --line: #dfe6df;
+      --stage: #f7faf8;
+      --selected: #fff1d3;
+      --root: #dff3e8;
+      --edge: #899d91;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #19221e;
+      --ink: #edf5ee;
+      --muted: #b3c5b8;
+      --accent: #81d7ae;
+      --blue: #99c9ff;
+      --amber: #ffca70;
+      --line: #394b40;
+      --stage: #202d26;
+      --selected: #47371e;
+      --root: #274737;
+      --edge: #879d8f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+    }
+    main { max-width: 920px; margin: auto; padding: clamp(12px, 3vw, 26px); }
+    header, .status, footer, .legend, .stage-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header, .stage-head { justify-content: space-between; }
+    .lesson { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+    h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); letter-spacing: -.035em; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--root);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    #dots { display: flex; gap: 4px; }
+    #dots i {
+      width: 7px; height: 7px; border-radius: 8px; background: var(--line);
+      transition: width .2s, background .2s;
+    }
+    #dots .done, #dots .current { background: var(--accent); }
+    #dots .current { width: 20px; }
+    .stage {
+      margin-top: 18px; border: 1px solid var(--line);
+      border-radius: 14px; background: var(--stage); overflow: hidden;
+    }
+    .stage-head { padding: 14px 18px 0; }
+    h2 { margin: 0; font-size: 16px; }
+    .legend { color: var(--muted); font-size: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .key { display: inline-block; width: 11px; height: 11px; }
+    .leaf-key { border: 1.6px solid var(--blue); border-radius: 3px; }
+    .root-key { border: 1.6px solid var(--accent); border-radius: 50%; }
+    svg { display: block; width: 100%; height: 280px; }
+    svg text { fill: var(--ink); text-anchor: middle; }
+    .weight { font-size: 23px; font-weight: 750; dominant-baseline: central; }
+    .label { font-size: 15px; fill: var(--muted); }
+    .leaf { fill: var(--paper); stroke: var(--blue); stroke-width: 2; }
+    .internal { fill: var(--root); stroke: var(--accent); stroke-width: 2; }
+    .chosen { fill: var(--selected); stroke: var(--amber); stroke-width: 3; }
+    .edge { stroke: var(--edge); stroke-width: 2.4; fill: none; }
+    .join { stroke: var(--accent); }
+    .reveal { animation: appear .45s .22s both; }
+    .term { animation: appear .25s var(--delay, 0s) both; }
+    @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+    #caption {
+      margin: 0; padding: 13px 17px; border-top: 1px solid var(--line);
+      background: var(--paper); font-size: 16px;
+    }
+    #caption strong { color: var(--accent); }
+    footer { margin-top: 14px; gap: 8px; }
+    button {
+      cursor: pointer; border: 1px solid var(--line); background: var(--paper);
+      color: var(--ink); padding: 9px 17px; border-radius: 8px;
+      font: inherit; font-weight: 600; transition: background .18s, border-color .18s;
+    }
+    button:hover:enabled { border-color: var(--accent); background: var(--stage); }
+    button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    button:disabled { opacity: .45; cursor: default; }
+    #play { background: var(--root); color: var(--accent); border-color: var(--accent); }
+    #reset { margin-left: auto; }
+    @media (max-width: 540px) {
+      header { align-items: flex-start; }
+      .stage-head { padding: 12px 12px 0; }
+      svg { height: auto; }
+      button { padding: 8px 11px; font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="lesson">王道计算机考研 · 数据结构 / 5.5.1 哈夫曼树</p>
+        <h1>动态演示：哈夫曼树合并过程</h1>
+      </div>
+      <div class="status">
+        <span class="badge" id="badge"></span>
+        <div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </header>
+    <section class="stage" aria-labelledby="heading">
+      <div class="stage-head">
+        <h2 id="heading"></h2>
+        <div class="legend">
+          <span><i class="key leaf-key"></i>叶子</span>
+          <span><i class="key root-key"></i>合并节点</span>
+        </div>
+      </div>
+      <svg id="canvas" role="img" viewBox="0 0 640 270"></svg>
+      <p id="caption" aria-live="polite" aria-atomic="true"></p>
+    </section>
+    <footer aria-label="动画控制">
+      <button type="button" id="prev">上一步</button>
+      <button type="button" id="play">▶ 播放</button>
+      <button type="button" id="next">下一步</button>
+      <button type="button" id="reset">重置</button>
+    </footer>
+  </main>
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const byId = id => document.getElementById(id);
+    const canvas = byId('canvas');
+    const leaves = [1, 2, 2, 3, 7].map(weight => ({ weight }));
+    const merge = (left, right) => ({ weight: left.weight + right.weight, left, right });
+    const three = merge(leaves[0], leaves[1]);
+    const five = merge(leaves[2], three);
+    const eight = merge(leaves[3], five);
+    const root = merge(leaves[4], eight);
+    const rounds = [
+      { forest: leaves },
+      { forest: leaves, result: three },
+      { forest: [leaves[2], three, leaves[3], leaves[4]], result: five },
+      { forest: [leaves[3], five, leaves[4]], result: eight },
+      { forest: [leaves[4], eight], result: root }
+    ];
+    const captions = [
+      '把五个权值分别放进五棵单节点树，森林中共有 <strong>5 棵树</strong>。',
+      '选出最小的 1 和一个 2，连到同一个新根上，新根权值为 <strong>1 + 2 = 3</strong>。',
+      '两个 3 并列，本例选刚合成的 3 与剩下的 2 合并，得到新根 <strong>5</strong>。',
+      '现在最小的是叶子 3 和子树 5，把它们接到新根 <strong>8</strong> 上。',
+      '最后把 7 和 8 合成根 <strong>15</strong>，森林中只剩一棵树。',
+      '每片叶子的权值乘以到根的边数，再相加得到 <strong>WPL = 31</strong>；共合并 <strong>n−1 = 4 次</strong>。'
+    ];
+    let step = 0;
+    let timer = null;
+
+    function node(tree, x, y, selected = false) {
+      const kind = tree.left ? 'internal' : 'leaf';
+      const css = `${kind}${selected ? ' chosen' : ''}`;
+      const shape = tree.left
+        ? `<circle class="${css}" cx="${x}" cy="${y}" r="20"/>`
+        : `<rect class="${css}" x="${x-22}" y="${y-19}" width="44" height="38" rx="7"/>`;
+      return shape + `<text class="weight" x="${x}" y="${y}">${tree.weight}</text>`;
+    }
+    function label(x, y, text) {
+      return `<text class="label" x="${x}" y="${y}">${text}</text>`;
+    }
+    function edge(x1, y1, x2, y2, extra = '') {
+      return `<line class="edge ${extra}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    }
+    function drawForest({ forest, result }) {
+      const width = Math.min(540, forest.length * 106);
+      const x = i => (640 - width) / 2 + width * (i + .5) / forest.length;
+      const y = result ? 174 : 135;
+      let drawing = `<rect x="${(640-width)/2}" y="${y-43}" width="${width}" height="85"
+        rx="13" fill="none" stroke="var(--edge)" stroke-dasharray="5 5"/>`;
+      if (result) {
+        const middle = (x(0) + x(1)) / 2;
+        drawing += `<g class="reveal">${edge(middle, 65, x(0), y, 'join')}
+          ${edge(middle, 65, x(1), y, 'join')}${node(result, middle, 65)}
+          ${label(middle, 32, '新根')}</g>`;
+      }
+      forest.forEach((tree, i) => {
+        drawing += node(tree, x(i), y, Boolean(result && i < 2));
+      });
+      drawing += label(320, y + 70, result ? '选中最小的两棵树' : '初始森林 · 按根的权值排序');
+      return drawing;
+    }
+
+    function drawFinal() {
+      // 各层纵坐标等距，叶子深度直接对应路径中的边数。
+      const positions = new Map([
+        [root, [260, 28]], [leaves[4], [90, 78]], [eight, [350, 78]],
+        [leaves[3], [215, 128]], [five, [425, 128]],
+        [leaves[2], [335, 178]], [three, [490, 178]],
+        [leaves[0], [435, 228]], [leaves[1], [550, 228]]
+      ]);
+      let lines = '', nodes = '', terms = '', index = 0;
+      function visit(tree, depth) {
+        const [x, y] = positions.get(tree);
+        nodes += node(tree, x, y);
+        if (tree.left) {
+          for (const child of [tree.left, tree.right]) {
+            lines += edge(x, y, ...positions.get(child));
+            visit(child, depth + 1);
+          }
+        } else {
+          terms += `<g class="term" style="--delay:${index++ * .18}s">
+            ${label(x, y + 36, `${tree.weight} × ${depth} = ${tree.weight * depth}`)}</g>`;
+        }
+      }
+      visit(root, 0);
+      return lines + nodes + terms;
+    }
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      byId('play').textContent = '▶ 播放';
+    }
+    function render() {
+      const finalStep = step === 5;
+      byId('badge').textContent = `步骤 ${step + 1} / 6`;
+      Array.from(byId('dots').children).forEach((dot, i) => {
+        dot.className = i < step ? 'done' : i === step ? 'current' : '';
+      });
+      byId('heading').textContent = finalStep ? '展开最终树 · 逐叶计算 WPL'
+        : step === 0 ? '初始森林' : `第 ${step} 次合并 · ${rounds[step].forest.length} 棵树选两棵`;
+      canvas.innerHTML = finalStep ? drawFinal() : drawForest(rounds[step]);
+      byId('caption').innerHTML = captions[step];
+      canvas.setAttribute('aria-label', finalStep
+        ? '最终树各叶子的权值乘以深度，依次为 7×1、3×2、2×3、1×4、2×4，总和 31。'
+        : `森林根权值为 ${rounds[step].forest.map(tree => tree.weight).join('、')}。${byId('caption').textContent}`);
+      byId('prev').disabled = step === 0;
+      byId('next').disabled = finalStep;
+      if (finalStep) stop();
+      postHeight();
+    }
+    function navigate(target) {
+      stop();
+      step = target;
+      render();
+    }
+    byId('prev').onclick = () => navigate(Math.max(0, step - 1));
+    byId('next').onclick = () => navigate(Math.min(5, step + 1));
+    byId('reset').onclick = () => navigate(0);
+    byId('play').onclick = () => {
+      if (timer !== null) {
+        stop();
+        return;
+      }
+      if (step === 5) navigate(0);
+      byId('play').textContent = 'Ⅱ 暂停';
+      timer = setInterval(() => {
+        step++;
+        render();
+      }, 1800);
+    };
+    render();
+  </script>
+</body>
+</html>

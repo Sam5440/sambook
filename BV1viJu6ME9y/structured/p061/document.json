@@ -1,0 +1,515 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p061",
+  "title": "4-6 拥塞控制 RTT",
+  "source_sha256": "6d4c740de8454a51c4d6f7fe",
+  "block_count": 49,
+  "annotation_count": 58,
+  "level_counts": {
+    "2": 12,
+    "3": 39,
+    "4": 2,
+    "5": 5
+  },
+  "style_counts": {
+    "underline": 15,
+    "bold": 12,
+    "blue_bold": 25,
+    "highlight": 1,
+    "wavy": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4-6 拥塞控制 RTT"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 7 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=61)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "RTT 估算为何决定超时重传"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 7,
+      "preview": "TCP 依靠几项基础机制实现拥塞控制，保障互联网的稳定运行。前一讲介绍了拥塞窗口，以及慢启动和拥塞避免。本讲讨论 TCP Tahoe 引入的另外两个重要机制，分"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "RTT（Round-Trip Time，往返时间）估算直接决定 TCP 何时判断一个数据包已经丢失，并启动超时重传。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "如果 RTT 估计得过短，发送方会在数据包实际上仍处于传输过程时误判超时，进行无效重传。无效重传会额外占用带宽，还可能触发慢启动，使拥塞窗口缩小，造成性能下降。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 3,
+      "preview": "RTT 估计过长同样会降低性能。例如，假设实际 RTT 只有几百毫秒，却把超时时间估成 5 分钟，那么丢包之后，TCP 必须白白等待 5 分钟才能重传。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "互联网环境使这个问题更加复杂。RTT 会随着路径、链路负载和排队情况发生变化，甚至发送方自身提高发送速率，也可能使自己的 RTT 增大。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[发送数据包] --> B[等待 ACK]\n    B --> C{是否超过 RTO}\n    C -->|否| D[收到 ACK，"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "指数加权移动平均"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "一种简单的做法是根据最近收到的 ACK 测量 RTT。假设发送方在某个时刻发送数据包 5，分别在 57 毫秒或 200 毫秒后收到相应的 ACK，那么这次测量得"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b012.json",
+      "annotation_count": 3,
+      "preview": "TCP 不会直接用某一次测量结果替换旧的估计值，而是维护一个指数加权移动平均。设当前 RTT 估计值为 \\(R\\)，本次测量值为 \\(M\\)，则新的估计值可以写"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "\\[ R_{\\text{new}}=\\alpha R_{\\text{old}}+(1-\\alpha)M \\]"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "其中，\\(\\alpha\\) 决定历史估计值的权重。假设当前估计值为 100 毫秒，本次测量值为 80 毫秒，\\(\\alpha=0.9\\)，则："
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "\\[ R_{\\text{new}} =0.9\\times100+0.1\\times80 =98\\text{ 毫秒} \\]"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b016.json",
+      "annotation_count": 2,
+      "preview": "因此，这次 80 毫秒的测量只会让 RTT 估计值向它移动十分之一。较高的 \\(\\alpha\\) 更重视历史数据，能够平滑短期噪声。较低的 \\(\\alpha\\)"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "早期方法通常把超时时间设置为 RTT 估计值的某个倍数，例如："
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\text{RTO}=\\beta R \\]"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:03",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "当 \\(\\beta=2\\) 时，如果超过平均 RTT 的两倍仍未收到 ACK，TCP 就判定发生超时。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "01:03",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "为什么还要估计 RTT 的波动"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "只使用平均 RTT 的问题在于，平均值本身并不能反映 RTT 的分布特征。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "假设某条连接的 RTT 分布非常集中，绝大多数数据包的延迟都接近平均值。此时把超时时间设置为平均 RTT 的两倍，可能过于保守。TCP 会等待过长时间，错过及时"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b023.json",
+      "annotation_count": 2,
+      "preview": "另一条连接的 RTT 分布可能非常宽，数据包的延迟变化很大。对于这种连接，固定使用 \\(\\beta=2\\) 又可能过于激进。某些数据包只是暂时排队时间较长，TC"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b024.json",
+      "annotation_count": 3,
+      "preview": "因此，TCP Tahoe 采用的改进方法同时估计两个量："
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "RTT 的平均值"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "设当前 RTT 估计值为 \\(R\\)，本次测量值为 \\(M\\)，误差可以表示为："
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "\\[ E=|M-R| \\]"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b028.json",
+      "annotation_count": 2,
+      "preview": "TCP 对 RTT 和误差都使用指数加权移动平均。误差的移动平均反映了 RTT 的波动程度，也就是这里所说的方差或偏差估计。最终，超时时间不再只是平均 RTT "
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "\\[ \\text{RTO}=R+4D \\]"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "其中，\\(D\\) 表示 RTT 偏差的估计值，4 是安全系数。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "graph LR\n    A[测量本次 RTT M] --> B[更新平均 RTT R]\n    A --> C[计算误差 |M-R|]\n    C --> D"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b032.json",
+      "annotation_count": 2,
+      "preview": "当 RTT 分布集中时，偏差 \\(D\\) 较小，超时时间会紧跟平均 RTT。只要延迟明显超过正常范围，TCP 就可以较快判断可能发生了丢包。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "当 RTT 分布很宽，偏差 \\(D\\) 会变大，超时时间也会相应提高。这样，暂时的排队和延迟波动不容易被误判为丢包。在极度拥塞的情况下，连续的测量会使超时时间进"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b034.json",
+      "annotation_count": 2,
+      "preview": "Van Jacobson 的论文展示了这种 RTT 估算方法的效果。图中底部的细线表示实际观测到的 RTT，上方的实线表示 TCP 计算出的超时时间。理想情况下"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:37",
+      "file": "blocks/b035.json",
+      "annotation_count": 2,
+      "preview": "旧算法中，超时时间可能远高于实际 RTT，发送方长时间等待。另一种情况是实际数据包传输较慢，而估计的超时时间过短，导致 TCP 在数据包即将到达时就启动重传。改"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "02:37",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "自时钟机制"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:21",
+      "file": "blocks/b037.json",
+      "annotation_count": 3,
+      "preview": "TCP Tahoe 的另一个重要概念是自时钟机制。它的核心思想是，发送方发送新数据包的节奏由收到 ACK 的节奏决定。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:21",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "设发送端和接收端的带宽都很大，但两者之间存在一条带宽较小的瓶颈链路。发送端快速发出的数据包经过瓶颈时，会被迫以较慢的速率传输。数据包到达接收端的时间间隔因此被拉"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:21",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "如果接收端收到数据包后立即返回 ACK，那么 ACK 也会按照瓶颈链路决定的节奏返回发送端。发送端根据这些 ACK 发送新的数据包，于是整个系统自动形成了一个稳"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "05:21",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant S as 发送端\n    participant B as 瓶颈链路\n    participa"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:21",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "ACK 在这里承担了时钟信号的作用。发送方收到一个 ACK，就知道此前至少有一部分数据已经离开网络，因此可以发送新的数据。这样，数据包不会以突发形式一次性涌入瓶"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "05:21",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "ACK、队列与拥塞控制"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b043.json",
+      "annotation_count": 2,
+      "preview": "可以把网络想象成一条管道，瓶颈链路前面还有一个队列。即使 TCP 知道一个 RTT 内最多可以发送五个数据包，如果把五个数据包一次性突发发送，仍然可能在短时间内"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "自时钟机制要求 TCP 遵循一个简单原则："
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "只有观察到数据包离开网络，才发送新的数据包。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "收到 ACK 说明此前的数据已经通过了部分网络路径。发送方据此发送新数据，可以维持稳定的流水线，使链路得到充分利用，同时减少队列突然爆满的风险。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b047.json",
+      "annotation_count": 1,
+      "preview": "接收方及时发送 ACK也很重要。假设接收方收到了后续数据包，却发现中间缺少一个数据包，它应当立即发送确认。发送方连续收到针对同一序号的 ACK 后，就会得到重复"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "重复确认同时说明后续数据已经抵达接收端，也就意味着一部分数据已经离开网络。发送方可以利用这一信息进行快速重传，并调整拥塞窗口。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:00",
+      "file": "blocks/b049.json",
+      "annotation_count": 3,
+      "preview": "RTT 波动估算、自时钟机制和拥塞窗口共同构成了 TCP Tahoe 拥塞控制的基础。1987 至 1988 年间，Van Jacobson 将这些机制应用于 "
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:54+08:00"
+}

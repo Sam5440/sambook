@@ -1,0 +1,644 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1JV411t7ow",
+  "episode_tag": "p36",
+  "title": "5.3 自治系统内部的路由选择",
+  "source_sha256": "45acf8df76c58c390ac8e039",
+  "block_count": 62,
+  "annotation_count": 55,
+  "level_counts": {
+    "2": 31,
+    "3": 21,
+    "4": 1,
+    "5": 2
+  },
+  "style_counts": {
+    "blue_bold": 20,
+    "bold": 31,
+    "wavy": 3,
+    "underline": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5.3 自治系统内部的路由选择"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 15 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1JV411t7ow?p=36)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从路由选择算法到内部网关协议"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b004.json",
+      "annotation_count": 3,
+      "preview": "前面讨论了距离矢量算法和链路状态算法，现在进一步考察它们在 Internet 中的具体应用。算法给出路由计算的基本方法，协议还要规定路由信息如何表示、交换，以及"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "Internet 的路由选择分为两个层面。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b006.json",
+      "annotation_count": 2,
+      "preview": "路由层面 | 作用范围 | 协议类别"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b007.json",
+      "annotation_count": 2,
+      "preview": "本讲讨论自治系统内部的路由选择，重点介绍两种协议。RIP 基于距离矢量算法，OSPF 基于链路状态算法。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "RIP（Routing Information Protocol，路由信息协议）于 1982 年在 BSD UNIX 中实现。它采用跳数作为路径代价，路径最多允"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b009.json",
+      "annotation_count": 3,
+      "preview": "RIP 路由器通常每隔 30 秒向邻居交换距离矢量，这类消息称为路由通告（advertisement）。收到邻居请求时，路由器也可以发送路由信息。每个 RIP "
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "理论推导中的距离矢量可以写成一个按约定顺序排列的数值序列，所有节点预先知道每个位置对应哪个目标。实际网络中的目标子网会变化，协议报文必须同时描述目标子网及其代价"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "例如，路由器 A 可以向邻居通告自己到子网 U、V、Z 的距离分别为 1、2、2 跳。邻居收到后，再把自己到 A 的代价加上去，计算经 A 到达这些子网的候选路"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "编者说明：课堂中将“每个报文最多 25 个条目”进一步解释为“最多支持 25 个子网”，这里需要修正。RIP 可以通过多个报文通告更多路由。其规模限制主要来自 "
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:12",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "RIP 如何根据邻居通告更新路由"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "设路由器 D 维护着下面的路由表。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "目标子网 | 下一跳 | 跳数"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "表中到 W 的下一跳为 A，表示 D 收到发往 W 的分组后，应从通向 A 的接口转发。X 是 D 直接连接的子网，按照这里采用的 RIP 计数方式，其代价为 "
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "现在，A 向 D 发来一条路由通告，声明自己到 Z 的距离为 4 跳。D 到邻居 A 的代价为 1，因此，经 A 到 Z 的候选代价为"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "\\[ c(D,A)+D_A(Z)=1+4=5 \\]"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "D 当前经 B 到 Z 的代价为 7。由于 \\(5<7\\)，D 应更新到 Z 的路由。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "路由字段 | 更新前 | 更新后"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "这个过程直接体现了距离矢量算法的计算方式。路由器从邻居获知其到各目标的距离，再加上自己到该邻居的代价，与当前路径进行比较。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"D 收到 A 的通告<br/>A 到 Z 为 4 跳\"] --> B[\"加上 D 到 A 的 1 跳\"]\n    B --> C"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:03",
+      "file": "blocks/b023.json",
+      "annotation_count": 3,
+      "preview": "更新涉及两个相互关联的字段。代价反映路径优劣，下一跳决定实际转发方向。只改变代价而不相应改变下一跳，就无法让分组沿新选出的路径转发。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "04:03",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "RIP 的故障处理与实现方式"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:57",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "周期性通告还承担着检测邻居可达性的作用。如果连续 180 秒没有收到某邻居的路由通告，也就是经过约六个更新周期仍然没有消息，路由器就认为该邻居或相关链路已经失效"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:57",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "依赖这个邻居的路由随后被标记为失效。路由器形成新的通告，把变化通知给邻居，邻居再根据新的信息更新路由并继续传播。这样，拓扑变化的信息逐跳传遍网络。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "05:57",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"连续 180 秒未收到邻居通告\"] --> B[\"判定邻居或链路失效\"]\n    B --> C[\"将经该邻居的相关路由标记为失"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:57",
+      "file": "blocks/b028.json",
+      "annotation_count": 3,
+      "preview": "RIP 用度量值 16 表示不可达。在故障信息传播过程中，距离矢量算法可能出现路由环路和计数到无穷的问题。课堂中提到的带毒性逆转的水平分裂，可以阻止两个节点之间"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:56",
+      "file": "blocks/b029.json",
+      "annotation_count": 3,
+      "preview": "RIP 的实现还有一个值得注意的特点。它通常以守护进程的形式运行，并使用 UDP 传输路由通告。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:56",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "从功能上看，RIP 为网络层建立和维护路由信息。从实现上看，它可以作为进程运行，借助传输层协议与其他路由器上的 RIP 进程通信，再把计算结果用于更新路由表。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "06:56",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"RIP 守护进程\"] --> B[\"通过 UDP 交换距离矢量\"]\n    B --> C[\"根据邻居通告计算路由\"]\n    "
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:56",
+      "file": "blocks/b032.json",
+      "annotation_count": 3,
+      "preview": "讲师在这里特别强调，协议承担的层次功能与软件采用的实现形式可以分别理解。RIP 承担网络层的路由控制功能，同时利用 UDP 完成控制信息的传送。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "06:56",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "OSPF 如何利用链路状态计算路由"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:56",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "另一种常见的内部网关协议是 OSPF（Open Shortest Path First，开放最短路径优先）。OSPF 采用公开标准，不同厂商可以依据同一规范实现"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:56",
+      "file": "blocks/b035.json",
+      "annotation_count": 2,
+      "preview": "OSPF 基于链路状态算法。每台路由器描述自身的邻接关系及链路代价，通过泛洪把这些信息传播出去。路由器收集相应范围内的链路状态信息后，就能建立网络拓扑，并计算从"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:56",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "课堂从链路状态算法的角度，把通告中的信息概括为以下几类。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "07:56",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "信息 | 用途"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:56",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "一个节点有多个邻居，就需要描述对应的多条连接。各节点的局部描述汇集起来，构成进行最短路径计算所需的网络图。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:56",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"路由器描述自身的邻接关系和链路代价\"] --> B[\"泛洪链路状态通告\"]\n    B --> C[\"各路由器建立链路状态数据库"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:56",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "这里可以接续前面的算法学习。链路状态通告负责提供拓扑输入，最短路径算法负责完成计算，IP 转发则使用最终得到的表项处理到来的分组。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "07:56",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "OSPF 的认证、等价路径与扩展能力"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:51",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "OSPF 提供了比基本最短路径计算更丰富的协议能力。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:51",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "报文认证用于验证路由控制报文的来源和完整性。通过配置认证机制，路由器可以识别不符合认证要求的报文，减少伪造路由信息带来的影响。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:51",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "等价多路径允许保留多条代价相同的路径。例如，到某个目标有两条路径，总代价都为 5，路由器可以同时保留两条路径，并在转发时进行一定程度的负载分担。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:18",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "链路的“代价”还可以依据网络管理目标进行配置。讲师以卫星链路为例说明，按跳数衡量路径时，一条长距离链路可能只占一跳，但它的传播时延可能很大。如果应用关心时延，路"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:18",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "课堂还讨论了按跳数、时延或拥塞程度等指标选择路径的思路。不同指标表达不同的优化目标，管理员可以据此决定如何设置链路代价。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "10:18",
+      "file": "blocks/b047.json",
+      "annotation_count": 1,
+      "preview": "编者说明：OSPF 通常依据所配置的单一链路 cost 计算最短路径。课堂关于“同时按多种指标计算”的表述涉及早期 OSPF 的服务类型路由设计，其支持情况取决"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "11:09",
+      "file": "blocks/b048.json",
+      "annotation_count": 1,
+      "preview": "讲师还简要介绍了 MOSPF（Multicast OSPF）。它在 OSPF 的链路状态数据库基础上扩展组播路由能力，结合组成员信息计算组播分发树。这说明，同一"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "11:09",
+      "file": "blocks/b049.json",
+      "annotation_count": 2,
+      "preview": "对于大型自治系统，OSPF 还提供层次化区域结构，以控制链路状态信息的传播范围和路由计算规模。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "11:09",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "层次化 OSPF 与区域边界路由器"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:26",
+      "file": "blocks/b051.json",
+      "annotation_count": 3,
+      "preview": "如果自治系统很大，把所有拓扑细节都传播到每台路由器，会增加协议通信、状态存储和路由计算的开销。OSPF 可以把一个自治系统划分为多个区域（area），并设置骨干"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:26",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "区域内部的链路状态细节主要在本区域内泛洪。每台路由器据此掌握本区域的拓扑，完成区域内的路径计算。跨区域路由则通过区域边界路由器和骨干区域衔接。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:26",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "讲师用一个逐层转交的过程解释跨区域转发。源区域先把分组送到通往骨干的区域边界路由器，由骨干送往目标区域，再由目标区域的路由器把分组转发到目标子网。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "11:26",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"源子网<br/>Area 1\"] --> B[\"Area 1 内部路由器\"]\n    B --> C[\"区域边界路由器 ABR\""
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "12:49",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "划分区域带来的直接收益，是限制区域内部链路状态信息的泛洪范围。即使整个自治系统包含大量路由器，一台区域内部路由器也只需维护本区域的详细拓扑，并根据区域间路由信息"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "12:49",
+      "file": "blocks/b056.json",
+      "annotation_count": 1,
+      "preview": "跨区域转发相应地受到骨干结构的约束。区域之间通过骨干衔接，因此，层次化设计在降低状态规模的同时，也对网络连接方式和跨区域路径施加了要求。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "12:49",
+      "file": "blocks/b057.json",
+      "annotation_count": 1,
+      "preview": "编者说明：区域内部的拓扑通告通常限制在本区域传播，区域间仍然需要交换可达性信息。OSPF 中不同类型的链路状态通告具有不同的泛洪范围。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "13:47",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "这里还需要区分两种边界角色。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "13:47",
+      "file": "blocks/b059.json",
+      "annotation_count": 5,
+      "preview": "路由器角色 | 所连接的范围 | 主要职责"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "13:47",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "目的地位于本区域时，路由器依据本区域拓扑转发。目的地位于其他区域时，分组经过相应的 ABR 和骨干到达目标区域。对于自治系统之外的目的地，内部路由需要把分组送往"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "14:44",
+      "file": "blocks/b061.json",
+      "annotation_count": 2,
+      "preview": "课堂把层次化 OSPF 概括为本地区域和骨干两个层面的路由计算。ABR 同时参与它所连接的多个区域的计算，对不同区域分别维护相应的链路状态数据库。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "14:44",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "讲师用“一人分饰两角”来解释这一点。一方面，ABR 作为普通区域中的路由器，知道该区域内各子网如何到达。另一方面，它又参与骨干区域的链路状态交换与路径计算，知道"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:34+08:00"
+}

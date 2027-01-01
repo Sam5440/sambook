@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.2",
+  "id": "b042",
+  "order": 42,
+  "type": "mermaid",
+  "section_id": "sec_03",
+  "timestamp": "36:23",
+  "level": 0,
+  "callout_kind": "",
+  "text": "graph TD\n    A[\"等待发送方事件\"] --> B{\"事件类型\"}\n    B -->|\"应用交来数据\"| C[\"以 NextSeqNum 为序号创建并发送段\"]\n    C --> D[\"NextSeqNum 增加数据长度\"]\n    D --> E[\"定时器未运行时启动定时器\"]\n    B -->|\"定时器超时\"| F[\"重传最早的未确认段\"]\n    F --> G[\"重新启动定时器\"]\n    B -->|\"收到新确认 ACK=y\"| H[\"SendBase 更新为 y\"]\n    H --> I{\"仍有未确认数据？\"}\n    I -->|\"有\"| J[\"重新启动定时器\"]\n    I -->|\"没有\"| K[\"停止定时器\"]",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "mermaid",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```mermaid\ngraph TD\n    A[\"等待发送方事件\"] --> B{\"事件类型\"}\n    B -->|\"应用交来数据\"| C[\"以 NextSeqNum 为序号创建并发送段\"]\n    C --> D[\"NextSeqNum 增加数据长度\"]\n    D --> E[\"定时器未运行时启动定时器\"]\n    B -->|\"定时器超时\"| F[\"重传最早的未确认段\"]\n    F --> G[\"重新启动定时器\"]\n    B -->|\"收到新确认 ACK=y\"| H[\"SendBase 更新为 y\"]\n    H --> I{\"仍有未确认数据？\"}\n    I -->|\"有\"| J[\"重新启动定时器\"]\n    I -->|\"没有\"| K[\"停止定时器\"]\n```"
+}

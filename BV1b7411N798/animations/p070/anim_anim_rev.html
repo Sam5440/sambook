@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：逆拓扑排序逐个删除出度为零的顶点</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #ffffff;
+      --text: #1c2622;
+      --muted: #626e67;
+      --accent: #1f6f54;
+      --secondary: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --surface: #f5f8f5;
+      --node: #ffffff;
+      --candidate: #fff5df;
+      --edge: #89988e;
+      --focus: #225fa3;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --background: #17201b;
+      --text: #edf3ee;
+      --muted: #b0bfb5;
+      --accent: #65bf98;
+      --secondary: #8bbcf0;
+      --warning: #f2bb61;
+      --border: #3b4c41;
+      --surface: #1e2a23;
+      --node: #25352b;
+      --candidate: #3c3320;
+      --edge: #91a397;
+      --focus: #8bbcf0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 4px;
+    }
+
+    .card {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 24px 18px;
+    }
+
+    .heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .context {
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.6vw, 23px);
+      line-height: 1.45;
+      font-weight: 750;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      margin-top: 22px;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 13px 0 14px;
+    }
+
+    .dot {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--background);
+      transition: background .2s, transform .2s;
+    }
+
+    .dot.past::before { background: var(--accent); border-color: var(--accent); }
+    .dot.current::before {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.55);
+      box-shadow: 0 0 0 3px var(--surface);
+    }
+
+    .dot.result { margin-left: 5px; }
+    .dot.result::before { border-radius: 2px; }
+
+    .progress-label {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 13px 13px 0 0;
+      background: var(--surface);
+    }
+
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding: 12px 15px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stage-status {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend i {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    .legend .ready-key {
+      border: 2px solid var(--warning);
+      background: var(--candidate);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 2;
+      transition: opacity .4s, stroke .3s;
+    }
+
+    .edge.incident {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .edge.hidden { opacity: 0; }
+
+    .node {
+      opacity: 1;
+      transform: scale(1);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity .4s ease, transform .4s ease;
+    }
+
+    .node.removed {
+      opacity: 0;
+      transform: scale(.82);
+      pointer-events: none;
+    }
+
+    .node rect {
+      fill: var(--node);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      transition: fill .25s, stroke .25s;
+    }
+
+    .node .name {
+      fill: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .node .degree {
+      fill: var(--muted);
+      font-size: 12px;
+      text-anchor: middle;
+    }
+
+    .node.ready rect {
+      fill: var(--candidate);
+      stroke: var(--warning);
+      stroke-width: 2.5;
+    }
+
+    .node.ready .degree { fill: var(--warning); font-weight: 700; }
+
+    .node.selected rect {
+      fill: var(--accent);
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .node.selected .name,
+    .node.selected .degree { fill: #ffffff; }
+
+    :root.dark .node.selected .name,
+    :root.dark .node.selected .degree { fill: #10251b; }
+
+    .empty-state {
+      position: absolute;
+      inset: 40px 15px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .3s;
+    }
+
+    .empty-state.visible { opacity: 1; visibility: visible; }
+
+    .check {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      color: var(--accent);
+      font-size: 28px;
+    }
+
+    .empty-state strong { font-size: 23px; }
+    .empty-state p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .explanation {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-height: 68px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-top: 0;
+      border-radius: 0 0 13px 13px;
+      background: var(--background);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .explanation-label {
+      flex-shrink: 0;
+      padding-top: 1px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .explanation p { margin: 0; }
+    .explanation strong { color: var(--accent); }
+
+    .output {
+      margin-top: 14px;
+      min-height: 67px;
+    }
+
+    .output-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .output-heading strong { color: var(--text); font-weight: 650; }
+    #count { font-variant-numeric: tabular-nums; }
+
+    .sequence {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+    }
+
+    .token {
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      background: var(--surface);
+      font-size: 13px;
+      line-height: 1.3;
+      transition: opacity .3s, background .3s, color .3s;
+    }
+
+    .token.latest {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .separator { color: var(--muted); font-size: 12px; }
+    .placeholder { color: var(--muted); font-size: 13px; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr .8fr;
+      gap: 10px;
+      margin-top: 13px;
+    }
+
+    .control {
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--background);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .2s, border-color .2s, opacity .2s;
+      touch-action: manipulation;
+    }
+
+    .control:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .control.primary {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    :root.dark .control.primary { color: #10251b; }
+    .control.primary:hover { background: var(--accent); filter: brightness(1.08); }
+    .control:disabled { opacity: .35; cursor: default; }
+
+    .note {
+      margin: 11px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 16px 13px 14px; }
+      .heading { gap: 10px; }
+      .badge { margin-top: 21px; padding: 5px 7px; font-size: 12px; }
+      h1 { font-size: 18px; }
+      .context { font-size: 11px; }
+      .progress { gap: 6px; margin: 10px 0; }
+      .progress-label { font-size: 11px; }
+      .stage-toolbar { padding: 10px 11px 2px; font-size: 11px; }
+      .legend { gap: 8px; }
+      .explanation { min-height: 83px; padding: 11px; gap: 8px; font-size: 14px; }
+      .controls { gap: 6px; }
+      .control { padding: 9px 4px; font-size: 13px; }
+      .token { padding: 4px 7px; font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="animation-title">
+    <header class="heading">
+      <div>
+        <p class="context">王道计算机考研 · 数据结构 · 6.4.4 拓扑排序</p>
+        <h1 id="animation-title">逆拓扑排序逐个删除出度为零的顶点</h1>
+      </div>
+      <span id="step-badge" class="badge">步骤 1 / 7</span>
+    </header>
+
+    <nav class="progress" aria-label="七次删除与最终结果">
+      <button class="dot" data-step="0" aria-label="第1步，删除吃"></button>
+      <button class="dot" data-step="1" aria-label="第2步，删除下锅炒"></button>
+      <button class="dot" data-step="2" aria-label="第3步，删除切番茄"></button>
+      <button class="dot" data-step="3" aria-label="第4步，删除洗番茄"></button>
+      <button class="dot" data-step="4" aria-label="第5步，删除准备厨具"></button>
+      <button class="dot" data-step="5" aria-label="第6步，删除买菜"></button>
+      <button class="dot" data-step="6" aria-label="第7步，删除打鸡蛋"></button>
+      <button class="dot result" data-step="7" aria-label="查看最终结果"></button>
+      <span class="progress-label">7 次删除 + 结果</span>
+    </nav>
+
+    <section class="stage" aria-label="番茄炒蛋 AOV 网">
+      <div class="stage-toolbar">
+        <span id="stage-status" class="stage-status">本步输出 · 吃</span>
+        <div class="legend" aria-label="图例">
+          <span><i></i>本步删除</span>
+          <span><i class="ready-key"></i>出度为 0，可选</span>
+        </div>
+      </div>
+
+      <svg id="graph" viewBox="0 0 800 274" role="img"
+        aria-labelledby="graph-title graph-description">
+        <title id="graph-title">番茄炒蛋活动依赖图</title>
+        <desc id="graph-description"></desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--edge)"></path>
+          </marker>
+          <marker id="active-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--accent)"></path>
+          </marker>
+        </defs>
+        <g id="edges" aria-hidden="true"></g>
+        <g id="nodes"></g>
+      </svg>
+
+      <div id="empty-state" class="empty-state" aria-hidden="true">
+        <span class="check" aria-hidden="true">✓</span>
+        <strong>图已空</strong>
+        <p>7 个顶点全部输出，逆拓扑排序完成</p>
+      </div>
+    </section>
+
+    <section class="explanation" aria-label="当前步骤解说">
+      <span class="explanation-label">看这一步</span>
+      <p id="explanation" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <section class="output" aria-label="已输出的逆拓扑序列">
+      <div class="output-heading">
+        <strong id="output-title">逆拓扑序列 · 按输出顺序追加</strong>
+        <span id="count">已删除 0 / 7</span>
+      </div>
+      <div id="sequence" class="sequence"></div>
+    </section>
+
+    <div class="controls" role="group" aria-label="动画播放控制">
+      <button id="previous" class="control" type="button">← 上一步</button>
+      <button id="play" class="control primary" type="button" aria-pressed="false">▶ 播放</button>
+      <button id="next" class="control" type="button">下一步 →</button>
+      <button id="reset" class="control" type="button">↺ 重置</button>
+    </div>
+
+    <p class="note">箭头表示活动的先后约束，出度只统计当前图中仍保留的出边。示例依赖边按题给删除顺序设置。自动播放每步约 1.8 秒。</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const activities = [
+      { id: "buy", name: "买菜" },
+      { id: "prepare", name: "准备厨具" },
+      { id: "wash", name: "洗番茄" },
+      { id: "cut", name: "切番茄" },
+      { id: "cook", name: "下锅炒" },
+      { id: "egg", name: "打鸡蛋" },
+      { id: "eat", name: "吃" }
+    ];
+
+    const dependencies = [
+      ["buy", "prepare"],
+      ["prepare", "wash"],
+      ["wash", "cut"],
+      ["cut", "cook"],
+      ["egg", "cook"],
+      ["cook", "eat"]
+    ];
+
+    const deletionOrder = ["eat", "cook", "cut", "wash", "prepare", "buy", "egg"];
+    const names = Object.fromEntries(activities.map(activity => [activity.id, activity.name]));
+
+    const explanations = [
+      '<strong>吃</strong>是唯一出度为 0 的顶点，输出并删除它，同时删去指向它的边。',
+      '删除“吃”后，<strong>下锅炒</strong>的出度降为 0，接着输出并删除它。',
+      '<strong>切番茄、打鸡蛋</strong>的出度都为 0，任选其一，这里选择<strong>切番茄</strong>。',
+      '删除“切番茄”后，<strong>洗番茄</strong>的出度降为 0，本步选择它并删除。',
+      '删除“洗番茄”后，<strong>准备厨具</strong>的出度降为 0，本步选择它并删除。',
+      '删除“准备厨具”后，<strong>买菜</strong>的出度降为 0，本步选择它并删除。',
+      '<strong>打鸡蛋</strong>从第 3 步起就一直保持出度为 0，现在输出并删除它。',
+      '<strong>图已空，排序完成。</strong>出现多个出度为 0 的顶点时可以任选，因此逆拓扑序列<strong>不唯一</strong>。'
+    ];
+
+    const desktopPositions = {
+      buy: [76, 78],
+      prepare: [238, 78],
+      wash: [400, 78],
+      cut: [562, 78],
+      cook: [724, 78],
+      egg: [562, 211],
+      eat: [724, 211]
+    };
+
+    const mobilePositions = {
+      buy: [88, 43],
+      prepare: [292, 43],
+      wash: [292, 130],
+      cut: [88, 130],
+      cook: [88, 217],
+      egg: [292, 217],
+      eat: [88, 304]
+    };
+
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const graph = document.getElementById("graph");
+    const nodeLayer = document.getElementById("nodes");
+    const edgeLayer = document.getElementById("edges");
+    const stepBadge = document.getElementById("step-badge");
+    const explanation = document.getElementById("explanation");
+    const sequence = document.getElementById("sequence");
+    const stageStatus = document.getElementById("stage-status");
+    const emptyState = document.getElementById("empty-state");
+    const previousButton = document.getElementById("previous");
+    const nextButton = document.getElementById("next");
+    const playButton = document.getElementById("play");
+    const progressButtons = Array.from(document.querySelectorAll(".dot"));
+    const compactLayout = window.matchMedia("(max-width: 520px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const nodeElements = new Map();
+    const edgeElements = [];
+
+    let currentStep = 0;
+    let deletionFinished = false;
+    let playing = false;
+    let playbackTimer = null;
+    let deletionTimer = null;
+
+    function createSvgElement(tag, attributes) {
+      const element = document.createElementNS(svgNamespace, tag);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, value);
+      }
+      return element;
+    }
+
+    dependencies.forEach(([source, target]) => {
+      const path = createSvgElement("path", {
+        class: "edge",
+        "marker-end": "url(#arrow)"
+      });
+      edgeLayer.appendChild(path);
+      edgeElements.push({ source, target, path });
+    });
+
+    activities.forEach(activity => {
+      const slot = createSvgElement("g", {});
+      const node = createSvgElement("g", { class: "node" });
+      const rectangle = createSvgElement("rect", {
+        x: -65, y: -30, width: 130, height: 60, rx: 10
+      });
+      const title = createSvgElement("title", {});
+      const label = createSvgElement("text", {
+        class: "name", x: 0, y: -3
+      });
+      const degree = createSvgElement("text", {
+        class: "degree", x: 0, y: 18
+      });
+
+      label.textContent = activity.name;
+      node.append(title, rectangle, label, degree);
+      slot.appendChild(node);
+      nodeLayer.appendChild(slot);
+      nodeElements.set(activity.id, { slot, node, degree, title });
+    });
+
+    function layoutGraph() {
+      const positions = compactLayout.matches ? mobilePositions : desktopPositions;
+      graph.setAttribute("viewBox", compactLayout.matches ? "0 0 380 347" : "0 0 800 274");
+
+      nodeElements.forEach((elements, id) => {
+        const [x, y] = positions[id];
+        elements.slot.setAttribute("transform", `translate(${x} ${y})`);
+      });
+
+      edgeElements.forEach(({ source, target, path }) => {
+        const [startX, startY] = positions[source];
+        const [endX, endY] = positions[target];
+        const deltaX = endX - startX;
+        const deltaY = endY - startY;
+        const fraction = 1 / Math.max(Math.abs(deltaX) / 70, Math.abs(deltaY) / 35);
+        const x1 = startX + deltaX * fraction;
+        const y1 = startY + deltaY * fraction;
+        const x2 = endX - deltaX * fraction;
+        const y2 = endY - deltaY * fraction;
+        path.setAttribute("d", `M ${x1} ${y1} L ${x2} ${y2}`);
+      });
+
+      requestAnimationFrame(postHeight);
+    }
+
+    function currentRemovedVertices() {
+      const count = currentStep === 7 ? 7 : currentStep + Number(deletionFinished);
+      return new Set(deletionOrder.slice(0, count));
+    }
+
+    function outDegree(id, removed) {
+      return dependencies.filter(([source, target]) =>
+        source === id && !removed.has(source) && !removed.has(target)
+      ).length;
+    }
+
+    function updateGraph() {
+      const removed = currentRemovedVertices();
+      const selected = currentStep < 7 ? deletionOrder[currentStep] : null;
+      const available = [];
+
+      nodeElements.forEach((elements, id) => {
+        const isRemoved = removed.has(id);
+        const degree = outDegree(id, removed);
+        const isSelected = id === selected && !isRemoved;
+        const isReady = !isRemoved && degree === 0;
+
+        elements.node.setAttribute("class", [
+          "node",
+          isRemoved ? "removed" : "",
+          isReady ? "ready" : "",
+          isSelected ? "selected" : ""
+        ].filter(Boolean).join(" "));
+
+        elements.node.setAttribute("aria-hidden", String(isRemoved));
+        elements.degree.textContent = isSelected ? "出度 0 · 本步删除" : `出度 ${degree}`;
+        elements.title.textContent = `${names[id]}，出度 ${degree}${isSelected ? "，本步删除" : ""}`;
+        if (isReady) available.push(names[id]);
+      });
+
+      edgeElements.forEach(({ source, target, path }) => {
+        const hidden = removed.has(source) || removed.has(target);
+        const incident = !hidden && target === selected;
+        path.setAttribute("class", `edge${hidden ? " hidden" : ""}${incident ? " incident" : ""}`);
+        path.setAttribute("marker-end", incident ? "url(#active-arrow)" : "url(#arrow)");
+      });
+
+      document.getElementById("graph-description").textContent =
+        currentStep === 7
+          ? "所有顶点和边均已删除，图为空。"
+          : `本步选择${names[selected]}。当前剩余 ${7 - removed.size} 个顶点。出度为零的顶点有${available.join("、") || "无"}。`;
+
+      const complete = currentStep === 7;
+      emptyState.classList.toggle("visible", complete);
+      emptyState.setAttribute("aria-hidden", String(!complete));
+
+      stageStatus.textContent = complete
+        ? "排序完成"
+        : `${deletionFinished ? "已输出并删除" : "本步输出"} · ${names[selected]}`;
+
+      renderSequence(removed.size);
+    }
+
+    function renderSequence(count) {
+      sequence.replaceChildren();
+      document.getElementById("count").textContent = `已删除 ${count} / 7`;
+      document.getElementById("output-title").textContent = currentStep === 7
+        ? "逆拓扑序列（不唯一）"
+        : "逆拓扑序列 · 按输出顺序追加";
+
+      if (count === 0) {
+        const placeholder = document.createElement("span");
+        placeholder.className = "placeholder";
+        placeholder.textContent = "等待输出第一个顶点…";
+        sequence.appendChild(placeholder);
+        return;
+      }
+
+      deletionOrder.slice(0, count).forEach((id, index) => {
+        if (index > 0) {
+          const separator = document.createElement("span");
+          separator.className = "separator";
+          separator.textContent = ",";
+          separator.setAttribute("aria-hidden", "true");
+          sequence.appendChild(separator);
+        }
+
+        const token = document.createElement("span");
+        token.className = "token";
+        if (index === count - 1 && currentStep !== 7) token.classList.add("latest");
+        token.textContent = names[id];
+        sequence.appendChild(token);
+      });
+
+      sequence.setAttribute("aria-label",
+        `逆拓扑序列：${deletionOrder.slice(0, count).map(id => names[id]).join(",")}${currentStep === 7 ? "（不唯一）" : ""}`
+      );
+    }
+
+    function renderStep() {
+      clearTimeout(deletionTimer);
+      deletionFinished = false;
+
+      stepBadge.textContent = currentStep === 7 ? "结果 · 已完成" : `步骤 ${currentStep + 1} / 7`;
+      explanation.innerHTML = explanations[currentStep];
+
+      progressButtons.forEach((button, index) => {
+        button.classList.toggle("current", index === currentStep);
+        button.classList.toggle("past", index < currentStep);
+        if (index === currentStep) {
+          button.setAttribute("aria-current", "step");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+      });
+
+      previousButton.disabled = currentStep === 0;
+      nextButton.disabled = currentStep === 7;
+      updateGraph();
+
+      if (currentStep < 7) {
+        deletionTimer = setTimeout(() => {
+          deletionFinished = true;
+          updateGraph();
+          postHeight();
+        }, reducedMotion.matches ? 80 : 780);
+      }
+
+      requestAnimationFrame(postHeight);
+    }
+
+    function stopPlayback() {
+      playing = false;
+      clearInterval(playbackTimer);
+      playbackTimer = null;
+      playButton.textContent = "▶ 播放";
+      playButton.setAttribute("aria-pressed", "false");
+    }
+
+    function goToStep(step) {
+      currentStep = Math.max(0, Math.min(7, step));
+      if (currentStep === 7) stopPlayback();
+      renderStep();
+    }
+
+    function manualStep(step) {
+      stopPlayback();
+      goToStep(step);
+    }
+
+    previousButton.addEventListener("click", () => manualStep(currentStep - 1));
+    nextButton.addEventListener("click", () => manualStep(currentStep + 1));
+    document.getElementById("reset").addEventListener("click", () => manualStep(0));
+
+    progressButtons.forEach(button => {
+      button.addEventListener("click", () => manualStep(Number(button.dataset.step)));
+    });
+
+    playButton.addEventListener("click", () => {
+      if (playing) {
+        stopPlayback();
+        return;
+      }
+
+      if (currentStep === 7) goToStep(0);
+      playing = true;
+      playButton.textContent = "Ⅱ 暂停";
+      playButton.setAttribute("aria-pressed", "true");
+
+      playbackTimer = setInterval(() => {
+        goToStep(currentStep + 1);
+      }, 1800);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        manualStep(currentStep - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        manualStep(currentStep + 1);
+      } else if (event.code === "Space" && event.target.tagName !== "BUTTON") {
+        event.preventDefault();
+        playButton.click();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopPlayback();
+    });
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+        requestAnimationFrame(postHeight);
+      }
+    });
+
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    if (compactLayout.addEventListener) {
+      compactLayout.addEventListener("change", layoutGraph);
+    } else {
+      compactLayout.addListener(layoutGraph);
+    }
+
+    if ("ResizeObserver" in window) {
+      const heightObserver = new ResizeObserver(postHeight);
+      heightObserver.observe(document.body);
+    }
+
+    layoutGraph();
+    renderStep();
+  </script>
+</body>
+</html>

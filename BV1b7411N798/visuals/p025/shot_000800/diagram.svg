@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="链队列知识回顾：带头结点与不带头结点的实现、基本操作、出入队边界情况，以及结点和队列的结构体定义">
+  <defs>
+    <style>
+      text {font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .section {font-size:17px;font-weight:700;fill:#1f6f54}
+      .op {font-size:16px;font-weight:650}
+      .note {font-size:14px;fill:#53615b}
+      .code {font-family:'JetBrains Mono',ui-monospace,monospace;font-size:16px;white-space:pre}
+      .branch {fill:none;stroke:#739384;stroke-width:2;stroke-linejoin:round}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#739384"/></marker>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">链队列的链式实现｜知识回顾与重要考点</text>
+  <text x="32" y="65" font-size="13" fill="#53615b">空队列的指针状态取决于是否带头结点，首次入队与最后一次出队都要维护队尾指针。</text>
+  <path d="M32 81H928" stroke="#d2ddd5"/>
+  <g class="branch">
+    <path d="M118 181H135V111H153" marker-end="url(#arrow)"/>
+    <path d="M135 181V244H153" marker-end="url(#arrow)"/>
+  </g>
+  <rect x="32" y="158" width="86" height="46" rx="12" fill="#1f6f54"/>
+  <text x="75" y="188" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff" style="fill:white">队列</text>
+  <rect x="154" y="92" width="774" height="40" rx="12" fill="#e4f1ea"/>
+  <text x="172" y="118" class="section">链式存储</text>
+  <text x="310" y="118" class="op">带头结点</text><path d="M432 102V122" stroke="#9aaea2"/><text x="460" y="118" class="op">不带头结点</text>
+  <rect x="154" y="144" width="774" height="206" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+  <text x="172" y="250" class="section">基本操作</text>
+  <g class="branch"><path d="M249 244H262M262 166V330M262 166H280M262 199H280M262 232H280M262 265H280M262 298H280M262 330H280"/></g>
+  <rect x="461" y="184" width="449" height="62" rx="9" fill="#fef3c7"/>
+  <g class="op">
+    <text x="293" y="172">创 <tspan class="note">（初始化）</tspan></text>
+    <text x="293" y="205">增 <tspan class="note">（入队）</tspan></text>
+    <text x="293" y="238">删 <tspan class="note">（出队）</tspan></text>
+    <text x="293" y="271">查 <tspan class="note">（获取队头元素）</tspan></text>
+    <text x="293" y="304">判空</text><text x="293" y="336">判满？</text>
+  </g>
+  <g font-size="14">
+    <text x="477" y="172" fill="#53615b">设置空队列的 front 与 rear。</text>
+    <text x="477" y="206"><tspan fill="#92400e" font-weight="700">首个元素入队</tspan><tspan>　不带头结点时，front、rear 均指向新结点。</tspan></text>
+    <text x="477" y="236"><tspan fill="#92400e" font-weight="700">最后一个元素出队</tspan><tspan>　将 rear 置为更新后的 front。</tspan></text>
+    <text x="477" y="304" fill="#53615b">带头结点看 front == rear，不带头结点看 front == NULL。</text>
+    <text x="477" y="336" fill="#1f6f54">按需申请结点，无需按固定容量判满。</text>
+  </g>
+  <rect x="32" y="364" width="433" height="135" rx="12" fill="#f1f5f2" stroke="#d2ddd5"/>
+  <text x="50" y="390" class="section">结点结构</text>
+  <text class="code" xml:space="preserve"><tspan x="50" y="416">typedef struct LinkNode {</tspan><tspan x="50" y="438">    ElemType data;</tspan><tspan x="50" y="460">    struct LinkNode *next;</tspan><tspan x="50" y="482">} LinkNode;</tspan></text>
+  <rect x="479" y="364" width="449" height="135" rx="12" fill="#e3eefb" stroke="#c6d9ed"/>
+  <text x="497" y="390" font-size="17" font-weight="700" fill="#225fa3">队列结构</text>
+  <text class="code" xml:space="preserve"><tspan x="497" y="416">typedef struct {</tspan><tspan x="497" y="438">    LinkNode *front, <tspan fill="#225fa3" font-weight="700">*rear</tspan>;</tspan><tspan x="497" y="460">} LinkQueue;</tspan></text>
+  <text x="32" y="525" font-size="14"><tspan fill="#1f6f54" font-weight="700">求队长</tspan><tspan>　遍历结点需 O(n)。若在结构体中增设 length，入队时加一、出队时减一，即可在 O(1) 时间读取队长。</tspan></text>
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="五阶查找树的三种形态对比：单关键字节点形成细高的二叉树，仅约束分叉数时子树仍可相差两层，同时约束分叉数和叶子深度才形成合法 B 树。">
+  <title>退化二叉形态、分叉下限约束与绝对平衡约束对比图</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#225fa3"/>
+    </marker>
+    <g id="single">
+      <rect x="-17" y="-12" width="34" height="24" rx="5" fill="#f5f9fd" stroke="#7799ba"/>
+    </g>
+    <g id="pair" fill="#f5f9fd" stroke="#7799ba">
+      <rect x="-25" y="-12" width="50" height="24" rx="5"/>
+      <path d="M0 -12 V12"/>
+    </g>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .head { font-size:19px; font-weight:700 }
+      .note { font-size:13px; fill:#53615b }
+      .key { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:14px; text-anchor:middle; fill:#173d64 }
+      .edge { fill:none; stroke:#225fa3; stroke-width:1.8; marker-end:url(#arrow) }
+      .measure { fill:none; stroke:#be123c; stroke-width:1.6; stroke-dasharray:4 4 }
+      .result { font-size:17px; font-weight:700 }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="24" y="40" font-size="22" font-weight="700">五阶 B 树 · 从分叉下限到绝对平衡</text>
+  <text x="24" y="67" class="note">每个节点最多容纳 4 个关键字，对应最多 5 个分叉。图中只画含关键字的节点。</text>
+  <path class="edge" d="M796 62 H829"/>
+  <text x="840" y="67" class="note">子树指针</text>
+
+  <g transform="translate(20 0)">
+    <rect y="91" width="296" height="377" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="18" y="125" class="head">退化为二叉形态</text>
+    <text x="18" y="150" class="note">每个节点只放 1 个关键字</text>
+    <g class="edge">
+      <path d="M88 198 Q72 207 54 222"/>
+      <path d="M106 198 Q121 207 138 222"/>
+      <path d="M133 246 Q119 255 104 270"/>
+      <path d="M151 246 Q164 254 181 270"/>
+      <path d="M176 294 Q162 303 146 318"/>
+      <path d="M194 294 Q209 303 223 318"/>
+      <path d="M218 342 Q204 352 188 366"/>
+      <path d="M236 342 Q249 351 264 366"/>
+    </g>
+    <use href="#single" x="97" y="186"/>
+    <use href="#single" x="50" y="234"/>
+    <use href="#single" x="142" y="234"/>
+    <use href="#single" x="100" y="282"/>
+    <use href="#single" x="185" y="282"/>
+    <use href="#single" x="142" y="330"/>
+    <use href="#single" x="227" y="330"/>
+    <use href="#single" x="184" y="378"/>
+    <use href="#single" x="268" y="378"/>
+    <g class="key">
+      <text x="97" y="191">20</text>
+      <text x="50" y="239">10</text><text x="142" y="239">40</text>
+      <text x="100" y="287">30</text><text x="185" y="287">60</text>
+      <text x="142" y="335">50</text><text x="227" y="335">80</text>
+      <text x="184" y="383">70</text><text x="268" y="383">90</text>
+    </g>
+    <path class="measure" d="M71 186 H22 V378 H164"/>
+    <rect x="1" y="286" width="44" height="24" rx="6" fill="#fff"/>
+    <text x="23" y="303" text-anchor="middle" font-size="14" style="fill:#be123c">5 层</text>
+    <rect x="12" y="402" width="272" height="53" rx="8" fill="#fff0f2"/>
+    <text x="26" y="425" class="result" style="fill:#a31238">树高增加</text>
+    <text x="26" y="446" class="note">查找 90 需要沿右侧访问 5 个节点。</text>
+  </g>
+
+  <g transform="translate(332 0)">
+    <rect y="91" width="296" height="377" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="18" y="125" class="head">只约束分叉下限</text>
+    <text x="18" y="150" class="note">非根内部节点至少有 3 个孩子</text>
+    <g class="edge">
+      <path d="M128 198 Q103 216 77 238"/>
+      <path d="M146 198 Q164 214 181 238"/>
+      <path d="M165 262 Q130 282 85 303"/>
+      <path d="M185 262 Q177 282 163 303"/>
+      <path d="M205 262 Q222 282 240 303"/>
+      <path d="M223 327 Q184 346 144 366"/>
+      <path d="M243 327 Q221 347 208 366"/>
+      <path d="M263 327 Q267 345 268 366"/>
+    </g>
+    <use href="#single" x="137" y="186"/>
+    <use href="#pair" x="72" y="250"/><use href="#pair" x="185" y="250"/>
+    <use href="#pair" x="81" y="315"/><use href="#pair" x="160" y="315"/><use href="#pair" x="243" y="315"/>
+    <use href="#pair" x="140" y="378"/><use href="#pair" x="206" y="378"/><use href="#pair" x="268" y="378"/>
+    <g class="key">
+      <text x="137" y="191">20</text>
+      <text x="60" y="255">5</text><text x="84" y="255">10</text>
+      <text x="173" y="255">40</text><text x="197" y="255">60</text>
+      <text x="69" y="320">25</text><text x="93" y="320">30</text>
+      <text x="148" y="320">45</text><text x="172" y="320">50</text>
+      <text x="231" y="320">70</text><text x="255" y="320">80</text>
+      <text x="128" y="383">62</text><text x="152" y="383">65</text>
+      <text x="194" y="383">72</text><text x="218" y="383">75</text>
+      <text x="256" y="383">85</text><text x="280" y="383">90</text>
+    </g>
+    <path class="measure" d="M43 250 H22 V378 H110"/>
+    <rect x="4" y="287" width="57" height="24" rx="6" fill="#fff"/>
+    <text x="32" y="304" text-anchor="middle" font-size="14" style="fill:#be123c">差 2 层</text>
+    <rect x="12" y="402" width="272" height="53" rx="8" fill="#fff4df"/>
+    <text x="26" y="425" class="result" style="fill:#994807">子树不平衡</text>
+    <text x="26" y="446" class="note">根的左子树高 1 层，右子树高 3 层。</text>
+  </g>
+
+  <g transform="translate(644 0)">
+    <rect y="91" width="296" height="377" rx="12" fill="#fff" stroke="#a4c3b1"/>
+    <text x="18" y="125" class="head">再约束子树高度</text>
+    <text x="18" y="150" class="note">任一节点的所有子树都等高</text>
+    <g class="edge">
+      <path d="M115 198 Q81 219 42 250"/>
+      <path d="M135 198 Q120 220 112 250"/>
+      <path d="M161 198 Q177 220 184 250"/>
+      <path d="M181 198 Q217 219 254 250"/>
+    </g>
+    <rect x="109" y="174" width="78" height="24" rx="5" fill="#f5f9fd" stroke="#7799ba"/>
+    <path d="M135 174 V198 M161 174 V198" stroke="#7799ba"/>
+    <use href="#pair" x="40" y="262"/><use href="#pair" x="112" y="262"/>
+    <use href="#pair" x="184" y="262"/><use href="#pair" x="256" y="262"/>
+    <g class="key">
+      <text x="122" y="191">20</text><text x="148" y="191">40</text><text x="174" y="191">60</text>
+      <text x="28" y="267">5</text><text x="52" y="267">10</text>
+      <text x="100" y="267">25</text><text x="124" y="267">30</text>
+      <text x="172" y="267">45</text><text x="196" y="267">50</text>
+      <text x="244" y="267">70</text><text x="268" y="267">80</text>
+    </g>
+    <path d="M40 281 V290 H256 V281 M112 281 V290 M184 281 V290" fill="none" stroke="#1f6f54" stroke-width="1.6"/>
+    <text x="148" y="315" text-anchor="middle" font-size="15" font-weight="600" style="fill:#1f6f54">4 棵子树各高 1 层</text>
+    <rect x="12" y="402" width="272" height="53" rx="8" fill="#e4f1ea"/>
+    <path d="M26 418 l5 5 10 -12" fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="50" y="425" class="result" style="fill:#1f6f54">绝对平衡 · 合法 B 树</text>
+    <text x="26" y="446" class="note">从根到每个最底层节点都只走 1 步。</text>
+  </g>
+
+  <rect x="20" y="483" width="920" height="41" rx="9" fill="#e4f1ea"/>
+  <text x="38" y="509" font-size="16" font-weight="700" style="fill:#1f6f54">判读顺序</text>
+  <text x="134" y="509" font-size="15">先数内部节点的孩子数，再看所有叶子是否位于同一层。</text>
+</svg>

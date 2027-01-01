@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示扩大工作区减少初始段数</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #64736a;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --green-tint: #eaf5ef;
+    --blue-tint: #edf4fc;
+    --warning-tint: #fff5df;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #e7efe9;
+    --muted: #abbcaf;
+    --accent: #73caa1;
+    --blue: #8cbdf2;
+    --warning: #edbc65;
+    --border: #394b40;
+    --surface: #202c25;
+    --green-tint: #243d30;
+    --blue-tint: #243549;
+    --warning-tint: #41351f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button { font: inherit; }
+  .card { max-width: 900px; margin: auto; padding: 20px 24px 16px; }
+  .heading, .toolbar, .scene-heading, .file-heading, .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: clamp(19px, 3vw, 24px); line-height: 1.35; letter-spacing: -.4px; }
+  .badge {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--green-tint);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .toolbar { margin: 14px 0 12px; }
+  .switch {
+    display: inline-flex;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+  .switch button {
+    padding: 5px 13px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .switch button[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--bg);
+    box-shadow: 0 1px 4px #00000012;
+  }
+  .dots { display: flex; gap: 7px; }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: background .25s, transform .25s;
+  }
+  .dot.complete { background: var(--accent); border-color: var(--accent); opacity: .35; }
+  .dot.current { background: var(--accent); border-color: var(--accent); transform: scale(1.2); }
+  .stage { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .source { padding: 11px 15px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .file-heading { margin-bottom: 8px; color: var(--muted); font-size: 12px; gap: 8px; flex-wrap: wrap; }
+  .file-heading strong { color: var(--text); font-size: 13px; }
+  .disk { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 5px; }
+  .disk-block {
+    position: relative;
+    height: 29px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    transition: border-color .35s, background .35s, color .35s;
+  }
+  .disk-block::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    width: 17px;
+    height: 2px;
+    background: linear-gradient(to right, currentColor 27%, transparent 27% 36%, currentColor 36% 63%, transparent 63% 72%, currentColor 72%);
+    opacity: .4;
+  }
+  .disk-block.selected { background: var(--blue-tint); border-color: var(--blue); color: var(--blue); font-weight: 700; }
+  .scene { padding: 12px 15px; min-height: 230px; }
+  .scene-heading { margin-bottom: 10px; min-height: 22px; }
+  .scene-heading strong { font-size: 14px; }
+  .phase { font-size: 12px; color: var(--blue); text-align: right; }
+  .memory { position: relative; height: 110px; }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 100%; }
+  .slot {
+    border: 1px solid var(--blue);
+    border-radius: 7px;
+    background: var(--blue-tint);
+    color: var(--blue);
+    text-align: center;
+    padding-top: 5px;
+    font-size: 12px;
+  }
+  .slot.inactive { border: 1px dashed var(--border); color: var(--muted); background: var(--surface); }
+  .inactive small { display: block; margin-top: 25px; font-size: 12px; }
+  .record {
+    position: absolute;
+    width: calc(25% - 20px);
+    height: 21px;
+    border: 1px solid var(--blue);
+    border-radius: 4px;
+    color: var(--blue);
+    background: var(--bg);
+    text-align: center;
+    line-height: 19px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: left .55s ease, top .55s ease, background .3s, color .3s, border-color .3s;
+  }
+  .memory.sorted .record { color: var(--accent); border-color: var(--accent); background: var(--green-tint); }
+  .writeback {
+    margin-top: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    min-height: 39px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .written-run { display: flex; gap: 3px; padding: 5px; border: 1px dashed var(--border); border-radius: 5px; transition: border-color .3s, background .3s; }
+  .written-run span { width: 21px; height: 20px; border-radius: 2px; background: var(--surface); border: 1px solid var(--border); }
+  .writeback.done { color: var(--accent); }
+  .done .written-run { border: 1px solid var(--accent); background: var(--green-tint); }
+  .done .written-run span { border-color: var(--accent); background: var(--green-tint); }
+  .run-grid { display: grid; gap: 6px; }
+  .run {
+    text-align: center;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--green-tint);
+    padding: 6px 2px;
+    color: var(--accent);
+  }
+  .run strong { display: block; font-size: 12px; }
+  .run small { font-size: 11px; }
+  .run-bars { display: flex; gap: 3px; justify-content: center; margin: 5px 5px 0; }
+  .run-bars i { height: 6px; flex: 1; max-width: 35px; background: var(--accent); opacity: .6; border-radius: 1px; }
+  .merge-flow { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 17px; }
+  .flow-node {
+    min-width: 82px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    text-align: center;
+  }
+  .flow-node b { font-size: 25px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .flow-node small { display: block; color: var(--muted); font-size: 11px; }
+  .flow-node.result { border-color: var(--accent); background: var(--green-tint); color: var(--accent); }
+  .arrow { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--muted); }
+  .arrow span { font-size: 25px; line-height: 1; color: var(--accent); }
+  .scene-note { text-align: center; color: var(--muted); margin: 8px 0 0; font-size: 12px; }
+  .formula {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    margin-top: 14px;
+    min-height: 67px;
+    color: var(--accent);
+    background: var(--green-tint);
+    border-radius: 8px;
+    font-size: 15px;
+    text-align: center;
+    padding: 10px;
+  }
+  .formula strong { font-size: 26px; }
+  .explanation {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 11px 14px;
+    margin: 10px 0;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 7px 7px 0;
+    background: var(--green-tint);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .explanation p { margin: 0; }
+  .explanation strong { color: var(--accent); }
+  .costs { display: grid; grid-template-columns: 1.1fr 1fr 1fr; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+  .cost { padding: 7px 11px; border-right: 1px solid var(--border); }
+  .cost:last-child { border: 0; background: var(--warning-tint); }
+  .cost small { display: block; color: var(--muted); font-size: 11px; }
+  .cost b { font-size: 19px; font-variant-numeric: tabular-nums; }
+  .cost span { font-size: 11px; margin-left: 6px; color: var(--muted); }
+  .cost:last-child b { color: var(--warning); }
+  .controls { margin-top: 13px; justify-content: center; gap: 9px; }
+  .controls button {
+    min-height: 39px;
+    padding: 7px 18px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    background: var(--bg);
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .controls .primary { min-width: 105px; background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+  button:disabled { opacity: .35; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button:hover:not(:disabled) { filter: brightness(.95); }
+  [hidden] { display: none !important; }
+  @media (max-width: 570px) {
+    .card { padding: 15px 12px 13px; }
+    .heading { align-items: flex-start; gap: 8px; }
+    h1 { max-width: 235px; }
+    .badge { padding: 4px 7px; font-size: 12px; }
+    .source, .scene { padding-left: 10px; padding-right: 10px; }
+    .disk { grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .disk-block { height: 23px; }
+    .scene { min-height: 230px; }
+    .scene-heading { gap: 5px; }
+    .scene-heading strong { font-size: 13px; }
+    .phase { font-size: 11px; }
+    .run-grid.eight { grid-template-columns: repeat(4, 1fr) !important; }
+    .run { padding: 3px 2px; }
+    .run strong { display: inline; margin-right: 4px; }
+    .run-bars { margin-top: 3px; }
+    .merge-flow { gap: 7px; margin-top: 12px; }
+    .flow-node { min-width: 58px; padding: 5px 8px; }
+    .flow-node b { font-size: 23px; }
+    .arrow { font-size: 10px; }
+    .explanation { font-size: 14px; min-height: 70px; }
+    .cost { padding: 6px 8px; }
+    .cost span { display: block; margin: 0; }
+    .cost b { font-size: 18px; }
+    .controls { gap: 6px; }
+    .controls button { flex: 1; padding: 7px 5px; font-size: 13px; }
+    .controls .primary { min-width: 85px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="外部排序工作区大小交互演示">
+  <header class="heading">
+    <h1>扩大工作区，减少初始段数</h1>
+    <span class="badge" id="stepBadge">步骤 1 / 5</span>
+  </header>
+
+  <div class="toolbar">
+    <div class="switch" role="group" aria-label="选择初始段生成阶段的工作区大小">
+      <button type="button" id="twoBlocks" aria-pressed="true">两块工作区</button>
+      <button type="button" id="fourBlocks" aria-pressed="false">四块工作区</button>
+    </div>
+    <div class="dots" id="dots" aria-label="共五个步骤">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+  </div>
+
+  <section class="stage" aria-label="文件、内存工作区与归并过程">
+    <div class="source">
+      <div class="file-heading">
+        <strong>固定文件 · 16 块 × 3 条 = 48 条记录</strong>
+        <span>后续始终采用四路归并</span>
+      </div>
+      <div class="disk" id="disk" aria-label="输入文件的十六个磁盘块"></div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-heading">
+        <strong id="sceneTitle"></strong>
+        <span class="phase" id="phase"></span>
+      </div>
+
+      <div id="batchView">
+        <div class="memory" id="memory" aria-label="内存工作区">
+          <div class="slots" id="slots"></div>
+          <div id="records"></div>
+        </div>
+        <div class="writeback" id="writeback">
+          <span>↓ 写回磁盘</span>
+          <div class="written-run" id="writtenRun" aria-hidden="true"></div>
+          <span id="runLabel"></span>
+        </div>
+      </div>
+
+      <div id="overviewView" hidden>
+        <div class="run-grid" id="runGrid"></div>
+        <div id="mergeFlow"></div>
+        <p class="scene-note" id="sceneNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="explanation" aria-live="polite" aria-atomic="true">
+    <p id="explanation"></p>
+  </div>
+
+  <section class="costs" aria-label="当前方案完成整个排序的块读写次数">
+    <div class="cost">
+      <small>生成全部初始段</small>
+      <b>32 次</b><span>16 读 + 16 写</span>
+    </div>
+    <div class="cost">
+      <small id="mergeCostLabel">归并 · 2 趟</small>
+      <b id="mergeCost">64 次</b><span id="mergeFormula">2 × 32</span>
+    </div>
+    <div class="cost">
+      <small>完整排序总读写</small>
+      <b id="totalCost">96 次</b><span id="totalFormula">32 + 64</span>
+    </div>
+  </section>
+
+  <nav class="controls" aria-label="动画控制">
+    <button type="button" id="previous" aria-label="上一步">← 上一步</button>
+    <button type="button" id="play" class="primary" aria-pressed="false">▶ 播放</button>
+    <button type="button" id="next" aria-label="下一步，单步前进">下一步 →</button>
+    <button type="button" id="reset">重置</button>
+  </nav>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const byId = (id) => document.getElementById(id);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fileRecords = [
+    38, 7, 26, 12, 45, 3, 31, 16, 42, 9, 24, 1,
+    35, 20, 48, 5, 29, 14, 40, 11, 33, 22, 46, 8,
+    27, 4, 37, 18, 44, 13, 30, 2, 41, 23, 6, 34,
+    17, 47, 10, 28, 39, 15, 32, 21, 43, 19, 36, 25
+  ];
+
+  const steps = [
+    {
+      blocks: 2,
+      batch: true,
+      title: '读入 2 块，在内存中整体排序',
+      text: '每批读入 <strong>2 块、6 条记录</strong>，把全部记录一起排好，再写成一个 <strong>2 块长的初始段</strong>。'
+    },
+    {
+      blocks: 2,
+      batch: false,
+      title: '重复 8 批，得到 8 个初始段',
+      text: '<strong>8 → 2 → 1</strong>，四路归并要做 <strong>2 趟</strong>；加上生成初始段，完整排序共读写 <strong>96 次</strong>。'
+    },
+    {
+      blocks: 4,
+      batch: true,
+      title: '工作区扩大，一次读入 4 块',
+      text: '工作区扩大到 <strong>4 块</strong>，每批把 <strong>12 条记录整体排序</strong>，写出的初始段也变成 <strong>4 块长</strong>。'
+    },
+    {
+      blocks: 4,
+      batch: false,
+      title: '重复 4 批，得到 4 个初始段',
+      text: '文件仍是 <strong>16 块</strong>，初始段从 <strong>8 个减为 4 个</strong>；生成阶段依旧只需 <strong>16 读 + 16 写 = 32 次</strong>。'
+    },
+    {
+      blocks: 4,
+      batch: false,
+      title: '4 个初始段，一趟四路归并完成',
+      text: '<strong>4 → 1</strong>，只需 <strong>1 趟归并</strong>；总读写由 <strong>96 次降到 64 次</strong>，节省一次全文件读写，即 <strong>32 次</strong>。'
+    }
+  ];
+
+  let stepIndex = 0;
+  let playing = false;
+  let playbackTimer = null;
+  let batchTimers = [];
+  let batchPhase = 0;
+  let phaseStartedAt = 0;
+  let phaseRemaining = 0;
+  let batchFinished = false;
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  fileRecords.forEach((value, index) => {
+    if (index % 3 !== 0) return;
+    const block = document.createElement('div');
+    block.className = 'disk-block';
+    block.textContent = index / 3 + 1;
+    const label = '第 ' + (index / 3 + 1) + ' 块，记录 ' + fileRecords.slice(index, index + 3).join('、');
+    block.title = label;
+    block.setAttribute('aria-label', label);
+    byId('disk').appendChild(block);
+  });
+
+  function clearBatchTimers() {
+    batchTimers.forEach(clearTimeout);
+    batchTimers = [];
+  }
+
+  function placeRecords(sorted) {
+    const values = fileRecords.slice(0, steps[stepIndex].blocks * 3);
+    const order = sorted ? values.slice().sort((a, b) => a - b) : values;
+    byId('records').querySelectorAll('.record').forEach((record) => {
+      const position = order.indexOf(Number(record.dataset.value));
+      record.style.left = 'calc(' + (Math.floor(position / 3) * 25) + '% + 10px)';
+      record.style.top = (29 + (position % 3) * 24) + 'px';
+    });
+    byId('memory').classList.toggle('sorted', sorted);
+    byId('memory').setAttribute(
+      'aria-label',
+      (sorted ? '整体排序后的记录 ' : '刚读入的记录 ') + order.join('、')
+    );
+  }
+
+  function applyBatchPhase() {
+    const blocks = steps[stepIndex].blocks;
+    if (batchPhase === 0) {
+      byId('phase').textContent = '① 读入 ' + blocks + ' 块';
+    } else if (batchPhase === 1) {
+      placeRecords(true);
+      byId('phase').textContent = '② 跨块整体排序';
+    } else {
+      byId('phase').textContent = '③ 写回一个有序初始段';
+      byId('writeback').classList.add('done');
+      byId('runLabel').textContent = '段 1 · ' + blocks + ' 块 / ' + (blocks * 3) + ' 条';
+      batchFinished = true;
+    }
+  }
+
+  function scheduleBatchPhase(delay) {
+    phaseRemaining = delay;
+    phaseStartedAt = performance.now();
+    batchTimers.push(setTimeout(() => {
+      batchTimers = [];
+      batchPhase++;
+      applyBatchPhase();
+      if (batchPhase < 2) scheduleBatchPhase(650);
+    }, delay));
+  }
+
+  function renderBatch() {
+    const blocks = steps[stepIndex].blocks;
+    byId('slots').replaceChildren();
+    for (let index = 0; index < 4; index++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot' + (index >= blocks ? ' inactive' : '');
+      slot.innerHTML = '内存块 ' + (index + 1) + (index >= blocks ? '<small>未启用</small>' : '');
+      byId('slots').appendChild(slot);
+    }
+
+    byId('records').replaceChildren();
+    fileRecords.slice(0, blocks * 3).forEach((value) => {
+      const record = document.createElement('div');
+      record.className = 'record';
+      record.dataset.value = value;
+      record.textContent = value;
+      byId('records').appendChild(record);
+    });
+
+    byId('writtenRun').innerHTML = '<span></span>'.repeat(blocks);
+    byId('writeback').classList.remove('done');
+    byId('runLabel').textContent = '等待写回 · ' + blocks + ' 块';
+    batchPhase = 0;
+    batchFinished = false;
+    placeRecords(false);
+    applyBatchPhase();
+
+    if (reducedMotion.matches) {
+      batchPhase = 1;
+      applyBatchPhase();
+      batchPhase = 2;
+      applyBatchPhase();
+    } else {
+      scheduleBatchPhase(500);
+    }
+  }
+
+  function flowNode(count, label, result) {
+    return '<div class="flow-node' + (result ? ' result' : '') + '"><b>' +
+      count + '</b><small>' + label + '</small></div>';
+  }
+
+  function flowArrow(pass) {
+    return '<div class="arrow">第 ' + pass + ' 趟<span aria-hidden="true">→</span>四路归并</div>';
+  }
+
+  function renderOverview() {
+    const blocks = steps[stepIndex].blocks;
+    const runCount = 16 / blocks;
+    byId('phase').textContent = runCount + ' 段 × ' + blocks + ' 块 = 16 块';
+    const grid = byId('runGrid');
+    grid.className = 'run-grid' + (blocks === 2 ? ' eight' : '');
+    grid.style.gridTemplateColumns = 'repeat(' + runCount + ', minmax(0, 1fr))';
+    grid.replaceChildren();
+
+    for (let index = 0; index < runCount; index++) {
+      const run = document.createElement('div');
+      run.className = 'run';
+      const values = fileRecords.slice(index * blocks * 3, (index + 1) * blocks * 3).sort((a, b) => a - b);
+      run.title = '段 ' + (index + 1) + '，段内有序，记录 ' + values.join('、');
+      run.innerHTML = '<strong>段 ' + (index + 1) + '</strong><small>' + blocks +
+        ' 块</small><div class="run-bars" aria-hidden="true">' + '<i></i>'.repeat(blocks) + '</div>';
+      grid.appendChild(run);
+    }
+
+    if (stepIndex === 3) {
+      byId('mergeFlow').innerHTML = '<div class="formula"><span>初始段数</span><strong>16 ÷ 4 = 4</strong></div>';
+      byId('sceneNote').textContent = '每段 12 条记录有序，下一步将这 4 段一起归并。';
+      return;
+    }
+
+    let flow = flowNode(runCount, '初始段', false);
+    flow += flowArrow(1);
+    if (blocks === 2) {
+      flow += flowNode(2, '每段 8 块', false);
+      flow += flowArrow(2);
+    }
+    flow += flowNode(1, '完整文件 · 16 块', true);
+    byId('mergeFlow').innerHTML = '<div class="merge-flow">' + flow + '</div>';
+    byId('sceneNote').textContent = blocks === 2
+      ? '第 1 趟每 4 段合成 1 段，第 2 趟合并剩余 2 段；每趟均读写 32 次。'
+      : '4 段同时参与归并，读 16 块、写 16 块，这一趟读写 32 次。';
+  }
+
+  function updatePlaybackButton() {
+    byId('play').textContent = playing ? 'Ⅱ 暂停' : '▶ 播放';
+    byId('play').setAttribute('aria-pressed', String(playing));
+  }
+
+  function stopPlayback() {
+    playing = false;
+    clearTimeout(playbackTimer);
+    playbackTimer = null;
+    updatePlaybackButton();
+  }
+
+  function schedulePlayback() {
+    clearTimeout(playbackTimer);
+    playbackTimer = setTimeout(() => {
+      if (stepIndex < steps.length - 1) {
+        stepIndex++;
+        render();
+      } else {
+        stopPlayback();
+      }
+    }, 1800);
+  }
+
+  function render() {
+    clearBatchTimers();
+    clearTimeout(playbackTimer);
+    const step = steps[stepIndex];
+    const four = step.blocks === 4;
+
+    byId('stepBadge').textContent = '步骤 ' + (stepIndex + 1) + ' / ' + steps.length;
+    byId('sceneTitle').textContent = step.title;
+    byId('explanation').innerHTML = step.text;
+    byId('twoBlocks').setAttribute('aria-pressed', String(!four));
+    byId('fourBlocks').setAttribute('aria-pressed', String(four));
+    byId('batchView').hidden = !step.batch;
+    byId('overviewView').hidden = step.batch;
+    byId('previous').disabled = stepIndex === 0;
+    byId('next').disabled = stepIndex === steps.length - 1;
+    byId('mergeCostLabel').textContent = '归并 · ' + (four ? '1' : '2') + ' 趟';
+    byId('mergeCost').textContent = four ? '32 次' : '64 次';
+    byId('mergeFormula').textContent = four ? '1 × 32' : '2 × 32';
+    byId('totalCost').textContent = four ? '64 次' : '96 次';
+    byId('totalFormula').textContent = four ? '32 + 32' : '32 + 64';
+
+    document.querySelectorAll('.dot').forEach((dot, index) => {
+      dot.className = 'dot' + (index === stepIndex ? ' current' : index < stepIndex ? ' complete' : '');
+      if (index === stepIndex) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+    byId('disk').querySelectorAll('.disk-block').forEach((block, index) => {
+      block.classList.toggle('selected', step.batch && index < step.blocks);
+    });
+
+    if (step.batch) renderBatch();
+    else renderOverview();
+
+    if (playing) {
+      if (stepIndex === steps.length - 1) stopPlayback();
+      else schedulePlayback();
+    }
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function goTo(index) {
+    stopPlayback();
+    stepIndex = Math.max(0, Math.min(steps.length - 1, index));
+    render();
+  }
+
+  byId('previous').addEventListener('click', () => goTo(stepIndex - 1));
+  byId('next').addEventListener('click', () => goTo(stepIndex + 1));
+  byId('reset').addEventListener('click', () => goTo(0));
+  byId('twoBlocks').addEventListener('click', () => goTo(0));
+  byId('fourBlocks').addEventListener('click', () => goTo(2));
+
+  byId('play').addEventListener('click', () => {
+    if (playing) {
+      stopPlayback();
+      if (steps[stepIndex].batch && !batchFinished) {
+        phaseRemaining = Math.max(0, phaseRemaining - (performance.now() - phaseStartedAt));
+        clearBatchTimers();
+      }
+      return;
+    }
+
+    playing = true;
+    updatePlaybackButton();
+
+    if (stepIndex === steps.length - 1) {
+      stepIndex = 0;
+      render();
+      return;
+    }
+    if (steps[stepIndex].batch && !batchFinished && batchTimers.length === 0) {
+      scheduleBatchPhase(phaseRemaining);
+    }
+    schedulePlayback();
+  });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

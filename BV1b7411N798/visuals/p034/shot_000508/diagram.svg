@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="顺序串的四种存储方案，以 wangdao 为例。王道教材空出 ch[0]，从 ch[1] 开始存字符，另用 int length 记录串长 7。">
+  <defs>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono,.chars,.idx{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .chars{font-size:21px;font-weight:600;text-anchor:middle;fill:#225fa3}
+      .idx{font-size:14px;text-anchor:middle;fill:#53615b}
+      .label{font-size:16px;font-weight:700}.note{font-size:14px;fill:#53615b}
+    </style>
+    <g id="array">
+      <rect width="400" height="42" rx="6" fill="#fff" stroke="#9aaea2"/>
+      <path d="M40 0v42m40-42v42m40-42v42m40-42v42m40-42v42m40-42v42m40-42v42m40-42v42m40-42v42" fill="none" stroke="#c1d0c8"/>
+    </g>
+    <g id="word">
+      <rect x="1" y="1" width="278" height="40" rx="4" fill="#e3eefb"/>
+      <path d="M40 1v40m40-40v40m40-40v40m40-40v40m40-40v40m40-40v40" fill="none" stroke="#b6cbe2"/>
+      <text class="chars" y="28" x="20 60 100 140 180 220 260">wangdao</text>
+    </g>
+    <g id="length"><rect width="134" height="32" rx="7" fill="#e4f1ea"/><text class="mono" x="67" y="22" text-anchor="middle" font-size="16" fill="#1f6f54">length = 7</text></g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="40" font-size="22" font-weight="700">串的顺序存储：王道教材为何空出 ch[0]？</text>
+  <text x="32" y="66" font-size="13" fill="#53615b">同一个串 wangdao，共 7 个字符。沿每行观察首字符 w 的下标，以及串长的记录方式。</text>
+  <path d="M32 84H928" stroke="#d2ddd5"/>
+  <text x="42" y="112" class="note">存储方案</text>
+  <text x="178" y="112" class="mono" font-size="15">char ch[10]</text>
+  <text x="291" y="112" class="note">数组下标</text>
+  <text x="613" y="112" class="note">串长与访问方式</text>
+  <text class="idx" y="138" x="198 238 278 318 358 398 438 478 518 558">0123456789</text>
+  <g transform="translate(0 150)">
+    <text x="42" y="18" class="label">方案一</text><text x="42" y="41" class="note">独立长度变量</text>
+    <use href="#array" x="178"/><use href="#word" x="178"/>
+    <use href="#length" x="613" y="-4"/><text x="613" y="49" class="note">第 i 个字符存于 ch[i−1]。</text>
+  </g>
+  <path d="M32 213H928" stroke="#d2ddd5"/>
+  <g transform="translate(0 229)">
+    <text x="42" y="18" class="label">方案二</text><text x="42" y="41" class="note">首格存长度</text>
+    <use href="#array" x="178"/><rect x="179" y="1" width="38" height="40" rx="4" fill="#fef3c7"/><text class="mono" x="198" y="28" text-anchor="middle" font-size="21" fill="#92400e">7</text><use href="#word" x="218"/>
+    <text x="613" y="17" font-size="15">位序与下标相同。</text><text x="613" y="41" class="note">按 8 位无符号数存串长，范围为 0～255。</text>
+  </g>
+  <path d="M32 292H928" stroke="#d2ddd5"/>
+  <g transform="translate(0 308)">
+    <text x="42" y="18" class="label">方案三</text><text x="42" y="41" class="note">空字符标记串尾</text>
+    <use href="#array" x="178"/><use href="#word" x="178"/><rect x="459" y="1" width="38" height="40" rx="4" fill="#ece5f8"/><text class="mono" x="478" y="28" text-anchor="middle" font-size="18" fill="#6c48a8">\0</text>
+    <text x="613" y="17" font-size="15">从头扫描到空字符 '\0' 才能求得串长。</text><text x="613" y="41" class="note">每次求长耗时 O(n)，n 为串长。</text>
+  </g>
+  <rect x="24" y="373" width="912" height="143" rx="12" fill="#e4f1ea" stroke="#99bdaa"/>
+  <g transform="translate(0 394)">
+    <text x="42" y="18" class="label" style="fill:#1f6f54">方案四 · 教材</text><text x="42" y="41" class="note">结合方案一与二</text>
+    <use href="#array" x="178"/><rect x="179" y="1" width="38" height="40" rx="4" fill="#edf0ed"/><path d="M184 35l28-28" stroke="#819187" stroke-width="1.5"/><use href="#word" x="218"/>
+    <rect x="613" width="182" height="42" rx="7" fill="#1f6f54"/><text x="704" y="27" class="mono" font-size="16" text-anchor="middle" style="fill:white">int length = 7</text>
+  </g>
+  <text x="178" y="462" class="note">ch[0] 弃用，位序 1～7 对应下标 1～7。</text>
+  <text x="613" y="462" class="note">直接读取 length 即可求长。</text>
+  <path d="M42 476H918" stroke="#bed4c6"/>
+  <text x="42" y="501" font-size="15" font-weight="600" fill="#1f6f54">空出一格，便可用 ch[i] 访问第 i 个字符；用 int 记录串长，便可表示超过 255 的长度。</text>
+</svg>

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="B+树节点映射磁盘块并读入内存。查找42时，依次读取根节点所在的块03、分支节点所在的块12和叶子节点所在的块27。右侧对比B树与B+树非叶节点在同样大小的磁盘块中可容纳的关键字数量。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" markerWidth="18" markerHeight="18" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#1f6f54"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .heading { font-size:18px; font-weight:700 }
+      .label { font-size:15px; font-weight:650 }
+      .note { font-size:13px; fill:#53615b }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:17px; font-weight:650 }
+      .green { fill:#1f6f54 }
+      .blue { fill:#225fa3 }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="38" font-size="22" font-weight="700">B+树节点映射磁盘块并读入内存</text>
+  <text x="28" y="63" class="note">查找关键字 42，沿根节点、分支节点、叶子节点依次读取三个块。</text>
+  <text x="932" y="38" text-anchor="end" class="note">7.4.2　B+树</text>
+
+  <rect x="24" y="84" width="580" height="154" rx="12" fill="#eef6f1" stroke="#c9ddd0"/>
+  <text x="44" y="115" class="heading green">内存</text>
+  <text x="102" y="114" class="note">读入后，在缓存中比较关键字</text>
+
+  <g fill="#fff" stroke="#abcab7">
+    <rect x="42" y="132" width="168" height="88" rx="9"/>
+    <rect x="230" y="132" width="168" height="88" rx="9"/>
+    <rect x="418" y="132" width="168" height="88" rx="9"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="126" y="159" class="label">根节点磁盘块</text>
+    <text x="314" y="159" class="label">分支节点磁盘块</text>
+    <text x="502" y="159" class="label">叶子节点磁盘块</text>
+    <text x="126" y="186" class="mono blue">42 &lt; 60</text>
+    <text x="314" y="186" class="mono blue">40 ≤ 42 &lt; 50</text>
+    <text x="502" y="186" class="mono green">42 = 42</text>
+    <text x="126" y="207" class="note">下一块为 12</text>
+    <text x="314" y="207" class="note">下一块为 27</text>
+    <text x="502" y="207" class="note">找到记录地址</text>
+  </g>
+
+  <rect x="24" y="294" width="580" height="165" rx="12" fill="#f0f4f8" stroke="#cdd9e5"/>
+  <g fill="none" stroke="#1f6f54" stroke-width="5" marker-end="url(#arrow)">
+    <path d="M126 310 V221"/>
+    <path d="M314 310 V221"/>
+    <path d="M502 310 V221"/>
+  </g>
+  <g class="label">
+    <text x="141" y="270" class="green">① 读根</text>
+    <text x="329" y="270" class="green">② 读分支</text>
+    <text x="517" y="270" class="green">③ 读叶子</text>
+  </g>
+
+  <g fill="#fff" stroke="#a9bfd4">
+    <rect x="42" y="310" width="168" height="94" rx="8"/>
+    <rect x="230" y="310" width="168" height="94" rx="8"/>
+    <rect x="418" y="310" width="168" height="94" rx="8"/>
+  </g>
+  <g text-anchor="middle" class="label">
+    <text x="126" y="337">块 03 · 根节点</text>
+    <text x="314" y="337">块 12 · 分支节点</text>
+    <text x="502" y="337">块 27 · 叶子节点</text>
+  </g>
+  <g fill="#e3eefb" stroke="#acbfd4">
+    <rect x="58" y="350" width="136" height="36" rx="5"/>
+    <rect x="246" y="350" width="136" height="36" rx="5"/>
+    <rect x="434" y="350" width="136" height="36" rx="5"/>
+  </g>
+  <rect x="479" y="350" width="46" height="36" fill="#1f6f54"/>
+  <path d="M126 350v36 M314 350v36" stroke="#acbfd4"/>
+  <g text-anchor="middle" class="mono">
+    <text x="92" y="374" class="blue">60</text>
+    <text x="160" y="374" class="blue">90</text>
+    <text x="280" y="374" class="blue">40</text>
+    <text x="348" y="374" class="blue">50</text>
+    <text x="456" y="374" class="blue">40</text>
+    <text x="502" y="374" fill="#fff">42</text>
+    <text x="548" y="374" class="blue">47</text>
+  </g>
+  <text x="44" y="438" class="heading blue">磁盘</text>
+  <text x="102" y="437" class="note">每块 1 KB，每块存一个节点。格中仅显示关键字。</text>
+
+  <rect x="24" y="472" width="580" height="46" rx="10" fill="#e4f1ea"/>
+  <text x="42" y="501" class="label green">缓存未命中时，每下一层读盘一次。</text>
+  <text x="585" y="501" text-anchor="end" class="note">含首次读根，共 3 次磁盘 I/O</text>
+
+  <rect x="622" y="84" width="314" height="434" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="643" y="117" class="heading">同样的 1 KB 磁盘块</text>
+  <text x="643" y="142" class="note">比较非叶节点，每格代表一个索引项。</text>
+  <path d="M643 157 H915" stroke="#d2ddd5"/>
+
+  <text x="643" y="186" class="label">B树</text>
+  <text x="914" y="186" text-anchor="end" font-size="14" fill="#924407">可放较少关键字</text>
+  <rect x="643" y="199" width="272" height="38" rx="5" fill="#fef3c7" stroke="#d9b875"/>
+  <path d="M711 199v38 M779 199v38 M847 199v38" stroke="#c3a160"/>
+  <g text-anchor="middle" font-size="14" fill="#77410b">
+    <text x="677" y="223">键</text><text x="745" y="223">键</text>
+    <text x="813" y="223">键</text><text x="881" y="223">键</text>
+  </g>
+  <text x="643" y="260" class="note">存关键字、子块指针和记录地址。</text>
+
+  <text x="643" y="306" class="label">B+树</text>
+  <text x="914" y="306" text-anchor="end" font-size="14" fill="#1f6f54">可放更多关键字</text>
+  <rect x="643" y="319" width="272" height="38" rx="5" fill="#e4f1ea" stroke="#95baa3"/>
+  <path d="M677 319v38 M711 319v38 M745 319v38 M779 319v38 M813 319v38 M847 319v38 M881 319v38" stroke="#95baa3"/>
+  <g text-anchor="middle" font-size="14">
+    <text x="660" y="343">键</text><text x="694" y="343">键</text>
+    <text x="728" y="343">键</text><text x="762" y="343">键</text>
+    <text x="796" y="343">键</text><text x="830" y="343">键</text>
+    <text x="864" y="343">键</text><text x="898" y="343">键</text>
+  </g>
+  <text x="643" y="380" class="note">只存关键字和子块指针。</text>
+  <text x="643" y="401" class="note">记录地址集中在叶子节点。</text>
+  <text x="643" y="431" font-size="12" fill="#53615b">格数为示意，实际容量取决于字段大小。</text>
+  <rect x="638" y="449" width="282" height="53" rx="8" fill="#e4f1ea"/>
+  <text x="779" y="470" text-anchor="middle" class="note">数据量相同时，通常</text>
+  <text x="779" y="491" text-anchor="middle" class="label green">阶更大 → 树更矮 → 读盘更少</text>
+</svg>

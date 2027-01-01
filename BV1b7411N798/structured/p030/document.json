@@ -1,0 +1,816 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p030",
+  "title": "3.3.3 栈在递归中的应用",
+  "source_sha256": "26a1d80d3349cb1b29fbd7e9",
+  "block_count": 79,
+  "annotation_count": 185,
+  "level_counts": {
+    "2": 138,
+    "3": 24,
+    "4": 19,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 58,
+    "blue_bold": 68,
+    "wavy": 22,
+    "code_chip": 9,
+    "highlight": 13,
+    "underline": 15
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3.3.3 栈在递归中的应用"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 13 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=30)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 20,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 函数调用为什么离不开栈"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "递归的本质就是函数调用自身，而函数调用天然遵循后进先出，因此背后必须由栈来支撑。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 递归 = 函数调用自身"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b008.json",
+      "annotation_count": 7,
+      "preview": "递归算法：在 C 语言里表现为一个 递归函数 直接或间接地调用自己。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：递归并不神秘，它只是「函数调用」这个老机制的一次自我套娃。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "1.2 后进先出：最后被调用的最先结束"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "以 `main` 调用 `func1`、`func1` 再调用 `func2` 为例，调用与返回的时序如下："
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant M as main\n    participant F1 as func1\n    partic"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b013.json",
+      "annotation_count": 7,
+      "preview": "调用顺序：`main` → `func1` → `func2`。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:01",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "任何程序运行之前，系统都会开辟一片内存作为函数调用栈，专门保存函数调用过程中必须留存的信息。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:01",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "2. 函数调用栈里到底存了什么"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "每调用一次函数，系统就把「返回地址 + 实参 + 局部变量」打包压入栈顶；函数结束时再按栈顶信息弹栈返回。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "2.1 三类必存信息"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b019.json",
+      "annotation_count": 4,
+      "preview": "保存内容 | 作用 | 本讲例子"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b020.json",
+      "annotation_count": 4,
+      "preview": "为什么必须存返回地址：计算机不像人眼能\"看到下一句\"，它只能靠地址定位。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：在 `func1` 里修改形参 `a`、`b`，影响不到 `main` 中同名的 `a`、`b`，因为它们在栈中是两份独立的数据。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2.2 压栈与弹栈全过程"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "函数调用栈中 main、func1、func2 的栈帧布局"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "动态演示：main→func1→func2 的压栈与弹栈"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b025.json",
+      "annotation_count": 13,
+      "preview": "main 入口压栈：程序从 `main` 开始，先把 `main` 的局部变量 `a`、`b`、`c` 压入栈中。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "int main() {\n    int a = 1, b = 2, c = 3;   // main 的局部变量，压入 main 栈帧\n    func1(a"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:16",
+      "file": "blocks/b027.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：这个栈其实就是 内存 里的某一片存储区域，栈帧就是这片区域里的一段连续空间。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:16",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "3. 用 IDE 调试亲眼看见函数调用栈"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:55",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "在 IDE 里打断点调试，可以直接看到此刻栈里压着哪些函数帧、每个帧里有哪些参数和局部变量。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:55",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "3.1 栈底还有\"看不见\"的启动代码"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:55",
+      "file": "blocks/b032.json",
+      "annotation_count": 8,
+      "preview": "我们的视角：程序从 `main` 函数开始执行。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:55",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "3.2 断点调试观察栈帧"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:04:30",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "IDE 断点调试查看函数调用栈"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:55",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "栈中位置 | 对应函数 | 可见内容"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:55",
+      "file": "blocks/b036.json",
+      "annotation_count": 6,
+      "preview": "操作方式：在目标语句处下断点，用调试模式运行，程序会停在断点处。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:55",
+      "file": "blocks/b037.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：栈顶是当前正在执行的函数，往下依次是调用它的\"祖先\"。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:03:55",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "4. 递归算法的两个要素"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:05:38",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "能用递归求解的问题，都能把原问题转化为「属性相同、规模更小」的子问题。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:38",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "4.1 原问题 → 规模更小的同类子问题"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:38",
+      "file": "blocks/b042.json",
+      "annotation_count": 7,
+      "preview": "阶乘：$n! = n \\times (n-1)!$，规模从 $n$ 降到 $n-1$，属性仍是\"求阶乘\"。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:38",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "4.2 递归表达式 + 边界条件"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:05:38",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"递归算法\"]) --> B[\"递归表达式：f(n) 用 f(n-1) 表示\"]\n    A --> C[\"边界条件（递"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:05:38",
+      "file": "blocks/b045.json",
+      "annotation_count": 5,
+      "preview": "递归表达式：描述大问题如何由小问题组合而成。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:05:38",
+      "file": "blocks/b046.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：本讲不教怎么设计递归，而是追问——递归调用时，栈在背后做了什么？"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:38",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "5. 阶乘递归：递归工作栈的压栈与返回"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "每进入一层更深的递归就压入一帧，每结束一层就弹出一帧；递归调用所用的栈就是「递归工作栈」。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "5.1 逐层压栈：fact(10) → fact(1)"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "int fact(int n) {\n    if (n == 0 || n == 1) return 1;   // 边界条件：递归出口\n    return "
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b052.json",
+      "annotation_count": 6,
+      "preview": "main 调用 fact(10)：压入返回地址（把结果赋给 `x` 的那句代码）与实参 `n = 10`。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "阶乘递归工作栈的逐层压栈与返回"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "动态演示：阶乘递归的压栈与逐层弹栈计算"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "5.2 逐层弹栈：从 1! 乘回 10!"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"fact(1) 返回 1\"] --> B[\"fact(2) = 2 × 1 = 2\"]\n    B --> C[\"fac"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b057.json",
+      "annotation_count": 8,
+      "preview": "n = 1 触底：满足边界条件，直接 `return 1`，弹出栈顶帧。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "5.3 栈溢出与空间复杂度"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b059.json",
+      "annotation_count": 10,
+      "preview": "层数决定栈深：若传入 10 万，就要压入 10 万 条栈帧信息。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "递归层数 | 栈中帧数 | 空间开销 | 风险"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b061.json",
+      "annotation_count": 7,
+      "preview": "⚠️ 易错排雷：递归工作栈和函数调用栈本质是同一个东西，只是叫法不同；栈溢出不是逻辑错误，而是内存资源有限导致的运行时崩溃。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "5.4 用自定义栈改写为非递归"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:06:42",
+      "file": "blocks/b063.json",
+      "annotation_count": 9,
+      "preview": "原理：递归背后本来就是栈，所以可以自己定义一个栈来模拟压栈与弹栈。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:06:42",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "6. 斐波那契递归：调用顺序与重复计算"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b066.json",
+      "annotation_count": 1,
+      "preview": "递归按深度优先顺序展开，先一路压栈到出口再逐层返回；代价是同一个子问题可能被反复计算。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "6.1 fib(4) 的深度优先展开顺序"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "int fib(int n) {\n    if (n == 0) return 0;              // 边界条件\n    if (n == 1) "
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "fib(4) 递归调用树与重复计算节点"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "animation",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "动态演示：fib(4) 的深度优先压栈与返回顺序"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b071.json",
+      "annotation_count": 7,
+      "preview": "4 调用 3：先算左子 `fib(3)`，此时 `fib(4)` 的右子还没动。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "6.2 重复计算带来的低效"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b073.json",
+      "annotation_count": 3,
+      "preview": "子问题 | 在 fib(4) 中被计算次数 | 说明"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b074.json",
+      "annotation_count": 6,
+      "preview": "结论：递归实现可能包含大量 重复运算，这是它效率不高的重要原因之一。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:10:54",
+      "file": "blocks/b075.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：递归三问——出口在哪？规模怎么缩？栈有多深？"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:10:54",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:10:54",
+      "file": "blocks/b078.json",
+      "annotation_count": 20,
+      "preview": "递归本质：函数调用自身，背后由 函数调用栈 支撑。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:10:54",
+      "file": "blocks/b079.json",
+      "annotation_count": 4,
+      "preview": "对比项 | 阶乘递归 | 斐波那契递归"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:49+08:00"
+}

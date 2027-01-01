@@ -1,0 +1,444 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p089",
+  "title": "6-5 路由——BGP",
+  "source_sha256": "545e273ca49217d10923a154",
+  "block_count": 42,
+  "annotation_count": 41,
+  "level_counts": {
+    "2": 25,
+    "3": 10,
+    "4": 2,
+    "5": 4
+  },
+  "style_counts": {
+    "blue_bold": 9,
+    "bold": 25,
+    "wavy": 6,
+    "underline": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6-5 路由——BGP"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=89)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从距离矢量到路径矢量"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 4,
+      "preview": "前面已经介绍了距离矢量、链路状态算法，以及 Internet 中自治系统（AS）的层级结构、内部路由协议和外部路由协议。本讲讨论自治系统与相邻自治系统交换路由时"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 3,
+      "preview": "BGP 采用路径矢量。自治系统边界上的路由器通告一个目的前缀时，会同时携带到达它所经过的、按顺序排列的自治系统列表。这个属性称为 AS_PATH。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "例如，一条通告可以表示，前缀 `171.64.0.0/16` 能够经由 AS 15、AS 13 到达。接收方由此获知目的地的可达性和经过的自治系统。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 2,
+      "preview": "传播完整路径让环路检测变得直接。路由器收到通告后，可以检查 AS_PATH 是否已经包含自己的 AS 号。如果包含，继续采用这条路径就可能形成环路，因此应拒绝该"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"收到目的前缀及 AS_PATH\"] --> B{\"AS_PATH 是否包含本 AS\"}\n    B -->|是| C[\"拒绝该通"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:06",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "讲师强调，BGP 最重要的特性是本地策略自主性。多个邻居可能为同一个前缀通告不同路径，每个自治系统都能依据自己的私有策略选择首选路径，无需让其他自治系统批准这个"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:06",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "如果链路或路由器发生故障，使先前通告的路径失效，就需要发送路由撤销，告知邻居该前缀无法再沿这条路径到达。通告和撤销共同维护网络中的可达性信息。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:06",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "商业关系如何影响路由策略"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:30",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "理解 BGP 策略，需要先理解自治系统之间的商业关系。讲师先画出一个位于上层的运营商 AS，以及位于下层的客户 AS。客户向运营商付费，由运营商承载数据包，并提"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:30",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "这里要区分资金流和数据流。资金从客户流向运营商，IP 流量则可以双向传输。 数据包可以从客户进入运营商，再经过网络层级到达另一侧的客户。一个接入 AS 也可能连"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "01:30",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "关系 | 典型结算方式 | 对路由策略的影响"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "对等关系（peering）解释了为什么有些物理上连通的路径通常不会被采用。假设几个运营商互为对等体，各自又连接一些客户。它们可以通过对等连接交换彼此及其客户的流"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "例如，若一条路径要求流量从一个对等体进入中间 AS，再经另一个对等体离开，中间 AS 就承担了额外的转接工作，却没有相应收入。因此，讲师图中的这类跨越多个对等关"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "商业关系会影响路由的传播范围和选路偏好。 后面设置本地优先级时，正是利用这些关系来表达一个自治系统愿意怎样承载流量。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "BGP 会话、消息与路径属性"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:45",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "BGP 路由器通过会话交换信息，主要使用四种消息。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "03:45",
+      "file": "blocks/b020.json",
+      "annotation_count": 4,
+      "preview": "消息 | 作用"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:45",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "前三种消息负责会话的建立、维持和关闭。真正承载路由变化的是 UPDATE。一条路由通告包含目的前缀，以及描述这条路径的相关属性。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "03:45",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as BGP 路由器 A\n    participant B as BGP 路由器 B\n  "
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "讲师介绍了几项影响转发或路径选择的属性。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b024.json",
+      "annotation_count": 4,
+      "preview": "NEXT_HOP（下一跳）指明沿这条路由转发时，数据包应交给哪个下一跳。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "当多个邻居都通告了到达同一前缀的路径时，这些属性为比较候选路径提供依据。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "04:20",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "先比较本地优先级，再比较 AS_PATH"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:00",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "本讲重点关注的选路顺序是，首先比较本地优先级，数值越高越优先。它体现自治系统自己的路由策略，例如更偏好客户通告的路径。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:00",
+      "file": "blocks/b028.json",
+      "annotation_count": 2,
+      "preview": "如果多条路径的本地优先级相同，再比较 AS_PATH 长度，优先选择经过自治系统数量较少的路径。其他属性还可以辅助流量工程，让运营者影响流量分布、缓解部分路径的"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "05:00",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"到达同一前缀的多条候选路径\"] --> B[\"优先选择 LOCAL_PREF 最高的路径\"]\n    B --> C{\"是否仍有"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "05:00",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "编者说明：这里保留了课堂使用的简化比较顺序。实际 BGP 最佳路径选择还涉及其他条件和属性，Router ID 是靠后的决胜条件之一。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:15",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "讲师用目的前缀 `135.207.0.0/16` 演示 AS_PATH 如何随通告传播而增长。通告从起源 AS 发出，经过新的自治系统时，传播方会把自己的 AS"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:15",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "同一个接收方也可能从另一方向收到经过 AS 3549 的通告。如果后一条通告携带的 AS_PATH 更短，并且前面的本地优先级比较没有分出胜负，路由器就会选择这"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:15",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "这里的“短”按经过的自治系统数量衡量。路由器将选路结果保存在本地，之后遇到匹配该前缀的数据包，就按选定方向转发。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "06:15",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "用本地优先级表达客户、对等体与运营商偏好"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:40",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "最后一个例子把商业关系与选路过程连起来。讲师让 Frank 所在网络为目的前缀 `13.13.0.0/16` 选择路径。这个网络同时连接上游运营商 AS 4、对"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:40",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "运营者可以按邻居关系设置本地优先级。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "07:40",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "路由来源 | 示例 LOCAL_PREF | 偏好顺序"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:40",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "这组数值体现了常见的商业考虑。客户付费购买服务，网络通常愿意优先使用客户路径。对等体之间通常免结算，因此对等路径次之。使用上游运营商需要付费，所以在这些路径都可"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:40",
+      "file": "blocks/b039.json",
+      "annotation_count": 1,
+      "preview": "在该例中，Frank 所在网络最终选择客户方向的路径，因为它的 LOCAL_PREF 最高。即使另一个方向的 AS_PATH 更短，只要本地优先级已经分出高低，"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:45",
+      "file": "blocks/b040.json",
+      "annotation_count": 2,
+      "preview": "客户优先、对等体其次、运营商最后是一种常见配置。BGP 提供属性和策略机制，具体偏好由运营者设置。运营者也可以赋予不同的数值，得到不同的选路结果。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:20",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "BGP-4 让自治系统通过相邻边界路由器交换前缀可达性和路径信息。AS_PATH 支持环路检测与路径审查，丰富的属性则允许各 AS 根据商业关系、流量工程、安全"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:20",
+      "file": "blocks/b042.json",
+      "annotation_count": 2,
+      "preview": "讲师指出，这种策略能力使 BGP 具有很高的复杂度。仅研究 BGP 的工作原理及其策略影响，就足以构成一学期的课程。Internet 中最终形成的路由，来自各自"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:59+08:00"
+}

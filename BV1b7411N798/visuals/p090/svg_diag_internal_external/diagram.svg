@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="内部排序与外部排序的数据存放与读写对比示意图">
+  <title>内部排序与外部排序的数据存放与读写对比示意图</title>
+  <desc>内部排序时，整个数组都在内存中。外部排序示例中，可用内存为 8 GB，超大文件须分块读入内存，排序后写回磁盘，再归并有序块。以机械硬盘每秒 100 MB、内存每秒 60 GB 为例，内存吞吐率约为机械硬盘的 600 倍。</desc>
+  <defs>
+    <marker id="readArrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L12 6L0 12Z" fill="#225fa3"/>
+    </marker>
+    <marker id="writeArrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L12 6L0 12Z" fill="#1f6f54"/>
+    </marker>
+    <pattern id="contacts" patternUnits="userSpaceOnUse" width="12" height="10">
+      <rect width="8" height="10" fill="#be9243"/>
+    </pattern>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .mono { font-family: 'JetBrains Mono',ui-monospace,monospace; }
+      .note { fill: #53615b; font-size: 14px; }
+      .green { fill: #1f6f54; }
+      .blue { fill: #225fa3; }
+      .bold { font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="39" font-size="22" class="bold">内部排序与外部排序的数据存放与读写对比</text>
+  <text x="29" y="65" font-size="13" fill="#53615b">8.1 排序的基本概念　｜　判断依据：待排序数据能否一次全部放入可用内存？</text>
+
+  <rect x="24" y="86" width="328" height="308" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="46" y="123" font-size="21" class="green bold">内部排序</text>
+  <text x="46" y="149" class="note">整个数组都能放入内存</text>
+
+  <rect x="48" y="176" width="280" height="115" rx="9" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+  <rect x="66" y="292" width="107" height="8" fill="url(#contacts)"/>
+  <rect x="186" y="292" width="125" height="8" fill="url(#contacts)"/>
+  <text x="65" y="199" font-size="14" class="green bold">内存</text>
+  <text x="309" y="199" text-anchor="end" font-size="14" class="mono green">int a[4]</text>
+  <g text-anchor="middle">
+    <g class="mono note">
+      <text x="95" y="221">0</text><text x="157" y="221">1</text>
+      <text x="219" y="221">2</text><text x="281" y="221">3</text>
+    </g>
+    <g fill="#fff" stroke="#8eae9e">
+      <rect x="67" y="227" width="56" height="32" rx="5"/>
+      <rect x="129" y="227" width="56" height="32" rx="5"/>
+      <rect x="191" y="227" width="56" height="32" rx="5"/>
+      <rect x="253" y="227" width="56" height="32" rx="5"/>
+    </g>
+    <g class="mono bold" font-size="19">
+      <text x="95" y="250">7</text><text x="157" y="250">2</text>
+      <text x="219" y="250">9</text><text x="281" y="250">4</text>
+    </g>
+    <g class="mono note" font-size="13">
+      <text x="95" y="279">&amp;a[0]</text><text x="157" y="279">&amp;a[1]</text>
+      <text x="219" y="279">&amp;a[2]</text><text x="281" y="279">&amp;a[3]</text>
+    </g>
+  </g>
+  <rect x="46" y="329" width="284" height="42" rx="9" fill="#e4f1ea"/>
+  <text x="188" y="356" text-anchor="middle" font-size="17" class="green bold">数据全部在内存，速度快</text>
+
+  <rect x="366" y="86" width="570" height="308" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="388" y="123" font-size="21" class="blue bold">外部排序</text>
+  <text x="388" y="149" class="note">示例中可用内存为 8 GB，文件只能分批读入</text>
+
+  <path d="M390 193C390 171 520 171 520 193V282C520 304 390 304 390 282Z" fill="#e3eefb" stroke="#225fa3" stroke-width="2"/>
+  <ellipse cx="455" cy="193" rx="65" ry="15" fill="#f4f8fe" stroke="#225fa3" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="455" y="233" font-size="16" class="blue bold">超大文件</text>
+    <text x="455" y="263" font-size="22" class="mono blue bold">&gt; 8 GB</text>
+    <text x="455" y="322" class="note">机械硬盘</text>
+  </g>
+
+  <rect x="762" y="179" width="150" height="119" rx="9" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+  <rect x="779" y="299" width="111" height="8" fill="url(#contacts)"/>
+  <g text-anchor="middle">
+    <text x="837" y="205" font-size="16" class="green bold">内存中的小块</text>
+    <text x="837" y="234" font-size="16" class="mono">7  2  9  4</text>
+    <path d="M805 249H869" stroke="#9aaea2" stroke-dasharray="3 4"/>
+    <text x="837" y="279" font-size="16" class="mono green bold">2  4  7  9</text>
+    <text x="837" y="327" class="note">② 块内排序</text>
+  </g>
+
+  <g text-anchor="middle" font-size="15" class="bold">
+    <text x="641" y="195" class="blue">① 分批读入</text>
+    <path d="M521 207H760" fill="none" stroke="#225fa3" stroke-width="5" marker-end="url(#readArrow)"/>
+    <rect x="540" y="225" width="202" height="34" rx="8" fill="#fef3c7"/>
+    <text x="641" y="248" fill="#874009">磁盘读写次数是关键成本</text>
+    <path d="M761 277H522" fill="none" stroke="#1f6f54" stroke-width="5" marker-end="url(#writeArrow)"/>
+    <text x="641" y="303" class="green">③ 写回有序块</text>
+  </g>
+  <path d="M388 343H914" stroke="#d2ddd5"/>
+  <text x="388" y="372" class="note">重复处理下一块，最后归并磁盘上的有序块。</text>
+
+  <rect x="24" y="410" width="912" height="106" rx="12" fill="#f0f4f1" stroke="#d2ddd5"/>
+  <text x="46" y="440" font-size="16" class="bold">读写速度对比</text>
+  <text x="46" y="469" class="note">顺序读写示例</text>
+  <path d="M190 430V495M443 430V495M672 430V495" stroke="#c4d1c8"/>
+  <text x="214" y="441" class="note">机械硬盘</text>
+  <text x="214" y="482" font-size="21" class="blue bold">约 <tspan class="mono">100 MB/s</tspan></text>
+  <text x="467" y="441" class="note">内存</text>
+  <text x="467" y="482" font-size="21" class="green bold">约 <tspan class="mono">60 GB/s</tspan></text>
+  <text x="697" y="441" class="note">内存速度 ÷ 机械硬盘速度</text>
+  <text x="697" y="483" font-size="23" fill="#874009" class="bold">约 <tspan class="mono" font-size="30">600</tspan> 倍</text>
+</svg>

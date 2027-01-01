@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：数组加 top 指针的入栈出栈</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#62736b;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --amber:#b36b00;
+  --line:#dfe6df;
+  --surface:#f6f9f7;
+  --green-soft:#e8f4ed;
+  --blue-soft:#e5f0ff;
+  --amber-soft:#fff3dc;
+  --mono:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace;
+}
+:root.dark {
+  color-scheme:dark;
+  --bg:#151d1a;
+  --ink:#e8f0ec;
+  --muted:#a3b6ac;
+  --accent:#79d4af;
+  --blue:#86bcff;
+  --amber:#ffc36a;
+  --line:#36483f;
+  --surface:#1c2822;
+  --green-soft:#203c30;
+  --blue-soft:#203b59;
+  --amber-soft:#40331e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:15px;line-height:1.55}
+.card{max-width:920px;margin:auto;padding:20px 24px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+header,.row,.controls,.scan,.progress,.codebar{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(17px,2.8vw,22px);line-height:1.4;letter-spacing:-.3px}
+.badge{white-space:nowrap;color:var(--accent);background:var(--green-soft);font-size:13px;font-weight:700;border-radius:20px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.progress{gap:6px;margin:13px 0 18px}
+.dot{width:9px;height:7px;border-radius:8px;background:var(--line);transition:width .3s,background .3s}
+.dot.done{background:var(--accent);opacity:.42}
+.dot.current{width:28px;background:var(--accent)}
+.progress small{margin-left:6px;color:var(--muted);font-size:12px}
+.stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.row{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg)}
+.scan{gap:7px}
+.label{font-size:13px;color:var(--muted);font-weight:600}
+.scan .label{margin-right:5px}
+.char{width:35px;height:38px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font:600 23px var(--mono);color:var(--muted);transition:background .25s,color .25s,transform .25s,border-color .25s}
+.char.read{background:var(--green-soft);color:var(--accent);border-color:transparent}
+.char.active{border:2px solid var(--amber);background:var(--amber-soft);color:var(--amber);transform:translateY(-2px)}
+#scanStatus{font-size:13px;font-weight:600;color:var(--accent);text-align:right}
+.diagram{max-width:670px;margin:auto;padding:15px 20px 11px}
+.diagram-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.diagram-head strong{font:700 16px var(--mono)}
+#count{font-size:13px;color:var(--muted)}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:72px}
+.slot{text-align:center;min-width:0}
+.index{height:25px;font:13px/25px var(--mono);color:var(--muted)}
+.cell{height:64px;margin:0 3px;border:1.5px solid var(--line);border-radius:9px;display:grid;place-items:center;background:var(--bg);position:relative;transition:background .3s,border-color .3s,box-shadow .3s}
+.cell::before{content:'';width:13px;height:2px;background:var(--line);border-radius:2px;position:absolute;transition:opacity .2s}
+.cell span{font:600 32px var(--mono);color:var(--accent);opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .3s}
+.filled .cell{background:var(--green-soft)}
+.filled .cell::before,.sentinel .cell::before{opacity:0}
+.filled .cell span{opacity:1;transform:translateY(0)}
+.slot.selected .cell{background:var(--blue-soft);border:2px solid var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 10%,transparent)}
+.selected .index,.selected .cell span{color:var(--blue);font-weight:700}
+.sentinel .cell{border:1px dashed var(--line);background:transparent;font-size:13px;color:var(--muted)}
+.sentinel.selected .cell{border-style:dashed;color:var(--blue);font-weight:700;box-shadow:none}
+.pointer{position:absolute;top:97px;left:0;width:20%;display:flex;flex-direction:column;align-items:center;transform:translateX(0%);transition:transform .48s cubic-bezier(.22,.77,.25,1);color:var(--blue)}
+.pointer svg{width:18px;height:19px;display:block;margin-bottom:3px}
+#topValue{font:700 14px/26px var(--mono);background:var(--blue-soft);border-radius:7px;white-space:nowrap;padding:0 7px}
+#motion{position:absolute;top:101px;width:20%;height:17px;color:var(--blue);opacity:0;transition:opacity .2s;pointer-events:none}
+#motion svg{display:block;width:100%;height:100%;overflow:visible}
+#motion.show{opacity:1}
+#motion.back svg{transform:scaleX(-1)}
+.legend{display:flex;align-items:center;justify-content:center;gap:18px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.key{width:11px;height:11px;border:1.5px solid var(--blue);background:var(--blue-soft);border-radius:3px}
+.key.empty{background:transparent;border:1px dashed var(--muted)}
+.codebar{background:var(--bg);border-top:1px solid var(--line);padding:12px 18px;gap:12px;flex-wrap:wrap}
+#action{font-size:13px;font-weight:700;padding:3px 9px;color:var(--accent);background:var(--green-soft);border-radius:6px}
+#code{font:600 15px/1.6 var(--mono)}
+#code mark{background:var(--amber-soft);color:var(--amber);border-radius:4px;padding:2px 1px}
+#change{margin-left:auto;font:600 14px var(--mono);color:var(--blue);white-space:nowrap}
+.explain{margin:14px 0 16px;border-radius:0 9px 9px 0;border-left:4px solid var(--accent);background:var(--green-soft);padding:13px 15px;min-height:52px;display:flex;align-items:center}
+.explain p{margin:0;font-size:15px;line-height:1.75}
+.explain strong{color:var(--accent)}
+.explain code{font:600 14px var(--mono);color:var(--blue);white-space:nowrap}
+.controls{gap:10px}
+button{font:600 14px inherit;font-family:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;flex:1;padding:0 10px;min-height:43px;cursor:pointer;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);transition:background .2s,transform .15s,border-color .2s;white-space:nowrap;touch-action:manipulation}
+button svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+button:hover:not(:disabled){background:var(--surface);border-color:var(--accent)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+#play{flex:1.22;background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{flex:.75;color:var(--muted)}
+@media(max-width:540px){
+  .card{padding:15px 12px;border-radius:13px}
+  header{align-items:flex-start;gap:6px}
+  h1{font-size:17px}
+  .badge{padding:4px 8px;font-size:12px}
+  .progress{margin:11px 0 14px}
+  .row{padding:12px 10px;gap:6px}
+  .scan{gap:4px}
+  .scan .label{margin-right:2px}
+  .char{width:28px;height:34px;font-size:20px}
+  #scanStatus,.label{font-size:12px}
+  .diagram{padding:12px 7px}
+  .diagram-head{padding:0 5px}
+  .cell{margin:0 2px;height:58px}
+  .sentinel .cell{font-size:12px}
+  .pointer{top:90px}
+  #motion{top:94px}
+  #topValue{font-size:12px;padding:0 3px}
+  .legend{gap:12px;font-size:11px}
+  .codebar{padding:10px;gap:7px}
+  #code{font-size:13px}
+  #action{padding:3px 6px;font-size:12px}
+  #change{font-size:12px}
+  .explain{padding:10px 12px;margin:12px 0}
+  .explain p{font-size:14px}
+  .controls{gap:6px}
+  button{font-size:13px;gap:4px;padding:0 5px}
+  button svg{width:14px;height:14px}
+}
+@media(max-width:365px){
+  .controls button svg{display:none}
+  .scan .label{display:none}
+  .codebar{gap:6px}
+  #change{font-size:11px}
+  .legend{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <h1 id="title">动态演示：数组加 top 指针的入栈出栈</h1>
+    <div class="badge" id="step">步骤 0 / 4</div>
+  </header>
+  <div class="progress" aria-label="演示进度">
+    <i class="dot current"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i>
+    <small id="phase">初始状态</small>
+  </div>
+  <section class="stage" aria-label="数组栈的变化过程">
+    <div class="row">
+      <div class="scan" aria-label="待扫描的括号序列，左圆括号、左方括号、右方括号、右圆括号">
+        <span class="label">输入序列</span>
+        <span class="char">(</span><span class="char">[</span><span class="char">]</span><span class="char">)</span>
+      </div>
+      <span id="scanStatus">等待扫描</span>
+    </div>
+    <div class="diagram">
+      <div class="diagram-head"><strong>stack</strong><span id="count">栈内元素 0 个</span></div>
+      <div class="track" id="track" role="img" aria-label="栈空，top 等于负一">
+        <div class="slot sentinel selected">
+          <div class="index">-1</div><div class="cell">栈空</div>
+        </div>
+        <div class="slot"><div class="index">0</div><div class="cell"><span>(</span></div></div>
+        <div class="slot"><div class="index">1</div><div class="cell"><span>[</span></div></div>
+        <div class="slot"><div class="index">2</div><div class="cell"><span></span></div></div>
+        <div class="slot"><div class="index">3</div><div class="cell"><span></span></div></div>
+        <div id="motion" aria-hidden="true">
+          <svg viewBox="0 0 100 18" preserveAspectRatio="none">
+            <path d="M13 9 H85 M75 3 L85 9 L75 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+        <div class="pointer" id="pointer" aria-hidden="true">
+          <svg viewBox="0 0 18 19"><path d="M9 18V3M3 9l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span id="topValue">top=-1</span>
+        </div>
+      </div>
+      <div class="legend"><span><i class="key"></i>当前栈顶</span><span><i class="key empty"></i>−1 表示栈空，位于数组外</span></div>
+    </div>
+    <div class="codebar">
+      <span id="action">初始化</span>
+      <code id="code">int top = <mark>-1</mark>;</code>
+      <span id="change">top = -1</span>
+    </div>
+  </section>
+  <div class="explain" role="status" aria-live="polite" aria-atomic="true"><p id="caption"></p></div>
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6"/></svg>上一步</button>
+    <button id="play" type="button" aria-label="播放"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M5 3l11 7-11 7Z" fill="currentColor" stroke="none"/></svg><span id="playText">播放</span></button>
+    <button id="next" type="button">下一步<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
+    <button id="reset" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.6 5.6M3 3v6h6"/></svg>重置</button>
+  </nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const slots = [...document.querySelectorAll('.slot')];
+const chars = [...document.querySelectorAll('.char')];
+const dots = [...document.querySelectorAll('.dot')];
+const frames = [
+  {
+    top:-1, phase:'初始状态', status:'等待扫描', action:'初始化',
+    code:'int top = <mark>-1</mark>;',
+    caption:'数组里还没有有效元素，<code>top = -1</code> 表示<strong>栈空</strong>。'
+  },
+  {
+    top:0, phase:'第一次入栈', status:'读到左圆括号', action:'入栈',
+    code:"stack[<mark>++top</mark>] = '(';",
+    caption:'读到 <code>(</code>，<strong>先把 top 从 −1 加到 0</strong>，再把它写入 <code>stack[0]</code>。'
+  },
+  {
+    top:1, phase:'第二次入栈', status:'读到左方括号', action:'入栈',
+    code:"stack[<mark>++top</mark>] = '[';",
+    caption:'读到 <code>[</code>，<strong>先把 top 从 0 加到 1</strong>，再把它写入 <code>stack[1]</code>。'
+  },
+  {
+    top:0, phase:'第一次出栈', status:'方括号匹配', action:'出栈',
+    code:'ch = stack[<mark>top--</mark>];',
+    caption:'读到 <code>]</code>，先取出栈顶的 <code>[</code> 与它配对，<strong>top 从 1 减到 0</strong>，栈顶回到 <code>(</code>。'
+  },
+  {
+    top:-1, phase:'第二次出栈', status:'全部匹配 ✓', action:'出栈',
+    code:'ch = stack[<mark>top--</mark>];',
+    caption:'读到 <code>)</code>，先取出 <code>(</code> 与它配对，<strong>top 从 0 减到 −1</strong>，扫描结束且栈空，匹配成功。'
+  }
+];
+let index = 0;
+let timer = null;
+const last = frames.length - 1;
+
+function render() {
+  const frame = frames[index];
+  const top = frame.top;
+  const before = index ? frames[index-1].top : -1;
+  $('step').textContent = `步骤 ${index} / ${last}`;
+  $('phase').textContent = frame.phase;
+  $('scanStatus').textContent = frame.status;
+  $('count').textContent = `栈内元素 ${top+1} 个`;
+  $('action').textContent = frame.action;
+  $('code').innerHTML = frame.code;
+  $('caption').innerHTML = frame.caption;
+  $('change').textContent = index ? `top: ${before} → ${top}` : 'top = -1';
+  $('topValue').textContent = `top=${top}`;
+  $('pointer').style.transform = `translateX(${(top+1)*100}%)`;
+  $('track').setAttribute('aria-label',top < 0 ? '栈空，top 等于负一' : `top 等于 ${top}，栈底到栈顶依次为${top === 0 ? '左圆括号' : '左圆括号、左方括号'}`);
+  dots.forEach((dot,i) => {
+    dot.classList.toggle('current',i===index);
+    dot.classList.toggle('done',i<index);
+  });
+  chars.forEach((char,i) => {
+    char.classList.toggle('active',i===index-1);
+    char.classList.toggle('read',i<index-1);
+  });
+  slots.forEach((slot,i) => {
+    const pos = i-1;
+    slot.classList.toggle('selected',pos===top);
+    slot.classList.toggle('filled',pos>=0 && pos<=top);
+  });
+  const motion = $('motion');
+  motion.classList.toggle('show',index>0);
+  motion.classList.toggle('back',top<before);
+  motion.style.left = `${(Math.min(before,top)+1.5)*20}%`;
+  $('prev').disabled = index===0;
+  $('next').disabled = index===last;
+  postHeight();
+}
+
+function setPlaying(playing) {
+  if (timer !== null) {
+    clearInterval(timer);
+    timer = null;
+  }
+  if (playing) {
+    timer = setInterval(() => {
+      if (index < last) index++;
+      if (index === last) setPlaying(false);
+      render();
+    },1800);
+  }
+  const label = playing ? '暂停' : '播放';
+  $('playText').textContent = label;
+  $('play').setAttribute('aria-label',label);
+  $('playIcon').setAttribute('d',playing ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 3l11 7-11 7Z');
+}
+function goTo(target) {
+  setPlaying(false);
+  index = Math.max(0,Math.min(last,target));
+  render();
+}
+$('prev').addEventListener('click',() => goTo(index-1));
+$('next').addEventListener('click',() => goTo(index+1));
+$('reset').addEventListener('click',() => goTo(0));
+$('play').addEventListener('click',() => {
+  if (timer !== null) {
+    setPlaying(false);
+    return;
+  }
+  if (index === last) goTo(0);
+  setPlaying(true);
+});
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden) setPlaying(false);
+});
+render();
+</script>
+</body>
+</html>

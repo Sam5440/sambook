@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：循环双链表在表尾 p 后插入 s</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c2622;--muted:#62736b;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--red:#bd3434;--line:#dfe6df;--panel:#f6f9f7;--greenbg:#eaf6ef;--bluebg:#edf4fc;--warnbg:#fff5e2;--redbg:#fff0ef;--wire:#8b9b93;--shadow:0 3px 12px #153c2610}
+:root.dark{color-scheme:dark;--bg:#171e1b;--ink:#e5eee8;--muted:#a2b6ab;--accent:#70d6aa;--blue:#8abaff;--amber:#f3b755;--red:#ff8989;--line:#36473e;--panel:#1e2923;--greenbg:#203b30;--bluebg:#21354c;--warnbg:#3c3020;--redbg:#422728;--wire:#8a9e93;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,'Microsoft YaHei','PingFang SC',sans-serif}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:1080px;margin:auto;padding:18px 20px 16px}
+header,.row,.legend,.controls,.progress,.summary,.side-title{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(16px,2.35vw,21px);line-height:1.45;letter-spacing:.1px;margin:0;font-weight:750}
+.eyebrow{font-size:12px;color:var(--accent);font-weight:650;letter-spacing:.8px;margin-bottom:4px}
+.progress{gap:7px;flex-shrink:0}
+.badge{font-size:12px;border-radius:20px;padding:5px 11px;background:var(--greenbg);color:var(--accent);font-weight:700;white-space:nowrap;margin-right:3px}
+.dot{width:10px;height:10px;position:relative;background:var(--line);border:none;border-radius:8px;padding:0;transition:width .3s,background .3s}
+.dot:after{content:'';position:absolute;inset:-7px -3px}
+.dot.past{background:var(--accent);opacity:.5}
+.dot.current{width:23px;background:var(--accent)}
+.stage{display:grid;grid-template-columns:minmax(0,2.65fr) minmax(194px,1fr);gap:12px;margin-top:15px}
+.main,.side{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.main{padding:13px 14px 11px;display:flex;flex-direction:column;justify-content:space-between}
+.row{justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2{font-size:14px;margin:0;font-weight:750}
+.legend{gap:13px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:20px;height:0;border-top:2px solid;position:relative}
+.legend i:after{content:'';position:absolute;right:-1px;top:-4px;border-left:6px solid;border-top:3px solid transparent;border-bottom:3px solid transparent}
+.next{color:var(--accent)}.prior{color:var(--blue)}.prior i{border-top-style:dashed}
+.diagram{width:100%;height:auto;max-height:256px;display:block;overflow:visible;margin:2px auto}
+.diagram text{font-family:ui-monospace,Consolas,'Microsoft YaHei',monospace;text-anchor:middle;fill:var(--ink)}
+.edge{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s,stroke-width .3s}
+.forward{stroke:var(--accent);marker-end:url(#nextArrow)}
+.backward{stroke:var(--blue);stroke-dasharray:6 5;marker-end:url(#priorArrow)}
+.edge.changed{stroke:var(--amber);stroke-width:3.9;marker-end:url(#hotArrow);animation:draw .55s ease-out}
+.edge.hidden{opacity:0;pointer-events:none}
+@keyframes draw{from{stroke-dasharray:1 700;stroke-dashoffset:0}to{stroke-dasharray:700 0;stroke-dashoffset:0}}
+.node rect{fill:var(--bg);stroke:var(--wire);stroke-width:1.6;transition:fill .3s,stroke .3s}
+.node .name{font-size:21px;font-weight:750}
+.node .role{font:12px system-ui,'Microsoft YaHei',sans-serif;fill:var(--muted)}
+.node.head rect{stroke:var(--blue);fill:var(--bluebg)}
+.node.new rect{stroke:var(--accent);fill:var(--greenbg)}
+.node.wait rect{stroke-dasharray:5 4;fill:var(--bg)}
+.node.focus rect{stroke:var(--amber);stroke-width:2.8;fill:var(--warnbg)}
+.node.focus .role{fill:var(--amber);font-weight:700}
+.diagram .route{font-size:13px;font-weight:650;fill:var(--accent)}
+.diagram .backlabel{fill:var(--blue)}
+.diagram .hotlabel{fill:var(--amber);font-weight:750}
+.summary{gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+.summary code{color:var(--ink);font-size:13px;font-weight:600}
+#legal{border-radius:6px;padding:3px 8px;color:var(--accent);background:var(--greenbg);font-weight:700}
+.side{padding:13px;display:flex;flex-direction:column;gap:10px;transition:background .3s,border-color .3s}
+.side-title{justify-content:space-between;gap:5px}
+.side-title small{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+.mini{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-height:65px}
+.mini-node{border:1.5px solid var(--wire);padding:8px 13px;background:var(--bg);border-radius:8px;font:bold 17px ui-monospace,Consolas,monospace}
+.mini-link{display:flex;flex-direction:column;min-width:43px;text-align:center;color:var(--muted);font:12px ui-monospace,Consolas,monospace;gap:5px;transform:translateY(-8px)}
+.mini-link i{display:block;height:2px;background:currentColor;position:relative}
+.mini-link i:after{content:'';position:absolute;right:-2px;top:-4px;border-left:7px solid;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.null{font-weight:750;color:var(--muted);font-size:17px}
+.compare-code{font-size:12px;line-height:1.8;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 9px;white-space:nowrap;overflow:auto}
+.compare-code div:first-child{color:var(--muted)}
+#badline{font-weight:650}
+.side-note{font-size:12px;line-height:1.6;color:var(--muted);min-height:60px;padding:8px 9px;border-radius:8px;background:var(--bg)}
+.side-note strong{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+.side.error{border-color:var(--red);background:var(--redbg)}
+.side.error .null,.side.error .mini-link,.side.error #badline,.side.error .side-note strong{color:var(--red)}
+.side.error .side-note{color:var(--red)}
+.side.error .null{animation:pulse .45s ease-out}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.explanation{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 15px;margin-top:12px;display:grid;grid-template-columns:minmax(205px,auto) 1fr;gap:15px;align-items:center;background:var(--bg);box-shadow:var(--shadow)}
+.instruction{background:var(--greenbg);color:var(--accent);border-radius:7px;padding:9px 11px;font-weight:700;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:9px}
+#num{font:600 12px system-ui,sans-serif;opacity:.8}
+#caption{line-height:1.7;font-size:14px;margin:0}
+#caption strong{color:var(--accent)}
+#caption code{color:var(--blue);font-weight:650}
+.controls{gap:9px;justify-content:center;margin-top:15px}
+.controls button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 20px;background:var(--bg);border:1px solid var(--line);border-radius:9px;font-weight:600;transition:background .2s,transform .15s,border-color .2s;white-space:nowrap}
+.controls button:hover:not(:disabled){border-color:var(--accent);background:var(--greenbg)}
+.controls button:active:not(:disabled){transform:scale(.97)}
+.controls button:disabled{opacity:.38;cursor:default}
+.controls button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:110px}
+.controls button.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.controls svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#reset{color:var(--muted)}
+@media(max-width:690px){.card{padding:13px}.stage{grid-template-columns:1fr;gap:9px}.main{padding:11px}.diagram{max-height:220px}.side{display:grid;grid-template-columns:1fr 1.2fr;gap:7px 12px;padding:10px 12px}.side-title{justify-content:flex-start;gap:8px}.mini{grid-column:1;grid-row:2;min-height:42px}.mini-node{padding:6px 11px}.compare-code{grid-column:2;grid-row:1/3;align-self:center}.side-note{grid-column:1/-1;min-height:0;padding:6px 8px}.side-note strong{display:inline;margin-right:7px}.explanation{grid-template-columns:1fr;gap:7px;padding:10px 12px}.instruction{width:fit-content;padding:6px 10px}.controls button{padding:9px 13px;flex:1}.controls button.primary{min-width:0}.controls{gap:6px}.summary{padding-top:7px}.eyebrow{margin-bottom:2px}header{gap:8px}}
+@media(max-width:410px){.card{padding:10px}.controls button{padding:9px 6px;font-size:13px;gap:3px}.controls svg{width:13px}.side{gap:7px}.compare-code{font-size:11px;padding:6px}.legend{gap:8px}.legend i{width:15px}.mini{gap:5px}.mini-link{min-width:32px}.mini-node{font-size:15px}.null{font-size:15px}.side-title small{display:none}.summary code{font-size:12px}.diagram{margin:5px auto}.summary{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="循环双链表表尾插入交互演示">
+<header>
+<div><div class="eyebrow">2.3.4　循环链表</div><h1>动态演示：循环双链表在表尾 p 后插入 s</h1></div>
+<div class="progress" aria-label="演示进度"><span class="badge" id="badge">初始状态</span><div class="progress" id="dots"></div></div>
+</header>
+<section class="stage">
+<div class="main">
+<div class="row"><h2>循环双链表</h2><div class="legend"><span class="next"><i></i>next</span><span class="prior"><i></i>prior</span></div></div>
+<svg class="diagram" viewBox="0 0 540 230" role="img" aria-labelledby="svgTitle svgDesc">
+<title id="svgTitle">循环双链表各节点的指针关系</title>
+<desc id="svgDesc">初始时 p 的 next 指向 head，head 的 prior 指向 p。</desc>
+<defs>
+<marker id="nextArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="var(--accent)"/></marker>
+<marker id="priorArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="var(--blue)"/></marker>
+<marker id="hotArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="var(--amber)"/></marker>
+</defs>
+<g aria-hidden="true">
+<path class="edge forward" d="M103 103H155"/>
+<path class="edge backward" d="M157 129H105"/>
+<path class="edge forward" d="M243 103H295"/>
+<path class="edge backward" d="M297 129H245"/>
+<path id="pHead" class="edge forward" d="M340 85V67Q340 55 328 55H84Q72 55 72 67V83"/>
+<path id="sHead" class="edge forward hidden" d="M480 85V35Q480 23 468 23H60Q48 23 48 35V83"/>
+<path id="headP" class="edge backward" d="M60 147V178Q60 190 72 190H328Q340 190 340 178V149"/>
+<path id="headS" class="edge backward hidden" d="M60 147V178Q60 190 72 190H468Q480 190 480 178V149"/>
+<path id="sP" class="edge backward hidden" d="M437 129H385"/>
+<path id="pS" class="edge forward hidden" d="M383 103H435"/>
+<text id="pHeadLabel" class="route" x="206" y="47">p.next → head</text>
+<text id="sHeadLabel" class="route" x="264" y="15" visibility="hidden">s.next → head</text>
+<text id="backLabel" class="route backlabel" x="200" y="211">head.prior → p</text>
+<text id="shortLabel" class="route" x="410" y="163"></text>
+</g>
+<g id="nodeHead" class="node head" transform="translate(17 85)"><rect width="86" height="62" rx="10"/><text class="name" x="43" y="27">head</text><text class="role" x="43" y="47">头节点</text></g>
+<g class="node" transform="translate(157 85)"><rect width="86" height="62" rx="10"/><text class="name" x="43" y="27">a1</text><text class="role" x="43" y="47">首元节点</text></g>
+<g id="nodeP" class="node" transform="translate(297 85)"><rect width="86" height="62" rx="10"/><text class="name" x="43" y="27">p</text><text id="pRole" class="role" x="43" y="47">尾节点</text></g>
+<g id="nodeS" class="node new wait" transform="translate(437 85)"><rect width="86" height="62" rx="10"/><text class="name" x="43" y="27">s</text><text id="sRole" class="role" x="43" y="47">待插入</text></g>
+</svg>
+<div class="summary"><code id="state">p-&gt;next == head</code><span id="legal">尾节点指回头节点</span></div>
+</div>
+<aside class="side" id="side" aria-label="普通双链表对照">
+<div class="side-title"><h2>普通双链表</h2><small>对照</small></div>
+<div class="mini"><span class="mini-node">p</span><span class="mini-link">next<i></i></span><span class="null mono">NULL</span></div>
+<div class="compare-code mono"><div>p-&gt;next == NULL</div><div id="badline">p-&gt;next-&gt;prior = s;</div></div>
+<div class="side-note" id="sideNote"><strong>表尾没有后继</strong>p 的 next 保存的是 NULL。</div>
+</aside>
+</section>
+<section class="explanation" aria-live="polite" aria-atomic="true">
+<div class="instruction"><span id="num">准备</span><code id="instruction">p-&gt;next == head</code></div>
+<p id="caption">当前尾节点是 <strong>p</strong>，它的 <code>next</code> 指回头节点 <strong>head</strong>，新节点 s 还没接入。</p>
+</section>
+<nav class="controls" aria-label="动画控制">
+<button id="prev" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button id="play" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 4L20 12L6 20Z" fill="currentColor" stroke="none"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>重置</button>
+</nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $ = id => document.getElementById(id);
+const steps = [
+  {
+    code:'p->next == head',state:'p->next == head',status:'尾节点指回头节点',
+    caption:'当前尾节点是 <strong>p</strong>，它的 <code>next</code> 指回头节点 <strong>head</strong>，新节点 s 还没接入。',
+    note:'<strong>表尾没有后继</strong>p 的 next 保存的是 NULL。',
+    desc:'head、a1、p 构成双向环，p 的 next 指向 head，head 的 prior 指向 p，s 尚未接入。'
+  },
+  {
+    code:'s->next = p->next;',state:'s->next == head',status:'保存原后继',
+    caption:'把 p 原来的后继交给 s，让 <strong>s 的 next 指向 head</strong>，此时 p 的 next 仍指向 head。',
+    note:'<strong>第 1 步可以执行</strong>s-&gt;next 得到 NULL，复制空指针值是合法的。',
+    desc:'新增 s 到 head 的 next 指针，p 仍指向 head，其余指针保持不变。'
+  },
+  {
+    code:'p->next->prior = s;',state:'head->prior == s',status:'✓ 合法，head 存在',
+    caption:'因为 <code>p-&gt;next</code> 就是 head，这一步等于 <strong>head-&gt;prior = s</strong>，可以安全执行。',
+    note:'<strong>✕ 空指针错误</strong>NULL 不指向任何节点，访问它的 prior 会导致未定义行为。',
+    desc:'head 的 prior 从 p 改为 s。普通双链表中 p 的 next 为 NULL，无法访问其 prior。'
+  },
+  {
+    code:'s->prior = p;',state:'s->prior == p',status:'接好 s 的前驱',
+    caption:'让 <strong>s 的 prior 指向 p</strong>，这样从 s 沿着前驱指针就能回到 p。',
+    note:'<strong>第 2 步已出错</strong>普通双链表在表尾插入时，需要先判断后继是否为空。',
+    desc:'新增从 s 指向 p 的 prior 指针，p 的 next 尚未修改，仍指向 head。'
+  },
+  {
+    code:'p->next = s;',state:'p->next == s',status:'✓ 双向环闭合',
+    caption:'最后让 <strong>p 的 next 指向 s</strong>，s 成为新表尾，沿 next 走一圈又回到 head。',
+    note:'<strong>第 2 步已出错</strong>普通双链表在表尾插入时，应跳过对空后继的 prior 赋值。',
+    desc:'插入完成，双向环为 head、a1、p、s、head。s 是新尾节点，s 的 next 指向 head，head 的 prior 指向 s。'
+  }
+];
+let index=0,timer=null;
+const dots=steps.map((step,i)=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='dot';
+  b.setAttribute('aria-label',i===0?'回到初始状态':'跳到第 '+i+' 步');
+  b.title=i===0?'初始状态':step.code;
+  b.addEventListener('click',()=>jump(i));
+  $('dots').appendChild(b);return b;
+});
+function edge(id,visible,changed){
+  const el=$(id);
+  el.classList.toggle('hidden',!visible);
+  el.classList.toggle('changed',visible&&changed);
+}
+function label(id,visible,hot){
+  $(id).setAttribute('visibility',visible?'visible':'hidden');
+  $(id).classList.toggle('hotlabel',hot);
+}
+function render(){
+  const s=steps[index];
+  $('badge').textContent=index===0?'初始状态':'步骤 '+index+' / 4';
+  dots.forEach((d,i)=>{
+    d.classList.toggle('current',i===index);
+    d.classList.toggle('past',i<index);
+    if(i===index)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');
+  });
+  edge('pHead',index<4,index===0);
+  edge('sHead',index>=1,index===1);
+  edge('headP',index<2,false);
+  edge('headS',index>=2,index===2);
+  edge('sP',index>=3,index===3);
+  edge('pS',index>=4,index===4);
+  label('pHeadLabel',index<4,index===0);
+  label('sHeadLabel',index>=1,index===1);
+  $('backLabel').textContent=index<2?'head.prior → p':'head.prior → s';
+  $('backLabel').setAttribute('x',index<2?'200':'270');
+  label('backLabel',true,index===2);
+  $('shortLabel').textContent=index===3?'prior':index===4?'next':'';
+  $('shortLabel').setAttribute('y',index===4?'92':'158');
+  $('shortLabel').classList.toggle('hotlabel',index>=3);
+  $('nodeP').classList.toggle('focus',index===0||index===4);
+  $('nodeHead').classList.toggle('focus',index===2);
+  $('nodeS').classList.toggle('focus',index===1||index===3);
+  $('nodeS').classList.toggle('wait',index===0);
+  $('pRole').textContent=index===4?'原尾节点':index>=2?'原尾节点':'尾节点';
+  $('sRole').textContent=index===4?'新尾节点':index===0?'待插入':'插入中';
+  $('state').textContent=s.state;
+  $('legal').textContent=s.status;
+  $('instruction').textContent=s.code;
+  $('num').textContent=index===0?'准备':'0'+index;
+  $('caption').innerHTML=s.caption;
+  $('side').classList.toggle('error',index>=2);
+  $('sideNote').innerHTML=s.note;
+  $('svgDesc').textContent=s.desc;
+  $('prev').disabled=index===0;
+  $('next').disabled=index===steps.length-1;
+  updatePlay();
+  postHeight();
+}
+function updatePlay(){
+  const playing=timer!==null;
+  $('playText').textContent=playing?'暂停':index===4?'重播':'播放';
+  $('playIcon').setAttribute('d',playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 4L20 12L6 20Z');
+  $('play').setAttribute('aria-label',playing?'暂停播放':index===4?'从头重播':'自动播放');
+}
+function stop(){
+  if(timer!==null)clearInterval(timer);
+  timer=null;updatePlay();
+}
+function jump(n){
+  stop();index=Math.max(0,Math.min(4,n));render();
+}
+function togglePlay(){
+  if(timer!==null){stop();return;}
+  if(index===4){index=0;render();}
+  timer=setInterval(()=>{
+    index++;
+    if(index===4)stop();
+    render();
+  },1800);
+  updatePlay();
+}
+$('prev').addEventListener('click',()=>jump(index-1));
+$('next').addEventListener('click',()=>jump(index+1));
+$('reset').addEventListener('click',()=>jump(0));
+$('play').addEventListener('click',togglePlay);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'){e.preventDefault();jump(index+1);}
+  if(e.key==='ArrowLeft'){e.preventDefault();jump(index-1);}
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay();}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：阶乘递归的压栈与逐层弹栈计算</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--muted:#63736b;--panel:#f6f9f7;--green-bg:#e7f4ed;--blue-bg:#eaf2fc;--amber-bg:#fff3db;--frame:#ffffff;--shadow:0 2px 5px #183e2810}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e6efe9;--accent:#80d8b5;--blue:#91bff5;--warn:#ffc36b;--line:#384b43;--muted:#a3b7ac;--panel:#1c2a25;--green-bg:#203c31;--blue-bg:#20374e;--amber-bg:#44351e;--frame:#24332d;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;font-size:14px;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:940px;margin:auto;padding:17px 20px 15px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}
+header,.heading,.controls,.progress,.stack-head,.depth,.formula-top,.key{display:flex;align-items:center}
+header{justify-content:space-between;gap:10px}
+.heading{gap:10px;min-width:0}
+.logo{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--green-bg);color:var(--accent);flex-shrink:0}
+h1{margin:0;font-size:clamp(15px,2.6vw,19px);line-height:1.45;letter-spacing:.1px;font-weight:750}
+.badge{white-space:nowrap;font-size:12px;font-weight:700;padding:6px 11px;border-radius:20px;color:var(--accent);background:var(--green-bg)}
+.progress{gap:6px;margin:10px 0 11px}
+.dot{flex:1;position:relative;padding:0;height:15px;border:none;background:transparent}
+.dot:before{position:absolute;content:'';height:4px;left:0;right:0;top:5px;background:var(--line);border-radius:6px;transition:background .2s,height .2s}
+.dot.done:before{background:var(--accent);opacity:.45}
+.dot.active:before{height:6px;top:4px;background:var(--accent)}
+.dot:hover:before{background:var(--blue)}
+.stage{display:grid;grid-template-columns:1.13fr 1fr;gap:15px;align-items:stretch}
+.stack-panel,.work{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.stack-panel{padding:11px 12px 10px}
+.stack-head{justify-content:space-between;gap:4px;height:24px}
+h2{font-size:14px;margin:0;font-weight:700}
+.depth{font-size:12px;gap:5px;color:var(--muted)}
+.depth strong{font-size:17px;color:var(--accent);min-width:16px;text-align:center}
+.columns,.frame{display:grid;grid-template-columns:27% 46% 27%;text-align:center;align-items:center}
+.columns{margin:5px 0 3px 34px;font-size:11px;color:var(--muted);height:18px}
+.well{position:relative;margin-left:34px;height:276px;border:solid var(--line);border-width:0 1.5px 2px;border-radius:0 0 7px 7px;padding:0 4px;background:repeating-linear-gradient(to top,transparent 0,transparent 24px,var(--line) 24px,var(--line) 25px)}
+.frame{position:absolute;left:4px;right:4px;bottom:calc(var(--level) * 25px + 2px);height:23px;background:var(--frame);border:1px solid var(--line);border-radius:5px;font-size:12px;line-height:1;opacity:0;transform:translateY(-10px);visibility:hidden;transition:opacity .16s,transform .2s ease,background .2s,border-color .2s,visibility 0s .2s}
+.frame.show{opacity:1;transform:translateY(0);visibility:visible;transition-delay:0s}
+.frame span{white-space:nowrap;min-width:0}
+.frame span+span{border-left:1px solid var(--line)}
+.frame span:first-child,.frame span:last-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:600}
+.frame span:nth-child(2){font-size:11px;color:var(--muted)}
+.frame.top{background:var(--green-bg);border:1.5px solid var(--accent);color:var(--accent);font-weight:700;box-shadow:var(--shadow)}
+.frame.top span:nth-child(2){color:var(--accent)}
+.frame.top.returning{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.frame.top.returning span:nth-child(2){color:var(--blue)}
+.frame.top.boundary{background:var(--amber-bg);border-color:var(--warn);color:var(--warn)}
+.frame.top.boundary span:nth-child(2){color:var(--warn)}
+.frame.top.address span:nth-child(2){background:var(--amber-bg);color:var(--warn);border-radius:3px;padding:3px 0}
+.frame.main{grid-template-columns:27% 73%;background:var(--blue-bg);color:var(--blue)}
+.frame.main span:last-child{font-family:ui-monospace,monospace;color:var(--blue);font-size:12px}
+.frame.main.top{border-color:var(--blue)}
+.pointer{position:absolute;left:-37px;bottom:calc(var(--level) * 25px + 2px);width:36px;height:23px;display:flex;align-items:center;justify-content:flex-end;gap:2px;color:var(--accent);font-size:10px;white-space:nowrap;font-weight:750;transition:bottom .21s ease,color .2s}
+.pointer:after{content:'';border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.pointer.back{color:var(--blue)}
+.pointer.limit{color:var(--warn)}
+.base{margin:4px 0 0 34px;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;line-height:14px}
+.base:after{content:'···';flex:1;text-align:center;letter-spacing:4px;border:1px dashed var(--line);border-radius:4px;line-height:11px}
+.work{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.formula-top{justify-content:space-between;gap:5px}
+.phase{font-size:12px;font-weight:700;color:var(--accent);background:var(--green-bg);padding:4px 9px;border-radius:6px;white-space:nowrap}
+.phase.back{background:var(--blue-bg);color:var(--blue)}
+.phase.limit{background:var(--amber-bg);color:var(--warn)}
+.code{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;display:grid;gap:3px;background:var(--bg);padding:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code div{border-left:3px solid transparent;padding:1px 5px;white-space:pre;color:var(--muted);border-radius:3px}
+.code .selected{background:var(--green-bg);border-left-color:var(--accent);color:var(--accent);font-weight:650}
+.code .selected.back{color:var(--blue);background:var(--blue-bg);border-left-color:var(--blue)}
+.code .selected.limit{color:var(--warn);background:var(--amber-bg);border-left-color:var(--warn)}
+.calc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:86px;padding:8px 4px;background:var(--green-bg);border-radius:9px;gap:5px;text-align:center;color:var(--accent)}
+.calc.back{background:var(--blue-bg);color:var(--blue)}
+.calc.limit{background:var(--amber-bg);color:var(--warn)}
+#operation{font-size:12px;font-weight:600}
+#equation{font-size:clamp(17px,2.8vw,23px);font-weight:750;letter-spacing:-.4px;line-height:1.35;overflow-wrap:anywhere}
+#result{font-size:12px;line-height:1.4}
+.history{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:62px}
+.history-title{font-size:11px;color:var(--muted)}
+#trail{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:12px;line-height:1.5}
+#trail span{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+#trail span+span:before{content:'→';color:var(--muted);font-weight:400}
+#trail span.latest{color:var(--blue);font-weight:750}
+#trail.push span.latest{color:var(--accent)}
+.key{border-top:1px solid var(--line);padding-top:9px;gap:6px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:11px;text-align:center}
+.key b{color:var(--ink);font-size:12px}
+.key i{font-style:normal;color:var(--accent);font-weight:700}
+.caption{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 13px;background:var(--green-bg);border-radius:9px;min-height:58px;border-left:3px solid var(--accent);line-height:1.65;font-size:14px}
+.caption strong{color:var(--accent)}
+#stepName{font-weight:750;color:var(--accent);white-space:nowrap;flex-shrink:0}
+#explain{border-left:1px solid var(--line);padding-left:11px}
+.controls{justify-content:center;gap:10px;margin-top:14px}
+.control{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 19px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;transition:background .18s,transform .15s;white-space:nowrap}
+.control:hover:not(:disabled){background:var(--panel);transform:translateY(-1px)}
+.control:active:not(:disabled){transform:translateY(1px)}
+.control:disabled{opacity:.35;cursor:default}
+.control svg{width:16px;height:16px;flex-shrink:0}
+.control.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:108px}
+.control.primary:hover{background:var(--accent);filter:brightness(1.07)}
+#reset{color:var(--muted)}
+@media(max-width:640px){.card{padding:13px 12px}.stage{gap:8px;grid-template-columns:1.12fr 1fr}.stack-panel{padding:9px 6px}.work{padding:9px 8px;gap:8px}.columns,.well,.base{margin-left:26px}.pointer{left:-29px;width:28px;font-size:9px;gap:1px}.frame{font-size:11px;left:2px;right:2px}.frame span:nth-child(2){font-size:10px}.code{font-size:11px;padding:5px}.code div{padding-left:3px}.columns{font-size:10px}.control{padding:8px 12px}.controls{gap:6px}.control.primary{min-width:88px}.key{gap:3px}.key b{font-size:11px}.logo{display:none}.depth{font-size:11px}.caption{font-size:13px}.phase{font-size:11px;padding:4px 6px}}
+@media(max-width:490px){.card{padding:12px 9px;border-radius:10px}.stage{grid-template-columns:1.12fr 1fr;gap:6px}.stack-panel{padding:8px 4px}.work{padding:8px 6px}.stack-head h2,.formula-top h2{font-size:12px}.depth{gap:2px;font-size:10px}.depth strong{font-size:14px}.frame{grid-template-columns:28% 46% 26%;font-size:10px}.frame span:nth-child(2){font-size:9px}.frame.main span:last-child{font-size:10px}.columns{font-size:9px}.well,.columns,.base{margin-left:22px}.pointer{left:-24px;width:24px;font-size:0}.pointer:before{content:'顶';font-size:10px}.pointer:after{border-left-width:4px}.code{font-size:clamp(9px,2.45vw,11px);padding:4px}.code div{padding:2px 0 2px 2px;border-left-width:2px}.phase{font-size:10px;padding:3px}.calc{min-height:100px}#equation{font-size:16px}#operation,#result,#trail{font-size:11px}.key{font-size:10px}.key b{font-size:10px}.control{font-size:13px;padding:8px 9px;gap:3px;min-height:40px}.control svg{width:13px;height:13px}.control.primary{min-width:72px}.caption{gap:7px;padding:9px 8px}#explain{padding-left:7px}.badge{font-size:11px;padding:5px 7px}.heading h1{font-size:15px}}
+@media(max-width:355px){.frame span:nth-child(2){font-size:8px}.frame{font-size:9px}.control{padding:7px 8px}.control:not(.primary) svg{display:none}.formula-top h2{font-size:11px}.stack-head{gap:1px}.stack-head h2{font-size:11px}.depth{font-size:9px}.code{font-size:8px}.columns{font-size:8px}.work{padding:8px 4px}.well,.columns,.base{margin-left:18px}.pointer{left:-21px;width:21px}.caption{align-items:flex-start;flex-direction:column;gap:2px}#explain{padding:0;border:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="阶乘递归交互动画">
+<header>
+<div class="heading"><div class="logo" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg></div><h1>阶乘递归的压栈与逐层弹栈计算</h1></div>
+<span class="badge" id="badge">步骤 1 / 8</span>
+</header>
+<nav class="progress" id="progress" aria-label="选择动画步骤"></nav>
+<section class="stage" aria-label="工作栈和递归计算过程">
+<section class="stack-panel" aria-label="递归工作栈">
+<div class="stack-head"><h2>递归工作栈</h2><div class="depth">递归深度 <strong id="depth">1</strong> 层</div></div>
+<div class="columns"><span>栈帧</span><span>返回地址</span><span>实参</span></div>
+<div class="well" id="well">
+<div class="frame main show" id="mainFrame" style="--level:0"><span>main</span><span id="mainValue">x = ?</span></div>
+<div class="pointer" id="pointer" style="--level:1" aria-hidden="true">栈顶</div>
+</div>
+<div class="base">栈底</div>
+</section>
+<section class="work" aria-label="当前执行过程">
+<div class="formula-top"><h2>当前执行</h2><span class="phase" id="phase">↑ 压栈</span></div>
+<div class="code" aria-label="阶乘递归伪代码">
+<div id="line0">x = fact(10)</div>
+<div id="line1">fact(n):</div>
+<div id="line2">  if n == 1: return 1</div>
+<div id="line3">  return n × fact(n-1)</div>
+</div>
+<div class="calc" id="calc">
+<div id="operation"></div>
+<div id="equation"></div>
+<div id="result"></div>
+</div>
+<div class="history"><div class="history-title" id="historyTitle">调用顺序</div><div id="trail"></div></div>
+<div class="key"><b>递归层数 <i>=</i> 栈中帧数</b><span>（只计 fact 帧）</span></div>
+</section>
+</section>
+<div class="caption" role="status" aria-live="polite" aria-atomic="true"><span id="stepName"></span><div id="explain"></div></div>
+<div class="controls" aria-label="动画控制">
+<button class="control" id="prev" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>上一步</button>
+<button class="control primary" id="play" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M6 3 21 12 6 21Z"/></svg><span id="playText">播放</span></button>
+<button class="control" id="next" type="button">下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5v14M5 5l10 7L5 19Z"/></svg></button>
+<button class="control" id="reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const facts = [1];
+for(let n=1;n<=10;n++) facts[n]=facts[n-1]*n;
+const fmt = n => n.toLocaleString('en-US');
+const steps = [
+  ['首次调用','main 调用 <strong>fact(10)</strong>，把返回地址和实参 <strong>n = 10</strong> 一起压栈。'],
+  ['递归调用','fact(10) 调用 <strong>fact(9)</strong>，记下返回后要继续执行的 <strong>n × 返回值</strong>。'],
+  ['连续压栈','实参从 <strong>8 递减到 2</strong>，每调用一次 fact，栈中就多一帧。'],
+  ['递归触底','<strong>n = 1</strong> 时不再调用自己，直接返回 <strong>1</strong>，弹出 fact(1) 帧。'],
+  ['首次相乘','fact(2) 收到返回值 1，算出 <strong>2 × 1 = 2</strong>，返回 2 并弹栈。'],
+  ['逐层返回','从 fact(3) 到 fact(9)，每层都把 <strong>n 乘以上一层的返回值</strong>，再返回并弹栈。'],
+  ['算出阶乘','fact(10) 收到 9!，算出 <strong>10 × 362,880 = 3,628,800</strong>，准备返回 main。'],
+  ['回到 main','按返回地址回到 main，最后一个 fact 帧弹出，<strong>x = 3,628,800</strong>。']
+];
+const frames = {};
+for(let n=10;n>=1;n--){
+  const el=document.createElement('div');
+  el.className='frame';
+  el.style.setProperty('--level',11-n);
+  const address=n===10?'main 赋值':'n × 返回值';
+  el.innerHTML='<span>fact('+n+')</span><span>'+address+'</span><span>n='+n+'</span>';
+  el.setAttribute('aria-label','fact('+n+')，返回到'+(n===10?'main，执行 x 赋值':'fact('+(n+1)+')，执行 '+(n+1)+' 乘以返回值')+'，实参 n 等于 '+n);
+  el.title=n===10?'返回 main，执行 x = 返回值':'返回 fact('+(n+1)+')，执行 '+(n+1)+' × 返回值';
+  $('well').insertBefore(el,$('pointer'));
+  frames[n]=el;
+}
+const dots=steps.map((s,i)=>{
+  const b=document.createElement('button');
+  b.type='button'; b.className='dot';
+  b.setAttribute('aria-label','步骤 '+(i+1)+'，'+s[0]);
+  b.title=(i+1)+' · '+s[0];
+  b.addEventListener('click',()=>go(i));
+  $('progress').appendChild(b);return b;
+});
+
+// 每个状态记录当前仍在栈中的 fact 帧数，以及已经返回的最大阶乘。
+function state(depth,mode,operation,equation,result,line,returned=0,duration=1800){
+  return {depth,mode,operation,equation,result,line,returned,duration};
+}
+const scenes=[
+  [state(1,'push','main 发起调用','main → fact(10)','返回到 main，给 x 赋值',0)],
+  [state(2,'push','保存返回地址','fact(10) → fact(9)','回来后计算 10 × 返回值',3)],
+  [],
+  [state(10,'limit','命中边界条件','n = 1','return 1',2,0,1100),
+   state(9,'back','fact(1) 已弹栈','1! = 1','fact(2) 收到返回值 1',2,1,700)],
+  [state(9,'back','fact(2) 执行乘法','2 × 1 = 2','return 2',3,1,1100),
+   state(8,'back','fact(2) 已弹栈','2! = 2','fact(3) 收到返回值 2',3,2,700)],
+  [],
+  [state(1,'back','fact(10) 执行最后一次乘法','10 × 9! = 10!','return 3,628,800',3,9,1800)],
+  [state(0,'back','返回 main，完成赋值','x = 3,628,800','10! = 3,628,800',0,10,1800)]
+];
+for(let n=8;n>=2;n--){
+  scenes[2].push(state(11-n,'push','新栈帧入栈','fact('+(n+1)+') → fact('+n+')','实参 n = '+n+'，等待下一次返回',3,0,n===2?660:230));
+}
+for(let n=3;n<=9;n++){
+  scenes[5].push(state(11-n,'back','fact('+n+') 执行乘法',n+' × '+fmt(facts[n-1])+' = '+fmt(facts[n]),'return '+fmt(facts[n])+'，随后弹栈',3,n-1,520));
+}
+scenes[5].push(state(1,'back','fact(9) 已弹栈','9! = 362,880','fact(10) 收到返回值 362,880',3,9,650));
+let step=0,sub=0,playing=false,timer=null,deadline=0,remaining=0,paused=false;
+function render(){
+  const s=scenes[step][sub];
+  const mode=s.mode==='push'?'':s.mode;
+  $('badge').textContent='步骤 '+(step+1)+' / '+steps.length;
+  dots.forEach((d,i)=>{
+    d.className='dot'+(i===step?' active':i<step?' done':'');
+    if(i===step)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');
+  });
+  $('depth').textContent=s.depth;
+  const top=11-s.depth;
+  for(let n=1;n<=10;n++){
+    const visible=n>=top;
+    const current=n===top;
+    frames[n].className='frame'+(visible?' show':'')+(current?' top':'')+(current&&s.mode==='back'?' returning':'')+(current&&s.mode==='limit'?' boundary':'')+(current&&step===1?' address':'');
+    frames[n].setAttribute('aria-hidden',String(!visible));
+  }
+  $('pointer').style.setProperty('--level',s.depth);
+  $('pointer').className='pointer '+mode;
+  $('mainFrame').className='frame main show'+(s.depth===0?' top':'');
+  $('mainValue').textContent=s.depth===0?'x = 3,628,800':'x = ?';
+  $('phase').className='phase '+mode;
+  $('phase').textContent=s.depth===0?'✓ 完成':s.mode==='limit'?'◆ 触底':s.mode==='back'?'↓ 返回':'↑ 压栈';
+  for(let i=0;i<4;i++)$('line'+i).className=i===s.line?'selected '+mode:'';
+  $('calc').className='calc '+mode;
+  $('operation').textContent=s.operation;
+  $('equation').textContent=s.equation;
+  $('result').textContent=s.result;
+  const trail=$('trail');trail.replaceChildren();
+  const isPush=s.returned===0;
+  trail.className=isPush?'push':'';
+  $('historyTitle').textContent=isPush?'调用顺序 · 实参 n':'已返回的阶乘';
+  let values=[];
+  if(isPush){for(let i=10;i>=top;i--)values.push(String(i));}
+  else{for(let i=1;i<=s.returned;i++)values.push(i+'!');}
+  values.forEach((v,i)=>{
+    const span=document.createElement('span');span.textContent=v;
+    if(i===values.length-1)span.className='latest';
+    if(!isPush)span.title=v+' = '+fmt(facts[i+1]);
+    trail.appendChild(span);
+  });
+  if($('stepName').textContent!==steps[step][0]){
+    $('stepName').textContent=steps[step][0];
+    $('explain').innerHTML=steps[step][1];
+  }
+  $('prev').disabled=step===0;
+  $('next').disabled=step===steps.length-1;
+  updatePlay();
+  postHeight();
+}
+function updatePlay(){
+  const active=playing||(!paused&&timer!==null&&sub<scenes[step].length-1);
+  $('playText').textContent=active?'暂停':step===7?'重播':'播放';
+  $('playIcon').setAttribute('d',active?'M5 4h5v16H5ZM14 4h5v16h-5Z':'M6 3 21 12 6 21Z');
+  $('play').setAttribute('aria-label',active?'暂停动画':step===7?'重新播放':'播放动画');
+  $('play').setAttribute('aria-pressed',String(active));
+}
+function clearTimer(){if(timer!==null)clearTimeout(timer);timer=null;}
+function schedule(delay){
+  clearTimer();
+  if(paused)return;
+  const hasMore=sub<scenes[step].length-1;
+  if(!hasMore&&!playing){updatePlay();return;}
+  if(!hasMore&&step===7){playing=false;updatePlay();return;}
+  const ms=delay===undefined?scenes[step][sub].duration:delay;
+  deadline=performance.now()+ms;
+  timer=setTimeout(()=>{
+    timer=null;
+    if(sub<scenes[step].length-1)sub++;
+    else if(playing&&step<steps.length-1){step++;sub=0;}
+    if(step===7)playing=false;
+    render();schedule();
+  },ms);
+  updatePlay();
+}
+function go(i){
+  clearTimer();playing=false;paused=false;remaining=0;
+  step=Math.max(0,Math.min(7,i));sub=0;
+  render();schedule();
+}
+$('prev').addEventListener('click',()=>go(step-1));
+$('next').addEventListener('click',()=>go(step+1));
+$('reset').addEventListener('click',()=>go(0));
+$('play').addEventListener('click',()=>{
+  if(timer!==null||playing){
+    remaining=Math.max(0,deadline-performance.now());
+    clearTimer();playing=false;paused=true;updatePlay();return;
+  }
+  if(step===7){step=0;sub=0;paused=false;remaining=0;}
+  const delay=paused?remaining:undefined;
+  paused=false;playing=true;render();schedule(delay);
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'&&step>0){e.preventDefault();go(step-1);}
+  if(e.key==='ArrowRight'&&step<7){e.preventDefault();go(step+1);}
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
+});
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.querySelector('.card'));
+render();
+</script>
+</body>
+</html>

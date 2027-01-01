@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：插入23的LR型两次旋转</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --stage: #f6f9f6;
+  --ink: #1c2622;
+  --muted: #53665c;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --border: #dfe6df;
+  --line: #94a59b;
+  --red-node: #aa3948;
+  --black-node: #26332e;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #18211d;
+  --stage: #202c25;
+  --ink: #eef5ef;
+  --muted: #b6c6ba;
+  --accent: #88d7ad;
+  --blue: #9ccaff;
+  --warn: #f5bf68;
+  --border: #405247;
+  --line: #82978a;
+  --red-node: #aa3948;
+  --black-node: #121915;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+}
+main {
+  max-width: 920px;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+header, footer { padding: 16px 22px; }
+header, .progress, footer { display: flex; align-items: center; gap: 12px; }
+header { justify-content: space-between; flex-wrap: wrap; }
+.course { margin: 0 0 3px; color: var(--muted); font-size: 13px; }
+h1 { margin: 0; font-size: clamp(19px, 3vw, 25px); line-height: 1.35; }
+.progress { flex-direction: column; gap: 6px; }
+#badge { color: var(--accent); font-size: 14px; font-weight: 700; }
+#dots { display: flex; gap: 5px; }
+#dots i { width: 8px; height: 6px; border-radius: 4px; background: var(--border); }
+#dots i.done { background: var(--line); }
+#dots i.current { width: 20px; background: var(--accent); }
+.stage {
+  background: var(--stage);
+  border-block: 1px solid var(--border);
+  padding: 12px 16px 4px;
+}
+.stage-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+#action { font-weight: 750; color: var(--warn); }
+.stage small { color: var(--muted); }
+svg { display: block; width: 100%; height: 265px; }
+.edge { stroke: var(--line); stroke-width: 2.5; }
+.edge.active { stroke: var(--highlight); stroke-width: 4; }
+.disc { transition: fill .48s; stroke: var(--line); stroke-width: 1; }
+.halo { fill: none; stroke: var(--highlight); stroke-width: 3; }
+.name, .color { fill: white; text-anchor: middle; }
+.name { font-weight: 760; font-size: 21px; }
+.color { font-size: 12px; }
+.nil { fill: var(--black-node); stroke: var(--line); }
+.nil-text { fill: white; text-anchor: middle; font: bold 13px monospace; }
+#caption {
+  margin: 14px 22px 0;
+  padding-left: 13px;
+  border-left: 4px solid var(--highlight);
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+}
+strong { color: var(--highlight); }
+footer { gap: 8px; }
+button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 8px 16px;
+  min-height: 42px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover:enabled { border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+#play { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+#reset { margin-left: auto; }
+@media (max-width: 530px) {
+  header, footer { padding: 12px; }
+  .progress { flex-direction: row; }
+  .stage { padding-inline: 6px; }
+  svg { height: auto; }
+  #caption { margin-inline: 12px; }
+  footer { gap: 5px; }
+  button { padding-inline: 8px; flex: 1; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disc { transition: none; }
+}
+</style>
+</head>
+<body>
+<main id="card">
+  <header>
+    <div>
+      <p class="course">王道计算机考研 · 数据结构　7.3.3 红黑树的插入</p>
+      <h1>动态演示：插入23的LR型两次旋转</h1>
+    </div>
+    <div class="progress">
+      <span id="badge"></span>
+      <div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </header>
+  <section class="stage" aria-label="红黑树局部结构">
+    <div class="stage-head">
+      <span id="action"></span>
+      <small>原父 P &lt; 23 &lt; 原爷 G　·　NIL 为黑色空叶</small>
+    </div>
+    <svg viewBox="0 0 500 292" role="img" aria-labelledby="treeTitle treeDesc">
+      <title id="treeTitle">插入 23 后的局部红黑树</title>
+      <desc id="treeDesc"></desc>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+  </section>
+  <p id="caption" aria-live="polite" aria-atomic="true"><span id="sentence"></span></p>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+'use strict';
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const byId = id => document.getElementById(id);
+const steps = [
+  ['叔黑、LR型', '从爷 G 向左到父 P，再向右到刚插入的 23，<strong>P 和 23 连红</strong>，叔节点是黑色 NIL。'],
+  ['左旋 P', '把 <strong>23 提到 P 的位置</strong>，原父 P 落到 23 左下方，成为它的左孩子。'],
+  ['右旋 G', '把 <strong>23 提到 G 的位置</strong>，原爷 G 落到 23 右下方，成为它的右孩子。'],
+  ['染 23 与原爷 G', '把 <strong>23 从红染黑</strong>，把<strong>原爷 G 从黑染红</strong>。'],
+  ['✓ 恢复红黑树特性', '23 为黑，两个红孩子下方都是黑色 NIL，四条路径都经过 <strong>2 个黑节点（含 23 和 NIL）</strong>。']
+];
+// 四个 NIL 按中序排列，各自跟随对应的子树位置。
+const ids = ['G', 'P', '23', 'A', 'B', 'C', 'D'];
+const layouts = [
+  [[280,40],[160,117],[220,194],[85,194],[177,262],[263,262],[395,117]],
+  [[280,40],[90,194],[160,117],[42,262],[136,262],[224,194],[395,117]],
+  [[360,132],[140,132],[250,40],[66,226],[196,226],[304,226],[434,226]]
+];
+const parents = [
+  [-1,0,1,1,2,2,0],
+  [-1,2,0,1,1,2,0],
+  [2,2,-1,1,1,0,0]
+];
+const focus = [[0,1,2],[1,2],[0,2],[0,2],[2]];
+const highlights = ['var(--warn)','var(--blue)','var(--blue)','var(--warn)','var(--accent)'];
+const svgNS = 'http://www.w3.org/2000/svg';
+function element(tag, attributes, parent) {
+  const node = document.createElementNS(svgNS, tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  parent.appendChild(node);
+  return node;
+}
+const lines = ids.map(() => element('line', {class:'edge'}, byId('edges')));
+const nodes = ids.map((id, index) => {
+  const group = element('g', {}, byId('nodes'));
+  if (index >= 3) {
+    element('rect', {x:-22,y:-11,width:44,height:22,rx:5,class:'nil'}, group);
+    element('text', {y:5,class:'nil-text'}, group).textContent = 'NIL';
+    return {group};
+  }
+  const halo = element('circle', {r:35,class:'halo'}, group);
+  const disc = element('circle', {r:29,class:'disc'}, group);
+  element('text', {y:1,class:'name'}, group).textContent = id;
+  const color = element('text', {y:18,class:'color'}, group);
+  return {group, halo, disc, color};
+});
+let step = 0;
+let timer = null;
+let frame = 0;
+let positions = layouts[0];
+function draw(coords, layout) {
+  positions = coords;
+  coords.forEach(([x,y], index) => {
+    nodes[index].group.setAttribute('transform', `translate(${x} ${y})`);
+    const parent = parents[layout][index];
+    const line = lines[index];
+    line.style.display = parent === -1 ? 'none' : '';
+    if (parent === -1) return;
+    const [px, py] = coords[parent];
+    line.setAttribute('x1', px);
+    line.setAttribute('y1', py);
+    line.setAttribute('x2', x);
+    line.setAttribute('y2', y);
+    const selected = focus[step].includes(parent) && focus[step].includes(index);
+    line.classList.toggle('active', step === 4 || selected);
+  });
+}
+function show(index, animate = true) {
+  cancelAnimationFrame(frame);
+  step = index;
+  const layout = Math.min(index, 2);
+  const target = layouts[layout];
+  const start = positions;
+  byId('card').style.setProperty('--highlight', highlights[index]);
+  byId('action').textContent = steps[index][0];
+  byId('action').style.color = highlights[index];
+  byId('badge').textContent = `步骤 ${index + 1} / 5`;
+  byId('sentence').innerHTML = steps[index][1];
+  byId('treeDesc').textContent = steps[index][0] + '。' + byId('sentence').textContent;
+  Array.from(byId('dots').children).forEach((dot, i) => {
+    dot.className = i === index ? 'current' : i < index ? 'done' : '';
+  });
+  nodes.slice(0,3).forEach((node, i) => {
+    const black = i === (index >= 3 ? 2 : 0);
+    node.disc.style.fill = black ? 'var(--black-node)' : 'var(--red-node)';
+    node.color.textContent = black ? '黑' : '红';
+    node.halo.style.visibility = focus[index].includes(i) ? 'visible' : 'hidden';
+  });
+  byId('prev').disabled = index === 0;
+  byId('next').disabled = index === 4;
+  if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches || start === target) {
+    draw(target, layout);
+  } else {
+    const began = performance.now();
+    function move(now) {
+      const t = Math.min(1, (now - began) / 620);
+      const ease = t * t * (3 - 2 * t);
+      const coords = start.map(([x,y], i) => [
+        x + (target[i][0] - x) * ease,
+        y + (target[i][1] - y) * ease
+      ]);
+      draw(t === 1 ? target : coords, layout);
+      if (t < 1) frame = requestAnimationFrame(move);
+    }
+    frame = requestAnimationFrame(move);
+  }
+  postHeight();
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  byId('play').textContent = '▶ 播放';
+}
+byId('prev').onclick = () => { stop(); show(Math.max(0, step - 1)); };
+byId('next').onclick = () => { stop(); show(Math.min(4, step + 1)); };
+byId('reset').onclick = () => { stop(); show(0, false); };
+byId('play').onclick = () => {
+  if (timer !== null) { stop(); return; }
+  if (step === 4) show(0, false);
+  byId('play').textContent = 'Ⅱ 暂停';
+  timer = setInterval(() => {
+    show(step + 1);
+    if (step === 4) stop();
+  }, 1800);
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+show(0, false);
+</script>
+</body>
+</html>

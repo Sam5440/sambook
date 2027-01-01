@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="三趟分配与收集总览。按个位、十位、百位依次分配，每趟从 Q9 到 Q0 收集，同一队列从上往下读，最终得到递减序列。">
+  <title>三趟分配与收集总览</title>
+  <desc>每趟按当前位的值进入对应队尾，再从 Q9 到 Q0 依次取出各队元素。上一趟的收集顺序就是下一趟的入队顺序。分配时，所有数按三位表示。</desc>
+  <style>
+    text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+    .mono, .number, .queues text { font-family:'JetBrains Mono',ui-monospace,monospace }
+    .number { text-anchor:middle; font-size:17px; font-weight:650 }
+    .hundreds { fill:#6c48a8 }
+    .tens { fill:#225fa3 }
+    .units { fill:#a14b0a }
+    .note { fill:#53615b; font-size:13px }
+    .queues text { text-anchor:middle; font-size:14px; font-weight:700; fill:#53615b }
+    .pass { font-size:14px; font-weight:700; fill:#53615b }
+    .action { font-size:17px; font-weight:700 }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#1f6f54"/>
+    </marker>
+    <g id="rack" class="queues">
+      <rect x="150" y="0" width="620" height="99" rx="8" fill="#fff" stroke="#d2ddd5"/>
+      <path d="M158 0H762Q770 0 770 8V24H150V8Q150 0 158 0Z" fill="#edf2ef"/>
+      <path d="M150 24H770 M212 0V99 M274 0V99 M336 0V99 M398 0V99 M460 0V99 M522 0V99 M584 0V99 M646 0V99 M708 0V99" fill="none" stroke="#d2ddd5"/>
+      <text y="17"><tspan x="181">Q0</tspan><tspan x="243">Q1</tspan><tspan x="305">Q2</tspan><tspan x="367">Q3</tspan><tspan x="429">Q4</tspan><tspan x="491">Q5</tspan><tspan x="553">Q6</tspan><tspan x="615">Q7</tspan><tspan x="677">Q8</tspan><tspan x="739">Q9</tspan></text>
+      <rect x="784" y="0" width="152" height="99" rx="8" fill="#e4f1ea"/>
+      <text x="860" y="36" style="font-family:inherit;fill:#1f6f54">从 Q9 到 Q0 收集</text>
+      <path d="M913 61H810" fill="none" stroke="#1f6f54" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+    </g>
+    <text id="n438" class="number"><tspan class="hundreds">4</tspan><tspan class="tens">3</tspan><tspan class="units">8</tspan></text>
+    <text id="n090" class="number"><tspan class="hundreds">0</tspan><tspan class="tens">9</tspan><tspan class="units">0</tspan></text>
+    <text id="n007" class="number"><tspan class="hundreds">0</tspan><tspan class="tens">0</tspan><tspan class="units">7</tspan></text>
+    <text id="n663" class="number"><tspan class="hundreds">6</tspan><tspan class="tens">6</tspan><tspan class="units">3</tspan></text>
+    <text id="n092" class="number"><tspan class="hundreds">0</tspan><tspan class="tens">9</tspan><tspan class="units">2</tspan></text>
+    <text id="n520" class="number"><tspan class="hundreds">5</tspan><tspan class="tens">2</tspan><tspan class="units">0</tspan></text>
+    <text id="n168" class="number"><tspan class="hundreds">1</tspan><tspan class="tens">6</tspan><tspan class="units">8</tspan></text>
+    <text id="n091" class="number"><tspan class="hundreds">0</tspan><tspan class="tens">9</tspan><tspan class="units">1</tspan></text>
+    <text id="n996" class="number"><tspan class="hundreds">9</tspan><tspan class="tens">9</tspan><tspan class="units">6</tspan></text>
+    <text id="n066" class="number"><tspan class="hundreds">0</tspan><tspan class="tens">6</tspan><tspan class="units">6</tspan></text>
+    <text id="n211" class="number"><tspan class="hundreds">2</tspan><tspan class="tens">1</tspan><tspan class="units">1</tspan></text>
+    <text id="n985" class="number"><tspan class="hundreds">9</tspan><tspan class="tens">8</tspan><tspan class="units">5</tspan></text>
+    <text id="n888" class="number"><tspan class="hundreds">8</tspan><tspan class="tens">8</tspan><tspan class="units">8</tspan></text>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="24" y="36" font-size="22" font-weight="700">三趟分配与收集总览</text>
+  <g font-size="14" font-weight="700">
+    <text x="650" y="34" class="hundreds">百位 ×100</text>
+    <text x="753" y="34" class="tens">十位 ×10</text>
+    <text x="856" y="34" class="units">个位 ×1</text>
+  </g>
+  <text x="24" y="61" class="note">当前位为 x，就进入 Qx 队尾。队头在上，队尾在下；收集时每队从上往下读，按读出的顺序开始下一趟。</text>
+  <rect x="24" y="75" width="912" height="34" rx="8" fill="#eef3ef"/>
+  <text x="39" y="97" font-size="14" font-weight="700">示例初始序列</text>
+  <text x="151" y="97" class="mono" font-size="15">438, 90, 007, 663, 92, 520, 168, 91, 996, 66, 211, 985, 888</text>
+  <g transform="translate(0 122)">
+    <rect x="24" width="114" height="99" rx="8" fill="#fbf0de"/>
+    <text x="40" y="37" class="pass">第一趟</text>
+    <text x="40" y="65" class="action units">按个位分配</text>
+    <use href="#rack"/>
+    <use href="#n090" x="181" y="40"/><use href="#n520" x="181" y="55"/>
+    <use href="#n091" x="243" y="40"/><use href="#n211" x="243" y="55"/>
+    <use href="#n092" x="305" y="40"/>
+    <use href="#n663" x="367" y="40"/>
+    <use href="#n985" x="491" y="40"/>
+    <use href="#n996" x="553" y="40"/><use href="#n066" x="553" y="55"/>
+    <use href="#n007" x="615" y="40"/>
+    <use href="#n438" x="677" y="40"/><use href="#n168" x="677" y="55"/><use href="#n888" x="677" y="70"/>
+  </g>
+  <g transform="translate(0 235)">
+    <rect x="24" width="114" height="99" rx="8" fill="#e3eefb"/>
+    <text x="40" y="37" class="pass">第二趟</text>
+    <text x="40" y="65" class="action tens">按十位分配</text>
+    <use href="#rack"/>
+    <use href="#n007" x="181" y="40"/>
+    <use href="#n211" x="243" y="40"/>
+    <use href="#n520" x="305" y="40"/>
+    <use href="#n438" x="367" y="40"/>
+    <use href="#n168" x="553" y="40"/><use href="#n066" x="553" y="55"/><use href="#n663" x="553" y="70"/>
+    <use href="#n888" x="677" y="40"/><use href="#n985" x="677" y="55"/>
+    <use href="#n996" x="739" y="40"/><use href="#n092" x="739" y="55"/><use href="#n091" x="739" y="70"/><use href="#n090" x="739" y="85"/>
+  </g>
+  <g transform="translate(0 348)">
+    <rect x="24" width="114" height="99" rx="8" fill="#ece5f8"/>
+    <text x="40" y="37" class="pass">第三趟</text>
+    <text x="40" y="65" class="action hundreds">按百位分配</text>
+    <use href="#rack"/>
+    <use href="#n092" x="181" y="39"/><use href="#n091" x="181" y="53"/><use href="#n090" x="181" y="67"/><use href="#n066" x="181" y="81"/><use href="#n007" x="181" y="95"/>
+    <use href="#n168" x="243" y="40"/>
+    <use href="#n211" x="305" y="40"/>
+    <use href="#n438" x="429" y="40"/>
+    <use href="#n520" x="491" y="40"/>
+    <use href="#n663" x="553" y="40"/>
+    <use href="#n888" x="677" y="40"/>
+    <use href="#n996" x="739" y="40"/><use href="#n985" x="739" y="55"/>
+  </g>
+  <rect x="24" y="462" width="912" height="58" rx="12" fill="#e4f1ea"/>
+  <text x="40" y="497" font-size="17" font-weight="700" fill="#1f6f54">最终递减序列</text>
+  <text x="167" y="497" class="mono" font-size="17" font-weight="650">996, 985, 888, 663, 520, 438, 211, 168, 92, 91, 90, 66, 007</text>
+</svg>

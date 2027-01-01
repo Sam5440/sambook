@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：按值查找的命中与未命中两条路径</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#62736b;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --amber:#b36b00;
+  --red:#bc3e39;
+  --green:#18734e;
+  --border:#dfe6df;
+  --surface:#f6f9f7;
+  --blue-bg:#edf4fd;
+  --amber-bg:#fff5df;
+  --green-bg:#e6f6ed;
+  --red-bg:#fdf0ee;
+  --line:#8c9f95;
+  --on-accent:#fff;
+}
+:root.dark {
+  color-scheme:dark;
+  --bg:#17211e;
+  --ink:#e7efe9;
+  --muted:#a4b8ae;
+  --accent:#70d3aa;
+  --blue:#8dbbf8;
+  --amber:#f5bc61;
+  --red:#ff9189;
+  --green:#79dfad;
+  --border:#35483f;
+  --surface:#1e2c27;
+  --blue-bg:#20364c;
+  --amber-bg:#3c3020;
+  --green-bg:#193c2e;
+  --red-bg:#432a2a;
+  --line:#81998c;
+  --on-accent:#122a20;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button {font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+button:disabled {cursor:default;opacity:.38}
+button:not(:disabled):active {transform:translateY(1px)}
+code,.mono {font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.card {
+  max-width:960px;
+  margin:0 auto;
+  padding:20px 24px 18px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--bg);
+}
+.heading,.progress-row,.branch-row,.controls,.condition,.explanation,.branch,.control {
+  display:flex;
+  align-items:center;
+}
+.heading {justify-content:space-between;gap:12px}
+h1 {font-size:19px;line-height:1.45;margin:0;font-weight:750;letter-spacing:.01em}
+.badge {
+  flex:none;
+  color:var(--accent);
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:4px 11px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+}
+.progress-row {justify-content:space-between;gap:12px;margin:10px 0 15px}
+.algorithm {color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}
+.algorithm code {color:var(--blue);font-size:13px;font-weight:650}
+.dots {display:flex;gap:3px;align-items:center}
+.dot {
+  display:grid;
+  place-items:center;
+  background:transparent;
+  border:0;
+  padding:0;
+  width:21px;
+  height:22px;
+  border-radius:6px;
+}
+.dot::before {
+  content:"";
+  width:8px;height:8px;
+  background:var(--border);
+  border-radius:10px;
+  transition:width .25s,background .25s;
+}
+.dot.past::before {background:var(--accent);opacity:.48}
+.dot.current::before {width:20px;background:var(--accent)}
+.dot:hover::before {background:var(--accent)}
+.divider {height:13px;width:1px;background:var(--border);margin:0 4px}
+.branch-row {gap:10px;margin-bottom:12px}
+.branch {
+  flex:1;
+  justify-content:center;
+  gap:10px;
+  padding:9px 8px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  border-radius:9px;
+  color:var(--muted);
+  transition:background .2s,border-color .2s,color .2s;
+}
+.branch code {font-size:16px;font-weight:700}
+.branch .name {font-size:13px;font-weight:600}
+.branch .count {font-size:12px;opacity:.85}
+.branch[aria-pressed="true"] {
+  color:var(--accent);
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 7%,var(--bg));
+  box-shadow:inset 0 0 0 .5px var(--accent);
+}
+.branch:hover {border-color:var(--accent)}
+.radio {
+  width:14px;height:14px;border-radius:50%;
+  border:1.5px solid currentColor;
+  display:grid;place-items:center;
+}
+.branch[aria-pressed="true"] .radio::after {
+  content:"";width:7px;height:7px;
+  border-radius:50%;background:currentColor;
+}
+.stage {
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--surface);
+  overflow:hidden;
+}
+.stage-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:13px 16px 0;
+  font-size:13px;
+}
+.stage-head .round {color:var(--muted);font-weight:550}
+.target {color:var(--blue);font-weight:650;display:flex;align-items:center;gap:7px}
+.target code {background:var(--blue-bg);padding:3px 9px;border-radius:6px;font-size:14px}
+.diagram {display:block;width:100%;max-width:800px;margin:0 auto;height:auto}
+.diagram text {
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  text-anchor:middle;
+  fill:var(--ink);
+}
+.diagram .number,.diagram .ptr-text,.diagram .null-text,.diagram .head-text {
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-weight:700;
+}
+.diagram .number {font-size:31px}
+.diagram .head-text {font-size:26px}
+.diagram .null-text {font-size:23px;fill:var(--muted)}
+.diagram .caption {font-size:15px;fill:var(--muted)}
+.diagram .field {fill:var(--bg);stroke:var(--line);stroke-width:1.7}
+.diagram .split {stroke:var(--line);stroke-width:1.5}
+.diagram .link {fill:none;stroke:var(--line);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.diagram .pin {fill:var(--line)}
+.diagram .node .field,.diagram .node .number,.diagram .null-text,.diagram .null-box,.diagram .node .split {
+  transition:fill .28s,stroke .28s,opacity .28s;
+}
+.diagram .data-fill {fill:transparent;transition:fill .25s}
+.diagram .node.check .field {stroke:var(--amber);stroke-width:2.7}
+.diagram .node.check .data-fill {fill:var(--amber-bg)}
+.diagram .node.check .number {fill:var(--amber)}
+.diagram .node.check .split {stroke:var(--amber)}
+.diagram .node.hit .field {stroke:var(--green);stroke-width:3;fill:var(--green-bg)}
+.diagram .node.hit .number {fill:var(--green)}
+.diagram .node.hit .split {stroke:var(--green)}
+.diagram .node.visited .number {fill:var(--muted)}
+.diagram .node.visited .field {fill:var(--surface);stroke:var(--border)}
+.diagram .node.visited .split {stroke:var(--border)}
+.diagram .null-box {fill:var(--bg);stroke:var(--line);stroke-width:1.6;stroke-dasharray:5 4}
+.diagram .miss .null-box {fill:var(--red-bg);stroke:var(--red);stroke-width:2.8;stroke-dasharray:none}
+.diagram .miss .null-text {fill:var(--red)}
+.diagram .ptr-text {fill:var(--blue);font-size:23px}
+.diagram .ptr-line {stroke:var(--blue);stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.diagram .ptr-box {fill:var(--blue-bg);stroke:var(--blue);stroke-width:1.4}
+#pointer {transition:transform .48s cubic-bezier(.22,.68,.26,1)}
+#pointer.hit .ptr-text {fill:var(--green)}
+#pointer.hit .ptr-line,#pointer.hit .ptr-box {stroke:var(--green)}
+#pointer.hit .ptr-box {fill:var(--green-bg)}
+#pointer.miss .ptr-text {fill:var(--red)}
+#pointer.miss .ptr-line,#pointer.miss .ptr-box {stroke:var(--red)}
+#pointer.miss .ptr-box {fill:var(--red-bg)}
+.diagram .status-label {font-size:16px;font-weight:600}
+.diagram .status-label.check {fill:var(--amber)}
+.diagram .status-label.hit {fill:var(--green)}
+.diagram .status-label.miss {fill:var(--red)}
+.diagram .status-label.visited {fill:var(--muted);font-size:14px}
+.logic {
+  padding:11px 16px 13px;
+  border-top:1px solid var(--border);
+  background:var(--bg);
+}
+.condition {gap:10px;flex-wrap:wrap;justify-content:space-between}
+.expression {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px}
+.expression .kw {color:var(--blue);font-weight:700}
+.expression .op {color:var(--muted)}
+.test {border-radius:5px;padding:4px 7px;font-weight:650;white-space:nowrap}
+.test.true {background:var(--green-bg);color:var(--green)}
+.test.compare {background:var(--amber-bg);color:var(--amber)}
+.test.false {background:var(--red-bg);color:var(--red)}
+.test.skip {color:var(--muted);background:var(--surface);text-decoration:line-through}
+.result {font-size:13px;font-weight:650;white-space:nowrap;color:var(--amber)}
+.result.hit {color:var(--green)}
+.result.miss {color:var(--red)}
+.action-line {
+  display:flex;align-items:center;gap:9px;
+  margin-top:9px;font-size:13px;color:var(--muted);
+}
+.action-line code {color:var(--blue);font-weight:650;font-size:14px}
+.action-line code.hit {color:var(--green)}
+.action-line code.miss {color:var(--red)}
+.explanation {
+  min-height:63px;
+  margin:12px 0 15px;
+  gap:11px;
+  background:var(--amber-bg);
+  color:var(--ink);
+  border-radius:9px;
+  padding:11px 14px;
+  font-size:15px;
+  line-height:1.7;
+  --state:var(--amber);
+}
+.explanation.hit {background:var(--green-bg);--state:var(--green)}
+.explanation.miss {background:var(--red-bg);--state:var(--red)}
+.explanation strong {color:var(--state);font-weight:750}
+.explanation code {font-size:.96em;font-weight:650}
+.explain-icon {
+  width:25px;height:25px;flex:none;
+  display:grid;place-items:center;
+  color:var(--state);
+  border-radius:50%;
+  border:1.6px solid currentColor;
+  font-size:16px;
+  font-weight:700;
+  line-height:1;
+}
+.controls {gap:10px;justify-content:center}
+.control {
+  justify-content:center;gap:7px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg);
+  min-height:42px;
+  padding:9px 20px;
+  font-size:14px;
+  font-weight:600;
+  white-space:nowrap;
+  transition:background .2s,border-color .2s;
+}
+.control svg {width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.control:hover:not(:disabled) {background:var(--surface);border-color:var(--accent)}
+.control.primary {background:var(--accent);color:var(--on-accent);border-color:var(--accent);min-width:114px}
+.control.primary:hover {background:var(--accent);filter:brightness(1.08)}
+.control.reset {color:var(--muted)}
+#pauseIcon {display:none}
+.playing #pauseIcon {display:block}
+.playing #playIcon {display:none}
+@media(max-width:620px) {
+  .card {padding:15px 13px;border-radius:12px}
+  h1 {font-size:17px}
+  .heading {gap:8px}
+  .badge {font-size:12px;padding:4px 8px}
+  .progress-row {margin:8px 0 12px}
+  .algorithm {gap:5px}
+  .branch {gap:7px;padding:9px 4px}
+  .branch .count {display:none}
+  .branch code {font-size:15px}
+  .stage-head {padding:11px 12px 0}
+  .logic {padding:11px 12px}
+  .condition {gap:7px}
+  .expression {font-size:13px;gap:5px}
+  .test {padding:3px 5px}
+  .result {font-size:12px}
+  .action-line {margin-top:7px;font-size:12px}
+  .action-line code {font-size:13px}
+  .explanation {font-size:14px;padding:10px 11px;gap:9px}
+  .controls {gap:7px}
+  .control {flex:1;padding:9px 6px;gap:4px;font-size:13px}
+  .control.primary {min-width:0;flex:1.1}
+  .control svg {width:15px;height:15px}
+  .diagram .caption {font-size:19px}
+  .diagram .status-label {font-size:20px}
+  .diagram .status-label.visited {font-size:18px}
+  .diagram .number {font-size:35px}
+  .diagram .ptr-text {font-size:26px}
+}
+@media(max-width:420px) {
+  h1 {font-size:16px}
+  .algorithm span {display:none}
+  .branch {gap:6px}
+  .branch-row {gap:7px}
+  .branch .name {font-size:12px}
+  .control {padding:9px 3px}
+  .control svg {width:14px;height:14px}
+  .control.reset svg {display:none}
+  .expression {font-size:12px;gap:4px}
+  .stage-head {font-size:12px}
+  .diagram {margin-top:5px;margin-bottom:5px}
+}
+@media(max-width:340px) {
+  .card {padding:12px 8px}
+  .control:not(.primary) svg {display:none}
+  .branch .radio {display:none}
+  .expression {gap:3px}
+  .test {padding:3px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="单链表按值查找交互演示">
+  <header>
+    <div class="heading">
+      <h1>动态演示：按值查找的命中与未命中两条路径</h1>
+      <span class="badge" id="stepBadge">步骤 1 / 6</span>
+    </div>
+    <div class="progress-row">
+      <div class="algorithm"><code>LocateElem</code><span>单链表 · 按值查找</span></div>
+      <nav class="dots" id="dots" aria-label="选择演示步骤"></nav>
+    </div>
+  </header>
+
+  <div class="branch-row" role="group" aria-label="选择查找路径">
+    <button class="branch" id="branch8" type="button" aria-pressed="true">
+      <span class="radio" aria-hidden="true"></span>
+      <code>e = 8</code><span class="name">命中</span><span class="count">2 步</span>
+    </button>
+    <button class="branch" id="branch6" type="button" aria-pressed="false">
+      <span class="radio" aria-hidden="true"></span>
+      <code>e = 6</code><span class="name">未命中</span><span class="count">4 步</span>
+    </button>
+  </div>
+
+  <section class="stage" aria-label="链表与循环判断">
+    <div class="stage-head">
+      <div class="target">查找目标 <code id="targetValue">e = 8</code></div>
+      <div class="round" id="round">第 1 / 2 轮判断</div>
+    </div>
+    <svg class="diagram" viewBox="0 0 800 194" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="diagramTitle diagramDesc">
+      <title id="diagramTitle">单链表 H 指向 7、8、3，最后指向 NULL</title>
+      <desc id="diagramDesc">指针 p 指向第一个数据结点 7，正在与 8 比较。</desc>
+
+      <g>
+        <rect class="field" x="32" y="76" width="82" height="62" rx="10"/>
+        <text class="head-text" x="73" y="116">H</text>
+        <text class="caption" x="73" y="167">头结点</text>
+      </g>
+
+      <g class="link">
+        <path d="M114 107 H166 M157 100 L166 107 L157 114"/>
+        <path d="M259 107 H332 M323 100 L332 107 L323 114"/>
+        <path d="M425 107 H498 M489 100 L498 107 L489 114"/>
+        <path d="M591 107 H664 M655 100 L664 107 L655 114"/>
+      </g>
+
+      <g id="node0" class="node check" transform="translate(174 76)">
+        <rect class="field" width="108" height="62" rx="10"/>
+        <path class="data-fill" d="M11 1.6 H65 V60.4 H11 Q1.6 60.4 1.6 51 V11 Q1.6 1.6 11 1.6Z"/>
+        <path class="split" d="M65 0 V62"/>
+        <text class="number" x="32.5" y="42">7</text>
+        <circle class="pin" cx="85" cy="31" r="4.5"/>
+        <path class="link" d="M85 31 H115"/>
+      </g>
+      <g id="node1" class="node" transform="translate(340 76)">
+        <rect class="field" width="108" height="62" rx="10"/>
+        <path class="data-fill" d="M11 1.6 H65 V60.4 H11 Q1.6 60.4 1.6 51 V11 Q1.6 1.6 11 1.6Z"/>
+        <path class="split" d="M65 0 V62"/>
+        <text class="number" x="32.5" y="42">8</text>
+        <circle class="pin" cx="85" cy="31" r="4.5"/>
+        <path class="link" d="M85 31 H115"/>
+      </g>
+      <g id="node2" class="node" transform="translate(506 76)">
+        <rect class="field" width="108" height="62" rx="10"/>
+        <path class="data-fill" d="M11 1.6 H65 V60.4 H11 Q1.6 60.4 1.6 51 V11 Q1.6 1.6 11 1.6Z"/>
+        <path class="split" d="M65 0 V62"/>
+        <text class="number" x="32.5" y="42">3</text>
+        <circle class="pin" cx="85" cy="31" r="4.5"/>
+        <path class="link" d="M85 31 H115"/>
+      </g>
+
+      <g id="nullNode">
+        <rect class="null-box" x="672" y="76" width="104" height="62" rx="10"/>
+        <text class="null-text" x="724" y="115">NULL</text>
+      </g>
+
+      <g id="pointer" style="transform:translateX(206.5px)">
+        <rect class="ptr-box" x="-22" y="5" width="44" height="35" rx="9"/>
+        <text class="ptr-text" x="0" y="30">p</text>
+        <path class="ptr-line" d="M0 41 V66 M-7 58 L0 66 L7 58"/>
+      </g>
+
+      <text id="label0" class="status-label check" x="228" y="167">比较中</text>
+      <text id="label1" class="status-label" x="394" y="167"></text>
+      <text id="label2" class="status-label" x="560" y="167"></text>
+      <text id="label3" class="status-label" x="724" y="167"></text>
+    </svg>
+
+    <div class="logic">
+      <div class="condition">
+        <div class="expression mono" aria-label="while 循环条件">
+          <span class="kw">while</span>
+          <span class="op">(</span>
+          <span class="test true" id="nullTest">p != NULL</span>
+          <span class="op">&amp;&amp;</span>
+          <span class="test compare" id="dataTest">7 != 8</span>
+          <span class="op">)</span>
+        </div>
+        <span class="result" id="conditionResult">条件成立，继续循环</span>
+      </div>
+      <div class="action-line">
+        <span id="actionLabel">下一条语句</span>
+        <code id="actionCode">p = p-&gt;next;</code>
+        <span id="actionDetail">p 将移向 8</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="explanation" id="explanation" role="status" aria-live="polite" aria-atomic="true">
+    <span class="explain-icon" id="explainIcon" aria-hidden="true">→</span>
+    <div id="explainText">从第一个数据结点开始，<strong>7 ≠ 8</strong>，所以 <code>p</code> 后移到结点 8。</div>
+  </div>
+
+  <footer class="controls" aria-label="动画控制">
+    <button type="button" class="control" id="prev" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-8 7 8 7"/></svg>
+      上一步
+    </button>
+    <button type="button" class="control primary" id="play" aria-label="播放">
+      <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8Z" fill="currentColor" stroke="none"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14" stroke-width="4"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button type="button" class="control" id="next">
+      下一步
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l8 7-8 7"/></svg>
+    </button>
+    <button type="button" class="control reset" id="reset">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+      重置
+    </button>
+  </footer>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const values = [7, 8, 3];
+  const positions = [206.5, 372.5, 538.5, 724];
+  const steps = [
+    {
+      e:8, pos:0, kind:'check',
+      text:'从第一个数据结点开始，<strong>7 ≠ 8</strong>，所以 <code>p</code> 后移到结点 8。'
+    },
+    {
+      e:8, pos:1, kind:'hit',
+      text:'<strong>8 = 8，查找命中！</strong>跳出循环，返回指向结点 8 的指针 <code>p</code>。'
+    },
+    {
+      e:6, pos:0, kind:'check',
+      text:'改查 6，<code>p</code> 重新指向 7；<strong>7 ≠ 6</strong>，后移到结点 8。'
+    },
+    {
+      e:6, pos:1, kind:'check',
+      text:'<strong>8 ≠ 6</strong>，继续沿着 <code>next</code> 后移到结点 3。'
+    },
+    {
+      e:6, pos:2, kind:'check',
+      text:'<strong>3 ≠ 6</strong>，最后一个结点也不匹配，后移后 <code>p</code> 将变为 <code>NULL</code>。'
+    },
+    {
+      e:6, pos:3, kind:'miss',
+      text:'<code>p == NULL</code>，循环终止并返回 <code>NULL</code>，<strong>表中不存在值为 6 的节点</strong>。'
+    }
+  ];
+
+  let index = 0;
+  let timer = null;
+  const dotButtons = [];
+
+  steps.forEach((step, i) => {
+    if (i === 2) {
+      const divider = document.createElement('span');
+      divider.className = 'divider';
+      divider.setAttribute('aria-hidden', 'true');
+      $('dots').appendChild(divider);
+    }
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    const label = '步骤 ' + (i + 1) + '，查找 ' + step.e + '，' +
+      (step.kind === 'hit' ? '命中结点 8' :
+       step.kind === 'miss' ? '到达 NULL' : '比较结点 ' + values[step.pos]);
+    dot.title = label;
+    dot.setAttribute('aria-label', label);
+    dot.addEventListener('click', () => seek(i));
+    $('dots').appendChild(dot);
+    dotButtons.push(dot);
+  });
+
+  function updatePlayButton() {
+    const playing = timer !== null;
+    $('play').classList.toggle('playing', playing);
+    $('playText').textContent = playing ? '暂停' : '播放';
+    $('play').setAttribute('aria-label', playing ? '暂停' :
+      index === steps.length - 1 ? '从头播放' : '播放');
+    $('play').setAttribute('aria-pressed', String(playing));
+  }
+
+  function pause() {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+    updatePlayButton();
+  }
+
+  function render() {
+    const step = steps[index];
+    const {e, pos, kind} = step;
+    const hit = kind === 'hit';
+    const miss = kind === 'miss';
+    const checking = kind === 'check';
+
+    $('stepBadge').textContent = '步骤 ' + (index + 1) + ' / ' + steps.length;
+    $('branch8').setAttribute('aria-pressed', String(e === 8));
+    $('branch6').setAttribute('aria-pressed', String(e === 6));
+    $('targetValue').textContent = 'e = ' + e;
+    $('round').textContent = '第 ' + (pos + 1) + ' / ' + (e === 8 ? 2 : 4) + ' 轮判断';
+
+    dotButtons.forEach((dot, i) => {
+      dot.className = 'dot' + (i === index ? ' current' : i < index ? ' past' : '');
+      if (i === index) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+
+    for (let i = 0; i < 3; i++) {
+      const state = i === pos ? kind : i < pos ? 'visited' : '';
+      $('node' + i).setAttribute('class', 'node ' + state);
+      const label = $('label' + i);
+      label.setAttribute('class', 'status-label ' + state);
+      label.textContent = state === 'check' ? '比较中' :
+                          state === 'hit' ? '命中' :
+                          state === 'visited' ? '已比较' : '';
+    }
+
+    $('nullNode').setAttribute('class', miss ? 'miss' : '');
+    $('label3').setAttribute('class', 'status-label' + (miss ? ' miss' : ''));
+    $('label3').textContent = miss ? '未命中' : '';
+    $('pointer').setAttribute('class', kind);
+    $('pointer').style.transform = 'translateX(' + positions[pos] + 'px)';
+
+    $('diagramDesc').textContent = miss
+      ? '已依次比较 7、8、3，指针 p 为 NULL，未找到 6。'
+      : '指针 p 指向数据结点 ' + values[pos] + '，查找目标为 ' + e +
+        (hit ? '，查找成功。' : '，当前值不匹配。');
+
+    $('nullTest').textContent = 'p != NULL';
+    $('nullTest').className = 'test ' + (miss ? 'false' : 'true');
+    $('dataTest').textContent = miss ? 'p->data != 6' : values[pos] + ' != ' + e;
+    $('dataTest').className = 'test ' + (miss ? 'skip' : hit ? 'true' : 'compare');
+    $('dataTest').title = miss ? '短路求值，不访问空指针的数据域' :
+      hit ? '两个值相等，不等式为假' : '两个值不同，不等式为真';
+    $('conditionResult').className = 'result ' + kind;
+    $('conditionResult').textContent = checking ? '条件成立，继续循环' :
+      hit ? '条件不成立，退出循环' : '左侧为假，退出循环';
+
+    $('actionLabel').textContent = checking ? '下一条语句' : '返回结果';
+    $('actionCode').className = kind;
+    $('actionCode').textContent = checking ? 'p = p->next;' :
+      hit ? 'return p;' : 'return NULL;';
+    $('actionDetail').textContent = checking ?
+      (pos < 2 ? 'p 将移向 ' + values[pos + 1] : 'p 将变为 NULL') :
+      hit ? '指向结点 8' : '短路求值，不再读取 data';
+
+    $('explanation').className = 'explanation ' + kind;
+    $('explainIcon').textContent = checking ? '→' : hit ? '✓' : '×';
+    $('explainText').innerHTML = step.text;
+    $('prev').disabled = index === 0;
+    $('next').disabled = index === steps.length - 1;
+    updatePlayButton();
+    postHeight();
+  }
+
+  function seek(nextIndex) {
+    pause();
+    index = Math.max(0, Math.min(steps.length - 1, nextIndex));
+    render();
+  }
+
+  function play() {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (index === steps.length - 1) {
+      index = 0;
+      render();
+    }
+    timer = setInterval(() => {
+      if (index < steps.length - 1) index++;
+      if (index === steps.length - 1) pause();
+      render();
+    }, 1800);
+    updatePlayButton();
+  }
+
+  $('prev').addEventListener('click', () => seek(index - 1));
+  $('next').addEventListener('click', () => seek(index + 1));
+  $('play').addEventListener('click', play);
+  $('reset').addEventListener('click', () => seek(0));
+  $('branch8').addEventListener('click', () => seek(0));
+  $('branch6').addEventListener('click', () => seek(2));
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

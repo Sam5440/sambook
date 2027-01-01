@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：首次访问边标红与邻接表调换后的生成树变化</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warning:#b36b00;--border:#dfe6df;--surface:#f5f8f5;--muted:#65716b;--red:#c62d36;--red-bg:#fff0f0;--edge:#b9c1bc;--node:#ffffff}
+:root.dark{color-scheme:dark;--bg:#17201c;--text:#edf3ef;--accent:#79c8a6;--blue:#8ab9f1;--warning:#efbd68;--border:#3b4c42;--surface:#202d25;--muted:#b0bfb5;--red:#ff8589;--red-bg:#3e2429;--edge:#718077;--node:#1d2a22}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px}.card{max-width:960px;margin:auto;padding:20px 24px 16px}header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}h1{font-size:19px;line-height:1.5;margin:0;font-weight:750}.badge{white-space:nowrap;padding:6px 10px;border-radius:8px;background:var(--surface);color:var(--accent);font-weight:700}.steps{display:flex;gap:9px;margin:14px 0}.dot{width:13px;height:13px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface);cursor:pointer}.dot.past{background:var(--accent);border-color:var(--accent)}.dot[aria-current="step"]{background:var(--accent);border-color:var(--accent);outline:2px solid var(--accent);outline-offset:3px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}.legend span{display:flex;align-items:center;gap:6px}.line{display:inline-block;width:23px;border-top:3px solid var(--red)}.line.gray{border-color:var(--edge)}.line.focus{border-top-width:6px}.stage{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}.graphs{display:grid;grid-template-columns:1fr}.graphs.compare{grid-template-columns:1fr 1fr}.graph{min-width:0;padding:9px 8px 0}.graph+ .graph{border-left:1px solid var(--border)}.graph[hidden]{display:none}.graph h2{text-align:center;font-size:13px;color:var(--muted);font-weight:600;margin:0;min-height:20px}svg{display:block;width:100%;height:262px;overflow:visible}svg .edge{stroke:var(--edge);stroke-width:2;fill:none;transition:stroke .35s,stroke-width .35s,opacity .35s}svg .edge.tree{stroke:var(--red);stroke-width:3.5}svg .edge.hot{stroke-width:6}svg .edge.difference{stroke-width:6;stroke-dasharray:9 4}svg .node circle{fill:var(--node);stroke:var(--edge);stroke-width:2;transition:fill .35s,stroke .35s}svg .node.visited circle{stroke:var(--accent)}svg .node.current circle{fill:var(--red-bg);stroke:var(--red);stroke-width:3}svg .node.root circle{stroke:var(--blue);stroke-width:3}svg text{fill:var(--text);font-size:16px;font-weight:700;text-anchor:middle;dominant-baseline:central}svg .edge-label{fill:var(--red);font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}.status{display:flex;align-items:center;gap:10px;min-height:43px;padding:8px 14px;border-top:1px solid var(--border);flex-wrap:wrap}.status-label{color:var(--muted);font-size:12px}.queue{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.queue b{min-width:27px;text-align:center;padding:3px 7px;border:1px solid var(--border);border-radius:5px;background:var(--bg);font-weight:650}.order{margin-left:auto;color:var(--blue);font-size:12px}.caption{margin:12px 0;padding:11px 14px;border-left:4px solid var(--red);background:var(--red-bg);border-radius:0 8px 8px 0;font-size:15px;line-height:1.65;min-height:71px}.caption strong{color:var(--red)}.controls{display:flex;gap:9px}button.control{font:inherit;font-weight:650;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:9px 15px;cursor:pointer;transition:background .2s,transform .2s}button.control.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:100px}button.control:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button.control:hover:not(:disabled){transform:translateY(-1px)}.note{font-size:12px;line-height:1.6;color:var(--muted);margin:11px 0 0}.note strong{font-weight:650;color:var(--text)}
+@media(max-width:560px){.card{padding:16px 12px}h1{font-size:16px}header{gap:8px}.badge{font-size:12px;padding:5px 7px}.controls{gap:6px}.controls .control{padding:9px 10px;flex:1;font-size:13px}.controls .primary{min-width:86px}.order{margin-left:0;width:100%}.graphs.compare svg{height:225px}.graph{padding:8px 1px 0}.graph h2{font-size:12px}.caption{font-size:14px;min-height:89px}.legend{gap:10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="广度优先遍历交互演示">
+<header><h1>动态演示：首次访问边标红与邻接表调换后的生成树变化</h1><span class="badge" id="badge">步骤 1 / 8</span></header>
+<nav class="steps" id="steps" aria-label="选择演示步骤"></nav>
+<div class="legend"><span><i class="line"></i>已确定的树边</span><span><i class="line focus"></i>本步首次访问边</span><span><i class="line gray"></i>其余边／非树边</span></div>
+<section class="stage" aria-label="图与队列状态">
+<div class="graphs" id="graphs">
+<div class="graph"><h2 id="leftTitle">从顶点 2 开始</h2><svg id="leftGraph" viewBox="0 0 380 280" role="img" aria-label="当前广度优先生成树"></svg></div>
+<div class="graph" id="rightPanel" hidden><h2>先访问 7 · 含树边 7–4</h2><svg id="rightGraph" viewBox="0 0 380 280" role="img" aria-label="交换邻接顺序后的生成树"></svg></div>
+</div>
+<div class="status"><span class="status-label" id="queueLabel">队列 · 队首 → 队尾</span><div class="queue" id="queue"></div><span class="order" id="order"></span></div>
+</section>
+<p class="caption" id="caption" aria-live="polite" aria-atomic="true"></p>
+<div class="controls" aria-label="动画控制">
+<button class="control" id="prev" type="button">上一步</button>
+<button class="control primary" id="play" type="button" aria-pressed="false">播放</button>
+<button class="control" id="next" type="button">下一步</button>
+<button class="control" id="reset" type="button">重置</button>
+</div>
+<p class="note">发现顶点时立即标记并入队，后续相遇会跳过它。<strong>起点和邻接扫描顺序共同决定 BFS 生成树。</strong>邻接矩阵按固定列序扫描时，同一起点得到确定的生成树。</p>
+</main>
+<script>
+'use strict';
+const positions={2:[174,30],1:[70,98],6:[260,98],5:[32,179],3:[175,179],7:[307,179],4:[227,253],8:[350,253]};
+// 仅使用题目涉及的无向边，两条候选父边同时保留在原图中。
+const edges=[[2,1],[2,6],[1,5],[6,3],[6,7],[3,4],[7,4],[7,8]];
+const leftTree=['2-1','2-6','1-5','6-3','6-7','3-4','7-8'];
+const rightTree=['2-1','2-6','1-5','6-3','6-7','7-4','7-8'];
+const states=[
+ {title:'从顶点 2 开始',tree:[],hot:[],current:[2],queue:[2],order:'6 的扫描顺序　3 → 7',text:'先把 <strong>2 标记为已访问并入队</strong>，从它出发逐层找新顶点。'},
+ {title:'处理 2 · 发现 1、6',tree:leftTree.slice(0,2),hot:['2-1','2-6'],current:[1,6],queue:[1,6],order:'2 出队，1、6 依次入队',text:'2 找到还没访问的 <strong>1、6</strong>，把 2–1、2–6 标红，再按顺序入队。'},
+ {title:'处理 1 · 发现 5',tree:leftTree.slice(0,3),hot:['1-5'],current:[5],queue:[6,5],order:'1 出队，5 入队',text:'轮到 1，它首次发现 <strong>5</strong>，把 1–5 标红；队首接下来是 6。'},
+ {title:'处理 6 · 先发现 3，再发现 7',tree:leftTree.slice(0,5),hot:['6-3','6-7'],current:[3,7],queue:[5,3,7],order:'6 的扫描顺序　3 → 7',text:'6 按 <strong>3 → 7</strong> 的顺序发现新顶点，两条边标红；3 排在 7 前面。'},
+ {title:'处理 5 后，处理 3 · 发现 4',tree:leftTree.slice(0,6),hot:['3-4'],current:[4],queue:[7,4],order:'5 无新发现，随后 3 出队',text:'5 没找到新顶点；接着 3 抢先发现 <strong>4</strong>，所以 3–4 成为树边。'},
+ {title:'处理 7 · 第一棵生成树形成',tree:leftTree,hot:['7-8'],current:[8],queue:[4,8],order:'已发现全部 8 个顶点',text:'7 遇到的 4 已被发现，于是只新增 <strong>7–8</strong>；7 条红边组成第一棵生成树。'},
+ {title:'交换 6 的邻接顺序后，重新从 2 遍历',tree:rightTree,hot:['7-4','7-8'],current:[4,8],queue:[3,4,8],order:'6 的扫描顺序　7 → 3',text:'重跑后 7 比 3 先出队，先发现 <strong>4 和 8</strong>；7–4 标红，3–4 变灰。'},
+ {title:'先访问 3 · 含树边 3–4',tree:leftTree,hot:[],current:[4],queue:[],order:'4 的父顶点　左 3 ／ 右 7',text:'两棵树只有 4 的父边不同，分别是 <strong>3–4 与 7–4</strong>；邻接顺序改变，BFS 生成树也可能改变。'}
+];
+let index=0;
+let timer=null;
+const byId=id=>document.getElementById(id);
+const dots=states.map((state,i)=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='dot';
+ button.setAttribute('aria-label','步骤 '+(i+1)+'，'+state.title);
+ button.addEventListener('click',()=>{stop();index=i;render();});
+ byId('steps').appendChild(button);
+ return button;
+});
+function buildGraph(svg){
+ svg.innerHTML=edges.map(([a,b])=>{
+  const [x1,y1]=positions[a];
+  const [x2,y2]=positions[b];
+  return '<line class="edge" data-edge="'+a+'-'+b+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+ }).join('')+Object.entries(positions).map(([id,[x,y]])=>'<g class="node" data-node="'+id+'" transform="translate('+x+' '+y+')"><circle r="18"/><text>'+id+'</text></g>').join('')+'<text class="edge-label" x="184" y="230" data-label="3-4" hidden>3–4</text><text class="edge-label" x="285" y="235" data-label="7-4" hidden>7–4</text>';
+}
+function paint(svg,tree,hot,current,compare){
+ const visited=new Set([2]);
+ tree.forEach(edge=>edge.split('-').forEach(node=>visited.add(Number(node))));
+ svg.querySelectorAll('[data-edge]').forEach(line=>{
+  const edge=line.dataset.edge;
+  line.classList.toggle('tree',tree.includes(edge));
+  line.classList.toggle('hot',hot.includes(edge));
+  line.classList.toggle('difference',compare&&tree.includes(edge)&&(edge==='3-4'||edge==='7-4'));
+ });
+ svg.querySelectorAll('[data-node]').forEach(node=>{
+  const id=Number(node.dataset.node);
+  node.classList.toggle('visited',visited.has(id));
+  node.classList.toggle('current',current.includes(id));
+  node.classList.toggle('root',id===2&&!current.includes(2));
+ });
+ svg.querySelectorAll('[data-label]').forEach(label=>{
+  const show=compare&&tree.includes(label.dataset.label);
+  label.style.display=show?'':'none';
+  label.removeAttribute('hidden');
+ });
+}
+function render(){
+ const state=states[index];
+ const compare=index===7;
+ byId('badge').textContent='步骤 '+(index+1)+' / '+states.length;
+ byId('leftTitle').textContent=state.title;
+ byId('graphs').classList.toggle('compare',compare);
+ byId('rightPanel').hidden=!compare;
+ paint(byId('leftGraph'),state.tree,state.hot,state.current,compare);
+ paint(byId('rightGraph'),rightTree,[],[4],compare);
+ byId('leftGraph').setAttribute('aria-label',state.title+'。树边 '+(state.tree.join('、')||'尚未产生'));
+ byId('queueLabel').textContent=compare?'生成树对比':'队列 · 队首 → 队尾';
+ byId('queue').replaceChildren();
+ if(compare){
+  byId('queue').textContent='虚线粗红边标出差异';
+ }else{
+  state.queue.forEach(value=>{
+   const item=document.createElement('b');
+   item.textContent=value;
+   byId('queue').appendChild(item);
+  });
+ }
+ byId('order').textContent=state.order;
+ byId('caption').innerHTML=state.text;
+ byId('prev').disabled=index===0;
+ byId('next').disabled=index===states.length-1;
+ dots.forEach((dot,i)=>{
+  dot.classList.toggle('past',i<index);
+  if(i===index)dot.setAttribute('aria-current','step');
+  else dot.removeAttribute('aria-current');
+ });
+ postHeight();
+}
+function stop(){
+ if(timer!==null)window.clearInterval(timer);
+ timer=null;
+ byId('play').textContent='播放';
+ byId('play').setAttribute('aria-pressed','false');
+}
+byId('play').addEventListener('click',()=>{
+ if(timer!==null){stop();return;}
+ if(index===states.length-1){index=0;render();}
+ byId('play').textContent='暂停';
+ byId('play').setAttribute('aria-pressed','true');
+ timer=window.setInterval(()=>{
+  index=Math.min(index+1,states.length-1);
+  if(index===states.length-1)stop();
+  render();
+ },1800);
+});
+byId('prev').addEventListener('click',()=>{stop();index=Math.max(0,index-1);render();});
+byId('next').addEventListener('click',()=>{stop();index=Math.min(states.length-1,index+1);render();});
+byId('reset').addEventListener('click',()=>{stop();index=0;render();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+function postHeight() {
+ if (window.parent && window.parent !== window) {
+  var h = Math.ceil(document.body.getBoundingClientRect().height);
+  window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+ }
+}
+window.addEventListener('message', (e) => {
+ if (e.data && e.data.type === 'vb-theme') {
+  document.documentElement.classList.toggle('dark', !!e.data.dark);
+  if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+ }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+buildGraph(byId('leftGraph'));
+buildGraph(byId('rightGraph'));
+render();
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.body);
+</script>
+</body>
+</html>

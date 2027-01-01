@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：堆排序每趟交换堆顶堆底并恢复大根堆</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #53645c;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --gold: #995b00;
+  --line: #dfe6df;
+  --stage: #f7f9f7;
+  --sorted: #e4f2e9;
+  --focus: #fff0cc;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211d;
+  --ink: #eff6f1;
+  --muted: #b3c4ba;
+  --accent: #88d7b0;
+  --blue: #94c6ff;
+  --gold: #ffd080;
+  --line: #405249;
+  --stage: #1b2922;
+  --sorted: #253e32;
+  --focus: #453723;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+}
+main { max-width: 880px; margin: auto; padding: clamp(14px, 3vw, 26px) }
+header, .meta, .legend, footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+header, .meta { justify-content: space-between }
+.course, .legend, .meta { font-size: 13px; color: var(--muted) }
+h1 { margin: 4px 0 0; font-size: clamp(19px, 3vw, 27px); line-height: 1.35 }
+#badge {
+  color: var(--accent); background: var(--sorted); border-radius: 20px;
+  padding: 4px 12px; font-weight: 700; font-size: 14px;
+}
+#dots { display: flex; gap: 5px; margin: 14px 0 }
+#dots i { width: 24px; height: 5px; background: var(--line); border-radius: 4px }
+#dots i.done { background: var(--accent) }
+.stage { border: 1px solid var(--line); border-radius: 12px; background: var(--stage); padding: 14px }
+.meta strong { color: var(--ink); font-size: 16px }
+.array { position: relative; height: 49px; margin: 12px 0 8px }
+.tile {
+  position: absolute; width: calc(12.5% - 6px); margin-left: 3px; height: 44px;
+  display: grid; place-items: center; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--bg); font: 700 clamp(17px, 3vw, 23px)/1 "IBM Plex Mono", monospace;
+  transition: left .42s ease, background-color .25s;
+}
+.tile.sorted { background: var(--sorted); color: var(--accent) }
+.tile.active { background: var(--focus); color: var(--gold); border: 2px solid var(--gold); z-index: 1 }
+.tile.fixed { border: 2px solid var(--accent) }
+#boundary {
+  position: absolute; top: -5px; bottom: 0; border-left: 2px dashed var(--blue);
+  transform: translateX(-1px); transition: left .42s ease; z-index: 2;
+}
+.legend { gap: 15px }
+.legend span::before { content: ""; display: inline-block; margin-right: 5px; width: 10px; height: 10px; border: 1px solid var(--muted); border-radius: 2px }
+.legend .heap::before { background: var(--bg) }
+.legend .ordered::before { background: var(--sorted); border-color: var(--accent) }
+.legend .limit::before { width: 0; border: 0; border-left: 2px dashed var(--blue); border-radius: 0 }
+.tree-panel { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px }
+#action { font-weight: 700; color: var(--blue) }
+svg { display: block; width: 100%; max-width: 530px; height: auto; margin: auto; overflow: visible }
+.edge { stroke: var(--line); stroke-width: 3 }
+.edge.path { stroke: var(--gold); stroke-width: 4 }
+.node { transition: transform .42s ease, opacity .22s }
+.node circle { fill: var(--bg); stroke: var(--line); stroke-width: 2 }
+.node.active circle { fill: var(--focus); stroke: var(--gold); stroke-width: 3 }
+.node text { fill: var(--ink); font: bold 19px monospace; text-anchor: middle; dominant-baseline: central }
+#note { margin: 10px 0 14px; border-left: 3px solid var(--accent); padding: 8px 12px; min-height: 44px }
+#note strong { color: var(--accent) }
+footer { gap: 8px }
+button { cursor: pointer; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 16px; font: inherit; font-weight: 600 }
+#play { background: var(--sorted); color: var(--accent); border-color: var(--accent) }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+button:disabled { opacity: .45; cursor: default }
+@media (max-width: 480px) {
+  footer { display: grid; grid-template-columns: repeat(4, 1fr) }
+  button { padding: 9px 2px; font-size: 14px }
+  .stage { padding: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="course">王道计算机考研 · 数据结构　/　8.4.2 堆排序</div>
+  <header>
+    <h1>堆排序：交换堆顶堆底，恢复大根堆</h1>
+    <span id="badge"></span>
+  </header>
+  <div id="dots" aria-hidden="true"></div>
+  <section class="stage" aria-label="堆排序演示">
+    <div class="meta"><strong>数组</strong><span id="counts"></span></div>
+    <div class="array" id="array" role="img"><div id="boundary"></div></div>
+    <div class="legend"><span class="heap">堆区</span><span class="limit">堆边界</span><span class="ordered">有序区</span></div>
+    <div class="tree-panel">
+      <div class="meta"><strong>堆的树形表示</strong><span id="action"></span></div>
+      <svg id="tree" viewBox="0 0 500 196" role="img" aria-label="当前堆的树形表示">
+        <g id="edges"></g><g id="nodes"></g>
+      </svg>
+    </div>
+  </section>
+  <p id="note" aria-live="polite" aria-atomic="true"></p>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+"use strict";
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const byId = id => document.getElementById(id);
+const initial = [87, 45, 78, 32, 17, 65, 53, 9];
+const values = initial.slice();
+const frames = [];
+function record(pass, size, action, note, active = [], fixed = null, edge = null) {
+  frames.push({pass, size, action, note, active, fixed, edge, values: values.slice()});
+}
+record(0, 8, "初始大根堆", "每个父节点都大于它的孩子，堆顶 <strong>87</strong> 是当前最大值。", [87]);
+
+for (let end = values.length - 1; end > 0; end--) {
+  const pass = values.length - end;
+  const max = values[0];
+  const falling = values[end];
+  [values[0], values[end]] = [falling, max];
+  record(pass, end, `交换　${max} ↔ ${falling}`,
+    `堆顶最大值 <strong>${max}</strong> 归位，堆规模减 1，接下来只调整前 ${end} 个元素。`,
+    [falling], max);
+  let parent = 0;
+  const path = [falling];
+  while (2 * parent + 1 < end) {
+    let child = 2 * parent + 1;
+    if (child + 1 < end && values[child + 1] > values[child]) child++;
+    if (values[parent] >= values[child]) break;
+    const rising = values[child];
+    path.push(rising);
+    [values[parent], values[child]] = [values[child], values[parent]];
+    const left = 2 * child + 1;
+    const settled = left >= end || (values[left] <= falling &&
+      (left + 1 >= end || values[left + 1] <= falling));
+    record(pass, end, `下坠　${path.join(" → ")}`,
+      `<strong>${falling}</strong> 与孩子 ${rising} 换位，${settled ? "堆区恢复为大根堆" : "沿这条分支继续向下比较"}。`,
+      [falling], max, child);
+    parent = child;
+  }
+}
+record(7, 0, "排序完成", "最后一个元素 <strong>9</strong> 也已归位，整个数组按递增顺序排列。", [], 9);
+
+const positions = [[250,24],[132,73],[368,73],[73,122],[191,122],[309,122],[427,122],[43,171]];
+const svgNS = "http://www.w3.org/2000/svg";
+const makeSVG = name => document.createElementNS(svgNS, name);
+const edges = positions.slice(1).map(([x,y], i) => {
+  const [px,py] = positions[Math.floor(i/2)];
+  const line = makeSVG("line");
+  for (const [key,val] of Object.entries({x1:px,y1:py,x2:x,y2:y})) line.setAttribute(key,val);
+  byId("edges").append(line);
+  return line;
+});
+const pieces = new Map();
+for (const value of initial) {
+  const tile = document.createElement("span");
+  tile.textContent = value;
+  byId("array").append(tile);
+  const group = makeSVG("g");
+  const circle = makeSVG("circle");
+  circle.setAttribute("r", 19);
+  const label = makeSVG("text");
+  label.textContent = value;
+  group.append(circle, label);
+  byId("nodes").append(group);
+  pieces.set(value, {tile, group});
+}
+for (let i = 0; i < 7; i++) byId("dots").append(document.createElement("i"));
+
+let index = 0;
+let timer = null;
+function render() {
+  const frame = frames[index];
+  byId("badge").textContent = frame.pass ? `第 ${frame.pass} / 7 趟` : "准备 · 0 / 7 趟";
+  Array.from(byId("dots").children).forEach((dot, i) => dot.classList.toggle("done", i < frame.pass));
+  byId("counts").textContent = `堆规模 ${frame.size}　·　有序区 ${8 - frame.size}`;
+  byId("action").textContent = frame.action;
+  byId("note").innerHTML = frame.note;
+  byId("boundary").style.left = `${frame.size * 12.5}%`;
+  byId("array").setAttribute("aria-label", `堆区 ${frame.values.slice(0,frame.size).join("、") || "空"}，有序区 ${frame.values.slice(frame.size).join("、") || "空"}`);
+  frame.values.forEach((value, pos) => {
+    const {tile, group} = pieces.get(value);
+    const active = frame.active.includes(value);
+    tile.className = "tile";
+    tile.classList.toggle("sorted", pos >= frame.size);
+    tile.classList.toggle("fixed", value === frame.fixed);
+    tile.classList.toggle("active", active);
+    tile.style.left = `${pos * 12.5}%`;
+    group.setAttribute("class", active ? "node active" : "node");
+    const [x,y] = positions[pos];
+    group.style.transform = `translate(${x}px, ${y}px)`;
+    group.style.opacity = pos < frame.size ? "1" : "0";
+  });
+  edges.forEach((line, i) => {
+    line.style.visibility = i + 1 < frame.size ? "visible" : "hidden";
+    line.setAttribute("class", i + 1 === frame.edge ? "edge path" : "edge");
+  });
+  byId("prev").disabled = index === 0;
+  byId("next").disabled = index === frames.length - 1;
+  byId("play").textContent = timer !== null ? "暂停" : "播放";
+  postHeight();
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+}
+function move(target) {
+  stop();
+  index = target;
+  render();
+}
+byId("prev").onclick = () => move(Math.max(0, index - 1));
+byId("next").onclick = () => move(Math.min(frames.length - 1, index + 1));
+byId("reset").onclick = () => move(0);
+byId("play").onclick = () => {
+  if (timer !== null) {
+    stop();
+  } else {
+    if (index === frames.length - 1) index = 0;
+    timer = setInterval(() => {
+      index++;
+      if (index === frames.length - 1) stop();
+      render();
+    }, 1800);
+  }
+  render();
+};
+render();
+</script>
+</body>
+</html>

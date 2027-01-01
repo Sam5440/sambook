@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="四种存储结构内存布局对比：顺序存储使用连续空间，链式存储通过指针连接，索引存储通过索引表定位，散列存储通过哈希函数计算地址，后三种均可离散存放。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#08786f"/>
+    </marker>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#225fa3"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .heading{font-size:17px;font-weight:700}
+      .note{font-size:13px;fill:#53615b}
+      .data{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:18px;font-weight:700;fill:#225fa3;text-anchor:middle}
+      .address{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;fill:#08786f;text-anchor:middle}
+      .index{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;fill:#53615b;text-anchor:middle}
+      .pointer{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:600;fill:#08786f;text-anchor:middle}
+      .link{fill:none;stroke:#08786f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+      .tag{font-size:14px;font-weight:700;text-anchor:middle}
+      .card{fill:#fff;stroke:#d2ddd5;stroke-width:1.2}
+      .divider{stroke:#d2ddd5;stroke-width:1}
+      .num{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:700;fill:#1f6f54;text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <rect x="24" y="19" width="5" height="23" rx="2.5" fill="#1f6f54"/>
+  <text x="40" y="38" font-size="22" font-weight="700">四种存储结构内存布局对比</text>
+  <text x="40" y="60" class="note">只有顺序存储必须“挨着放”，其余三种都能“散着放”。</text>
+  <g transform="translate(681 24)">
+    <rect width="14" height="14" rx="3" fill="#e3eefb" stroke="#225fa3"/>
+    <text x="21" y="12" class="note">数据元素</text>
+    <rect x="100" width="14" height="14" rx="3" fill="#e0f7f5" stroke="#08786f"/>
+    <text x="121" y="12" class="note">指针 / 地址</text>
+  </g>
+  <text x="929" y="59" font-size="12" fill="#53615b" text-anchor="end" style="fill:#53615b">地址均为示意值</text>
+  <g id="sequential-storage">
+    <rect x="20" y="73" width="920" height="94" rx="12" class="card"/>
+    <path d="M184 87 V153 M787 87 V153" class="divider"/>
+    <rect x="36" y="94" width="28" height="24" rx="7" fill="#e4f1ea"/>
+    <text x="50" y="111" class="num">01</text>
+    <text x="74" y="112" class="heading">顺序存储</text>
+    <text x="36" y="140" class="note">按逻辑顺序排列</text>
+    <g>
+      <text x="250" y="93" class="index">0</text>
+      <text x="322" y="93" class="index">1</text>
+      <text x="394" y="93" class="index">2</text>
+      <text x="466" y="93" class="index">3</text>
+      <rect x="214" y="100" width="288" height="36" rx="6" fill="#e3eefb" stroke="#225fa3" stroke-width="1.5"/>
+      <path d="M286 100 V136 M358 100 V136 M430 100 V136" fill="none" stroke="#225fa3" stroke-width="1.3"/>
+      <text x="250" y="124" class="data">A</text>
+      <text x="322" y="124" class="data">B</text>
+      <text x="394" y="124" class="data">C</text>
+      <text x="466" y="124" class="data">D</text>
+      <text x="250" y="154" class="address">1000</text>
+      <text x="322" y="154" class="address">1004</text>
+      <text x="394" y="154" class="address">1008</text>
+      <text x="466" y="154" class="address">1012</text>
+    </g>
+    <path d="M525 102 H534 V134 H525" fill="none" stroke="#1f6f54" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="554" y="115" font-size="15" font-weight="700" style="fill:#1f6f54">物理相邻反映逻辑相邻</text>
+    <text x="554" y="137" class="note">相邻元素的地址间隔固定</text>
+    <rect x="805" y="102" width="117" height="36" rx="18" fill="#e4f1ea"/>
+    <text x="863.5" y="125" class="tag" style="fill:#1f6f54">连续空间</text>
+  </g>
+  <g id="linked-storage">
+    <rect x="20" y="175" width="920" height="108" rx="12" class="card"/>
+    <path d="M184 189 V269 M787 189 V269" class="divider"/>
+    <rect x="36" y="200" width="28" height="24" rx="7" fill="#e4f1ea"/>
+    <text x="50" y="217" class="num">02</text>
+    <text x="74" y="218" class="heading">链式存储</text>
+    <text x="36" y="246" class="note">用指针连接后继</text>
+    <g transform="translate(207 196)">
+      <rect width="102" height="36" rx="6" fill="#e3eefb"/>
+      <path d="M42 0 H96 Q102 0 102 6 V30 Q102 36 96 36 H42 Z" fill="#e0f7f5"/>
+      <rect width="102" height="36" rx="6" fill="none" stroke="#6397b7" stroke-width="1.3"/>
+      <path d="M42 0 V36" stroke="#6397b7"/>
+      <text x="21" y="24" class="data">A</text>
+      <text x="72" y="22" class="pointer">next</text>
+      <text x="51" y="54" class="address">1000</text>
+    </g>
+    <g transform="translate(356 218)">
+      <rect width="102" height="36" rx="6" fill="#e3eefb"/>
+      <path d="M42 0 H96 Q102 0 102 6 V30 Q102 36 96 36 H42 Z" fill="#e0f7f5"/>
+      <rect width="102" height="36" rx="6" fill="none" stroke="#6397b7" stroke-width="1.3"/>
+      <path d="M42 0 V36" stroke="#6397b7"/>
+      <text x="21" y="24" class="data">B</text>
+      <text x="72" y="22" class="pointer">next</text>
+      <text x="51" y="54" class="address">3080</text>
+    </g>
+    <g transform="translate(505 196)">
+      <rect width="102" height="36" rx="6" fill="#e3eefb"/>
+      <path d="M42 0 H96 Q102 0 102 6 V30 Q102 36 96 36 H42 Z" fill="#e0f7f5"/>
+      <rect width="102" height="36" rx="6" fill="none" stroke="#6397b7" stroke-width="1.3"/>
+      <path d="M42 0 V36" stroke="#6397b7"/>
+      <text x="21" y="24" class="data">C</text>
+      <text x="72" y="22" class="pointer">next</text>
+      <text x="51" y="54" class="address">1520</text>
+    </g>
+    <g transform="translate(654 218)">
+      <rect width="102" height="36" rx="6" fill="#e3eefb"/>
+      <path d="M42 0 H96 Q102 0 102 6 V30 Q102 36 96 36 H42 Z" fill="#e0f7f5"/>
+      <rect width="102" height="36" rx="6" fill="none" stroke="#6397b7" stroke-width="1.3"/>
+      <path d="M42 0 V36" stroke="#6397b7"/>
+      <text x="21" y="24" class="data">D</text>
+      <text x="72" y="22" class="pointer">NULL</text>
+      <text x="51" y="54" class="address">4020</text>
+    </g>
+    <path d="M309 214 C330 214 333 236 354 236" class="link"/>
+    <path d="M458 236 C479 236 482 214 503 214" class="link"/>
+    <path d="M607 214 C628 214 631 236 652 236" class="link"/>
+    <rect x="805" y="211" width="117" height="36" rx="18" fill="#fef3c7"/>
+    <text x="863.5" y="234" class="tag" style="fill:#994405">可离散存放</text>
+  </g>
+  <g id="indexed-storage">
+    <rect x="20" y="291" width="920" height="132" rx="12" class="card"/>
+    <path d="M184 305 V409 M787 305 V409" class="divider"/>
+    <rect x="36" y="328" width="28" height="24" rx="7" fill="#e4f1ea"/>
+    <text x="50" y="345" class="num">03</text>
+    <text x="74" y="346" class="heading">索引存储</text>
+    <text x="36" y="374" class="note">查索引表找到地址</text>
+    <text x="311" y="310" font-size="13" font-weight="700" text-anchor="middle" style="fill:#1f6f54">索引表</text>
+    <g>
+      <rect x="211" y="317" width="200" height="96" rx="6" fill="#fff"/>
+      <path d="M217 317 H405 Q411 317 411 323 V341 H211 V323 Q211 317 217 317 Z" fill="#e4f1ea"/>
+      <rect x="311" y="341" width="100" height="72" fill="#e0f7f5" opacity="0.65"/>
+      <rect x="211" y="317" width="200" height="96" rx="6" fill="none" stroke="#9aaea2" stroke-width="1.2"/>
+      <path d="M311 317 V413 M211 341 H411 M211 365 H411 M211 389 H411" fill="none" stroke="#b6c9bf"/>
+      <text x="261" y="334" font-size="13" font-weight="700" text-anchor="middle">关键字</text>
+      <text x="361" y="334" font-size="13" font-weight="700" text-anchor="middle">地址</text>
+      <g class="mono" font-size="14" text-anchor="middle">
+        <text x="261" y="358" class="mono" style="fill:#225fa3">A</text>
+        <text x="261" y="382" class="mono" style="fill:#225fa3">B</text>
+        <text x="261" y="406" class="mono" style="fill:#225fa3">C</text>
+        <text x="361" y="358" class="mono" style="fill:#08786f">1000</text>
+        <text x="361" y="382" class="mono" style="fill:#08786f">3080</text>
+        <text x="361" y="406" class="mono" style="fill:#08786f">1520</text>
+      </g>
+    </g>
+    <text x="642" y="310" font-size="13" font-weight="700" text-anchor="middle" style="fill:#225fa3">离散存放的数据元素</text>
+    <path d="M411 353 C471 353 475 333 549 333" class="link"/>
+    <path d="M411 377 C480 377 521 365 614 365" class="link"/>
+    <path d="M411 401 C470 401 474 400 526 400" class="link"/>
+    <g>
+      <rect x="551" y="320" width="55" height="26" rx="5" fill="#e3eefb" stroke="#225fa3"/>
+      <text x="578.5" y="339" class="data" style="font-size:16px">A</text>
+      <text x="642" y="338" class="address">1000</text>
+      <rect x="616" y="352" width="55" height="26" rx="5" fill="#e3eefb" stroke="#225fa3"/>
+      <text x="643.5" y="371" class="data" style="font-size:16px">B</text>
+      <text x="707" y="370" class="address">3080</text>
+      <rect x="528" y="387" width="55" height="26" rx="5" fill="#e3eefb" stroke="#225fa3"/>
+      <text x="555.5" y="406" class="data" style="font-size:16px">C</text>
+      <text x="619" y="405" class="address">1520</text>
+    </g>
+    <rect x="805" y="339" width="117" height="36" rx="18" fill="#fef3c7"/>
+    <text x="863.5" y="362" class="tag" style="fill:#994405">可离散存放</text>
+  </g>
+  <g id="hash-storage">
+    <rect x="20" y="431" width="920" height="93" rx="12" class="card"/>
+    <path d="M184 445 V510 M787 445 V510" class="divider"/>
+    <rect x="36" y="451" width="28" height="24" rx="7" fill="#e4f1ea"/>
+    <text x="50" y="468" class="num">04</text>
+    <text x="74" y="469" class="heading">散列存储</text>
+    <text x="36" y="497" class="note">由关键字计算地址</text>
+    <rect x="208" y="458" width="108" height="38" rx="8" fill="#e3eefb" stroke="#91b4dd"/>
+    <text x="262" y="482" font-size="14" font-weight="600" text-anchor="middle" style="fill:#225fa3">关键字 K</text>
+    <path d="M316 477 H357" fill="none" stroke="#225fa3" stroke-width="2" marker-end="url(#blueArrow)"/>
+    <rect x="360" y="451" width="134" height="52" rx="10" fill="#e4f1ea" stroke="#78ad94" stroke-width="1.3"/>
+    <text x="427" y="472" font-size="15" font-weight="700" text-anchor="middle" style="fill:#1f6f54">哈希函数</text>
+    <text x="427" y="491" class="mono" font-size="14" text-anchor="middle" style="fill:#1f6f54">H(K)</text>
+    <path d="M494 477 H592" class="link"/>
+    <text x="543" y="466" font-size="12" text-anchor="middle" style="fill:#08786f">计算地址</text>
+    <g>
+      <rect x="595" y="458" width="165" height="38" rx="7" fill="#e3eefb" stroke="#225fa3" stroke-width="1.4"/>
+      <path d="M595 465 Q595 458 602 458 H666 V496 H602 Q595 496 595 489 Z" fill="#e0f7f5"/>
+      <path d="M666 458 V496" stroke="#6397b7" stroke-width="1.2"/>
+      <text x="630.5" y="482" class="mono" font-size="15" font-weight="700" text-anchor="middle" style="fill:#08786f">2080</text>
+      <text x="713" y="482" font-size="14" font-weight="600" text-anchor="middle" style="fill:#225fa3">数据元素</text>
+      <text x="630.5" y="513" font-size="12" text-anchor="middle" style="fill:#53615b">存储地址</text>
+      <text x="713" y="513" font-size="12" text-anchor="middle" style="fill:#53615b">对应记录</text>
+    </g>
+    <rect x="805" y="459" width="117" height="36" rx="18" fill="#fef3c7"/>
+    <text x="863.5" y="482" class="tag" style="fill:#994405">可离散存放</text>
+  </g>
+</svg>

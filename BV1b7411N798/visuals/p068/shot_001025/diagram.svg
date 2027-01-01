@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Floyd 算法核心六行代码，展示三顶点有向图、初始矩阵，以及按 k、i、j 顺序比较距离并更新 A 和 path 的过程">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53615b"/></marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}.mono,.matrix text,.weights text{font-family:'JetBrains Mono',ui-monospace,monospace}.card{fill:#fff;stroke:#d2ddd5}.head{font-size:16px;font-weight:700}.note{font-size:13px;fill:#53615b}.matrix text{text-anchor:middle;font-size:16px}.weights text{text-anchor:middle;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:5px}.edge{fill:none;stroke:#53615b;stroke-width:1.7;marker-end:url(#arrow)}.kw{fill:#225fa3;font-weight:700}
+    </style>
+    <g id="grid"><rect width="172" height="104" rx="5" fill="#fafcfa"/><path d="M0 0H172V26H0ZM0 26H43V104H0Z" fill="#e4f1ea"/><path d="M43 0V104M86 0V104M129 0V104M0 26H172M0 52H172M0 78H172" fill="none" stroke="#d2ddd5"/><rect width="172" height="104" rx="5" fill="none" stroke="#d2ddd5"/><g font-weight="600"><text x="64.5" y="19">v₀</text><text x="107.5" y="19">v₁</text><text x="150.5" y="19">v₂</text><text x="21.5" y="45">v₀</text><text x="21.5" y="71">v₁</text><text x="21.5" y="97">v₂</text></g></g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="40" font-size="22" font-weight="700">Floyd 算法核心六行代码</text>
+  <text x="32" y="65" class="note">每轮固定一个中转顶点 vₖ，再逐行、逐列检查经 vₖ 的路径能否缩短当前距离。</text>
+  <rect x="32" y="82" width="292" height="190" rx="12" class="card"/>
+  <text x="50" y="110" class="head">带权有向图</text>
+  <g class="edge"><path d="M247 138H106"/><path d="M106 152H247"/><path d="M105 159L168 223"/><path d="M160 233L91 164"/><path d="M253 161L191 224"/></g>
+  <g class="weights"><text x="176" y="134">10</text><text x="177" y="168">6</text><text x="148" y="192">13</text><text x="114" y="206">5</text><text x="230" y="201">4</text></g>
+  <g fill="#225fa3"><circle cx="86" cy="145" r="20"/><circle cx="267" cy="145" r="20"/><circle cx="178" cy="240" r="20"/></g>
+  <g text-anchor="middle" font-size="17" font-weight="600"><text x="86" y="151" style="fill:white">v₀</text><text x="267" y="151" style="fill:white">v₁</text><text x="178" y="246" style="fill:white">v₂</text></g>
+  <rect x="336" y="82" width="290" height="190" rx="12" class="card"/><text x="354" y="110" class="head">初始距离矩阵 A</text>
+  <g transform="translate(395 124)" class="matrix"><use href="#grid"/><text x="64.5 107.5" y="45">0 6</text><text x="150.5" y="45">13</text><text x="64.5" y="71">10</text><text x="107.5" y="71">0</text><text x="150.5" y="71">4</text><text x="64.5" y="97">5</text><text x="107.5" y="97" style="fill:#225fa3">∞</text><text x="150.5" y="97">0</text></g>
+  <text x="354" y="252" class="note">行是起点，列是终点；∞ 表示无直接边。</text>
+  <rect x="638" y="82" width="290" height="190" rx="12" class="card"/><text x="656" y="110" class="head">初始中转矩阵 path</text>
+  <g transform="translate(697 124)" class="matrix"><use href="#grid"/><g id="negrow"><text x="64.5" y="45">−1</text><text x="107.5" y="45">−1</text><text x="150.5" y="45">−1</text></g><use href="#negrow" y="26"/><use href="#negrow" y="52"/></g>
+  <text x="656" y="252" class="note">−1 表示尚未记录中转顶点。</text>
+  <rect x="32" y="286" width="896" height="236" rx="12" class="card"/>
+  <text x="52" y="315" class="head">三层循环与条件更新</text>
+  <path d="M626 327V504" stroke="#d2ddd5"/>
+  <rect x="48" y="400" width="562" height="25" rx="5" fill="#e3eefb"/><rect x="48" y="429" width="562" height="50" rx="5" fill="#e4f1ea"/>
+  <g class="mono" font-size="16"><text x="56" y="344"><tspan class="kw">for</tspan> (int k = 0; k &lt; n; k++)</text><text x="80" y="369"><tspan class="kw">for</tspan> (int i = 0; i &lt; n; i++)</text><text x="104" y="394"><tspan class="kw">for</tspan> (int j = 0; j &lt; n; j++)</text><text x="128" y="419"><tspan class="kw">if</tspan> (A[i][j] &gt; A[i][k] + A[k][j]) {</text><text x="152" y="448">A[i][j] = A[i][k] + A[k][j];</text><text x="152" y="473">path[i][j] = k;</text><text x="128" y="497">}</text></g>
+  <g font-size="14"><text x="646" y="344">k　枚举本轮新增的中转顶点</text><text x="646" y="369">i　扫描起点所在的行</text><text x="646" y="394">j　扫描终点所在的列</text><text x="646" y="419" style="fill:#225fa3">经 vₖ 的两段距离之和更小？</text><text x="646" y="448" style="fill:#1f6f54">成立时，写入更短的距离</text><text x="646" y="473" style="fill:#1f6f54">在同一位置记录中转顶点编号 k</text><text x="646" y="497" class="note">否则保留两个矩阵的原值。</text></g>
+</svg>

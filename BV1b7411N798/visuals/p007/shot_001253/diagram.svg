@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="递归调用的峰值空间。loveYou(5) 递归到 n 等于 1 时，五层调用各自保留一个数组，长度依次为 5、4、3、2、1，共 15 个 int 元素。一般情况下空间复杂度为 O(n²)。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1f6f54"/>
+    </marker>
+    <g id="cell">
+      <rect width="34" height="23" rx="4" fill="#e3eefb" stroke="#7298c2"/>
+    </g>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .note { font-size:13px; fill:#53615b }
+      .heading { font-size:17px; font-weight:700 }
+      .green { fill:#1f6f54 }
+      .blue { fill:#225fa3 }
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="39" font-size="22" font-weight="700">递归调用的空间复杂度：每层数组有多长？</text>
+  <text x="29" y="64" class="note">递归到 n = 1 时，前面的调用都在等待返回，各层的局部数组同时保留在内存中。</text>
+
+  <rect x="28" y="84" width="365" height="313" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="48" y="115" class="heading">递归代码</text>
+  <rect x="42" y="151" width="337" height="24" rx="5" fill="#e4f1ea"/>
+  <g class="mono" font-size="14" xml:space="preserve">
+    <text x="48" y="146" class="mono">void loveYou(int n) {</text>
+    <text x="65" y="168" class="mono green" font-weight="700">int flag[n];</text>
+    <text x="65" y="189" class="note">// 省略数组初始化代码</text>
+    <text x="65" y="211" class="mono">if (n &gt; 1) {</text>
+    <text x="82" y="233" class="mono">loveYou(n-1);</text>
+    <text x="65" y="255" class="mono">}</text>
+    <text x="65" y="277" class="mono">printf("I Love You %d\n", n);</text>
+    <text x="48" y="299" class="mono">}</text>
+    <text x="48" y="329" class="mono">int main() { loveYou(5); }</text>
+  </g>
+  <path d="M48 346 H373" stroke="#d2ddd5"/>
+  <text x="48" y="371" class="note">各层返回前依次打印 I Love You 1 至 I Love You 5。</text>
+
+  <rect x="411" y="84" width="521" height="313" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="431" y="115" class="heading">内存快照</text>
+  <text x="528" y="114" class="note">第五层开始执行，五个栈帧均在内存中</text>
+  <rect x="431" y="129" width="481" height="36" rx="7" fill="#f0f3f1"/>
+  <text x="447" y="152" font-size="14" font-weight="700">程序代码</text>
+  <text x="541" y="152" class="note">只装入一份，大小与问题规模无关</text>
+  <text x="462" y="190" class="note">本层参数</text>
+  <text x="565" y="190" class="note">本层数组 flag（每格为一个 int）</text>
+  <path d="M444 204 V358" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+  <g class="mono" font-size="15">
+    <text x="464" y="222" class="mono">n = 5</text>
+    <text x="464" y="258" class="mono">n = 4</text>
+    <text x="464" y="294" class="mono">n = 3</text>
+    <text x="464" y="330" class="mono">n = 2</text>
+    <text x="464" y="366" class="mono green" font-weight="700">n = 1</text>
+  </g>
+  <g transform="translate(565 205)">
+    <use href="#cell"/><use href="#cell" x="38"/><use href="#cell" x="76"/><use href="#cell" x="114"/><use href="#cell" x="152"/>
+    <use href="#cell" y="36"/><use href="#cell" x="38" y="36"/><use href="#cell" x="76" y="36"/><use href="#cell" x="114" y="36"/>
+    <use href="#cell" y="72"/><use href="#cell" x="38" y="72"/><use href="#cell" x="76" y="72"/>
+    <use href="#cell" y="108"/><use href="#cell" x="38" y="108"/>
+    <use href="#cell" y="144"/>
+  </g>
+  <g font-size="13" fill="#53615b">
+    <text x="769" y="222" class="note">首层调用</text>
+    <text x="617" y="366" class="green" font-weight="700">栈顶 · 打印 1 后返回</text>
+  </g>
+
+  <rect x="28" y="413" width="904" height="106" rx="12" fill="#e4f1ea"/>
+  <text x="48" y="443" class="heading green">峰值数组元素数</text>
+  <text x="210" y="443" font-size="15">初始 n = 5 时，五层共占 5 + 4 + 3 + 2 + 1 = 15 个 int 的空间。</text>
+  <text x="48" y="488" font-size="22" font-weight="600" class="mono">1 + 2 + … + n = n(n + 1)/2</text>
+  <path d="M453 481 H503" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="531" y="487" font-size="16">空间复杂度</text>
+  <text x="631" y="488" class="mono green" font-size="23" font-weight="700">S(n) = O(n²)</text>
+</svg>

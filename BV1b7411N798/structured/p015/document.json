@@ -1,0 +1,935 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p015",
+  "title": "2.3.2 3 单链表的建立",
+  "source_sha256": "7de6e170c57cda3a6beecfbb",
+  "block_count": 91,
+  "annotation_count": 266,
+  "level_counts": {
+    "2": 231,
+    "3": 9,
+    "4": 23,
+    "5": 3
+  },
+  "style_counts": {
+    "bold": 53,
+    "blue_bold": 137,
+    "highlight": 16,
+    "wavy": 10,
+    "underline": 50
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2.3.2 单链表的建立：尾插法与头插法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 14 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=15)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 20,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 问题引入与尾插法朴素实现"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "建立单链表的核心套路是：先初始化空表，再逐个取元素插入表尾或表头。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 两种建表思路"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 4,
+      "preview": "建立单链表时，先把空表初始化好，再逐个处理数据元素。每个元素只有两个去处：表尾或表头。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 10,
+      "preview": "尾插法：每次把新元素插到表尾，最终顺序与输入顺序一致。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"初始化空表：L->next=NULL\"]) --> B{\"还有元素?\"}\n    B -- 是 --> C[\"取一个数"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "单链表建立总体思路示意图"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "两种方法都绕不开两个动作：初始化空表 与 对指定节点后插。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "1.2 朴素尾插法：调用按位序插入"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 2,
+      "preview": "朴素尾插法直接复用按位序插入：每次把新元素插到 `L.length+1` 的位置。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "// 朴素尾插法：反复调用按位序插入\nwhile (scanf(\"%d\", &e) != EOF) {\n    ListInsert(L, L.length +"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 6,
+      "preview": "插入位置：`L.length+1` 正好是当前表尾之后的位置。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "插入第 k 个元素 | 插入位序 | 从头遍历次数"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "1.3 复杂度瓶颈"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 3,
+      "preview": "这样写逻辑正确，但每次插入都要从头遍历到表尾。插入越靠后，重复扫描越多。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "$$ \\sum_{k=1}^{n}(k-1)=0+1+\\cdots+(n-1)=\\frac{n(n-1)}{2}=O(n^2) $$"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 8,
+      "preview": "总循环次数：插入 n 个元素时，累计为 0+1+...+(n-1)。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：朴素尾插法不是“插不进去”，而是“每次都要重新找表尾”，导致 O(n^2)。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：尾插若从头找，平方跑不了；尾指针一挂，线性就到家。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2. 尾指针优化与课本代码实现"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b026.json",
+      "annotation_count": 4,
+      "preview": "==尾插法优化=维护尾指针 r 始终指向表尾，每次对 r 后插并后移 r，总时间 O(n)。=="
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2.1 尾指针 r 的核心思想"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b028.json",
+      "annotation_count": 3,
+      "preview": "尾指针优化的关键，是让 `r` 永远指向表尾数据节点。这样新元素只需在 `r` 后面插入。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b029.json",
+      "annotation_count": 8,
+      "preview": "**尾指针 `r`**：始终指向当前尾节点。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant U as 用户输入\n    participant A as 尾插法代码\n    partici"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "尾指针 r 后插新节点示意图"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "动态演示：尾插法维护尾指针 r 插入 10、16、27"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.2 课本代码逐行拆解"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b034.json",
+      "annotation_count": 2,
+      "preview": "课本代码把“初始化空表”和“循环后插”压缩在一起。逐行看，动作非常清晰。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "LinkList List_TailInsert(LinkList &L) {\n    int x;                              "
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b036.json",
+      "annotation_count": 13,
+      "preview": "申请头结点：`L = (LNode *)malloc(sizeof(LNode))` 完成初始化空表；此处未立即置 `L->next=NULL`，因为后面会被 "
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "2.3 复杂度与不带头结点思考"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b038.json",
+      "annotation_count": 4,
+      "preview": "实现 | 关键动作 | 循环次数 | 时间复杂度"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b039.json",
+      "annotation_count": 11,
+      "preview": "优化收益：时间复杂度降为 O(n)，每个节点只处理一次。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b040.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：忘记置尾指针 NULL 会让尾节点 `next` 悬空，后续遍历可能越界。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:58",
+      "file": "blocks/b041.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：尾插设 r，后插再后移；收尾置 NULL，线性不稀奇。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:58",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "3. 头插法建表与头结点 NULL 初始化"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b044.json",
+      "annotation_count": 6,
+      "preview": "==头插法=每次对头结点执行后插，新节点总插在表头；头结点 next 必须初始化为 NULL。=="
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.1 头插法核心：对头结点后插"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b046.json",
+      "annotation_count": 5,
+      "preview": "头插法的核心动作，是对头结点执行后插。新节点总是成为新的首节点。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b047.json",
+      "annotation_count": 6,
+      "preview": "申请新节点：为新元素申请节点 `s`，写入 `s->data=x`。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"初始化：L->next=NULL\"]) --> B[\"scanf 读入 x\"]\n    B --> C{\"x != 9"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "头插法插入新节点与未初始化对比示意图"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "动态演示：头插法依次插入 10、16、27 得到逆序链表"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "3.2 课本代码逐行拆解"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b052.json",
+      "annotation_count": 3,
+      "preview": "课本代码与尾插法结构几乎一样，差别只在插入位置和初始化细节。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "LinkList List_HeadInsert(LinkList &L) {\n    LNode *s;\n    int x;\n    L = (LNode "
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b054.json",
+      "annotation_count": 10,
+      "preview": "初始化头结点：`L->next=NULL` 是头插法的关键初始化，保证空表有明确终点。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "3.3 为什么必须初始化 next=NULL"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b056.json",
+      "annotation_count": 3,
+      "preview": "`malloc` 申请到的内存可能残留旧数据，称为脏数据。若头结点 `next` 不置 `NULL`，它可能指向未知区域。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b057.json",
+      "annotation_count": 1,
+      "preview": "情况 | 头结点 `next` 初值 | 尾节点最终指向 | 风险"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b058.json",
+      "annotation_count": 7,
+      "preview": "头插法：若不置 `NULL`，第一个节点的 `next` 会继承未知地址，尾节点最终指向未知区域。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b059.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：脏数据导致未知指向，不是“小概率事件”，而是动态内存未初始化的常见风险。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b060.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：`L->next=NULL` 相当于给链表装了一个明确的“终点牌”，遍历才知道在哪里停。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:07:13",
+      "file": "blocks/b061.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：动态内存有脏值，头结点 next 先置空；头插尾插都别省，遍历安全不踩坑。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:07:13",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "4. 头插法逆序性质与链表逆置应用"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b064.json",
+      "annotation_count": 1,
+      "preview": "头插法天然产生输入逆序；扫描旧表并头插到新表或原表头结点后，即可实现链表逆置。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "4.1 逆序性质演示"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b066.json",
+      "annotation_count": 4,
+      "preview": "按输入 10、16、27，再以 9999 结束，头插法得到 27、16、10。结果正好是输入元素的逆序。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b067.json",
+      "annotation_count": 1,
+      "preview": "输入顺序 | 头插后链表顺序 | 结论"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant U as 输入顺序\n    participant H as 头插法链表\n    U->>H: "
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b069.json",
+      "annotation_count": 11,
+      "preview": "性质：头插法每次把新节点放到最前面，所以后输入的元素反而排在前面。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b070.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：头插逆序，尾插保序；逆置扫描，头插回挂。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "4.2 链表逆置：新建表 vs 原地逆置"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b072.json",
+      "annotation_count": 2,
+      "preview": "链表逆置可以直接复用头插法。取元素的方式从 `scanf` 换成指针扫描即可。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b073.json",
+      "annotation_count": 13,
+      "preview": "新建表逆置：用指针扫描旧表 `L`，依次取出元素，对新表头结点执行头插，得到逆序新表。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    subgraph 新建表逆置\n        A[\"扫描旧表 L\"] --> B[\"取当前节点数据\"]\n        B -"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "头插法实现链表逆置示意图"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "动态演示：扫描旧表并头插实现链表逆置"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b077.json",
+      "annotation_count": 7,
+      "preview": "方案 | 额外空间 | 是否修改原表 | 关键动作"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b078.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：原地逆置取节点前，先保存后继指针，防止断链；取节点前未保存后继 是手写代码高频错误。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b079.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：逆置不神秘，扫描加头插；新建费空间，原地省节点。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "4.3 基本操作思想迁移与小结"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b081.json",
+      "annotation_count": 2,
+      "preview": "本讲两种建表法都不是孤立技巧。它们都建立在初始化空表和对指定节点后插之上。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b082.json",
+      "annotation_count": 14,
+      "preview": "初始化空表：头插、尾插都先创建头结点。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b083.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：基本操作是积木，建表法只是把“初始化”和“后插”拼成不同形状。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:26",
+      "file": "blocks/b084.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：基本操作是积木，建表只是换拼法；尾插多维护 r，头插记得先置空。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:10:26",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:11",
+      "file": "blocks/b087.json",
+      "annotation_count": 5,
+      "preview": "==两种建表法都=初始化空表 + 指定节点后插；尾插保序，头插逆序。=="
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:11",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "对比速记"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:12:11",
+      "file": "blocks/b089.json",
+      "annotation_count": 5,
+      "preview": "方法 | 插入位置 | 关键指针动作 | 结果顺序 | 时间复杂度 | 额外维护"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:11",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "口诀清单"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:12:11",
+      "file": "blocks/b091.json",
+      "annotation_count": 16,
+      "preview": "尾插：先找尾，再后插，尾指针后移。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:38+08:00"
+}

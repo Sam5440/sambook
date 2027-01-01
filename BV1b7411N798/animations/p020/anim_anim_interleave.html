@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>动态演示：进栈出栈穿插生成序列 b e d c a</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7faf7;
+      --surface-strong: #eef5ef;
+      --text: #1c2622;
+      --muted: #617069;
+      --border: #dfe6df;
+      --accent: #1f6f54;
+      --accent-soft: #dcefe5;
+      --blue: #225fa3;
+      --blue-soft: #e4eef9;
+      --warning: #b36b00;
+      --warning-soft: #fff0d2;
+      --shadow: rgba(28, 38, 34, 0.08);
+    }
+
+    :root.dark {
+      --bg: #17201d;
+      --surface: #202b27;
+      --surface-strong: #293832;
+      --text: #edf5ef;
+      --muted: #a9bbb1;
+      --border: #405249;
+      --accent: #61c795;
+      --accent-soft: #214b3a;
+      --blue: #82b7ee;
+      --blue-soft: #213d5b;
+      --warning: #f2b85b;
+      --warning-soft: #4e391d;
+      --shadow: rgba(0, 0, 0, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      padding: 16px;
+    }
+
+    .card {
+      width: min(100%, 920px);
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(20px, 3vw, 28px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .step-badge {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .progress-dot {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border);
+      transition: background 240ms ease, transform 240ms ease;
+    }
+
+    .progress-dot.done {
+      background: var(--accent);
+    }
+
+    .progress-dot.current {
+      background: var(--warning);
+      transform: scaleY(1.5);
+    }
+
+    .stage {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, var(--surface) 0%, var(--bg) 68%);
+      box-shadow: 0 8px 26px var(--shadow);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 300px;
+    }
+
+    .svg-label {
+      fill: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .svg-small {
+      fill: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .slot {
+      fill: var(--bg);
+      stroke: var(--border);
+      stroke-width: 2;
+      transition: fill 220ms ease, stroke 220ms ease;
+    }
+
+    .slot.active {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+    }
+
+    .token {
+      fill: var(--accent);
+      opacity: 0;
+      transition: opacity 220ms ease, transform 260ms ease;
+    }
+
+    .token.visible {
+      opacity: 1;
+    }
+
+    .token-text {
+      fill: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .token-text.visible {
+      opacity: 1;
+    }
+
+    .incoming-token {
+      fill: var(--blue-soft);
+      stroke: var(--blue);
+      stroke-width: 2;
+      transition: fill 220ms ease, opacity 220ms ease;
+    }
+
+    .incoming-token.used {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+    }
+
+    .incoming-token.current {
+      fill: var(--warning-soft);
+      stroke: var(--warning);
+      stroke-width: 3;
+    }
+
+    .incoming-text {
+      fill: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .result-box {
+      fill: var(--bg);
+      stroke: var(--border);
+      stroke-width: 2;
+      transition: stroke 220ms ease, fill 220ms ease;
+    }
+
+    .result-box.current {
+      fill: var(--warning-soft);
+      stroke: var(--warning);
+    }
+
+    .result-text {
+      fill: var(--text);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .arrow {
+      fill: none;
+      stroke: var(--warning);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      marker-end: url(#arrowhead);
+      transition: opacity 220ms ease;
+    }
+
+    .arrow.visible {
+      opacity: 1;
+      animation: arrowPulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes arrowPulse {
+      from { stroke-width: 4; }
+      to { stroke-width: 7; }
+    }
+
+    .explanation {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-top: 0;
+      border-radius: 0 0 16px 16px;
+      background: var(--surface-strong);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+      font-weight: 650;
+    }
+
+    .explanation-mark {
+      display: grid;
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .hint {
+      margin-top: 10px;
+      padding: 9px 13px;
+      border-left: 4px solid var(--warning);
+      border-radius: 8px;
+      background: var(--warning-soft);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    button {
+      min-width: 96px;
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 750;
+      transition: transform 150ms ease, border-color 150ms ease,
+        background 150ms ease, opacity 150ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--blue) 40%, transparent);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 84%, #000000);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    @media (max-width: 620px) {
+      body {
+        padding: 10px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .step-badge {
+        align-self: flex-start;
+      }
+
+      svg {
+        min-height: 330px;
+      }
+
+      .explanation {
+        font-size: 15px;
+      }
+
+      button {
+        flex: 1 1 calc(50% - 9px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="栈的进栈出栈动态演示">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">3.1.1 栈的基本概念</p>
+        <h1>动态演示：进栈出栈穿插生成序列 b e d c a</h1>
+      </div>
+      <div class="step-badge" id="stepBadge">步骤 1 / 8</div>
+    </header>
+
+    <div class="progress" id="progress" aria-label="动画进度">
+      <span class="progress-dot current"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+    </div>
+
+    <section class="stage" aria-label="栈与序列可视化舞台">
+      <svg viewBox="0 0 800 330" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">进栈出栈穿插生成序列 b e d c a</title>
+        <desc id="svgDesc">左侧显示竖向栈槽，右侧显示进栈序列和出栈结果。</desc>
+        <defs>
+          <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+            <path d="M 0 0 L 12 6 L 0 12 z" fill="var(--warning)"></path>
+          </marker>
+        </defs>
+
+        <text x="56" y="34" class="svg-label">栈（后进先出）</text>
+        <text x="360" y="34" class="svg-label">进栈序列</text>
+        <text x="360" y="157" class="svg-label">出栈结果</text>
+
+        <rect x="55" y="54" width="220" height="235" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="2"></rect>
+        <line x1="82" y1="276" x2="248" y2="276" stroke="var(--muted)" stroke-width="4" stroke-linecap="round"></line>
+        <text x="165" y="311" class="svg-small" text-anchor="middle">栈底 ←　　　　→ 栈顶</text>
+
+        <g id="stackSlots"></g>
+        <g id="stackTokens"></g>
+
+        <g id="incomingSequence"></g>
+
+        <rect id="resultBox" class="result-box" x="360" y="178" width="376" height="58" rx="12"></rect>
+        <text id="resultText" class="result-text" x="382" y="214">—</text>
+
+        <path id="pushArrow" class="arrow" d="M 320 112 L 276 112 L 250 140"></path>
+        <path id="popArrow" class="arrow" d="M 250 140 L 276 112 L 320 112"></path>
+        <text id="arrowLabel" x="286" y="92" class="svg-small" text-anchor="middle"></text>
+
+        <rect x="360" y="259" width="376" height="42" rx="10" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"></rect>
+        <text x="548" y="285" class="svg-small" text-anchor="middle" fill="var(--text)">穿插 → 出栈序列可以完全不同</text>
+      </svg>
+
+      <div class="explanation" aria-live="polite">
+        <span class="explanation-mark">!</span>
+        <span id="explanationText">先把 a 放入栈，栈内现在只有 a。</span>
+      </div>
+    </section>
+
+    <nav class="controls" aria-label="动画控制">
+      <button id="prevButton" type="button">← 上一步</button>
+      <button id="playButton" class="primary" type="button">▶ 播放</button>
+      <button id="nextButton" type="button">下一步 →</button>
+      <button id="resetButton" type="button">↺ 重置</button>
+    </nav>
+  </main>
+
+  <script>
+    (function () {
+      var totalSteps = 8;
+      var currentStep = 1;
+      var timer = null;
+
+      var steps = [
+        {
+          stack: ["a"],
+          result: [],
+          used: 1,
+          action: "push",
+          explanation: "Push a：把 a 放入栈，栈内现在是 [a]。"
+        },
+        {
+          stack: ["a", "b"],
+          result: [],
+          used: 2,
+          action: "push",
+          explanation: "Push b：b 进入栈顶，栈内变成 [a,b]。"
+        },
+        {
+          stack: ["a"],
+          result: ["b"],
+          used: 2,
+          action: "pop",
+          explanation: "Pop：栈顶的 b 先出来，结果栏写入 b。"
+        },
+        {
+          stack: ["a", "c"],
+          result: ["b"],
+          used: 3,
+          action: "push",
+          explanation: "Push c：继续进栈，c 成为新的栈顶。"
+        },
+        {
+          stack: ["a", "c", "d"],
+          result: ["b"],
+          used: 4,
+          action: "push",
+          explanation: "Push d：d 压在 c 的上面，栈内是 [a,c,d]。"
+        },
+        {
+          stack: ["a", "c", "d", "e"],
+          result: ["b"],
+          used: 5,
+          action: "push",
+          explanation: "Push e：e 进入栈顶，接下来它会最先出栈。"
+        },
+        {
+          stack: ["a"],
+          result: ["b", "e", "d", "c"],
+          used: 5,
+          action: "pop",
+          explanation: "连续 Pop：e、d、c 依次从栈顶出来，结果变成 b e d c。"
+        },
+        {
+          stack: [],
+          result: ["b", "e", "d", "c", "a"],
+          used: 5,
+          action: "pop",
+          explanation: "最后 Pop：a 出栈，完整结果是 b e d c a。"
+        }
+      ];
+
+      var stackSlots = document.getElementById("stackSlots");
+      var stackTokens = document.getElementById("stackTokens");
+      var incomingSequence = document.getElementById("incomingSequence");
+      var resultText = document.getElementById("resultText");
+      var resultBox = document.getElementById("resultBox");
+      var explanationText = document.getElementById("explanationText");
+      var stepBadge = document.getElementById("stepBadge");
+      var progressDots = Array.prototype.slice.call(
+        document.querySelectorAll(".progress-dot")
+      );
+      var pushArrow = document.getElementById("pushArrow");
+      var popArrow = document.getElementById("popArrow");
+      var arrowLabel = document.getElementById("arrowLabel");
+      var playButton = document.getElementById("playButton");
+      var prevButton = document.getElementById("prevButton");
+      var nextButton = document.getElementById("nextButton");
+      var resetButton = document.getElementById("resetButton");
+
+      function createSvgElement(name, attributes) {
+        var element = document.createElementNS("http://www.w3.org/2000/svg", name);
+        Object.keys(attributes).forEach(function (key) {
+          element.setAttribute(key, attributes[key]);
+        });
+        return element;
+      }
+
+      function buildStaticScene() {
+        var letters = ["a", "b", "c", "d", "e"];
+
+        for (var i = 0; i < 5; i += 1) {
+          var y = 238 - i * 39;
+          var slot = createSvgElement("rect", {
+            x: 91,
+            y: y,
+            width: 148,
+            height: 32,
+            rx: 8,
+            class: "slot",
+            "data-slot": i
+          });
+          stackSlots.appendChild(slot);
+
+          var token = createSvgElement("rect", {
+            x: 91,
+            y: y,
+            width: 148,
+            height: 32,
+            rx: 8,
+            class: "token",
+            "data-token": i
+          });
+          stackTokens.appendChild(token);
+
+          var tokenText = createSvgElement("text", {
+            x: 165,
+            y: y + 16,
+            class: "token-text",
+            "data-token-text": i
+          });
+          tokenText.textContent = letters[i];
+          stackTokens.appendChild(tokenText);
+        }
+
+        for (var j = 0; j < letters.length; j += 1) {
+          var x = 382 + j * 69;
+          var incoming = createSvgElement("rect", {
+            x: x,
+            y: 57,
+            width: 49,
+            height: 49,
+            rx: 10,
+            class: "incoming-token",
+            "data-incoming": j
+          });
+          incomingSequence.appendChild(incoming);
+
+          var incomingText = createSvgElement("text", {
+            x: x + 24.5,
+            y: 82,
+            class: "incoming-text"
+          });
+          incomingText.textContent = letters[j];
+          incomingSequence.appendChild(incomingText);
+        }
+      }
+
+      function render() {
+        var state = steps[currentStep - 1];
+        var stackSlotElements = Array.prototype.slice.call(
+          document.querySelectorAll(".slot")
+        );
+        var tokenElements = Array.prototype.slice.call(
+          document.querySelectorAll(".token")
+        );
+        var tokenTextElements = Array.prototype.slice.call(
+          document.querySelectorAll(".token-text")
+        );
+        var incomingElements = Array.prototype.slice.call(
+          document.querySelectorAll(".incoming-token")
+        );
+
+        stepBadge.textContent = "步骤 " + currentStep + " / " + totalSteps;
+        explanationText.textContent = state.explanation;
+        resultText.textContent = state.result.length ? state.result.join("  ") : "—";
+        resultBox.classList.toggle("current", state.action === "pop");
+
+        for (var i = 0; i < 5; i += 1) {
+          var isInStack = i < state.stack.length;
+          stackSlotElements[i].classList.toggle("active", isInStack);
+          tokenElements[i].classList.toggle("visible", isInStack);
+          tokenTextElements[i].classList.toggle("visible", isInStack);
+        }
+
+        incomingElements.forEach(function (element, index) {
+          element.classList.toggle("used", index < state.used);
+          element.classList.toggle(
+            "current",
+            (state.action === "push" && index === state.used - 1) ||
+            (state.action === "pop" && index === state.used - 1 && currentStep < 8)
+          );
+        });
+
+        pushArrow.classList.toggle("visible", state.action === "push");
+        popArrow.classList.toggle("visible", state.action === "pop");
+        arrowLabel.textContent = state.action === "push" ? "Push 入栈" : "Pop 出栈";
+
+        progressDots.forEach(function (dot, index) {
+          dot.classList.toggle("done", index < currentStep - 1);
+          dot.classList.toggle("current", index === currentStep - 1);
+        });
+
+        prevButton.disabled = currentStep === 1;
+        nextButton.disabled = currentStep === totalSteps;
+        postHeight();
+      }
+
+      function stopPlayback() {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+        playButton.textContent = "▶ 播放";
+      }
+
+      function advance() {
+        if (currentStep >= totalSteps) {
+          stopPlayback();
+          return;
+        }
+        currentStep += 1;
+        render();
+      }
+
+      function startPlayback() {
+        if (currentStep >= totalSteps) {
+          currentStep = 1;
+          render();
+        }
+        if (timer === null) {
+          timer = window.setInterval(advance, 1800);
+          playButton.textContent = "Ⅱ 暂停";
+        }
+      }
+
+      function togglePlayback() {
+        if (timer === null) {
+          startPlayback();
+        } else {
+          stopPlayback();
+        }
+      }
+
+      prevButton.addEventListener("click", function () {
+        stopPlayback();
+        if (currentStep > 1) {
+          currentStep -= 1;
+          render();
+        }
+      });
+
+      nextButton.addEventListener("click", function () {
+        stopPlayback();
+        if (currentStep < totalSteps) {
+          currentStep += 1;
+          render();
+        }
+      });
+
+      playButton.addEventListener("click", togglePlayback);
+
+      resetButton.addEventListener("click", function () {
+        stopPlayback();
+        currentStep = 1;
+        render();
+      });
+
+      function postHeight() {
+        if (window.parent && window.parent !== window) {
+          var h = Math.ceil(document.body.getBoundingClientRect().height);
+          window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+        }
+      }
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'vb-theme') {
+          document.documentElement.classList.toggle('dark', !!e.data.dark);
+          if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+        }
+      });
+      window.addEventListener('load', postHeight);
+      window.addEventListener('resize', postHeight);
+
+      buildStaticScene();
+      render();
+    })();
+  </script>
+</body>
+</html>

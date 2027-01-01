@@ -1,0 +1,425 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1JV411t7ow",
+  "episode_tag": "p51",
+  "title": "8.4 报文完整性",
+  "source_sha256": "31c65dff66c6742aaa4ec796",
+  "block_count": 40,
+  "annotation_count": 25,
+  "level_counts": {
+    "2": 17,
+    "3": 2,
+    "4": 3,
+    "5": 3
+  },
+  "style_counts": {
+    "bold": 17,
+    "wavy": 4,
+    "highlight": 1,
+    "blue_bold": 1,
+    "underline": 2
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8.4 报文完整性"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 21 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1JV411t7ow?p=51)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "报文完整性与现实生活中的签名"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "报文完整性关注的是，接收方如何确认收到的报文与发送方发出的内容一致。报文在传输过程中或此后可能被修改，修改包括增加、删除或改动部分内容。完整性保护要求接收方能够"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:12",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "本讲还为后续留下两个密钥问题。在对称加密体系中，通信双方如何共享密钥？在公开密钥加密体系中，接收方如何可靠地获得对方的公钥？"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:05",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "讲师用现实生活中的手工签名解释签名的作用。签署重要文件时，人们会在文件上签字，有时还会在关键位置按指印。例如，在房产交易文件中，买卖双方可能在交易对象、价格等位"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:05",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "讲师还举了房产交易的例子。买卖双方到交易大厅办理手续时，除了签字，还可能各自拿着合同在摄像头前留影，甚至一起拿着合同合影。讲师认为，这种做法同样是在建立个人与合"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:05",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "手工签名为数字签名提供了三个目标特性。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "01:05",
+      "file": "blocks/b009.json",
+      "annotation_count": 4,
+      "preview": "特性 | 含义"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:18",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "例如，爱丽丝签署了一张欠条，后来却声称欠条并非自己所签。持有欠条的一方可以将争议提交第三方，由第三方判断签名是否真实。讲师以此区分三个特性的观察角度。可验证性涉"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "04:18",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "数字签名也要建立签署人与特定报文之间的绑定关系，并力求具备上述三个特性。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "04:18",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "利用公钥和私钥构造数字签名"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "05:45",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "讲师先用一个简化模型说明数字签名的原理。设鲍勃要向爱丽丝发送报文 \\(m\\)。他用自己的私钥对报文执行签名操作，将报文原文和签名一起发送。爱丽丝取得鲍勃的公钥后"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "05:45",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant B as 鲍勃\n    participant A as 爱丽丝\n    Note over B"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "05:45",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "如果验证结果与报文一致，在鲍勃的私钥保持秘密、爱丽丝获得的公钥确属鲍勃等前提下，爱丽丝就有依据认为该报文由持有鲍勃私钥的人签署。讲师把这一过程称为用私钥“加密”"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "05:45",
+      "file": "blocks/b016.json",
+      "annotation_count": 1,
+      "preview": "编者说明：这是解释签名原理的简化模型。实际数字签名使用规定的签名与验证算法，不能把任意公钥加密算法的私钥操作直接当作安全的签名方案。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "08:03",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "这个验证过程依赖一个尚待解决的问题。爱丽丝怎样可靠地取得鲍勃的公钥？如果公钥本身被替换，验证所得的结论也就缺乏可靠依据。本讲暂时假设公钥获取问题已经解决，后续再"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "08:03",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "在这一假设下，签名的几个特性可以分别解释。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "08:03",
+      "file": "blocks/b019.json",
+      "annotation_count": 3,
+      "preview": "可验证性。爱丽丝使用鲍勃的公钥验证签名，检查签名与收到的报文是否匹配。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "09:28",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "讲师用欠条举例。鲍勃向爱丽丝发送一份写有“欠款一百万”的报文和签名，后来拒绝承认。爱丽丝可以向法院出示报文和签名，法院使用鲍勃的公钥执行与爱丽丝相同的验证。若验"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "09:28",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "讲师在例子中假设只有鲍勃掌握他的私钥。若鲍勃声称私钥被盗，私钥保管情况就成为争议的一部分。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "09:28",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "编者说明：签名验证结果能提供技术证据，具体的法律责任仍取决于密钥是否泄露、证据与适用法律等因素。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "09:28",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "先计算报文摘要，再签署摘要"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "11:33",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "对整个报文直接进行公钥密码运算，计算代价可能很高。讲师沿用前面讲过的量级比较，指出公开密钥体系的运算可能比对称加密慢约 100～1000 倍。如果要签署一部大英"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "11:33",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "解决办法是先计算一个较短的、固定长度的报文摘要，再对摘要进行签名。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "11:33",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "发送方对报文 \\(m\\) 计算摘要 \\(h=H(m)\\)。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "11:33",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    M[报文 m] --> H[计算摘要 H_m]\n    H --> S[使用发送方私钥签名]\n    M --> T[发送报文与签名]"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "11:33",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "摘要长度固定且远短于大型报文，因此需要执行公钥签名运算的数据量较小。发送的内容仍包括报文原文，接收方据此重新计算摘要。只要摘要算法具有适当的安全性质，签署摘要就"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "11:33",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "报文摘要与密码散列的性质"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "14:10",
+      "file": "blocks/b030.json",
+      "annotation_count": 2,
+      "preview": "报文摘要也称报文的指纹。摘要算法将可变长度的报文映射为固定长度的结果。由于可能的报文数量远大于固定长度摘要的取值数量，这是一种多对一映射，不同报文可能产生相同摘"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "14:10",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "用于数字签名的密码散列函数需要具备计算效率和安全性。正向计算摘要应当容易，攻击者则应难以根据摘要找到对应报文，也应难以找到具有相同摘要的不同报文。后一要求直接关"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "15:37",
+      "file": "blocks/b032.json",
+      "annotation_count": 4,
+      "preview": "讲师用 Internet 校验和说明，并非所有固定长度的散列结果都适合作为安全的报文摘要。TCP、UDP 使用的校验和将数据按 16 位字分组，进行求和、回卷进"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "15:37",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "但是，校验和很容易发生可利用的相同结果。例如，将报文中两个完整 16 位字的位置互换，求和结果保持不变，校验和也保持不变。这样就能较容易地构造出内容不同、校验和"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "15:37",
+      "file": "blocks/b034.json",
+      "annotation_count": 2,
+      "preview": "编者说明：对已给定的报文寻找另一份相同摘要的报文，涉及第二原像抵抗性。寻找任意两份摘要相同的报文，涉及碰撞抵抗性。它们与根据摘要寻找原像的困难性是不同的安全要求"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "18:13",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "讲师列举了几种摘要算法及其输出长度。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "18:13",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "算法 | 摘要长度 | 字节数"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "18:13",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "这些算法都能把不同长度的输入映射为固定长度的摘要。用于签名时，还需要考虑算法抵抗碰撞等攻击的能力。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "18:13",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "编者说明：MD5 和 SHA-1 已存在实际碰撞攻击，不宜用于需要碰撞抵抗性的数字签名。SHA-256 是较合适的示例。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "19:37",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "讲师用一车水果打成果汁来类比摘要。把整车水果打碎，取出一毫升果汁作为整车水果的代表，携带和处理这一毫升比处理整车水果容易得多。为了让这个代表有意义，还希望很难找"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "19:37",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "这个类比对应了报文摘要的用途。签署固定长度的摘要，比直接对整份长报文执行公钥签名运算更方便。摘要算法还必须使人难以找到具有相同摘要的另一份报文，签名才能有效地与"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:38+08:00"
+}

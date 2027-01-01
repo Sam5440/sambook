@@ -1,0 +1,705 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p066",
+  "title": "6.4.2 1最短路径问题 BFS算法",
+  "source_sha256": "4f1e95292b01358a952a02b9",
+  "block_count": 68,
+  "annotation_count": 168,
+  "level_counts": {
+    "2": 148,
+    "3": 11,
+    "4": 8,
+    "5": 1
+  },
+  "style_counts": {
+    "bold": 27,
+    "blue_bold": 116,
+    "highlight": 12,
+    "wavy": 6,
+    "underline": 7
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6.4.2 最短路径问题：BFS 算法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=66)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 15,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 最短路径问题的两类场景与算法体系"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "最短路径问题分为单源最短路径与每对顶点间最短路径两类，对应不同算法。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 物流集散中心引出的两类需求"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "把 G 港看作物流集散中心，它需要向其他城市运送货物。于是自然产生两个问题：从 G 港到某城怎么走最短，以及任意两城之间怎么走最短。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "物流场景：单源最短路径与每对顶点间最短路径"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 7,
+      "preview": "单源最短路径：只指定一个源点，求它到其余所有顶点的最短路径，例如 G 港到 Y 城。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：单源问题像“从一个仓库发货”，多源问题像“任意两个城市互发”。先分清问法，再选算法。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "1.2 算法体系与适用图类型"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 6,
+      "preview": "单源最短路径要掌握两种算法：BFS 求无权图，Dijkstra 求无权图或带权图。每对顶点间最短路径则用 Floyd 算法。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"最短路径问题\"] --> B[\"单源最短路径\"]\n    A --> C[\"每对顶点间最短路径\"]\n    B --> "
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "问题类型 | 典型提问 | 算法 | 适用图/场景"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：无权单源用 BFS，带权单源 Dijkstra，多源全对 Floyd。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 5,
+      "preview": "408 选择题常考：给出图类型与问题类型，判断应选 BFS、Dijkstra 还是 Floyd。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "2. 用广度优先搜索求无权图单源最短路径"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "无权图可视为每条边权值均为 1 的带权图，BFS 的层数就是源点到顶点的最短距离。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "2.1 把无权图看成“每步代价为 1”的带权图"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b022.json",
+      "annotation_count": 4,
+      "preview": "不带权的图可以看作一种特殊的带权图，只不过每条边的权值都是 1。于是“路径长度”就退化成“经过的边数”。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b023.json",
+      "annotation_count": 11,
+      "preview": "边权统一为 1：每走一条边，距离增加 1。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：把 BFS 的“层”想成“步数”。第几层被访问到，最短距离就是几。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.2 从源点 2 按层扩展：层号即距离"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "从顶点 2 出发执行 BFS，第一层找到 1 和 6，第二层找到 5、3、7，第三层找到 4 和 8。每一层的层号，正好是源点 2 到这些顶点的最短距离。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "从源点 2 按层扩展的 BFS 分层图"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "BFS 层数 | 本层顶点 | 到源点 2 的最短距离"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "动态演示：BFS 按层扩展与距离标注"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:54",
+      "file": "blocks/b030.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：层号不是顶点编号，而是 BFS 的扩展轮次；顶点 8 的编号是 8，但它到源点 2 的距离是 3。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:54",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "3. BFS 最短路径算法的代码改造与执行过程"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b033.json",
+      "annotation_count": 3,
+      "preview": "在 BFS 基础上增加 `d` 与 `path` 两个数组，即可同时记录最短距离和直接前驱。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "3.1 两个关键数组：`d` 与 `path`"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "原 BFS 用 `visited` 标记访问，用 `visit` 函数抽象“访问动作”。求最短路径时，只需把访问动作改造成更新 `d` 和 `path`。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b036.json",
+      "annotation_count": 9,
+      "preview": "数组 | 作用 | 初始化 | 更新时机"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "void BFS_MIN_Distance(Graph G, int u) {\n    for (int i = 0; i < G.vexnum; ++i) {"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:03:20",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "原课代码改造板书：增加 d 与 path 数组"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b039.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：`path` 记录的是直接前驱，不是完整路径；完整路径要沿 `path` 逆向回溯。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3.2 算法流程与代码骨架"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b041.json",
+      "annotation_count": 6,
+      "preview": "算法先初始化 `d`、`path`、`visited`，再让源点入队。之后不断出队并遍历邻接点，只对未访问顶点更新距离和前驱。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"初始化 d、path、visited\"]) --> T[\"源点 d=0 并入队\"]\n    T --> Q{\"队列非空"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b043.json",
+      "annotation_count": 9,
+      "preview": "初始化：`d` 全设为无穷，`path` 全设为 `-1`，`visited` 全设为 `false`。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b044.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：出队一个 u，扫描邻接 v；未访问就更新，距离加一、前驱记 u、标记入队。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.3 源点 2 的完整执行过程"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b046.json",
+      "annotation_count": 5,
+      "preview": "按队列顺序依次出队 2、1、6、5、3、7、4、8，只有发现未访问邻接点时才会更新 `d` 和 `path`。最终得到从 2 出发到所有顶点的最短距离与直接前驱"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "出队 `u` | 发现的未访问邻接点 | 更新 `d` | 更新 `path` | 队列变化（示意）"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "动态演示：队列出队与 d/path 数组更新"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "顶点 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:01",
+      "file": "blocks/b050.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：`d` 回答“最短距离是多少”，`path` 回答“最短路径从哪来”。两者配合，才能既知道长度，又还原路线。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:03:01",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "4. 最短路径还原与广度优先生成树的联系"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b053.json",
+      "annotation_count": 1,
+      "preview": "`path` 数组保存直接前驱，逆向回溯即可还原完整最短路径；BFS 生成树的层数对应最短距离。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "4.1 从 `path` 逆向回溯完整路径"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b055.json",
+      "annotation_count": 6,
+      "preview": "以源点 2 到顶点 8 为例，`d[8]=3` 说明最短距离是 3。沿 `path` 从 8 往前追，依次得到 7、6、2，最后逆序输出就是完整路径。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b056.json",
+      "annotation_count": 9,
+      "preview": "从终点 8 开始，读取 `d[8] = 3`，确认最短距离为 3。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "由 path 数组逆向回溯 2 到 8 的最短路径"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "动态演示：沿 path 数组逆向回溯最短路径"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b059.json",
+      "annotation_count": 8,
+      "preview": "⚠️ 易错排雷：回溯得到的是“终点到源点”的逆序链，输出路径前必须反转；否则会把 `8 → 7 → 6 → 2` 误当成行走方向。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "4.2 BFS 生成树：层数就是距离"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b061.json",
+      "annotation_count": 5,
+      "preview": "对图执行 BFS 会得到一棵广度优先生成树。树中每个节点所在的层数，直接反映源点到该节点的距离。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    L0[\"第0层：2\"] --> L1A[\"第1层：1\"]\n    L0 --> L1B[\"第1层：6\"]\n    L1A --"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b063.json",
+      "annotation_count": 10,
+      "preview": "层号即距离：节点在第几层，源点到它的最短距离就是几。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:08:16",
+      "file": "blocks/b064.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：BFS 生成树看层号，层号就是最短道；以源为根来构造，树高最小错不了。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:16",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:08:16",
+      "file": "blocks/b067.json",
+      "annotation_count": 2,
+      "preview": "问题 | 算法 | 关键数组/结构 | 适用图 | 复杂度（邻接表）"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:08:16",
+      "file": "blocks/b068.json",
+      "annotation_count": 19,
+      "preview": "核心改造：在 BFS 的访问动作中增加 `d[v] = d[u] + 1` 与 `path[v] = u`。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:20+08:00"
+}

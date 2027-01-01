@@ -1,0 +1,263 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p113",
+  "title": "8-2 第二层攻击",
+  "source_sha256": "ef86ac83f491dbc44636d6ec",
+  "block_count": 24,
+  "annotation_count": 19,
+  "level_counts": {
+    "2": 14,
+    "3": 3,
+    "4": 1,
+    "5": 1
+  },
+  "style_counts": {
+    "bold": 14,
+    "wavy": 2,
+    "blue_bold": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8-2 第二层攻击"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 4 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=113)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "混杂模式与共享介质上的窃听"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "本讲介绍几种针对第二层本地网络的常见攻击，首先讨论窃听。"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "将网卡设为混杂模式（promiscuous mode）后，网卡就会接收所有经过它的数据帧，包括目的地址属于其他主机的帧。计算机支持这种模式，也便于实现以太网交换"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "讲师以 Wi-Fi 和早期以太网说明共享介质上的窃听。在这些网络中，信号通过无线信道或连接所有主机的公共线缆传播，攻击者很容易观察到其他主机的通信。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "现代以太网采用交换机，允许多组主机同时通信。如果 Alice 与 Bob 的帧只经过它们连接交换机的两条链路，其他端口上的攻击者即使启用混杂模式，也看不到这些帧"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "MAC 地址表溢出攻击"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:29",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "以太网交换机通过观察收到帧的源 MAC 地址，学习主机所在的端口，并将对应关系写入转发表。实际设备通常能保存数万到数十万条记录。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:29",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "如果帧的目的 MAC 地址不在表中，交换机就会将它泛洪到其他相关端口。攻击者可以利用这一行为，高速发送带有大量不同源 MAC 地址的帧，让交换机不断学习虚假地址"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:29",
+      "file": "blocks/b011.json",
+      "annotation_count": 3,
+      "preview": "讲师用 LRU（最近最少使用）替换解释这一过程。如果虚假条目持续挤掉 Alice 和 Bob 的条目，交换机就无法查到它们的目的端口，只能泛洪这些帧，攻击者随即"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "01:29",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[攻击者发送大量不同源 MAC 地址的帧] --> B[交换机学习虚假地址]\n    B --> C[转发表填满并替换原有条目]\n "
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "01:29",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "编者说明：这里的“广播”更准确地称为未知单播泛洪，帧的目的 MAC 地址仍然不变。表满后的替换和转发行为取决于交换机实现，讲解采用了条目可被持续挤出的模型。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "01:29",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "恶意 DHCP 服务器"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "另一种常见攻击是部署恶意 DHCP 服务器（rogue DHCP server）。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b016.json",
+      "annotation_count": 2,
+      "preview": "计算机启动或首次连接网络时，会广播寻找 DHCP 服务器，并通过 DHCP 获取 IP 地址、默认网关和 DNS 服务器地址。合法 DHCP 服务通常由附近的路"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "讲师列举了两种后果。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b018.json",
+      "annotation_count": 4,
+      "preview": "篡改默认网关。攻击者将网关地址设置为自己控制的设备，使 Alice 的流量经过攻击者，从而实施中间人攻击。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:33",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "Alice 仍可能正常联网，却已经接受了攻击者安排的通信路径。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "02:33",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "ARP 欺骗与流量重定向"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:30",
+      "file": "blocks/b021.json",
+      "annotation_count": 2,
+      "preview": "攻击者还可以利用 ARP 重定向流量。Alice 在本地链路发送 IP 数据包前，需要知道下一跳的以太网地址，即 MAC 地址，于是广播 ARP 请求。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:30",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "讲师将恶意响应设备称为“恶意 ARP 服务器”。ARP 实际由本地链路上的主机或路由器响应，无须专门的服务器。攻击者若抢先回复，把自己的 MAC 地址声明为下一"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "03:30",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as Alice\n    participant G as 合法网关\n    partici"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "03:30",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "一旦 Alice 接受伪造的映射，原本应交给合法下一跳的数据帧就会先到达攻击者。攻击者继续转发流量，便可能在 Alice 未察觉的情况下介入通信。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:57:03+08:00"
+}

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：三趟分配与收集</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warning: #b36b00;
+  --border: #dfe6df;
+  --soft: #f5f8f5;
+  --muted: #607068;
+  --highlight: #fff0cb;
+  --accent-soft: #e8f3ec;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17201c;
+  --text: #edf3ee;
+  --accent: #82cba8;
+  --blue: #90bff4;
+  --warning: #ffd078;
+  --border: #3b4b41;
+  --soft: #202c25;
+  --muted: #b0c0b5;
+  --highlight: #56401c;
+  --accent-soft: #293e31;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.card {
+  max-width: 960px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg);
+}
+header { padding: 20px 24px 15px; }
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 { margin: 0; font-size: clamp(19px, 3vw, 24px); line-height: 1.4; }
+.badge {
+  flex-shrink: 0;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.subtitle { margin: 8px 0 14px; font-size: 13px; color: var(--muted); }
+.progress { display: flex; gap: 7px; }
+.dot {
+  height: 5px;
+  flex: 1;
+  border-radius: 5px;
+  background: var(--border);
+  transition: background .25s;
+}
+.dot.done { background: var(--accent); opacity: .45; }
+.dot.active { background: var(--accent); opacity: 1; }
+.stage-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 24px 9px;
+  font-size: 13px;
+}
+#phase { color: var(--accent); font-weight: 700; }
+.stage { overflow-x: auto; background: var(--soft); border-block: 1px solid var(--border); }
+svg { display: block; width: 100%; min-width: 640px; height: auto; }
+svg text { font-family: inherit; fill: var(--text); }
+.lane-label { font-size: 12px; fill: var(--muted); }
+.queue-box {
+  fill: var(--bg);
+  stroke: var(--border);
+  transition: fill .2s, stroke .2s;
+}
+.queue.active .queue-box { fill: var(--highlight); stroke: var(--warning); stroke-width: 2; }
+.queue-label { font-size: 14px; font-weight: 700; fill: var(--muted); }
+.queue.active .queue-label { fill: var(--warning); }
+.token {
+  transition: transform .28s ease, opacity .2s;
+}
+.token rect { fill: var(--bg); stroke: var(--border); transition: fill .2s, stroke .2s; }
+.token text { font-family: ui-monospace, Consolas, monospace; font-size: 16px; font-weight: 650; }
+.token .digit-active { fill: var(--warning); font-weight: 900; }
+.token.focus rect { fill: var(--highlight); stroke: var(--warning); stroke-width: 2; }
+.token.finished rect { fill: var(--accent-soft); stroke: var(--accent); }
+.token.finished text { fill: var(--accent); }
+#direction { fill: var(--blue); font-size: 12px; }
+.caption {
+  padding: 15px 24px;
+  min-height: 76px;
+  font-size: 16px;
+  line-height: 1.65;
+  border-bottom: 1px solid var(--border);
+}
+.caption strong { color: var(--accent); }
+footer { padding: 16px 24px; }
+.controls { display: flex; flex-wrap: wrap; gap: 9px; }
+button {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 10px 18px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { opacity: .4; cursor: default; }
+#play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 100px; }
+#play:hover { background: var(--accent); filter: brightness(1.08); }
+.hint { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.mobile-hint { display: none; }
+@media (max-width: 600px) {
+  body { padding: 8px; }
+  header { padding: 16px 15px 12px; }
+  .heading { align-items: flex-start; }
+  .badge { font-size: 12px; padding: 5px 8px; }
+  .stage-head { padding-inline: 15px; }
+  .caption { padding: 12px 15px; min-height: 95px; }
+  footer { padding: 14px 15px; }
+  .controls { gap: 7px; }
+  button { padding: 10px 12px; flex: 1; white-space: nowrap; }
+  .mobile-hint { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .token, .queue-box, .dot { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="基数排序交互动画">
+  <header>
+    <div class="heading">
+      <h1>动态演示：三趟分配与收集</h1>
+      <span class="badge" id="badge">步骤 1 / 6</span>
+    </div>
+    <p class="subtitle">LSD 基数排序 · 递减排序 · 不足三位的数补前导零</p>
+    <div class="progress" id="progress" aria-label="步骤进度"></div>
+  </header>
+
+  <div class="stage-head">
+    <span id="phase">准备 · 初始序列</span>
+    <span id="counter">13 个元素 · 10 个空队列</span>
+  </div>
+
+  <div class="stage" tabindex="0" aria-label="排序舞台，窄屏可左右滚动">
+    <svg viewBox="0 0 900 330" role="img" aria-labelledby="svgTitle svgDescription">
+      <title id="svgTitle">三趟稳定分配与收集</title>
+      <desc id="svgDescription">依次按个位、十位、百位分配到十个队列，每趟从 Q9 到 Q0 收集，队内保持先进先出。</desc>
+      <text x="23" y="25" class="lane-label" id="sequenceLabel">初始序列</text>
+      <path d="M24 103 H876" stroke="var(--border)" stroke-dasharray="4 5" fill="none"/>
+      <text x="23" y="124" class="lane-label" id="operationLabel">分配时从左到右扫描序列</text>
+      <text x="876" y="124" text-anchor="end" id="direction">收集方向 ← Q9 到 Q0</text>
+      <g id="queues"></g>
+      <g id="tokens"></g>
+      <text x="23" y="320" class="lane-label">队内从上到下出队 · 同一位相同的元素保持相对顺序</text>
+    </svg>
+  </div>
+
+  <div class="caption" id="caption" aria-live="polite" aria-atomic="true"></div>
+
+  <footer>
+    <div class="controls" aria-label="动画控制">
+      <button id="previous" type="button">上一步</button>
+      <button id="play" type="button" aria-pressed="false">播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </div>
+    <p class="hint">每趟都基于上一趟结果，队内先进先出。<span class="mobile-hint">舞台可左右滑动。</span></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const initial = [996, 985, 888, 663, 520, 438, 211, 168, 92, 91, 90, 66, 7];
+  const ns = 'http://www.w3.org/2000/svg';
+  const duration = 1800;
+  const byId = id => document.getElementById(id);
+
+  function makeSvg(tag, attributes, parent) {
+    const node = document.createElementNS(ns, tag);
+    Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+    parent.appendChild(node);
+    return node;
+  }
+
+  function digit(value, place) {
+    return Math.floor(value / Math.pow(10, place)) % 10;
+  }
+
+  function makePass(input, place) {
+    const buckets = Array.from({ length: 10 }, () => []);
+    const positions = new Map();
+    input.forEach(value => {
+      const bucket = digit(value, place);
+      positions.set(value, { bucket, depth: buckets[bucket].length });
+      buckets[bucket].push(value);
+    });
+    const output = [];
+    for (let bucket = 9; bucket >= 0; bucket--) {
+      output.push(...buckets[bucket]);
+    }
+    return { input, output, positions, place };
+  }
+
+  const ones = makePass(initial, 0);
+  const tens = makePass(ones.output, 1);
+  const hundreds = makePass(tens.output, 2);
+  const steps = [
+    { title: '准备 · 初始序列', kind: 'initial', pass: ones,
+      caption: '先看初始序列，下面的 <strong>Q0—Q9 都为空</strong>，接下来从个位开始。' },
+    { title: '第一趟 · 按个位分配', kind: 'distribute', pass: ones,
+      caption: '从左到右扫描，按高亮的<strong>个位</strong>进入对应队列，同队元素依次排在队尾。' },
+    { title: '第一趟 · 收集', kind: 'collect', pass: ones,
+      caption: '从 <strong>Q9 到 Q0</strong>依次收集，队内先进先出，得到<strong>个位递减</strong>的序列。' },
+    { title: '第二趟 · 按十位分配', kind: 'distribute', pass: tens,
+      caption: '沿用上一趟的序列，按<strong>十位</strong>重新入队，十位相同的元素保持原来的先后。' },
+    { title: '第二趟 · 收集', kind: 'collect', pass: tens,
+      caption: '再次从 <strong>Q9 到 Q0</strong>收集，得到<strong>十位递减、十位相同时个位递减</strong>的序列。' },
+    { title: '第三趟 · 百位分配与收集', kind: 'both', pass: hundreds,
+      caption: '最后按<strong>百位</strong>分配，再从 Q9 到 Q0 收集；<strong>每趟都基于上一趟结果</strong>。' }
+  ];
+
+  const queueNodes = [];
+  for (let bucket = 0; bucket < 10; bucket++) {
+    const group = makeSvg('g', { class: 'queue' }, byId('queues'));
+    makeSvg('rect', {
+      x: 12 + bucket * 88, y: 137, width: 78, height: 166,
+      rx: 9, class: 'queue-box'
+    }, group);
+    const label = makeSvg('text', {
+      x: 51 + bucket * 88, y: 157, 'text-anchor': 'middle', class: 'queue-label'
+    }, group);
+    label.textContent = 'Q' + bucket;
+    queueNodes.push(group);
+  }
+
+  const tokenNodes = new Map();
+  initial.forEach(value => {
+    const group = makeSvg('g', { class: 'token' }, byId('tokens'));
+    makeSvg('rect', { width: 56, height: 23, rx: 5 }, group);
+    const text = makeSvg('text', { x: 28, y: 17, 'text-anchor': 'middle' }, group);
+    const digits = String(value).padStart(3, '0').split('').map(character => {
+      const span = makeSvg('tspan', {}, text);
+      span.textContent = character;
+      return span;
+    });
+    const title = makeSvg('title', {}, group);
+    title.textContent = String(value);
+    tokenNodes.set(value, { group, digits });
+  });
+
+  const dots = steps.map(() => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    byId('progress').appendChild(dot);
+    return dot;
+  });
+
+  let stepIndex = 0;
+  let elapsed = 0;
+  let running = false;
+  let autoplay = false;
+  let previousTime = null;
+  let lastFrameKey = '';
+
+  function syncControls() {
+    byId('play').textContent = running ? '暂停' : '播放';
+    byId('play').setAttribute('aria-pressed', String(running));
+    byId('previous').disabled = stepIndex === 0;
+    byId('next').disabled = stepIndex === steps.length - 1;
+  }
+
+  function renderFrame() {
+    const step = steps[stepIndex];
+    const pass = step.pass;
+    let mode = step.kind;
+    let count = 0;
+
+    if (mode === 'both') {
+      mode = elapsed < 900 ? 'distribute' : 'collect';
+      count = mode === 'distribute'
+        ? Math.min(13, Math.floor(elapsed / 60))
+        : Math.min(13, Math.floor((elapsed - 900) / 52));
+    } else if (mode !== 'initial') {
+      count = Math.min(13, Math.floor(elapsed / 85));
+    }
+
+    const complete = stepIndex === 5 && mode === 'collect' && count === 13;
+    const frameKey = [stepIndex, mode, count].join('-');
+    if (frameKey === lastFrameKey) return;
+    lastFrameKey = frameKey;
+
+    const distributed = new Set(pass.input.slice(0, count));
+    const collected = new Set(pass.output.slice(0, count));
+    const focusValue = mode === 'distribute'
+      ? pass.input[count - 1]
+      : pass.output[count - 1];
+
+    let activeBucket = -1;
+    if (mode !== 'initial' && count > 0 && count < 13) {
+      activeBucket = pass.positions.get(focusValue).bucket;
+    }
+    queueNodes.forEach((node, bucket) => {
+      node.classList.toggle('active', bucket === activeBucket);
+    });
+
+    initial.forEach(value => {
+      const node = tokenNodes.get(value);
+      const position = pass.positions.get(value);
+      let inBucket = false;
+      let sequenceIndex = initial.indexOf(value);
+
+      if (mode === 'distribute') {
+        inBucket = distributed.has(value);
+        sequenceIndex = pass.input.indexOf(value);
+      }
+      if (mode === 'collect') {
+        inBucket = !collected.has(value);
+        sequenceIndex = pass.output.indexOf(value);
+      }
+
+      let depth = position.depth;
+      if (mode === 'collect' && inBucket) {
+        // 已出队的元素腾出队首，剩余元素向上移动。
+        depth -= pass.output.slice(0, count).filter(
+          item => pass.positions.get(item).bucket === position.bucket
+        ).length;
+      }
+
+      const x = inBucket ? 23 + position.bucket * 88 : 30 + sequenceIndex * 65;
+      const y = inBucket ? 168 + depth * 26 : 49;
+      node.group.setAttribute('transform', `translate(${x} ${y})`);
+      node.group.classList.toggle('focus', value === focusValue && count < 13);
+      node.group.classList.toggle('finished', complete);
+      node.digits.forEach((span, index) => {
+        span.setAttribute('class', mode !== 'initial' && index === 2 - pass.place && !complete
+          ? 'digit-active' : '');
+      });
+    });
+
+    byId('phase').textContent = step.title;
+    byId('sequenceLabel').textContent = mode === 'initial'
+      ? '初始序列'
+      : mode === 'distribute' ? '本趟输入 · 从左到右扫描' : '本趟输出 · 按收集顺序排列';
+
+    byId('counter').textContent = mode === 'initial'
+      ? '13 个元素 · 10 个空队列'
+      : complete ? '完成 · 全局递减'
+      : `${mode === 'distribute' ? '已入队' : '已收集'} ${count} / 13`;
+
+    byId('operationLabel').textContent = mode === 'collect'
+      ? '依次取出队首元素，追加到上方序列'
+      : '按当前数位入队，相同数位保持先后顺序';
+
+    byId('caption').innerHTML = complete
+      ? '<strong>完成全局递减排序。</strong>百位优先、十位次之、个位再次；<strong>每趟都基于上一趟结果</strong>。'
+      : step.caption;
+  }
+
+  function selectStep(index, animate) {
+    stepIndex = index;
+    elapsed = 0;
+    previousTime = null;
+    running = animate;
+    lastFrameKey = '';
+    byId('badge').textContent = `步骤 ${index + 1} / ${steps.length}`;
+    dots.forEach((dot, i) => {
+      dot.className = 'dot' + (i < index ? ' done' : i === index ? ' active' : '');
+      if (i === index) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+    renderFrame();
+    syncControls();
+    postHeight();
+  }
+
+  function tick(time) {
+    if (running && !document.hidden) {
+      if (previousTime !== null) elapsed = Math.min(duration, elapsed + time - previousTime);
+      renderFrame();
+      if (elapsed >= duration) {
+        if (autoplay && stepIndex < steps.length - 1) {
+          selectStep(stepIndex + 1, true);
+        } else {
+          running = false;
+          autoplay = false;
+          syncControls();
+          postHeight();
+        }
+      }
+    }
+    previousTime = time;
+    requestAnimationFrame(tick);
+  }
+
+  byId('previous').addEventListener('click', () => {
+    autoplay = false;
+    selectStep(Math.max(0, stepIndex - 1), stepIndex > 1);
+  });
+  byId('next').addEventListener('click', () => {
+    autoplay = false;
+    selectStep(Math.min(steps.length - 1, stepIndex + 1), true);
+  });
+  byId('reset').addEventListener('click', () => {
+    autoplay = false;
+    selectStep(0, false);
+  });
+  byId('play').addEventListener('click', () => {
+    if (running) {
+      running = false;
+      autoplay = false;
+    } else {
+      autoplay = true;
+      if (elapsed >= duration) {
+        selectStep(stepIndex === 5 ? 0 : stepIndex + 1, true);
+      } else {
+        running = true;
+      }
+    }
+    previousTime = null;
+    syncControls();
+  });
+  document.addEventListener('visibilitychange', () => { previousTime = null; });
+
+  selectStep(0, false);
+  requestAnimationFrame(tick);
+})();
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+</script>
+</body>
+</html>

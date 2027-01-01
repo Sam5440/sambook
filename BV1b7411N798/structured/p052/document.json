@@ -1,0 +1,1035 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p052",
+  "title": "5.4.1 树的存储结构",
+  "source_sha256": "350a47ff326dd1c7bb439bc0",
+  "block_count": 101,
+  "annotation_count": 344,
+  "level_counts": {
+    "2": 289,
+    "3": 23,
+    "4": 25,
+    "5": 7
+  },
+  "style_counts": {
+    "bold": 49,
+    "blue_bold": 240,
+    "wavy": 22,
+    "highlight": 25,
+    "underline": 8
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5.4.1 树的存储结构"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 19 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=52)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 16,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "1. 树的递归定义与顺序存储的启发"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "树是递归定义的数据结构；普通树分支数不确定，不能直接套用完全二叉树编号。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "1.1 树与二叉树的边界"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 6,
+      "preview": "树是一种递归定义的数据结构：要么为空树，要么由根节点和若干互不相交的子树构成。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 10,
+      "preview": "二叉树：每个分支节点最多只有两棵子树，是特殊的树。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"A（根）\"] --> B[\"B\"]\n    A --> C[\"C\"]\n    A --> D[\"D\"]\n    subg"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：树是“根 + 若干子树”的套娃结构；二叉树只是把“若干”限制成了“最多两个”。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 二叉树顺序存储的编号公式"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:01:44",
+      "file": "blocks/b012.json",
+      "annotation_count": 6,
+      "preview": "二叉树顺序存储的关键，是按完全二叉树的节点顺序编号，再把节点存入数组对应下标位置。*(约 00:01:44)*"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:01:44",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "节点下标 | 左孩子下标 | 右孩子下标"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:01:44",
+      "file": "blocks/b014.json",
+      "annotation_count": 10,
+      "preview": "根从下标 1 开始：下标为 `i` 的节点，左孩子下标为 `$2i$`，右孩子下标为 `$2i+1$`。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:01:44",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "1.3 普通树为什么不能直接套编号"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:01:44",
+      "file": "blocks/b016.json",
+      "annotation_count": 4,
+      "preview": "普通树的每个分支节点子树数量不确定，因此不存在“普通树对应的完全二叉树编号”。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:01:44",
+      "file": "blocks/b017.json",
+      "annotation_count": 12,
+      "preview": "无法对应完全二叉树：每个节点下面有几个分支不确定，不能套用完全二叉树的编号规则。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:01:44",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "二叉树顺序编号与普通树数组的对比"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:01:44",
+      "file": "blocks/b019.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：普通树不能直接按完全二叉树编号，因为分支数不确定；数组下标本身不能反映普通树的逻辑关系。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:44",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "2. 双亲表示法：用 parent 下标记录父节点"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "除根外每个节点有且仅有一个双亲，因此可用数组存节点、用 parent 存双亲下标。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2.1 核心观察与数组布局"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b023.json",
+      "annotation_count": 4,
+      "preview": "双亲表示法利用了一个关键特性：树中除根节点外，每个节点都有且仅有一个双亲。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b024.json",
+      "annotation_count": 15,
+      "preview": "顺序存储节点：把各节点依次存入数组，每个节点对应一个数组下标。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph ARR[\"数组 nodes\"]\n        A0[\"0: A parent=-1\"]\n        B"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "双亲表示法数组与双亲指针"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2.2 结构体定义与数组声明"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b028.json",
+      "annotation_count": 5,
+      "preview": "捋清思路后，双亲表示法的结构体定义很直接：数组元素保存数据和双亲下标。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "#define MAX_TREE_SIZE 100\n\ntypedef struct {\n    ElemType data;   // 节点数据\n    int"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b030.json",
+      "annotation_count": 2,
+      "preview": "字段 | 含义 | 根节点取值"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b031.json",
+      "annotation_count": 10,
+      "preview": "数组是主体：`nodes` 数组顺序存储所有节点，数组下标就是节点编号。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "2.3 找父与找孩子的效率"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b033.json",
+      "annotation_count": 3,
+      "preview": "在双亲表示法中，找父节点和找孩子节点的效率差异非常明显。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b034.json",
+      "annotation_count": 5,
+      "preview": "操作 | 做法 | 复杂度"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "动态演示：双亲表示法找父与找孩子"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b036.json",
+      "annotation_count": 8,
+      "preview": "找父方便：目标节点的 `parent` 直接给出父节点下标，一步到位。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:03:17",
+      "file": "blocks/b037.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：双亲找父快，找娃扫全表。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:17",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "3. 双亲表示法存储森林与适用场景"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b039.json",
+      "annotation_count": 2,
+      "preview": "==双亲表示法可存森林：每棵树根都置 parent=-1；它适合找父多、找孩子少的场景。=="
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3.1 森林如何用双亲表示法"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b041.json",
+      "annotation_count": 3,
+      "preview": "森林是 M 棵互不相交的树的集合，双亲表示法同样可以存储森林。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b042.json",
+      "annotation_count": 10,
+      "preview": "多个根节点：森林中每棵树的根节点都没有双亲，因此它们的 `parent` 都置为 `-1`。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "森林中的节点 | `parent` 取值 | 含义"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b044.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：双亲表示法中根节点的 `parent` 是 `-1`，不是 `0`；森林有多个根，就有多个 `-1`。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.2 操作效率与并查集"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b046.json",
+      "annotation_count": 2,
+      "preview": "双亲表示法的优缺点，正好对应“找父”和“找孩子”两个动作。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b047.json",
+      "annotation_count": 13,
+      "preview": "找父节点：读取目标节点的 `parent`，复杂度 O(1)，找父方便。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:05:11",
+      "file": "blocks/b048.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：双亲表示法把“父是谁”写进数组；它不擅长回答“孩子有谁”。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:05:11",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "4. 孩子表示法：数组挂孩子链表"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b050.json",
+      "annotation_count": 1,
+      "preview": "孩子表示法用数组存节点、用孩子链表存孩子下标，顺序+链式结合，找孩子方便。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "4.1 结构总览与挂接规则"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b052.json",
+      "annotation_count": 7,
+      "preview": "孩子表示法用数组顺序存储节点值，并在每个数组元素中保留一个孩子链表的头指针。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b053.json",
+      "annotation_count": 16,
+      "preview": "数组元素：包含 `data` 和 `firstChild`，`firstChild` 指向该节点的孩子链表。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph ARR[\"数组 nodes\"]\n        A0[\"0: A firstChild\"]\n        "
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "孩子表示法数组加孩子链表"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "4.2 结构体定义与根位置"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b057.json",
+      "annotation_count": 4,
+      "preview": "孩子表示法的代码定义分为数组元素、链表节点和树结构三部分。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "typedef struct CTNode {\n    int child;              // 孩子节点在数组中的下标\n    struct CT"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b059.json",
+      "annotation_count": 4,
+      "preview": "结构 | 字段 | 含义"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b060.json",
+      "annotation_count": 8,
+      "preview": "记录根下标很有必要：对树的访问通常从根节点开始，必须知道根在数组中的位置。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b061.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：孩子表示法存森林时，需要额外记录多个根的位置；只记录一个根下标是不够的。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.3 找孩子与找父的效率"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b063.json",
+      "annotation_count": 2,
+      "preview": "孩子表示法的优缺点，同样从“找孩子”和“找父”两个动作来看。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b064.json",
+      "annotation_count": 9,
+      "preview": "操作 | 做法 | 复杂度"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "动态演示：孩子表示法找孩子与找父"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b066.json",
+      "annotation_count": 12,
+      "preview": "找孩子方便：定位数组元素后，直接沿孩子链表读取所有孩子下标，找孩子方便。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b067.json",
+      "annotation_count": 1,
+      "preview": "客服电话就是典型的服务流程树："
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b068.json",
+      "annotation_count": 2,
+      "preview": "拨通电话后，系统提示“普通话按 1、英文按 2、人工服务按 3”。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:07:16",
+      "file": "blocks/b069.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：数据结构没有完美，只有场景匹配；合适才是最好的。优点和缺点并存，找到适合自己的位置才能发挥价值。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:07:16",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "5. 孩子兄弟表示法：左孩子、右兄弟"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b071.json",
+      "annotation_count": 1,
+      "preview": "孩子兄弟表示法用二叉链表存树：左指针指第一个孩子，右指针指右侧兄弟。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "5.1 节点结构与指针含义"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b073.json",
+      "annotation_count": 5,
+      "preview": "孩子兄弟表示法是一种纯链式存储实现，每个节点用结构体保存数据和两个指针。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b074.json",
+      "annotation_count": 9,
+      "preview": "**左指针 `firstChild`**：指向当前节点的第一个孩子。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "typedef struct CSNode {\n    ElemType data;                  // 节点数据\n    struct C"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "字段 | 含义 | 对应二叉树视角"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b077.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：孩子兄弟表示法的右指针指向右兄弟，不是右孩子；左指针指向第一个孩子，不是左子树。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "5.2 普通树转孩子兄弟表示法"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b079.json",
+      "annotation_count": 1,
+      "preview": "用孩子兄弟表示法存储普通树时，按“左孩子、右兄弟”的规则逐条连接指针。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "根节点 A：`firstChild` 指向第一个孩子 B，`nextSibling` 为 NULL。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"A\"] -->|\"firstChild\"| B[\"B\"]\n    A -.->|\"nextSibling\"| NULLA"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "动态演示：普通树转孩子兄弟表示法"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b083.json",
+      "annotation_count": 8,
+      "preview": "存储视角像二叉树：从节点形态看，孩子兄弟表示法存储的树与二叉树相似。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "5.3 森林转孩子兄弟表示法"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b085.json",
+      "annotation_count": 4,
+      "preview": "孩子兄弟表示法也可以存储森林：把森林中各棵树的根节点视为平级兄弟。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "三棵树根 B、C、D 视为平级兄弟：B 的 `nextSibling` 指向 C，C 的 `nextSibling` 指向 D。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "森林转孩子兄弟表示法形态"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b088.json",
+      "annotation_count": 8,
+      "preview": "森林根视为兄弟：各棵树的根节点用 `nextSibling` 右链依次连接。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:12:13",
+      "file": "blocks/b089.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：左孩子、右兄弟；森林树根当兄弟。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:12:13",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "6. 三种存储结构总结与考点收束"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b091.json",
+      "annotation_count": 1,
+      "preview": "双亲表示法找父快，孩子表示法找孩子快，孩子兄弟表示法可把树和森林转成二叉树。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "6.1 三种结构横向对比"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b093.json",
+      "annotation_count": 2,
+      "preview": "三种存储结构各有侧重，选择时看“找父多”还是“找孩子多”，以及是否需要转二叉树。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b094.json",
+      "annotation_count": 12,
+      "preview": "存储结构 | 存储方式 | 核心字段 | 找父 | 找孩子 | 森林支持 | 典型场景"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b095.json",
+      "annotation_count": 17,
+      "preview": "双亲表示法：数组存节点，`parent` 存双亲下标；找父方便，找孩子不方便。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "6.2 考点与易错清单"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b097.json",
+      "annotation_count": 1,
+      "preview": "本讲的收束考点，集中在“三种结构找父/找孩子效率”和“树、森林转二叉树”。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b098.json",
+      "annotation_count": 13,
+      "preview": "双亲表示法：根节点 `parent=-1`；森林有多个根，就有多个 `-1`。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:17:09",
+      "file": "blocks/b099.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：孩子兄弟表示法存储森林时，森林的树根不是孩子，而是平级兄弟；用右指针依次连接各树根。"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:17:09",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:17:09",
+      "file": "blocks/b101.json",
+      "annotation_count": 13,
+      "preview": "要点 | 一句话"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:08+08:00"
+}

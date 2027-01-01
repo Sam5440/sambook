@@ -1,0 +1,1385 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p082",
+  "title": "7.4.1 1 B树",
+  "source_sha256": "9c57ef285175fc4c31a5a2ad",
+  "block_count": 136,
+  "annotation_count": 292,
+  "level_counts": {
+    "2": 246,
+    "3": 8,
+    "4": 33,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 19,
+    "blue_bold": 217,
+    "highlight": 30,
+    "underline": 16,
+    "wavy": 10
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.4.1 1 B树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 29 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=82)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 20,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 从二叉查找树到 m 叉查找树"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "m叉查找树用多个关键字作隔板，把查找区间切成多个子区间。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 二叉查找树的区间划分思想"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 4,
+      "preview": "二叉查找树 的 根节点 关键字像一块隔板，把整个查找范围切成左右两段。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 7,
+      "preview": "目标比根关键字小：进入左子树 查找。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "例如根为 `29` 时，搜索范围被分成 `(-∞, 29)` 与 `(29, +∞)` 两部分。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 五叉查找树：多个关键字就是多块隔板"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 5,
+      "preview": "把二叉查找树扩展为 m叉查找树，一个节点可以放多个关键字，相当于插入多块隔板。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "五叉查找树节点、关键字隔板与失败节点区间示意图"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R[\"根节点：22\"] --> L[\"左子树：小于22\"]\n    R --> R1[\"右子树：大于22\"]\n    R1 -"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 5,
+      "preview": "节点内关键字越多，分叉越多；分叉数与关键字数始终相差 1。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 6,
+      "preview": "节点状态 | 关键字个数 | 分叉/子树个数 | 说明"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "1.3 五叉查找树的节点定义"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 7,
+      "preview": "五叉查找树的一个节点最多含 4 个关键字、5 个孩子，并用 `num` 记录实际关键字个数。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "typedef struct Node5 {\n    int key[4];              // 最多 4 个关键字\n    struct Node"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 7,
+      "preview": "关键字在节点内必须有序：递增或递减，通常默认递增。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：一个关键字是一块隔板；`k` 个关键字就是 `k` 块隔板，自然切出 `k+1` 个分叉。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2. m叉查找树的查找过程"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "查找就是逐层比较关键字，并沿区间指针下降；落入失败节点即失败。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2.1 查找关键字 9：成功路径"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b026.json",
+      "annotation_count": 2,
+      "preview": "从根节点 `22` 出发，`9 < 22`，所以 进入左子树。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "动态演示：查找9成功与41失败"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b028.json",
+      "annotation_count": 3,
+      "preview": "步骤 | 当前节点 | 比较过程 | 下一步"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.2 查找关键字 41：失败路径"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "查找 `41` 时，逐层比较后最终落入 `42` 左侧的失败节点。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"开始查找\"]) --> R[\"根节点：22\"]\n    R -->|\"9 小于 22\"| L[\"左子树节点：5, 11"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b032.json",
+      "annotation_count": 5,
+      "preview": "步骤 | 当前节点 | 比较过程 | 下一步"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.3 节点内查找：顺序查找或折半查找"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b034.json",
+      "annotation_count": 5,
+      "preview": "节点内关键字有序，所以既可以顺序扫描，也可以在关键字很多时用折半查找。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b035.json",
+      "annotation_count": 9,
+      "preview": "节点内查找方式 | 适用场景 | 复杂度"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:05:24",
+      "file": "blocks/b036.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：图中失败节点不是实际存储的数据节点，它对应的是 空指针 NULL；查找落到它即失败。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:05:24",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "3. 保证查找效率的两项策略"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b039.json",
+      "annotation_count": 4,
+      "preview": "==B树 = 分叉有下限 + 所有子树绝对平衡。=="
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3.1 退化问题：每个节点只存一个关键字"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b041.json",
+      "annotation_count": 6,
+      "preview": "如果每个节点只保存 1 个关键字，五叉查找树就退化成二叉查找树。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b042.json",
+      "annotation_count": 4,
+      "preview": "关键字总数相同时，节点变多、树变高。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b043.json",
+      "annotation_count": 3,
+      "preview": "形态 | 每节点关键字 | 树形 | 查找效率"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.2 策略一：非根节点至少 ⌈m/2⌉ 个分叉"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b045.json",
+      "annotation_count": 4,
+      "preview": "规定除根节点外，每个节点至少有 ⌈m/2⌉ 个分叉。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b046.json",
+      "annotation_count": 7,
+      "preview": "五叉查找树中 `m=5`，所以 ⌈5/2⌉=3 个分叉。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b047.json",
+      "annotation_count": 4,
+      "preview": "根节点为什么例外？因为树刚开始可能只有一个关键字，此时根节点只有两个分叉。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b048.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：非根至少 `⌈m/2⌉` 分叉，对应至少 `⌈m/2⌉-1` 个关键字；根节点是例外。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "3.3 策略二：所有子树高度相同，绝对平衡"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b050.json",
+      "annotation_count": 1,
+      "preview": "仅满足分叉下限还不够，树仍可能“一边高一边低”。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "退化二叉形态、分叉下限约束与绝对平衡约束对比图"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b052.json",
+      "annotation_count": 2,
+      "preview": "平衡二叉树允许左右子树高度差不超过 1，但多叉情况下两两比较很麻烦。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b053.json",
+      "annotation_count": 6,
+      "preview": "更简单粗暴的做法：任一节点的所有子树高度必须完全相同。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "动态演示：分叉下限与绝对平衡约束"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b055.json",
+      "annotation_count": 2,
+      "preview": "对比项 | 平衡二叉树 | B树"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:08:17",
+      "file": "blocks/b056.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：让节点“尽量满”，让子树“一样高”，查找路径就不会又细又长。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:08:17",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "4. B树的定义与核心特性"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b059.json",
+      "annotation_count": 1,
+      "preview": "B树的核心可压缩为：分叉范围、绝对平衡、关键字区间关系。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "4.1 定义与阶：多路平衡查找树"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b061.json",
+      "annotation_count": 4,
+      "preview": "B树 又称 多路平衡查找树，所有节点孩子数的最大值称为 阶。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "五阶B树示例与B树定义"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b063.json",
+      "annotation_count": 11,
+      "preview": "“多路”：每个节点可能有多个分叉，可从多条路向下查找。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    B[\"m阶B树\"] --> C1[\"每节点最多 m 棵子树\"]\n    B --> C2[\"每节点最多 m-1 个关键字\"]\n"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "4.2 五条核心特性逐条拆解"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b066.json",
+      "annotation_count": 3,
+      "preview": "B树要么为空，要么满足下列特性；这些特性都能从“分叉下限 + 绝对平衡”推出来。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b067.json",
+      "annotation_count": 9,
+      "preview": "特性 | 内容 | 直观解释"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "4.3 节点结构与关键字区间关系"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b069.json",
+      "annotation_count": 1,
+      "preview": "非叶子节点的结构可写成 `n` 个关键字加 `n+1` 个指针。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "typedef struct BTreeNode {\n    int key[m];                    // 最多 m-1 个关键字，留 m"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b071.json",
+      "annotation_count": 5,
+      "preview": "关键字有序：`k_1 < k_2 < ... < k_n`。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "指针 | 所指子树关键字范围"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "4.4 终端节点与叶子节点：称呼必须分清"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b074.json",
+      "annotation_count": 6,
+      "preview": "B树中“叶子节点”通常指失败节点，而最下面含实际数据的节点叫 终端节点。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b075.json",
+      "annotation_count": 6,
+      "preview": "称呼 | 指什么 | 是否带信息"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b076.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：叶子节点指失败节点，不是终端节点；高度计算不含失败节点层。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:13:15",
+      "file": "blocks/b077.json",
+      "annotation_count": 7,
+      "preview": "🎯 408 考点：选择题高频 判断 B树性质；性质判断 常考“根至少 2 棵子树”“非根至少 ⌈m/2⌉ 棵子树”“叶子同层”。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:15",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "5. B树的最小高度"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b080.json",
+      "annotation_count": 1,
+      "preview": "最小高度 h ≥ log_m(n+1)。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "5.1 高度定义：不含失败节点层"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b082.json",
+      "annotation_count": 2,
+      "preview": "大多数教材计算 B树高度时，不把最下面的失败节点层算进去。"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b083.json",
+      "annotation_count": 8,
+      "preview": "高度为 `h`：只数含实际关键字的层。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "5.2 层节点数与关键字总数"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b085.json",
+      "annotation_count": 2,
+      "preview": "第 1 层 1 个节点，第 2 层最多 `m` 个，第 3 层最多 `m^2` 个，第 `h` 层最多 `m^{h-1}` 个。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "最小高度推导：层节点数与关键字求和示意图"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "层数 | 最多节点数 | 每节点最多关键字 | 该层最多关键字"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "5.3 等比求和得到下界"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b089.json",
+      "annotation_count": 1,
+      "preview": "把所有层的关键字上限相加，得到不等式："
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "$$ n \\le (m-1)(1+m+m^2+\\cdots+m^{h-1}) = m^h-1 $$"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "移项并取对数："
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "$$ n+1 \\le m^h \\quad\\Rightarrow\\quad h \\ge \\log_m(n+1) $$"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "动态演示：最小高度层节点数求和"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b094.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：最小高度就是“每层都塞满”的高度；理解 `1+m+m^2+...` 的来源，比死记公式更重要。"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:19:41",
+      "file": "blocks/b095.json",
+      "annotation_count": 6,
+      "preview": "🎯 408 考点：手算高度 常考“含 n 个关键字的 m 阶 B树最小高度”；注意高度不含失败节点层。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:19:41",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "6. B树的最大高度与 n+1 个失败节点"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b098.json",
+      "annotation_count": 1,
+      "preview": "最大高度 h ≤ log_{⌈m/2⌉}((n+1)/2)+1。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "6.1 关键补充：n 个关键字对应 n+1 个失败节点"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b100.json",
+      "annotation_count": 1,
+      "preview": "`n` 个关键字把 `(-∞, +∞)` 切成 `n+1` 个区间，每个区间对应一个失败节点。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:22:39",
+      "file": "blocks/b101.json",
+      "annotation_count": 0,
+      "preview": "n+1个失败节点与最大高度"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b102.json",
+      "annotation_count": 5,
+      "preview": "这与二叉排序树失败节点个数原理相同。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "6.2 课本路径：从失败节点下限推高度上限"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b104.json",
+      "annotation_count": 1,
+      "preview": "要让树尽可能高，各层分叉要尽可能少。"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b105.json",
+      "annotation_count": 6,
+      "preview": "根节点最少 2 个分叉。"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "于是得到："
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b107.json",
+      "annotation_count": 0,
+      "preview": "$$ n+1 \\ge 2\\left\\lceil \\frac{m}{2} \\right\\rceil^{h-1} $$"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b108.json",
+      "annotation_count": 1,
+      "preview": "化简得高度上限："
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b109.json",
+      "annotation_count": 0,
+      "preview": "$$ h \\le \\log_{\\lceil m/2 \\rceil}\\left(\\frac{n+1}{2}\\right)+1 $$"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b110.json",
+      "annotation_count": 0,
+      "preview": "6.3 另一路径：从每层最少关键字数推高度上限"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b111.json",
+      "annotation_count": 3,
+      "preview": "设 `k = ⌈m/2⌉`。根节点最少 1 个关键字，非根节点最少 `k-1` 个关键字。"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b112.json",
+      "annotation_count": 0,
+      "preview": "层数 | 最少节点数 | 每节点最少关键字 | 该层最少关键字"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b113.json",
+      "annotation_count": 1,
+      "preview": "累加各层最少关键字："
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b114.json",
+      "annotation_count": 0,
+      "preview": "$$ n \\ge 1+2(k-1)(1+k+\\cdots+k^{h-2}) = 2k^{h-1}-1 $$"
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b115.json",
+      "annotation_count": 2,
+      "preview": "所以 `n+1 ≥ 2k^{h-1}`，与课本路径得到同一个高度上限。"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b116.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"n 个关键字\"] --> B[\"切分 n+1 个区间\"]\n    B --> C[\"失败节点数 = n+1\"]\n    "
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b117.json",
+      "annotation_count": 0,
+      "preview": "推导路径 | 入手角度 | 关键不等式 | 结果"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b118.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：n+1 个失败节点 不要写成 `n` 个；高度不含失败节点层；根节点分叉下限是 2，不是 `⌈m/2⌉`。"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:21:31",
+      "file": "blocks/b119.json",
+      "annotation_count": 5,
+      "preview": "📌 408 速记口诀：最小高度“层层塞满”，最大高度“层层最空”；失败节点 `n+1`，根节点是例外。"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b120.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:21:31",
+      "file": "blocks/b121.json",
+      "annotation_count": 0,
+      "preview": "7. 小结与 B树命名理解"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b122.json",
+      "annotation_count": 1,
+      "preview": "B树是“多路 + 平衡”的查找树，性质理解后查找与高度都可推。"
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b123.json",
+      "annotation_count": 0,
+      "preview": "7.1 三句话收束 B树核心"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b124.json",
+      "annotation_count": 6,
+      "preview": "核心要点 | 具体内容 | 作用"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "mermaid",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b125.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"B树三要点\"] --> B[\"节点尽量满：分叉下限\"]\n    A --> C[\"绝对平衡：失败节点同层\"]\n    A"
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b126.json",
+      "annotation_count": 0,
+      "preview": "7.2 高度公式可记可推，B 可理解为 balance"
+    },
+    {
+      "id": "b127",
+      "order": 127,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b127.json",
+      "annotation_count": 1,
+      "preview": "高度公式能记住最好；记不住时，理解“层层塞满/层层最空”的推导，考场上也能临场推出。"
+    },
+    {
+      "id": "b128",
+      "order": 128,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b128.json",
+      "annotation_count": 4,
+      "preview": "查找过程不必死背文字描述，理解 B树特性后看图即可掌握。"
+    },
+    {
+      "id": "b129",
+      "order": 129,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b129.json",
+      "annotation_count": 2,
+      "preview": "🧭 编者说明：B树由 Rudolf Bayer 与 Edward M. McCreight 于 1972 年提出，原文未明确解释字母 B 的含义；讲师将其理解为"
+    },
+    {
+      "id": "b130",
+      "order": 130,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "00:26:32",
+      "file": "blocks/b130.json",
+      "annotation_count": 5,
+      "preview": "📌 408 速记口诀：B树看三件事——分叉有下限、子树一样高、关键字按区间排。"
+    },
+    {
+      "id": "b131",
+      "order": 131,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b131.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b132",
+      "order": 132,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:26:32",
+      "file": "blocks/b132.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b133",
+      "order": 133,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:26:32",
+      "file": "blocks/b133.json",
+      "annotation_count": 0,
+      "preview": "三句话记住 B树"
+    },
+    {
+      "id": "b134",
+      "order": 134,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "00:26:32",
+      "file": "blocks/b134.json",
+      "annotation_count": 14,
+      "preview": "多路：一个节点多个关键字，关键字作隔板切出多个分叉。"
+    },
+    {
+      "id": "b135",
+      "order": 135,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "00:26:32",
+      "file": "blocks/b135.json",
+      "annotation_count": 0,
+      "preview": "高度公式速查"
+    },
+    {
+      "id": "b136",
+      "order": 136,
+      "type": "table",
+      "section_id": "sec_08",
+      "timestamp": "00:26:32",
+      "file": "blocks/b136.json",
+      "annotation_count": 2,
+      "preview": "项目 | 公式 | 记忆点"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:36+08:00"
+}

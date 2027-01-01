@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="KMP 主串指针不回溯示意图。以主串 aaaaab 和模式串 aaab 为例，朴素算法失配后主串指针两次向左回退，最坏时间复杂度为 O(nm)。KMP 算法主串指针只向右前进，失配时模式串指针由 4 跳到 next[4] 等于 3，时间复杂度为 O(n+m)。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#be123c"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#225fa3"/>
+    </marker>
+    <g id="step">
+      <circle r="11" fill="#e4f1ea" stroke="#1f6f54" stroke-width="1.5"/>
+    </g>
+    <g id="fail">
+      <circle r="11" fill="#ffe4e6" stroke="#be123c" stroke-width="1.7"/>
+    </g>
+    <g id="success">
+      <circle r="11" fill="#1f6f54" stroke="#1f6f54" stroke-width="1.5"/>
+    </g>
+    <g id="indexRow" fill="#53615b" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" text-anchor="middle">
+      <text x="202">1</text>
+      <text x="298">2</text>
+      <text x="394">3</text>
+      <text x="490">4</text>
+      <text x="586">5</text>
+      <text x="682">6</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="32" y="36" font-size="22" font-weight="700">KMP 主串指针不回溯示意图</text>
+    <text x="32" y="60" font-size="13" fill="#53615b">观察同一次失配后，主串指针 i 和模式串指针 j 分别移向哪里。</text>
+
+    <rect x="561" y="15" width="367" height="51" rx="10" fill="#ffffff" stroke="#d2ddd5"/>
+    <g font-size="13">
+      <text x="578" y="36" fill="#53615b">主串 S</text>
+      <text x="634" y="36" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="16" font-weight="700" letter-spacing="3">aaaaab</text>
+      <text x="578" y="55" fill="#53615b">模式串 P</text>
+      <text x="651" y="55" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="16" font-weight="700" letter-spacing="3" fill="#225fa3">aaab</text>
+      <path d="M744 25V56" stroke="#d2ddd5"/>
+      <text x="762" y="36" fill="#53615b">下标从 1 开始</text>
+      <text x="762" y="55" fill="#53615b" font-family="'JetBrains Mono',ui-monospace,monospace">n = 6, m = 4</text>
+    </g>
+
+    <rect x="24" y="80" width="912" height="204" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <rect x="40" y="94" width="5" height="19" rx="2.5" fill="#be123c"/>
+    <text x="55" y="110" font-size="17" font-weight="700">朴素模式匹配</text>
+    <text x="197" y="109" font-size="13" fill="#be123c" font-weight="600">失配后，i 回到下一轮的起点</text>
+
+    <g font-size="12" fill="#53615b">
+      <path d="M510 104H535" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="544" y="108">向右比较</text>
+      <path d="M676 104H651" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arrowRed)"/>
+      <text x="685" y="108">回退</text>
+    </g>
+
+    <path d="M753 96V268" stroke="#d2ddd5"/>
+    <text x="48" y="133" font-size="12" fill="#53615b">主串位置 i</text>
+    <use href="#indexRow" y="133"/>
+    <g stroke="#d2ddd5" stroke-width="1" stroke-dasharray="3 5">
+      <path d="M202 140V263"/>
+      <path d="M298 140V263"/>
+      <path d="M394 140V263"/>
+      <path d="M490 140V263"/>
+      <path d="M586 140V263"/>
+      <path d="M682 140V263"/>
+    </g>
+    <g font-size="13" fill="#53615b">
+      <text x="48" y="161">第 1 轮</text>
+      <text x="48" y="208">第 2 轮</text>
+      <text x="48" y="255">第 3 轮</text>
+    </g>
+    <g fill="none" stroke="#1f6f54" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arrow)">
+      <path d="M214 156H285"/>
+      <path d="M310 156H381"/>
+      <path d="M406 156H477"/>
+      <path d="M310 203H381"/>
+      <path d="M406 203H477"/>
+      <path d="M502 203H573"/>
+      <path d="M406 250H477"/>
+      <path d="M502 250H573"/>
+      <path d="M598 250H669"/>
+    </g>
+
+    <g fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrowRed)">
+      <path d="M490 168C490 188 298 171 298 190"/>
+      <path d="M586 215C586 235 394 218 394 237"/>
+    </g>
+    <g fill="#ffffff">
+      <rect x="354" y="170" width="80" height="18" rx="7"/>
+      <rect x="450" y="217" width="80" height="18" rx="7"/>
+    </g>
+    <g font-size="12" font-weight="600" fill="#be123c" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace">
+      <text x="394" y="183">i: 4 → 2</text>
+      <text x="490" y="230">i: 5 → 3</text>
+    </g>
+
+    <use href="#step" x="202" y="156"/>
+    <use href="#step" x="298" y="156"/>
+    <use href="#step" x="394" y="156"/>
+    <use href="#fail" x="490" y="156"/>
+    <use href="#step" x="298" y="203"/>
+    <use href="#step" x="394" y="203"/>
+    <use href="#step" x="490" y="203"/>
+    <use href="#fail" x="586" y="203"/>
+    <use href="#step" x="394" y="250"/>
+    <use href="#step" x="490" y="250"/>
+    <use href="#step" x="586" y="250"/>
+    <use href="#success" x="682" y="250"/>
+
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="14" font-weight="600" text-anchor="middle" fill="#1f6f54">
+      <text x="202" y="161">a</text>
+      <text x="298" y="161">a</text>
+      <text x="394" y="161">a</text>
+      <text x="490" y="161" fill="#be123c">a</text>
+      <text x="298" y="208">a</text>
+      <text x="394" y="208">a</text>
+      <text x="490" y="208">a</text>
+      <text x="586" y="208" fill="#be123c">a</text>
+      <text x="394" y="255">a</text>
+      <text x="490" y="255">a</text>
+      <text x="586" y="255">a</text>
+      <text x="682" y="255" fill="#ffffff">b</text>
+    </g>
+    <g font-size="12" font-weight="600">
+      <text x="511" y="161" fill="#be123c">失配 a ≠ b</text>
+      <text x="607" y="208" fill="#be123c">失配 a ≠ b</text>
+      <text x="700" y="255" fill="#1f6f54">成功</text>
+    </g>
+
+    <rect x="770" y="118" width="149" height="125" rx="12" fill="#fff1f3"/>
+    <g text-anchor="middle">
+      <text x="844.5" y="144" font-size="13" fill="#53615b">最坏时间复杂度</text>
+      <text x="844.5" y="177" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="26" font-weight="700" fill="#be123c">O(nm)</text>
+      <path d="M788 190H901" stroke="#f4c7d1"/>
+      <text x="844.5" y="213" font-size="14" font-weight="600" fill="#be123c">i 反复回退</text>
+      <text x="844.5" y="231" font-size="12" fill="#53615b">重复比较主串字符</text>
+    </g>
+
+    <rect x="24" y="296" width="912" height="192" rx="12" fill="#ffffff" stroke="#b8d6c7" stroke-width="1.3"/>
+    <rect x="40" y="310" width="5" height="19" rx="2.5" fill="#1f6f54"/>
+    <text x="55" y="326" font-size="17" font-weight="700">KMP 模式匹配</text>
+    <text x="203" y="325" font-size="13" fill="#1f6f54" font-weight="600">失配时，i 保持原位，j 跳到 next[j]</text>
+
+    <g font-size="12" fill="#53615b">
+      <path d="M510 320H535" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="544" y="324">i 前进</text>
+      <path d="M653 320H628" fill="none" stroke="#225fa3" stroke-width="2" marker-end="url(#arrowBlue)"/>
+      <text x="662" y="324">j 回退</text>
+    </g>
+    <path d="M753 312V472" stroke="#d2ddd5"/>
+
+    <text x="48" y="351" font-size="12" fill="#53615b">主串位置 i</text>
+    <use href="#indexRow" y="351"/>
+    <rect x="47" y="363" width="108" height="29" rx="14.5" fill="#e4f1ea"/>
+    <text x="101" y="382" font-size="13" font-weight="600" fill="#1f6f54" text-anchor="middle">主串指针 i</text>
+
+    <g fill="none" stroke="#1f6f54" stroke-width="2.8" stroke-linecap="round" marker-end="url(#arrow)">
+      <path d="M216 377H282"/>
+      <path d="M312 377H378"/>
+      <path d="M408 377H474"/>
+      <path d="M504 377H570"/>
+      <path d="M600 377H666"/>
+    </g>
+    <g stroke="#1f6f54" stroke-width="1.6" fill="#e4f1ea">
+      <circle cx="202" cy="377" r="14"/>
+      <circle cx="298" cy="377" r="14"/>
+      <circle cx="394" cy="377" r="14"/>
+      <circle cx="490" cy="377" r="14"/>
+      <circle cx="586" cy="377" r="14"/>
+      <circle cx="682" cy="377" r="14" fill="#1f6f54"/>
+    </g>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="16" font-weight="600" text-anchor="middle" fill="#1f6f54">
+      <text x="202" y="382">a</text>
+      <text x="298" y="382">a</text>
+      <text x="394" y="382">a</text>
+      <text x="490" y="382">a</text>
+      <text x="586" y="382">a</text>
+      <text x="682" y="382" fill="#ffffff">b</text>
+    </g>
+    <g stroke="#9aaea2" stroke-width="1.2" stroke-dasharray="3 4">
+      <path d="M202 394V412"/>
+      <path d="M298 394V412"/>
+      <path d="M394 394V412"/>
+      <path d="M490 394V408"/>
+      <path d="M586 394V408"/>
+      <path d="M682 394V412"/>
+    </g>
+    <rect x="47" y="410" width="108" height="29" rx="14.5" fill="#e3eefb"/>
+    <text x="101" y="429" font-size="13" font-weight="600" fill="#225fa3" text-anchor="middle">模式串指针 j</text>
+
+    <g fill="#e3eefb" stroke="#b7cfea">
+      <rect x="185" y="412" width="34" height="25" rx="7"/>
+      <rect x="281" y="412" width="34" height="25" rx="7"/>
+      <rect x="377" y="412" width="34" height="25" rx="7"/>
+      <rect x="665" y="412" width="34" height="25" rx="7"/>
+      <rect x="448" y="408" width="84" height="33" rx="8"/>
+      <rect x="544" y="408" width="84" height="33" rx="8"/>
+    </g>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="15" font-weight="600" text-anchor="middle" fill="#225fa3">
+      <text x="202" y="430">1</text>
+      <text x="298" y="430">2</text>
+      <text x="394" y="430">3</text>
+      <text x="682" y="430">4</text>
+      <text x="464" y="430">3</text>
+      <text x="516" y="430">4</text>
+      <text x="560" y="430">3</text>
+      <text x="612" y="430">4</text>
+    </g>
+    <g fill="none" stroke="#225fa3" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrowBlue)">
+      <path d="M504 424H476"/>
+      <path d="M600 424H572"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#53615b">
+      <text x="202" y="459">匹配</text>
+      <text x="298" y="459">匹配</text>
+      <text x="394" y="459">匹配</text>
+      <text x="490" y="459" fill="#225fa3" font-weight="600">i 仍为 4</text>
+      <text x="586" y="459" fill="#225fa3" font-weight="600">i 仍为 5</text>
+      <text x="682" y="459" fill="#1f6f54" font-weight="600">匹配成功</text>
+    </g>
+    <text x="48" y="475" font-size="12" fill="#53615b">模式串 aaab 的 next 数组为 [0, 1, 2, 3]，因此两次失配时均有 next[4] = 3。</text>
+
+    <rect x="770" y="333" width="149" height="125" rx="12" fill="#e4f1ea"/>
+    <g text-anchor="middle">
+      <text x="844.5" y="359" font-size="13" fill="#53615b">最坏时间复杂度</text>
+      <text x="844.5" y="392" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="24" font-weight="700" fill="#1f6f54">O(n+m)</text>
+      <path d="M788 405H901" stroke="#bdd9c9"/>
+      <text x="844.5" y="428" font-size="14" font-weight="700" fill="#1f6f54">i 不回溯</text>
+      <text x="844.5" y="446" font-size="12" fill="#53615b">含构建 next 的时间</text>
+    </g>
+
+    <rect x="24" y="499" width="912" height="31" rx="9" fill="#e4f1ea"/>
+    <rect x="36" y="505" width="87" height="19" rx="6" fill="#1f6f54"/>
+    <text x="79.5" y="519" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">408 速记</text>
+    <text x="140" y="520" font-size="14" font-weight="600" fill="#1f6f54">失配时，主串指针 i 不回溯</text>
+    <path d="M344 506V523" stroke="#aacbbb"/>
+    <text x="361" y="520" font-size="14" font-weight="600" fill="#225fa3">模式串指针 j = next[j]</text>
+    <path d="M558 506V523" stroke="#aacbbb"/>
+    <text x="575" y="520" font-size="13" fill="#53615b">n 为主串长度，m 为模式串长度</text>
+  </g>
+</svg>

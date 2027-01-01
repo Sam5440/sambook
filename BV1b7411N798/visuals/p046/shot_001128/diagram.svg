@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="二叉树的后序遍历。对照示例树、结点定义和递归代码，按左右根的顺序访问 G、D、E、B、F、C、A。">
+  <title>后序遍历（代码）</title>
+  <desc>根 A 的左右孩子是 B 和 C。B 的左右孩子是 D 和 E，D 的右孩子是 G，C 的左孩子是 F。空树直接返回。非空树先递归遍历左子树，再递归遍历右子树，最后访问根结点。板书括号中的 InOrder 按标题与实际代码校正为 PostOrder。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .heading { font-size:17px; font-weight:700 }
+      .note { font-size:13px; fill:#53615b }
+      .code { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:15px }
+      .node { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:16px; font-weight:700; fill:white; text-anchor:middle }
+      .card { fill:white; stroke:#d2ddd5 }
+    </style>
+    <g id="empty">
+      <path d="M0 0 l20 17" fill="none" stroke="#9aaea2" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <rect x="17" y="14" width="6" height="6" rx="1" fill="#9aaea2"/>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="37" font-size="22" font-weight="700">后序遍历（代码）</text>
+  <text x="28" y="61" class="note">三种递归遍历只差 visit 的位置。后序遍历把它放在两次递归调用之后。</text>
+
+  <rect class="card" x="24" y="79" width="399" height="269" rx="12"/>
+  <text class="heading" x="44" y="108">示例二叉树</text>
+  <use href="#empty" transform="translate(289 100) scale(0.65)"/>
+  <text class="note" x="312" y="109">空孩子指针</text>
+
+  <path d="M225 136 L134 184 L78 233 L111 286 M134 184 L188 233 M225 136 L319 184 L273 233" fill="none" stroke="#225fa3" stroke-width="2"/>
+  <use href="#empty" transform="translate(319 184)"/>
+  <use href="#empty" transform="translate(78 233) scale(-1 1)"/>
+  <use href="#empty" transform="translate(188 233) scale(-1 1)"/>
+  <use href="#empty" transform="translate(188 233)"/>
+  <use href="#empty" transform="translate(273 233) scale(-1 1)"/>
+  <use href="#empty" transform="translate(273 233)"/>
+  <use href="#empty" transform="translate(111 286) scale(-1 1)"/>
+  <use href="#empty" transform="translate(111 286)"/>
+  <g fill="#225fa3">
+    <circle cx="225" cy="136" r="15"/><circle cx="134" cy="184" r="15"/>
+    <circle cx="319" cy="184" r="15"/><circle cx="78" cy="233" r="15"/>
+    <circle cx="188" cy="233" r="15"/><circle cx="273" cy="233" r="15"/>
+    <circle cx="111" cy="286" r="15"/>
+  </g>
+  <g class="node">
+    <text class="node" x="225" y="142">A</text><text class="node" x="134" y="190">B</text>
+    <text class="node" x="319" y="190">C</text><text class="node" x="78" y="239">D</text>
+    <text class="node" x="188" y="239">E</text><text class="node" x="273" y="239">F</text>
+    <text class="node" x="111" y="292">G</text>
+  </g>
+  <rect x="40" y="313" width="367" height="27" rx="6" fill="#e3eefb"/>
+  <text x="53" y="332" font-size="14" font-weight="700">访问顺序</text>
+  <text x="133" y="332" class="code" style="fill:#225fa3">G → D → E → B → F → C → A</text>
+
+  <rect class="card" x="24" y="361" width="399" height="155" rx="12"/>
+  <text class="heading" x="44" y="391">二叉链表的结点定义</text>
+  <text class="code" xml:space="preserve"><tspan x="44" y="420">typedef struct BiTNode {</tspan><tspan x="64" y="444">ElemType data;</tspan><tspan x="64" y="468">struct BiTNode *lchild, *rchild;</tspan><tspan x="44" y="492">} BiTNode, *BiTree;</tspan></text>
+
+  <rect class="card" x="437" y="79" width="499" height="183" rx="12"/>
+  <text class="heading" x="458" y="108">后序遍历的操作过程</text>
+  <text x="458" y="140" font-size="15"><tspan font-weight="700">空树</tspan><tspan dx="20">直接返回。</tspan></text>
+  <text x="458" y="171" font-size="15"><tspan font-weight="700">非空树</tspan><tspan dx="14">依次执行以下三步。</tspan></text>
+  <g>
+    <rect x="458" y="190" width="139" height="48" rx="8" fill="#e3eefb"/>
+    <rect x="609" y="190" width="139" height="48" rx="8" fill="#e3eefb"/>
+    <rect x="760" y="190" width="155" height="48" rx="8" fill="#fef3c7"/>
+    <g font-size="15" font-weight="700" text-anchor="middle">
+      <text x="527" y="220" style="fill:#225fa3">① 遍历左子树</text>
+      <text x="679" y="220" style="fill:#225fa3">② 遍历右子树</text>
+      <text x="838" y="220" style="fill:#854009">③ 访问根结点</text>
+    </g>
+  </g>
+
+  <rect class="card" x="437" y="275" width="499" height="241" rx="12"/>
+  <text class="heading" x="458" y="305">递归函数</text>
+  <rect x="453" y="414" width="467" height="27" rx="6" fill="#fef3c7"/>
+  <text class="code" xml:space="preserve"><tspan x="458" y="332">void PostOrder(BiTree T) {</tspan><tspan x="478" y="357">if (T != NULL) {</tspan><tspan x="498" y="382">PostOrder(T-&gt;lchild);</tspan><tspan x="498" y="407">PostOrder(T-&gt;rchild);</tspan><tspan x="498" y="433" font-weight="700" fill="#854009">visit(T);</tspan><tspan x="478" y="458">}</tspan><tspan x="458" y="481">}</tspan></text>
+  <g class="note">
+    <text class="note" x="737" y="382">① 递归遍历左子树</text>
+    <text class="note" x="737" y="407">② 递归遍历右子树</text>
+    <text x="737" y="433" font-size="13" font-weight="700" style="fill:#854009">③ 访问当前根结点</text>
+  </g>
+</svg>

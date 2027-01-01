@@ -1,0 +1,845 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p045",
+  "title": "5.2.2 二叉树的存储结构",
+  "source_sha256": "d6c27fd24ae27864e5b62b78",
+  "block_count": 82,
+  "annotation_count": 250,
+  "level_counts": {
+    "2": 223,
+    "3": 9,
+    "4": 14,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 51,
+    "blue_bold": 165,
+    "highlight": 15,
+    "underline": 14,
+    "wavy": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5.2.2 二叉树的存储结构"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 11 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=45)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 18,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "1. 完全二叉树的顺序存储与下标映射"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "顺序存储的关键是 下标与编号一一对应，从而用编号直接算父子关系。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "1.1 节点结构体与初始化"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 5,
+      "preview": "顺序存储把二叉树的节点放进一段连续内存，数组的每个元素就是一个节点结构体。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "typedef struct {\n    ElemType data;      // 实际数据元素\n    bool isEmpty;       // tr"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 8,
+      "preview": "数据域：`data` 存放 数据元素，类型由 `ElemType` 决定。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：`isEmpty` 就像每个门牌号上的“空房牌”，先全部挂上，住进节点后再摘掉。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 层序放入与 t[0] 留空"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 3,
+      "preview": "按 层序编号 的顺序，从上至下、从左至右，把节点依次放进数组。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 6,
+      "preview": "![完全二叉树按层序放入数组 t[0..12] 的映射示意图](SVG_DIAGRAM:diag_seq_array|画面上下两部分：上方画一棵完全二叉树，节点"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 15,
+      "preview": "**`t[0]` 留空**：完全二叉树编号从 1 开始，从 `t[1]` 存根节点，数组下标就恰好等于节点编号。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "动态演示：完全二叉树层序入数组与下标公式"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "1.3 下标公式与存在性判定"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 2,
+      "preview": "对 完全二叉树，编号 $i$ 的节点可以直接用下标算出亲属关系和所在层次。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 5,
+      "preview": "操作 | 公式 | 说明"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 8,
+      "preview": "左孩子判断：总节点数为 $n$ 时，$2i \\le n$ 说明 $i$ 号节点有左孩子。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    subgraph TREE[\"完全二叉树（编号 1~12）\"]\n        N1[\"1\"] --> N2[\"2\"]\n   "
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "📌 408 速记口诀：左 $2i$，右 $2i+1$，父向下取整 $i/2$；左孩子看 $2i \\le n$，叶子看 $i > n/2$。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2. 非完全二叉树的补全编号与空间浪费"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b023.json",
+      "annotation_count": 2,
+      "preview": "普通二叉树必须 补全成完全二叉树编号，才能继续用下标公式，但代价是大量空位。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "2.1 直接层序编号为何失效"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "如果一棵树不是 完全二叉树，直接按层序给它编号 1、2、3……，编号之间就不再满足 $2i$、$2i+1$ 的规律。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b026.json",
+      "annotation_count": 10,
+      "preview": "编号断裂：某个节点可能没有左孩子，但它的右孩子仍然占着下一个编号。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2.2 补全编号与 isEmpty 判空"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b028.json",
+      "annotation_count": 4,
+      "preview": "解决办法是让普通二叉树的节点编号与 完全二叉树 编号一一对应，缺失的位置用不存在的空节点占位。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:04:13",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "普通二叉树补全为完全二叉树编号的图示"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b030.json",
+      "annotation_count": 12,
+      "preview": "空节点占位：补出来的空节点不是实际节点，对应位置的 `isEmpty` 置为 `true`。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    N1[\"1\"] --> N2[\"2\"]\n    N1 --> N3[\"3\"]\n    N2 --> N4[\"4\"]\n    N"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "判断 | 完全二叉树 | 非完全二叉树（补全编号）"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b033.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：非完全二叉树判断左孩子时，$2i \\le n$ 不再可靠，必须查 `isEmpty` 字段。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "2.3 空间浪费与适用结论"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b035.json",
+      "annotation_count": 2,
+      "preview": "补全编号会让数组中出现大量闲置位置，空间浪费严重。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "普通二叉树补全编号与最坏右斜树空间浪费对比图"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b037.json",
+      "annotation_count": 14,
+      "preview": "最坏情况：每个节点都只有右分支，树高为 $h$ 时，仍然要预留高度为 $h$ 的满二叉树空间。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:03:29",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "动态演示：非完全二叉树补全编号与 isEmpty 判空"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:29",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "3. 二叉链表的结构与空指针域推导"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b040.json",
+      "annotation_count": 3,
+      "preview": "链式存储用两个指针直接指向左右孩子，$n$ 个节点共有 $2n$ 个指针域，其中 n+1 个为空。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "3.1 二叉链表节点结构"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b042.json",
+      "annotation_count": 4,
+      "preview": "链式存储中，每个节点包含一个数据域和两个指针域，分别指向左孩子和右孩子。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "typedef struct BiTNode {\n    ElemType data;              // 数据域\n    struct BiTNo"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b044.json",
+      "annotation_count": 7,
+      "preview": "数据域：`data` 存放实际数据元素。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "二叉链表节点三域结构与空指针域统计图"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b046.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：二叉链表像每个节点伸出两只手，左手牵左孩子，右手牵右孩子；没牵到就空着。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "3.2 指针域数量推导"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b048.json",
+      "annotation_count": 7,
+      "preview": "对含 $n$ 个节点的二叉树，每个节点有 2 个指针域，所以总指针域为 2n 个。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b049.json",
+      "annotation_count": 4,
+      "preview": "项目 | 数量 | 说明"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b050.json",
+      "annotation_count": 10,
+      "preview": "被使用部分：除根节点外，每个节点头上都连着一个指针，共 n-1 个。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:06:17",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "📌 408 速记口诀：$n$ 个节点，$2n$ 个指针域，$n-1$ 个被使用，$n+1$ 个为空。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:17",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "4. 二叉链表的初始化与建树过程"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b053.json",
+      "annotation_count": 3,
+      "preview": "建树就是先让根指针为空，再用 `malloc` 逐个申请节点，并把新节点 挂到父节点指针 上。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "4.1 从空树到根节点"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "假设每个 `ElemType` 只包含一个 `int` 型变量，建树从声明根指针开始。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "BiTree root = NULL;                 // 空树\n\nroot = (BiTNode *)malloc(sizeof(BiTNo"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b057.json",
+      "annotation_count": 6,
+      "preview": "空树状态：根指针 `root` 初始为 `NULL`，表示当前没有任何节点。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "4.2 挂接左孩子与继续插入"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b059.json",
+      "annotation_count": 2,
+      "preview": "再用同样的方式申请新节点，并通过父节点的指针把它挂到树上。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "BiTNode *p = (BiTNode *)malloc(sizeof(BiTNode));\np->data = 2;\np->lchild = p->rch"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b061.json",
+      "annotation_count": 9,
+      "preview": "申请新节点：`malloc` 申请节点 `p`，写入数据 2，左右指针置空。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:07:33",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant Main as 主程序\n    participant Root as 根指针 root\n   "
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:07:33",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "5. 父节点查找的局限与三叉链表"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b064.json",
+      "annotation_count": 4,
+      "preview": "二叉链表找左右孩子是常数时间，找父节点却要从根遍历；频繁逆向查找才加 parent。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "5.1 找左右孩子容易，找父节点难"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "给定节点 `p`，找它的左孩子或右孩子只需要检查 `p` 的左右指针。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b067.json",
+      "annotation_count": 15,
+      "preview": "找左右孩子：直接读 `p->lchild` 和 `p->rchild`，时间复杂度为 O(1)。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "二叉链表与三叉链表结构对比及父节点查找路径图"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "动态演示：二叉链表建树与父节点查找"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "5.2 三叉链表改进与考研取舍"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b071.json",
+      "annotation_count": 4,
+      "preview": "如果应用场景经常需要逆向查找父节点，可以在结构体中增加一个指向父节点的指针。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "typedef struct TriTNode {\n    ElemType data;\n    struct TriTNode *lchild, *rchil"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b073.json",
+      "annotation_count": 12,
+      "preview": "三叉链表：节点含 `lchild`、`rchild`、`parent` 三个指针，称为 三叉链表。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b074.json",
+      "annotation_count": 2,
+      "preview": "结构 | 指针域 | 找左右孩子 | 找父节点 | 适用场景"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph B[\"二叉链表节点\"]\n        B1[\"data\"] --- B2[\"lchild\"] --- B3"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:08:24",
+      "file": "blocks/b076.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：三叉链表不是“更高级就一定更好”，加 `parent` 会增加空间开销，按需求选择。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:08:24",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:09:36",
+      "file": "blocks/b078.json",
+      "annotation_count": 3,
+      "preview": "顺序存储靠编号映射，链式存储靠指针链接；空指针域 n+1 是选择题高频结论。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:09:36",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "6.1 速记清单"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:09:36",
+      "file": "blocks/b080.json",
+      "annotation_count": 25,
+      "preview": "顺序存储主线：必须让二叉树节点编号与 完全二叉树 编号一一对应，才能用编号确定节点关系。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:09:36",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "6.2 对比速查"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:09:36",
+      "file": "blocks/b082.json",
+      "annotation_count": 2,
+      "preview": "维度 | 顺序存储 | 链式存储（二叉链表）"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:01+08:00"
+}

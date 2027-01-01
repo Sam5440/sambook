@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="负权边导致 Dijkstra 算法失效的反例。算法先将 v2 的距离确定为 7，但经 v1 到 v2 的实际最短距离为 5。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="9" markerHeight="7" orient="auto"><path d="M0 0 L10 4 L0 8Z" fill="#53615b"/></marker>
+    <marker id="negative" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="9" markerHeight="7" orient="auto"><path d="M0 0 L10 4 L0 8Z" fill="#be123c"/></marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}.small{font-size:13px;fill:#53615b}.head{font-size:17px;font-weight:700}.card{fill:#fff;stroke:#d2ddd5}.weight{font-size:19px;font-weight:700}.edge{fill:none;stroke:#53615b;stroke-width:2.4;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="41" font-size="22" font-weight="700">负权边导致 Dijkstra 算法失效的反例</text>
+  <text x="32" y="66" class="small">从 v0 出发，直达 v2 的距离是 7。为什么先走一条权值为 10 的边，反而能更短？</text>
+  <rect x="32" y="88" width="440" height="232" rx="12" class="card"/>
+  <text x="52" y="121" class="head">三条有向边</text>
+  <path d="M107 222 Q246 106 391 222" class="edge"/>
+  <path d="M116 240 H222" class="edge"/>
+  <path d="M272 240 H382" fill="none" stroke="#be123c" stroke-width="2.6" marker-end="url(#negative)"/>
+  <g text-anchor="middle">
+    <text x="248" y="155" class="mono weight">7</text>
+    <text x="170" y="271" class="mono weight">10</text>
+    <rect x="301" y="252" width="52" height="30" rx="8" fill="#ffe4e6"/>
+    <text x="327" y="274" class="mono weight" style="fill:#be123c">−5</text>
+    <circle cx="92" cy="240" r="24" fill="#1f6f54"/><circle cx="247" cy="240" r="24" fill="#225fa3"/><circle cx="407" cy="240" r="24" fill="#225fa3"/>
+    <g class="mono" font-size="18" font-weight="700"><text x="92" y="246" style="fill:white">v0</text><text x="247" y="246" style="fill:white">v1</text><text x="407" y="246" style="fill:white">v2</text></g>
+    <text x="92" y="288" class="small">源点</text>
+  </g>
+  <rect x="488" y="88" width="440" height="232" rx="12" class="card"/>
+  <text x="508" y="121" class="head">初始化后的数组</text>
+  <rect x="508" y="137" width="400" height="32" rx="6" fill="#e4f1ea"/>
+  <text x="521" y="159" font-size="14">顶点</text>
+  <g class="mono" font-size="15" text-anchor="middle" font-weight="700"><text x="708" y="159">v0</text><text x="786" y="159">v1</text><text x="864" y="159">v2</text></g>
+  <path d="M508 206H908 M508 245H908 M508 284H908" fill="none" stroke="#d2ddd5"/>
+  <g font-size="14"><text x="521" y="194"><tspan class="mono">final</tspan>　已确定</text><text x="521" y="233"><tspan class="mono">dist</tspan>　 当前距离</text><text x="521" y="272"><tspan class="mono">path</tspan>　 前驱编号</text></g>
+  <g text-anchor="middle" font-size="15"><text x="708" y="194" style="fill:#1f6f54">是</text><text x="786" y="194">否</text><text x="864" y="194">否</text></g>
+  <rect x="842" y="211" width="44" height="29" rx="7" fill="#e3eefb"/>
+  <g class="mono" font-size="17" text-anchor="middle"><text x="708" y="233">0</text><text x="786" y="233">10</text><text x="864" y="233" font-weight="700" style="fill:#225fa3">7</text><text x="708" y="272">−1</text><text x="786" y="272">0</text><text x="864" y="272">0</text></g>
+  <text x="521" y="306" class="small">−1 表示源点没有前驱。</text>
+  <rect x="32" y="336" width="440" height="126" rx="12" fill="#e3eefb"/>
+  <text x="52" y="366" class="head" style="fill:#225fa3">算法先确定 v2</text>
+  <text x="52" y="397" class="mono" font-size="21" font-weight="700">7 &lt; 10</text>
+  <text x="52" y="425" font-size="15">先选 v2，将距离确定为 7，再选距离为 10 的 v1。</text>
+  <text x="52" y="447" font-size="15">此时 v2 已确定，算法跳过对它的更新。</text>
+  <rect x="488" y="336" width="440" height="126" rx="12" fill="#e4f1ea"/>
+  <text x="508" y="366" class="head" style="fill:#1f6f54">实际最短路径经过 v1</text>
+  <text x="508" y="398" class="mono" font-size="19">v0 → v1 → v2</text>
+  <text x="508" y="439" class="mono" font-size="25" font-weight="700" style="fill:#1f6f54">10 + (−5) = 5 &lt; 7</text>
+  <rect x="32" y="478" width="896" height="44" rx="10" fill="#fef3c7"/>
+  <text x="52" y="506" font-size="15"><tspan font-weight="700" fill="#92400e">失效原因　</tspan>非负边保证路径延长时总长度单调不减。负权边使长度从 10 降到 5，推翻了已确定的 7。</text>
+</svg>

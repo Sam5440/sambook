@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：平方探测插入同一组关键字</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --ink: #1c2622;
+    --muted: #586960;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warn: #b36b00;
+    --red: #9e4640;
+    --line: #dfe6df;
+    --surface: #f6f8f6;
+    --green-tint: #e5f2ea;
+    --red-tint: #f7e9e6;
+    --warn-tint: #fff4df;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --paper: #19211e;
+    --ink: #edf3ef;
+    --muted: #b2c1b8;
+    --accent: #89d4b1;
+    --blue: #9dc7fa;
+    --warn: #f0ba65;
+    --red: #edaaa1;
+    --line: #405047;
+    --surface: #222c27;
+    --green-tint: #263e32;
+    --red-tint: #412f2d;
+    --warn-tint: #403522;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.5 "Inter", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  main { max-width: 1120px; margin: auto; padding: clamp(14px, 3vw, 30px); }
+  header, .row-head, footer, .progress, .probe-head {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  header, .row-head, .probe-head { justify-content: space-between; }
+  .course, .row-head span, .formula { font-size: 13px; color: var(--muted); }
+  h1 { margin: 3px 0 0; font-size: clamp(20px, 3vw, 29px); line-height: 1.32; }
+  h2 { margin: 0; font-size: 16px; }
+  .progress { gap: 5px; }
+  #badge { margin-right: 5px; color: var(--accent); font-weight: 700; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+  .dot.done { background: var(--accent); }
+  .dot.current { outline: 1px solid var(--accent); outline-offset: 2px; }
+  .probe {
+    margin: 18px 0; padding: 12px 15px; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--surface);
+  }
+  #hash { color: var(--blue); font-weight: 650; }
+  #route { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .stop {
+    display: grid; text-align: center; min-width: 68px; padding: 3px 9px;
+    border: 1px solid var(--line); border-radius: 6px; color: var(--muted);
+    background: var(--paper); transition: background-color .2s, border-color .2s;
+  }
+  .stop small { font-size: 11px; }
+  .stop.hit { background: var(--warn-tint); color: var(--warn); }
+  .stop.target { border: 2px solid var(--accent); padding: 2px 8px; background: var(--green-tint); color: var(--accent); }
+  .row-head { margin: 12px 0 6px; }
+  .grid { display: grid; grid-template-columns: repeat(27, minmax(0, 1fr)); gap: 2px; }
+  .slot { text-align: center; min-width: 0; }
+  .idx { display: block; color: var(--muted); font-size: 11px; }
+  .value {
+    display: grid; place-items: center; height: 32px; border-radius: 4px;
+    background: var(--surface); color: var(--muted); border: 1px solid var(--line);
+    font: 600 clamp(12px, 1.5vw, 16px)/1 "IBM Plex Mono", monospace;
+    transition: background-color .22s, color .22s, border-color .22s;
+  }
+  #linear .filled { background: var(--red-tint); color: var(--red); border-color: var(--red); }
+  #square .filled { background: var(--green-tint); color: var(--accent); }
+  #square .new { border: 2px solid var(--accent); font-weight: 800; }
+  #caption {
+    margin: 16px 0; padding: 10px 14px; background: var(--green-tint);
+    border-left: 3px solid var(--accent); border-radius: 0 5px 5px 0;
+  }
+  #caption strong { color: var(--accent); }
+  button {
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    border-radius: 7px; padding: 8px 16px; font: inherit; cursor: pointer;
+  }
+  button:hover:enabled { border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  button:disabled { opacity: .45; cursor: default; }
+  #play { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  #reset { margin-left: auto; }
+  @media (max-width: 780px) {
+    .grid { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+  }
+  @media (max-width: 460px) {
+    .grid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+    footer { gap: 6px; }
+    button { padding: 8px 10px; }
+    .stop { min-width: 54px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="course">7.5.4　散列查找的性能分析</div>
+      <h1>动态演示：平方探测插入同一组关键字</h1>
+    </div>
+    <div class="progress" id="progress"><span id="badge"></span></div>
+  </header>
+
+  <section class="probe" aria-label="平方探测顺序">
+    <div class="probe-head">
+      <strong id="hash"></strong>
+      <span class="formula">探测地址 =（初始地址 + 偏移量）mod 27</span>
+    </div>
+    <div id="route"></div>
+  </section>
+
+  <section aria-labelledby="linear-title">
+    <div class="row-head"><h2 id="linear-title">线性探测</h2><span id="linear-note"></span></div>
+    <div class="grid" id="linear"></div>
+  </section>
+  <section aria-labelledby="square-title">
+    <div class="row-head"><h2 id="square-title">平方探测</h2><span id="square-note"></span></div>
+    <div class="grid" id="square"></div>
+  </section>
+
+  <p id="caption" aria-live="polite" aria-atomic="true"></p>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+
+<script>
+  const keys = [6, 29, 52, 75, 98, 121, 144];
+  const offsets = [0, 1, -1, 4, -4, 9, -9];
+  const labels = ["0", "+1²", "−1²", "+2²", "−2²", "+3²", "−3²"];
+  const size = 27;
+  const base = keys[0] % 23;
+  const addresses = offsets.map(offset => (base + offset + size) % size);
+  const byId = id => document.getElementById(id);
+  let step = 0;
+  let timer = null;
+
+  function buildGrid(id) {
+    return Array.from({ length: size }, (_, index) => {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.innerHTML = `<span class="idx">${index}</span><span class="value">·</span>`;
+      byId(id).appendChild(slot);
+      return slot.lastElementChild;
+    });
+  }
+
+  const linearCells = buildGrid("linear");
+  const squareCells = buildGrid("square");
+  const dots = keys.map(() => {
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-hidden", "true");
+    byId("progress").appendChild(dot);
+    return dot;
+  });
+  const stops = labels.map(label => {
+    const stop = document.createElement("div");
+    stop.className = "stop";
+    stop.innerHTML = `<b>${label}</b><small></small>`;
+    byId("route").appendChild(stop);
+    return stop;
+  });
+
+  function paintCell(cell, index, insertion, current) {
+    const occupied = insertion >= 0 && insertion < step;
+    cell.textContent = occupied ? keys[insertion] : "·";
+    cell.classList.toggle("filled", occupied);
+    cell.classList.toggle("new", occupied && current);
+    cell.parentElement.setAttribute("aria-label", `地址 ${index}，${occupied ? "关键字 " + keys[insertion] : "空"}`);
+  }
+
+  function render() {
+    const last = step - 1;
+    const address = addresses[last];
+    byId("badge").textContent = `步骤 ${step} / ${keys.length}`;
+    byId("hash").textContent = step
+      ? `插入 ${keys[last]}　·　${keys[last]} mod 23 = ${base}`
+      : "初始地址 = key mod 23";
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("done", i < step);
+      dot.classList.toggle("current", i === last);
+    });
+    stops.forEach((stop, i) => {
+      stop.classList.toggle("hit", i < last);
+      stop.classList.toggle("target", i === last);
+      const status = i < last ? "冲突" : i === last ? "写入" : "号位";
+      stop.lastElementChild.textContent = `${addresses[i]} ${status}`;
+    });
+    for (let index = 0; index < size; index++) {
+      paintCell(linearCells[index], index, index - base, false);
+      paintCell(squareCells[index], index, addresses.indexOf(index), index === address);
+    }
+    byId("linear-note").textContent = step > 1
+      ? `连续占用 ${base}～${base + last} 号位`
+      : step ? "占用 6 号位" : "表长 27 · 全空";
+    byId("square-note").textContent = step
+      ? `本次探测 ${step} 次 · 写入 ${address} 号位`
+      : "表长 27 · 全空";
+    let caption = "两张表都是空的，点击<strong>下一步</strong>插入第一个关键字 6。";
+    if (step === 1) {
+      caption = "6 号位是空的，偏移量为 <strong>0</strong>，直接放入关键字 <strong>6</strong>。";
+    } else if (step === keys.length) {
+      caption = "前六次探测都遇到冲突，从 6 减去 3² 得到 −3，按表长 27 回绕到 <strong>24 号位</strong>放入 144。";
+    } else if (step > 1) {
+      caption = `依次探测 ${addresses.slice(0, last).join("、")} 号位都遇到冲突，从初始地址 6 偏移 <strong>${labels[last]}</strong>，在空的 <strong>${address} 号位</strong>放入 ${keys[last]}。`;
+    }
+    byId("caption").innerHTML = caption;
+    byId("prev").disabled = step === 0;
+    byId("next").disabled = step === keys.length;
+    byId("play").textContent = timer !== null ? "暂停" : "播放";
+    postHeight();
+  }
+
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function moveTo(value) {
+    pause();
+    step = Math.max(0, Math.min(keys.length, value));
+    render();
+  }
+
+  byId("prev").onclick = () => moveTo(step - 1);
+  byId("next").onclick = () => moveTo(step + 1);
+  byId("reset").onclick = () => moveTo(0);
+  byId("play").onclick = () => {
+    if (timer !== null) {
+      pause();
+    } else {
+      if (step === keys.length) step = 0;
+      timer = setInterval(() => {
+        step++;
+        if (step === keys.length) pause();
+        render();
+      }, 1800);
+    }
+    render();
+  };
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  render();
+</script>
+</body>
+</html>

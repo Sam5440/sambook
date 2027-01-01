@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：Prim算法从P城逐步扩展</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #627168;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --selected-bg: #e9f3ed;
+    --blue-bg: #edf4fc;
+    --warning-bg: #fff4dc;
+    --idle-edge: #bfcac2;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #151d19;
+    --text: #edf4ee;
+    --muted: #a9b9ad;
+    --accent: #78caa3;
+    --blue: #89baff;
+    --warning: #f1ba60;
+    --border: #35453b;
+    --surface: #1d2922;
+    --selected-bg: #233e31;
+    --blue-bg: #213348;
+    --warning-bg: #3b301c;
+    --idle-edge: #58675d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  button { font: inherit; }
+  button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .card {
+    width: min(100%, 880px);
+    margin: 0 auto;
+    padding: 22px 26px 18px;
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 23px);
+    line-height: 1.4;
+    letter-spacing: -.03em;
+  }
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    color: var(--accent);
+    background: var(--selected-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 0 14px;
+  }
+  .progress button {
+    position: relative;
+    width: 30px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .progress button::after {
+    content: "";
+    display: block;
+    height: 5px;
+    border-radius: 8px;
+    background: var(--border);
+    transition: background .25s, transform .25s;
+  }
+  .progress button.past::after { background: var(--accent); }
+  .progress button[aria-current="step"]::after {
+    background: var(--accent);
+    transform: scaleY(1.8);
+  }
+  .stage {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 17px 0;
+  }
+  .metrics {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .metrics strong {
+    color: var(--accent);
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .sample {
+    width: 17px;
+    height: 0;
+    border-top: 3px solid var(--accent);
+  }
+  .sample.candidate { border-top: 3px dashed var(--blue); }
+  .sample.minimum { border-top: 3px dashed var(--warning); }
+  svg {
+    display: block;
+    width: 100%;
+    height: 290px;
+    overflow: visible;
+  }
+  .edge-line {
+    stroke: var(--idle-edge);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    transition: stroke .4s, stroke-width .4s, opacity .4s;
+  }
+  .edge.candidate .edge-line {
+    stroke: var(--blue);
+    stroke-width: 3;
+    stroke-dasharray: 7 6;
+  }
+  .edge.minimum .edge-line {
+    stroke: var(--warning);
+    stroke-width: 4;
+  }
+  .edge.selected .edge-line {
+    stroke: var(--accent);
+    stroke-width: 5.5;
+    stroke-dasharray: none;
+  }
+  .edge.fresh .edge-line { stroke-width: 7; }
+  .weight-box {
+    fill: var(--bg);
+    stroke: var(--border);
+    transition: fill .3s, stroke .3s;
+  }
+  .edge.minimum .weight-box {
+    fill: var(--warning-bg);
+    stroke: var(--warning);
+  }
+  .edge.selected .weight-box {
+    fill: var(--selected-bg);
+    stroke: var(--accent);
+  }
+  .weight {
+    fill: var(--muted);
+    font-size: 19px;
+    font-weight: 750;
+    text-anchor: middle;
+    dominant-baseline: central;
+    transition: fill .3s;
+  }
+  .edge.candidate .weight { fill: var(--blue); }
+  .edge.minimum .weight { fill: var(--warning); }
+  .edge.selected .weight { fill: var(--accent); }
+  .node-circle {
+    fill: var(--bg);
+    stroke: var(--idle-edge);
+    stroke-width: 2;
+    transition: fill .4s, stroke .4s, stroke-width .4s;
+  }
+  .node.in-tree .node-circle {
+    fill: var(--selected-bg);
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .node text {
+    fill: var(--text);
+    font-size: 17px;
+    font-weight: 650;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node.in-tree text { fill: var(--accent); }
+  .focus-ring {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 0;
+    transition: opacity .35s;
+  }
+  .node.focus .focus-ring { opacity: 1; }
+  .branch {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0 12px 12px;
+    list-style: none;
+  }
+  .branch[hidden] { display: none; }
+  .branch li {
+    padding: 4px 7px;
+    border-radius: 5px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .branch li.active {
+    color: var(--accent);
+    background: var(--selected-bg);
+    font-weight: 750;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .explanation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 78px;
+    margin-top: 12px;
+    padding: 13px 16px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--surface);
+  }
+  .explanation p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .explanation strong { color: var(--accent); }
+  .explanation mark {
+    padding: 1px 4px;
+    color: var(--warning);
+    background: var(--warning-bg);
+    border-radius: 4px;
+    font-weight: 750;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr .8fr;
+    gap: 9px;
+    margin-top: 15px;
+  }
+  .controls button {
+    min-height: 43px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s, opacity .2s, border-color .2s;
+  }
+  .controls button:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--accent);
+  }
+  .controls .play {
+    background: var(--selected-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .controls button:disabled {
+    opacity: .38;
+    cursor: default;
+  }
+  .hint {
+    margin: 11px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  @media (max-width: 520px) {
+    .card { padding: 17px 14px 15px; }
+    .heading { align-items: flex-start; gap: 8px; }
+    h1 { max-width: 245px; font-size: 18px; }
+    .badge { padding: 5px 7px; font-size: 12px; }
+    .stage-top { align-items: flex-start; padding: 11px 12px 0; }
+    .metrics { gap: 4px 10px; font-size: 12px; }
+    .metrics strong { font-size: 18px; }
+    .legend { gap: 5px; max-width: 160px; justify-content: flex-end; }
+    .legend span { font-size: 10px; }
+    .sample { width: 13px; }
+    svg { height: 275px; }
+    .explanation { padding: 11px 12px; min-height: 95px; }
+    .explanation p { font-size: 14px; }
+    .controls { gap: 6px; }
+    .controls button { padding: 8px 4px; font-size: 13px; }
+    .branch { gap: 1px; padding-inline: 4px; }
+    .branch li { padding: 4px 5px; font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="Prim算法交互演示">
+  <header>
+    <div class="heading">
+      <h1>动态演示：Prim算法从P城逐步扩展</h1>
+      <span class="badge" id="stepBadge">步骤 1 / 7</span>
+    </div>
+    <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  </header>
+
+  <section class="stage" aria-label="带权无向图">
+    <div class="stage-top">
+      <div class="metrics">
+        <span>树内 <strong id="nodeCount">1</strong> / 6</span>
+        <span>已选权值 <strong id="totalWeight">0</strong></span>
+      </div>
+      <div class="legend" aria-label="图例">
+        <span><i class="sample" aria-hidden="true"></i>已选</span>
+        <span><i class="sample candidate" aria-hidden="true"></i>候选</span>
+        <span><i class="sample minimum" aria-hidden="true"></i>候选最小</span>
+      </div>
+    </div>
+
+    <svg id="graph" viewBox="0 0 800 320" role="img" aria-labelledby="graphTitle graphDescription">
+      <title id="graphTitle">从P城出发的Prim最小生成树</title>
+      <desc id="graphDescription">初始生成树仅含P城。</desc>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+
+    <ol class="branch" id="branch" aria-label="另一条分支的扩展过程" hidden>
+      <li>回到分叉</li>
+      <li>选渔村</li>
+      <li>接矿场</li>
+      <li>接农场</li>
+      <li>接电站</li>
+    </ol>
+  </section>
+
+  <div class="explanation" role="status" aria-live="polite" aria-atomic="true">
+    <p id="explanation"></p>
+  </div>
+
+  <div class="controls" aria-label="动画控制">
+    <button id="previous" type="button" title="上一步，支持左方向键">上一步</button>
+    <button id="play" class="play" type="button" aria-pressed="false">▶ 播放</button>
+    <button id="next" type="button" title="下一步，支持右方向键">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </div>
+  <p class="hint" id="hint">只比较一端在树内、另一端在树外的边。虚线中的金色边是当前最小候选边。</p>
+  <noscript><p>请启用 JavaScript，使用逐步演示与播放控制。</p></noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const cities = ["P城", "学校", "矿场", "渔村", "农场", "电站"];
+  const edges = [
+    { id: "school", from: "P城", to: "学校", weight: 1 },
+    { id: "mine", from: "P城", to: "矿场", weight: 4 },
+    { id: "village", from: "P城", to: "渔村", weight: 4 },
+    { id: "farm", from: "P城", to: "农场", weight: 5 },
+    { id: "bridge", from: "矿场", to: "渔村", weight: 2 },
+    { id: "power", from: "农场", to: "电站", weight: 3 }
+  ];
+
+  const steps = [
+    {
+      chosen: [],
+      focus: "P城",
+      text: "从<strong>P城</strong>出发，四条候选边的权值是 <mark>1、4、4、5</mark>，先看最小的 1。"
+    },
+    {
+      chosen: ["school"],
+      focus: "学校",
+      text: "选中<strong>P城—学校 1</strong>，学校入树；接下来两条权值为 <mark>4</mark> 的候选边并列最小。"
+    },
+    {
+      chosen: ["school", "mine"],
+      focus: "矿场",
+      text: "这次先选<strong>P城—矿场 4</strong>；矿场入树后，<mark>矿场—渔村 2</mark>成为最小候选边。"
+    },
+    {
+      chosen: ["school", "mine", "bridge"],
+      focus: "渔村",
+      text: "沿<strong>矿场—渔村 2</strong>接入渔村；P城—渔村的两端都已入树，退出候选。"
+    },
+    {
+      chosen: ["school", "mine", "bridge", "farm"],
+      focus: "农场",
+      text: "选中<strong>P城—农场 5</strong>，农场入树后，权值为 <mark>3</mark> 的农场—电站才进入候选。"
+    },
+    {
+      chosen: ["school", "mine", "bridge", "farm", "power"],
+      focus: "电站",
+      text: "选中<strong>农场—电站 3</strong>，六个顶点全部连通，总权值为 <strong>1 + 4 + 2 + 5 + 3 = 15</strong>。"
+    }
+  ];
+
+  const alternative = [
+    {
+      chosen: ["school"],
+      focus: "学校",
+      text: "<strong>回到第3步选边前</strong>，撤回后续扩展；两条权值为 <mark>4</mark> 的边仍然并列最小。"
+    },
+    {
+      chosen: ["school", "village"],
+      focus: "渔村",
+      text: "这次改选<strong>P城—渔村 4</strong>；渔村入树后，<mark>渔村—矿场 2</mark>成为最小候选边。"
+    },
+    {
+      chosen: ["school", "village", "bridge"],
+      focus: "矿场",
+      text: "沿<strong>渔村—矿场 2</strong>接入矿场，累计权值为 <strong>7</strong>，P城—矿场退出候选。"
+    },
+    {
+      chosen: ["school", "village", "bridge", "farm"],
+      focus: "农场",
+      text: "继续选<strong>P城—农场 5</strong>，累计权值为 <strong>12</strong>，农场—电站进入候选。"
+    },
+    {
+      chosen: ["school", "village", "bridge", "farm", "power"],
+      focus: "电站",
+      text: "再接入<strong>农场—电站 3</strong>，得到另一棵最小生成树；用P城—渔村替换P城—矿场，总权值同为 <strong>15</strong>。"
+    }
+  ];
+
+  const stepNames = [
+    "从P城出发",
+    "并入学校",
+    "并入矿场",
+    "并入渔村",
+    "并入农场",
+    "并入电站",
+    "回退并演示另一棵树"
+  ];
+
+  const graph = document.getElementById("graph");
+  const edgeLayer = document.getElementById("edges");
+  const nodeLayer = document.getElementById("nodes");
+  const explanation = document.getElementById("explanation");
+  const previousButton = document.getElementById("previous");
+  const nextButton = document.getElementById("next");
+  const playButton = document.getElementById("play");
+  const branch = document.getElementById("branch");
+  const progress = document.getElementById("progress");
+  const compactScreen = window.matchMedia("(max-width: 520px)");
+  const edgeElements = new Map();
+  const nodeElements = new Map();
+
+  let step = 0;
+  let branchPhase = 0;
+  let playing = false;
+  let timer = null;
+
+  function makeSvgElement(tag, attributes) {
+    const element = document.createElementNS(svgNamespace, tag);
+    Object.entries(attributes).forEach(function (entry) {
+      element.setAttribute(entry[0], entry[1]);
+    });
+    return element;
+  }
+
+  edges.forEach(function (edge) {
+    const group = makeSvgElement("g", { class: "edge" });
+    const line = makeSvgElement("line", { class: "edge-line" });
+    const box = makeSvgElement("rect", {
+      class: "weight-box",
+      width: 30,
+      height: 28,
+      rx: 7
+    });
+    const label = makeSvgElement("text", { class: "weight" });
+    label.textContent = edge.weight;
+    group.append(line, box, label);
+    edgeLayer.appendChild(group);
+    edgeElements.set(edge.id, { group: group, line: line, box: box, label: label });
+  });
+
+  cities.forEach(function (city) {
+    const group = makeSvgElement("g", { class: "node" });
+    const ring = makeSvgElement("circle", { class: "focus-ring", r: 33 });
+    const circle = makeSvgElement("circle", { class: "node-circle", r: 27 });
+    const text = makeSvgElement("text", { y: 1 });
+    text.textContent = city;
+    group.append(ring, circle, text);
+    nodeLayer.appendChild(group);
+    nodeElements.set(city, group);
+  });
+
+  stepNames.forEach(function (name, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.title = "步骤 " + (index + 1) + "，" + name;
+    button.setAttribute("aria-label", button.title);
+    button.addEventListener("click", function () {
+      pause();
+      step = index;
+      branchPhase = 0;
+      render();
+    });
+    progress.appendChild(button);
+  });
+
+  function layoutGraph() {
+    const compact = compactScreen.matches;
+    const positions = compact ? {
+      "P城": [143, 125],
+      "学校": [53, 39],
+      "矿场": [310, 49],
+      "渔村": [310, 207],
+      "农场": [143, 252],
+      "电站": [40, 252]
+    } : {
+      "P城": [340, 145],
+      "学校": [110, 65],
+      "矿场": [650, 65],
+      "渔村": [650, 245],
+      "农场": [340, 270],
+      "电站": [110, 270]
+    };
+
+    graph.setAttribute("viewBox", compact ? "0 0 380 300" : "0 0 800 320");
+
+    cities.forEach(function (city) {
+      const point = positions[city];
+      nodeElements.get(city).setAttribute("transform", "translate(" + point[0] + " " + point[1] + ")");
+    });
+
+    edges.forEach(function (edge) {
+      const from = positions[edge.from];
+      const to = positions[edge.to];
+      const middleX = (from[0] + to[0]) / 2;
+      const middleY = (from[1] + to[1]) / 2;
+      const elements = edgeElements.get(edge.id);
+      elements.line.setAttribute("x1", from[0]);
+      elements.line.setAttribute("y1", from[1]);
+      elements.line.setAttribute("x2", to[0]);
+      elements.line.setAttribute("y2", to[1]);
+      elements.box.setAttribute("x", middleX - 15);
+      elements.box.setAttribute("y", middleY - 14);
+      elements.label.setAttribute("x", middleX);
+      elements.label.setAttribute("y", middleY);
+    });
+    postHeight();
+  }
+
+  function atEnd() {
+    return step === 6 && branchPhase === alternative.length - 1;
+  }
+
+  function updatePlaybackButton() {
+    playButton.textContent = playing ? "Ⅱ 暂停" : "▶ 播放";
+    playButton.setAttribute("aria-pressed", String(playing));
+    playButton.title = atEnd() ? "从头播放" : "每1.8秒前进一步";
+  }
+
+  function pause() {
+    playing = false;
+    window.clearTimeout(timer);
+    timer = null;
+    updatePlaybackButton();
+  }
+
+  function render() {
+    const current = step === 6 ? alternative[branchPhase] : steps[step];
+    const chosen = new Set(current.chosen);
+    const included = new Set(["P城"]);
+    let total = 0;
+
+    edges.forEach(function (edge) {
+      if (chosen.has(edge.id)) {
+        included.add(edge.from);
+        included.add(edge.to);
+        total += edge.weight;
+      }
+    });
+
+    const candidates = edges.filter(function (edge) {
+      return included.has(edge.from) !== included.has(edge.to);
+    });
+    const candidateIds = new Set(candidates.map(function (edge) { return edge.id; }));
+    const minimum = Math.min.apply(null, candidates.map(function (edge) { return edge.weight; }));
+    const newestEdge = current.chosen[current.chosen.length - 1];
+
+    edges.forEach(function (edge) {
+      const classes = ["edge"];
+      if (chosen.has(edge.id)) classes.push("selected");
+      if (candidateIds.has(edge.id)) classes.push("candidate");
+      if (candidateIds.has(edge.id) && edge.weight === minimum) classes.push("minimum");
+      if (edge.id === newestEdge) classes.push("fresh");
+      edgeElements.get(edge.id).group.setAttribute("class", classes.join(" "));
+    });
+
+    cities.forEach(function (city) {
+      const classes = ["node"];
+      if (included.has(city)) classes.push("in-tree");
+      if (city === current.focus) classes.push("focus");
+      nodeElements.get(city).setAttribute("class", classes.join(" "));
+    });
+
+    document.getElementById("stepBadge").textContent = "步骤 " + (step + 1) + " / 7";
+    document.getElementById("nodeCount").textContent = included.size;
+    document.getElementById("totalWeight").textContent = total;
+    explanation.innerHTML = current.text;
+
+    Array.from(progress.children).forEach(function (button, index) {
+      button.classList.toggle("past", index < step);
+      if (index === step) {
+        button.setAttribute("aria-current", "step");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
+
+    branch.hidden = step !== 6;
+    Array.from(branch.children).forEach(function (item, index) {
+      item.classList.toggle("active", index === branchPhase);
+      if (index === branchPhase && step === 6) {
+        item.setAttribute("aria-current", "step");
+      } else {
+        item.removeAttribute("aria-current");
+      }
+    });
+
+    previousButton.disabled = step === 0;
+    nextButton.disabled = atEnd();
+    document.getElementById("hint").textContent = step === 6
+      ? "第7步分五段演示。使用“下一步”逐段查看，或点击“播放”自动扩展。"
+      : "只比较一端在树内、另一端在树外的边。虚线中的金色边是当前最小候选边。";
+
+    document.getElementById("graphDescription").textContent =
+      "步骤 " + (step + 1) + "。" +
+      (step === 6 ? "分支进度 " + (branchPhase + 1) + " / 5。" : "") +
+      explanation.textContent +
+      " 当前树内有" + included.size + "个顶点，已选边总权值为" + total + "。" +
+      (candidates.length
+        ? "候选边为" + candidates.map(function (edge) {
+            return edge.from + "到" + edge.to + "，权值" + edge.weight;
+          }).join("；") + "。"
+        : "生成树已完成。");
+
+    if (atEnd()) pause();
+    updatePlaybackButton();
+    postHeight();
+    window.requestAnimationFrame(postHeight);
+  }
+
+  function advance() {
+    if (atEnd()) return;
+    if (step === 6) {
+      branchPhase += 1;
+    } else {
+      step += 1;
+      branchPhase = 0;
+    }
+    render();
+  }
+
+  function schedule() {
+    window.clearTimeout(timer);
+    if (!playing || atEnd()) return;
+    timer = window.setTimeout(function () {
+      advance();
+      schedule();
+    }, 1800);
+  }
+
+  function goPrevious() {
+    pause();
+    if (step === 6 && branchPhase > 0) {
+      branchPhase -= 1;
+    } else if (step > 0) {
+      step -= 1;
+      branchPhase = 0;
+    }
+    render();
+  }
+
+  function goNext() {
+    pause();
+    advance();
+  }
+
+  previousButton.addEventListener("click", goPrevious);
+  nextButton.addEventListener("click", goNext);
+
+  playButton.addEventListener("click", function () {
+    if (playing) {
+      pause();
+      return;
+    }
+    if (atEnd()) {
+      step = 0;
+      branchPhase = 0;
+      render();
+    }
+    playing = true;
+    updatePlaybackButton();
+    schedule();
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    pause();
+    step = 0;
+    branchPhase = 0;
+    render();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goPrevious();
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goNext();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pause();
+  });
+
+  if (compactScreen.addEventListener) {
+    compactScreen.addEventListener("change", layoutGraph);
+  } else {
+    compactScreen.addListener(layoutGraph);
+  }
+
+  layoutGraph();
+  render();
+})();
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    window.requestAnimationFrame(postHeight);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+if ('ResizeObserver' in window) {
+  const heightObserver = new ResizeObserver(function () {
+    window.requestAnimationFrame(postHeight);
+  });
+  heightObserver.observe(document.body);
+}
+</script>
+</body>
+</html>

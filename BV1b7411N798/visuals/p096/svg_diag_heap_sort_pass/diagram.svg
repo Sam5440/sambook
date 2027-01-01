@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="堆排序前三趟示意图。堆顶与当前堆底交换，最大值归入右侧有序区。缩小堆后下沉新堆顶，有序区的左边界每趟左移一格。">
+  <title>堆排序每趟交换堆顶堆底与有序区扩展示意图</title>
+  <desc>初始大根堆为 87、45、78、32、17、65、53、9。第 1 趟交换 87 与 9，9 沿下标 0、2、5 下沉，78 和 65 依次上移。第 2 趟交换 78 与 53，第 3 趟交换 65 与 9。三趟结束后，右侧有序区为 65、78、87。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .note { font-size:13px; fill:#53615b }
+      .label { font-size:16px; font-weight:700 }
+      .num,.idx,.pair { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .num { font-size:20px; font-weight:700; text-anchor:middle; fill:#225fa3 }
+      .idx { font-size:13px; text-anchor:middle; fill:#53615b }
+      .pair { font-size:15px; fill:#924507 }
+      .sorted { fill:#1f6f54 }
+      .swap { fill:#924507 }
+      .boundary { stroke:#53615b; stroke-width:2; stroke-dasharray:4 4 }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#b45309"/>
+    </marker>
+    <rect id="cell" width="74" height="36" rx="6"/>
+    <g id="row" fill="#e3eefb" stroke="#b6cce4">
+      <use href="#cell" x="206"/><use href="#cell" x="294"/>
+      <use href="#cell" x="382"/><use href="#cell" x="470"/>
+      <use href="#cell" x="558"/><use href="#cell" x="646"/>
+      <use href="#cell" x="734"/><use href="#cell" x="822"/>
+    </g>
+    <g id="fixed" fill="#e4f1ea" stroke="#9abdab"><use href="#cell"/></g>
+    <g id="new" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2.5"><use href="#cell"/></g>
+    <g id="active" fill="#fef3c7" stroke="#b45309" stroke-width="2"><use href="#cell"/></g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">堆排序：交换堆顶与堆底，有序区逐趟扩大</text>
+  <text x="32" y="64" class="note">每趟把堆中最大值放到当前堆底，再在缩小后的堆中调整新堆顶。</text>
+
+  <rect x="24" y="82" width="912" height="388" rx="12" fill="white" stroke="#d2ddd5"/>
+  <text x="44" y="109" class="note">数组下标</text>
+  <g class="idx" y="109">
+    <text x="243" y="109">0</text><text x="331" y="109">1</text>
+    <text x="419" y="109">2</text><text x="507" y="109">3</text>
+    <text x="595" y="109">4</text><text x="683" y="109">5</text>
+    <text x="771" y="109">6</text><text x="859" y="109">7</text>
+  </g>
+
+  <path d="M243 150 V139 Q243 132 252 132 H850 Q859 132 859 139 V150" fill="none" stroke="#b45309" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect x="469" y="118" width="164" height="25" rx="12" fill="#fff"/>
+  <text x="551" y="136" text-anchor="middle" font-size="14" font-weight="700" class="swap">第 1 趟　87 ↔ 9</text>
+  <text x="44" y="178" class="label">初始大根堆</text>
+  <g transform="translate(0 154)">
+    <use href="#row"/><use href="#active" x="206"/><use href="#active" x="822"/>
+    <g class="num">
+      <text x="243" y="25" class="swap">87</text><text x="331" y="25">45</text>
+      <text x="419" y="25">78</text><text x="507" y="25">32</text>
+      <text x="595" y="25">17</text><text x="683" y="25">65</text>
+      <text x="771" y="25">53</text><text x="859" y="25" class="swap">9</text>
+    </g>
+  </g>
+
+  <rect x="44" y="202" width="852" height="61" rx="8" fill="#faf7ee"/>
+  <text x="60" y="227" class="label">9 的下沉路径</text>
+  <text x="60" y="249" class="note">每步与较大的孩子交换</text>
+  <g text-anchor="middle">
+    <text x="306" y="228" class="num swap">9</text>
+    <text x="458" y="228" class="num">78</text>
+    <text x="610" y="228" class="num">65</text>
+    <text x="306" y="250" class="note">下标 0</text>
+    <text x="458" y="250" class="note">下标 2</text>
+    <text x="610" y="250" class="note">下标 5</text>
+  </g>
+  <g fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M329 222 H430"/><path d="M484 222 H582"/>
+  </g>
+  <text x="701" y="228" font-size="15" font-weight="700">78、65 依次上移</text>
+  <text x="701" y="250" class="note">9 落在下标 5</text>
+
+  <text x="44" y="297" class="label">第 1 趟结束</text>
+  <text x="44" y="317" class="note">87 归位</text>
+  <g transform="translate(0 281)">
+    <use href="#row"/><use href="#new" x="822"/>
+    <path class="boundary" d="M815 -6 V42"/>
+    <g class="num">
+      <text x="243" y="25">78</text><text x="331" y="25">45</text>
+      <text x="419" y="25">65</text><text x="507" y="25">32</text>
+      <text x="595" y="25">17</text><text x="683" y="25">9</text>
+      <text x="771" y="25">53</text><text x="859" y="25" class="sorted">87</text>
+    </g>
+  </g>
+  <text x="44" y="354" class="label">第 2 趟结束</text>
+  <text x="44" y="375" class="pair">78 ↔ 53</text>
+  <g transform="translate(0 339)">
+    <use href="#row"/><use href="#new" x="734"/><use href="#fixed" x="822"/>
+    <path class="boundary" d="M727 -6 V42"/>
+    <g class="num">
+      <text x="243" y="25">65</text><text x="331" y="25">45</text>
+      <text x="419" y="25">53</text><text x="507" y="25">32</text>
+      <text x="595" y="25">17</text><text x="683" y="25">9</text>
+      <text x="771" y="25" class="sorted">78</text><text x="859" y="25" class="sorted">87</text>
+    </g>
+  </g>
+  <text x="44" y="412" class="label">第 3 趟结束</text>
+  <text x="44" y="433" class="pair">65 ↔ 9</text>
+  <g transform="translate(0 397)">
+    <use href="#row"/><use href="#new" x="646"/><use href="#fixed" x="734"/><use href="#fixed" x="822"/>
+    <path class="boundary" d="M639 -6 V42"/>
+    <g class="num">
+      <text x="243" y="25">53</text><text x="331" y="25">45</text>
+      <text x="419" y="25">9</text><text x="507" y="25">32</text>
+      <text x="595" y="25">17</text><text x="683" y="25" class="sorted">65</text>
+      <text x="771" y="25" class="sorted">78</text><text x="859" y="25" class="sorted">87</text>
+    </g>
+  </g>
+  <text x="419" y="457" text-anchor="middle" font-size="14" fill="#225fa3">堆区 · 5 个元素</text>
+  <text x="771" y="457" text-anchor="middle" font-size="14" class="sorted">有序区 · 3 个元素</text>
+
+  <rect x="24" y="482" width="912" height="44" rx="10" fill="#e4f1ea"/>
+  <text x="44" y="510" font-size="18" font-weight="700" class="sorted">每趟堆规模减 1，有序区加 1</text>
+  <text x="911" y="509" text-anchor="end" font-size="15">虚线每趟左移一格，下一趟只调整虚线左侧。</text>
+</svg>

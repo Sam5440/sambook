@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动画演示带哨兵插入过程</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #1c2622;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --red: #a23740;
+  --line: #dfe6df;
+  --muted: #53645c;
+  --stage: #f6f9f7;
+  --blue-wash: #edf4fb;
+  --red-wash: #fff0ef;
+  --amber-wash: #fff3cf;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #17211d;
+  --ink: #eef5ef;
+  --accent: #86d8b3;
+  --blue: #9bc9ff;
+  --amber: #ffca68;
+  --red: #ffa6aa;
+  --line: #42534a;
+  --muted: #b3c3b9;
+  --stage: #202d26;
+  --blue-wash: #203044;
+  --red-wash: #40282d;
+  --amber-wash: #433821;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: clamp(10px, 2vw, 22px);
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+}
+main { max-width: 940px; margin: auto; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+header, section, footer { padding: 16px clamp(12px, 3vw, 28px); }
+header, .heading, footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header { justify-content: space-between; border-bottom: 1px solid var(--line); }
+h1 { margin: 2px 0 0; font-size: clamp(20px, 3vw, 27px); }
+small, .index { color: var(--muted); }
+.badge { font-size: 13px; font-weight: 700; background: var(--stage); border: 1px solid var(--line); padding: 3px 10px; border-radius: 20px; }
+#dots { display: flex; gap: 5px; justify-content: center; margin-top: 8px; }
+#dots span { width: 7px; height: 7px; background: var(--line); border-radius: 5px; transition: width .25s; }
+#dots .done, #dots .here { background: var(--accent); }
+#dots .here { width: 20px; }
+.stage { background: var(--stage); }
+.heading { justify-content: space-between; }
+h2 { margin: 0; font-size: 18px; }
+code, .index, .value, .pointer { font-family: "IBM Plex Mono", Consolas, monospace; }
+#operation { font-size: 14px; color: var(--accent); font-weight: 700; }
+.array { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: clamp(2px, .7vw, 8px); margin-top: 18px; }
+.cell { text-align: center; min-width: 0; }
+.index { font-size: clamp(10px, 1.6vw, 14px); }
+.value {
+  display: grid; place-items: center; height: 52px; margin: 4px 0;
+  border: 1px solid var(--line); border-radius: 7px;
+  background: var(--blue-wash); color: var(--blue);
+  font-size: clamp(16px, 3vw, 26px); font-weight: 700;
+  transition: background .25s, box-shadow .25s;
+}
+.cell:first-child .value { background: var(--red-wash); color: var(--red); border-left: 4px solid var(--red); }
+.cell.current .value { background: var(--amber-wash); color: var(--amber); }
+.cell.focus .value { box-shadow: inset 0 0 0 2px currentColor; }
+.pointer { display: block; min-height: 21px; color: var(--ink); font-size: 13px; font-weight: bold; }
+.legend { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; background: var(--blue); border-radius: 2px; margin-right: 5px; }
+.legend span:first-child::before { background: var(--red); }
+.explain { border-top: 1px solid var(--line); padding-bottom: 10px; }
+#caption { margin: 0; border-left: 3px solid var(--accent); padding-left: 12px; font-size: 17px; }
+strong { color: var(--accent); }
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 6px; }
+.rule { border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.rule small, .rule code { display: block; }
+.rule code { margin-top: 4px; font-size: 14px; }
+.rule em { color: var(--amber); font-style: normal; font-weight: 700; }
+main.stopped .rule:first-child { border-color: var(--red); background: var(--red-wash); }
+footer { border-top: 1px solid var(--line); gap: 8px; }
+button {
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 7px; padding: 8px 16px; cursor: pointer;
+}
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+#play { color: var(--paper); background: var(--accent); border-color: var(--accent); }
+#reset { margin-left: auto; }
+@media (max-width: 540px) {
+  .compare { grid-template-columns: 1fr; }
+  .rule { padding: 6px 10px; }
+  button { padding: 8px 10px; }
+  .value { height: 42px; }
+  header { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="card">
+  <header>
+    <div><small>数据结构 · 8.2.1 + 8.2.2 插入排序</small><h1>动画演示带哨兵插入过程</h1></div>
+    <div><div class="badge" id="badge"></div><div id="dots" aria-hidden="true"></div></div>
+  </header>
+  <section class="stage" aria-label="数组与指针">
+    <div class="heading"><h2 id="action"></h2><code id="operation"></code></div>
+    <div class="array" id="array"></div>
+    <div class="legend"><span>哨兵 / 暂存</span><span>数据区 a[1..8]</span></div>
+  </section>
+  <section class="explain"><p id="caption" aria-live="polite" aria-atomic="true"></p></section>
+  <section class="compare" aria-label="内层循环条件对比">
+    <div class="rule"><small>带哨兵 · 数据从 a[1] 开始</small><code>a[j] &gt; a[0]</code></div>
+    <div class="rule"><small>无哨兵 · 数据从 a[0] 开始</small><code><em>j &gt;= 0</em> &amp;&amp; a[j] &gt; key</code></div>
+  </section>
+  <footer aria-label="动画控制">
+    <button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button><button id="reset">重置</button>
+  </footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const steps = [
+  { title: '初始数组', op: 'a[0] 为空', prefix: ['空',49,38], focus: 0,
+    text: '第一个数据 49 自成有序区，左边的 <strong>a[0]</strong> 留给哨兵。' },
+  { title: '暂存当前元素', op: 'a[0] ← a[2]', prefix: [38,49,38], i: 2, focus: 0, copy: [2,0],
+    text: '38 比左邻 49 小，先把 <strong>38 复制到 a[0]</strong>，再向左找插入位置。' },
+  { title: '把 49 右移一格', op: 'a[2] ← a[1]', prefix: [38,49,49], i: 2, j: 1, focus: 2, copy: [1,2],
+    text: 'j 指向的 <strong>49 大于 38</strong>，把 49 写入 a[2]，待插入的 38 仍保存在哨兵里。' },
+  { title: '哨兵挡住扫描', op: 'a[0] > a[0] → 假', prefix: [38,49,49], i: 2, j: 0, focus: 0,
+    text: 'j 左移到 0，<strong>38 &gt; 38 为假</strong>，循环停在挡板处，省去了每轮的边界判断。' },
+  { title: '写回插入位置', op: 'a[j+1] ← a[0]', prefix: [38,38,49], i: 2, j: 0, focus: 1, copy: [0,1],
+    text: '把哨兵里的 38 写到 <strong>a[j+1]，即 a[1]</strong>，前两个数据排成 38、49。' },
+  { title: '检查下一个元素', op: 'a[3] ≥ a[2] → 真', prefix: [38,38,49], i: 3, focus: 3,
+    text: '当前元素 <strong>65 ≥ 49</strong>，它已在正确位置，这一轮直接跳过暂存和右移。' }
+];
+const tail = [65,97,76,13,27,49];
+const cells = Array.from({length: 9}, (_, index) => {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.innerHTML = `<span class="index">a[${index}]</span><div class="value"><span></span></div><span class="pointer"></span>`;
+  get('array').append(cell);
+  return cell;
+});
+const dots = steps.map(() => get('dots').appendChild(document.createElement('span')));
+let position = 0;
+let timer = null;
+let motion = null;
+
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  get('play').textContent = '播放';
+}
+function show(index, animate = false) {
+  if (motion) motion.cancel();
+  position = index;
+  const step = steps[index];
+  const values = step.prefix.concat(tail);
+  cells.forEach((cell, k) => {
+    cell.classList.toggle('current', k === step.i);
+    cell.classList.toggle('focus', k === step.focus);
+    cell.querySelector('.value span').textContent = values[k];
+    cell.querySelector('.pointer').textContent = k === step.j ? '↑j' : k === step.i ? '↑i' : '';
+  });
+  if (animate && step.copy && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const [from, to] = step.copy;
+    const offset = cells[from].getBoundingClientRect().left - cells[to].getBoundingClientRect().left;
+    const number = cells[to].querySelector('.value span');
+    if (number.animate) {
+      motion = number.animate([
+        {transform: `translateX(${offset}px)`},
+        {transform: `translate(${offset / 2}px, -12px)`},
+        {transform: 'translate(0,0)'}
+      ], {duration: 440, easing: 'ease-in-out'});
+    }
+  }
+  dots.forEach((dot, k) => { dot.className = k === index ? 'here' : k < index ? 'done' : ''; });
+  get('badge').textContent = `步骤 ${index} / 5`;
+  get('action').textContent = step.title;
+  get('operation').textContent = step.op;
+  get('caption').innerHTML = step.text;
+  get('card').classList.toggle('stopped', index === 3);
+  get('prev').disabled = index === 0;
+  get('next').disabled = index === steps.length - 1;
+  if (get('next').disabled) pause();
+  postHeight();
+}
+get('prev').onclick = () => { pause(); show(position - 1); };
+get('next').onclick = () => { pause(); show(position + 1, true); };
+get('reset').onclick = () => { pause(); show(0); };
+get('play').onclick = () => {
+  if (timer !== null) { pause(); return; }
+  if (position === steps.length - 1) show(0);
+  get('play').textContent = '暂停';
+  timer = setInterval(() => show(position + 1, true), 1800);
+};
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：出队时 front 指针的移动</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;
+  --line:#dfe6df;--muted:#65766e;--surface:#f6f9f7;--green-soft:#e5f3eb;
+  --blue-soft:#eaf2fc;--amber-soft:#fff3d9;--gone:#e9edeb;--gone-ink:#78847e;
+  --shadow:0 3px 12px #183d2510;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#18211e;--ink:#e4eee9;--accent:#76d6ae;--blue:#8bbfff;--warn:#f6bf61;
+  --line:#35483e;--muted:#a0b4aa;--surface:#202c26;--green-soft:#203e31;
+  --blue-soft:#21364e;--amber-soft:#443420;--gone:#2d3833;--gone-ink:#91a49a;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+.card{max-width:940px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+header,.row,.toolbar,.title-row,.steps,.status,.legend,.controls,.pointer-key{display:flex;align-items:center}
+.title-row{justify-content:space-between;gap:10px}
+h1{font-size:clamp(16px,2.65vw,22px);line-height:1.4;letter-spacing:-.4px;margin:0;font-weight:750}
+code,.mono,.pointer,.cell,.index,.formula,.value{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+h1 code{color:var(--accent);font-size:1em}
+.badge{flex:none;border-radius:20px;padding:6px 12px;background:var(--green-soft);color:var(--accent);font-size:13px;font-weight:700}
+.steps{margin:15px 0 17px;gap:4px;justify-content:space-between}
+.step{border:0;background:none;display:flex;align-items:center;gap:6px;padding:4px 0;color:var(--muted);font-size:12px;white-space:nowrap}
+.step i{font-style:normal;border:1px solid var(--line);background:var(--surface);width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-weight:650;transition:background .2s,color .2s}
+.step.done i{background:var(--green-soft);border-color:var(--green-soft);color:var(--accent)}
+.step.active{color:var(--accent);font-weight:750}
+.step.active i{background:var(--accent);color:var(--bg);border-color:var(--accent);box-shadow:0 0 0 3px var(--green-soft)}
+.link{flex:1;height:2px;background:var(--line);border-radius:3px;margin:0 5px}
+.link.done{background:var(--accent)}
+.stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.toolbar{padding:13px 16px;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.status{gap:8px;flex-wrap:wrap}
+.chip{padding:5px 9px;border-radius:7px;font-size:13px;font-weight:650;background:var(--bg);border:1px solid var(--line)}
+.chip.front{color:var(--accent);background:var(--green-soft);border-color:transparent}
+.chip.rear{color:var(--blue);background:var(--blue-soft);border-color:transparent}
+.chip.empty{color:var(--warn);background:var(--amber-soft);border-color:var(--warn)}
+.chip.result{color:var(--warn);background:var(--amber-soft);border-color:transparent}
+.capacity{font-size:12px;color:var(--muted)}
+.diagram{position:relative;margin:0 22px;height:185px;isolation:isolate}
+.array{position:absolute;top:52px;left:0;right:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.slot{text-align:center;min-width:0}
+.cell{height:61px;position:relative;border:1.5px dashed var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border-radius:8px;color:var(--muted);font-size:clamp(14px,2.7vw,22px);font-weight:650;transition:background .27s,border-color .27s,color .27s,box-shadow .27s}
+.cell.live{background:var(--green-soft);border:1.5px solid var(--accent);color:var(--accent)}
+.cell.gone{background:var(--gone);color:var(--gone-ink);border:1px solid var(--line)}
+.gone .value{text-decoration:line-through;font-size:.8em;font-weight:500}
+.cell small{font:500 10px/1.15 system-ui,sans-serif;white-space:nowrap}
+.cell.focus{border:2px solid var(--accent);box-shadow:0 0 0 3px var(--green-soft)}
+.cell.read,.cell.overlap{background:var(--amber-soft);border:2px solid var(--warn);color:var(--warn);box-shadow:0 0 0 3px var(--amber-soft)}
+.cell.read{animation:read .45s ease-out}
+.cell.tail{border:2px dashed var(--blue);color:var(--blue);background:var(--blue-soft)}
+.index{font-size:13px;line-height:24px;font-weight:500;color:var(--muted)}
+.index.head{color:var(--accent);font-weight:800}
+.index.tail{color:var(--blue);font-weight:800}
+.index.equal{color:var(--warn);font-weight:800}
+.pointer{position:absolute;left:5%;width:max-content;transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;z-index:2;font-size:13px;font-weight:750;transition:left .38s cubic-bezier(.2,.7,.25,1);color:var(--accent)}
+.pointer b{padding:3px 7px;background:var(--green-soft);border-radius:5px;line-height:16px}
+.pointer svg{width:14px;height:22px;display:block;overflow:visible}
+#frontPointer{top:3px}
+#rearPointer{top:138px;color:var(--blue);flex-direction:column-reverse}
+#rearPointer svg{transform:rotate(180deg)}
+#rearPointer b{background:var(--blue-soft)}
+.pointer.equal{color:var(--warn)!important}
+.pointer.equal b{background:var(--amber-soft)!important}
+.diagram.snap .pointer{transition:none}
+.diagram.fast .pointer{transition-duration:.2s}
+#wrapPath{position:absolute;left:0;top:0;width:100%;height:52px;z-index:1;pointer-events:none;opacity:0;transition:opacity .2s;color:var(--warn)}
+#wrapPath.show{opacity:1}
+#wrapPath.show path{animation:flow .7s linear forwards}
+@keyframes flow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes read{0%{transform:translateY(0)}45%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+.legend{justify-content:center;gap:21px;padding:5px 10px 13px;font-size:11px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;display:inline-block;border-radius:3px;border:1px solid var(--line);background:var(--gone)}
+.legend .valid{background:var(--green-soft);border-color:var(--accent)}
+.legend .vacant{background:var(--bg);border-style:dashed}
+.codebar{padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;flex-wrap:wrap}
+.formula{font-size:clamp(12px,2.1vw,16px);font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.formula strong{color:var(--accent)}
+.formula em{font-style:normal;color:var(--warn)}
+.outcome{font-size:12px;font-weight:650;color:var(--accent);background:var(--green-soft);padding:5px 9px;border-radius:6px;white-space:nowrap}
+.outcome.warn{color:var(--warn);background:var(--amber-soft)}
+.explain{display:flex;align-items:center;gap:12px;padding:13px 15px;margin:13px 0 16px;background:var(--green-soft);border-radius:10px;border-left:4px solid var(--accent);min-height:63px;font-size:14px;line-height:1.7}
+.explain strong{color:var(--accent)}
+.explain.warn{background:var(--amber-soft);border-color:var(--warn)}
+.explain.warn strong{color:var(--warn)}
+.explain .label{font-weight:750;white-space:nowrap;color:var(--accent);padding-right:12px;border-right:1px solid var(--line)}
+.explain.warn .label{color:var(--warn)}
+.controls{gap:10px}
+.control{height:43px;border:1px solid var(--line);border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:650;flex:1;transition:background .15s,border-color .15s;white-space:nowrap}
+.control:not(:disabled):hover{background:var(--surface);border-color:var(--accent)}
+.control svg{height:17px;width:17px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#play{background:var(--accent);border-color:var(--accent);color:var(--bg);flex:1.25}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{flex:.8;color:var(--muted)}
+@media(max-width:600px){
+ .card{padding:15px 12px;border-radius:12px}.badge{padding:5px 8px;font-size:11px}.title-row{gap:6px}
+ .steps{margin:12px 0 13px;gap:2px}.step{flex-direction:column;gap:5px;font-size:11px}.link{margin:0 2px;transform:translateY(-10px)}
+ .toolbar{padding:11px 10px}.status{gap:5px}.chip{padding:5px 6px;font-size:12px}.capacity{font-size:11px}
+ .diagram{margin:0 15px;height:176px}.array{gap:3px}.cell{height:55px;border-radius:5px}.cell small{font-size:9px;letter-spacing:-.5px}.index{font-size:12px}
+ #rearPointer{top:132px}.pointer{font-size:11px}.pointer b{padding:3px 5px}.legend{gap:15px}
+ .codebar{padding:10px;gap:5px}.outcome{font-size:11px}.explain{padding:10px;gap:9px;font-size:13px;margin:11px 0 13px}.explain .label{padding-right:9px}
+ .controls{gap:6px}.control{font-size:13px;gap:3px;padding:0 4px;height:41px}.control svg{width:15px;height:15px}
+}
+@media(max-width:380px){.card{padding:12px 9px}h1{font-size:15px}.step{font-size:10px}.cell small{font-size:8px}.array{gap:2px}.diagram{margin:0 14px}.control{font-size:12px}.control svg{width:13px}.explain{align-items:flex-start}.capacity{display:none}.formula{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="循环队列出队交互演示">
+  <div class="title-row">
+    <h1>动态演示：出队时 <code>front</code> 指针的移动</h1>
+    <span class="badge" id="badge">步骤 1 / 5</span>
+  </div>
+  <nav class="steps" id="steps" aria-label="选择演示步骤"></nav>
+  <section class="stage" aria-label="循环队列数组">
+    <div class="toolbar">
+      <div class="status">
+        <span class="chip front mono" id="frontValue">front = 0</span>
+        <span class="chip rear mono" id="rearValue">rear = 6</span>
+        <span class="chip mono" id="xValue">x = —</span>
+      </div>
+      <span class="capacity" id="capacity">MaxSize = 10 · 6 个元素</span>
+    </div>
+    <div class="diagram" id="diagram">
+      <svg id="wrapPath" viewBox="0 0 1000 52" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M950 46 V26 Q950 12 929 12 H71 Q50 12 50 26 V42" stroke="currentColor" stroke-width="2.5" fill="none" stroke-dasharray="100" pathLength="100" vector-effect="non-scaling-stroke"/>
+        <polygon points="42,36 50,47 58,36" fill="currentColor"/>
+      </svg>
+      <div class="pointer" id="frontPointer" aria-hidden="true"><b>front</b><svg viewBox="0 0 14 22"><path d="M7 1V16" stroke="currentColor" stroke-width="2"/><path d="M1 13L7 21L13 13Z" fill="currentColor"/></svg></div>
+      <div class="array" id="array"></div>
+      <div class="pointer" id="rearPointer" aria-hidden="true"><b>rear</b><svg viewBox="0 0 14 22"><path d="M7 1V16" stroke="currentColor" stroke-width="2"/><path d="M1 13L7 21L13 13Z" fill="currentColor"/></svg></div>
+    </div>
+    <div class="legend" aria-label="数组状态图例">
+      <span><i class="valid"></i>队内元素</span><span><i></i>已出队</span><span><i class="vacant"></i>空闲位置</span>
+    </div>
+    <div class="codebar">
+      <div class="formula" id="formula"></div>
+      <span class="outcome" id="outcome"></span>
+    </div>
+  </section>
+  <section class="explain" id="explain" aria-live="polite" aria-atomic="true">
+    <span class="label" id="label">判空</span><span id="sentence"></span>
+  </section>
+  <div class="controls" aria-label="动画控制">
+    <button class="control" id="prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg>上一步</button>
+    <button class="control" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 4L20 12L7 20Z" fill="currentColor" stroke="none"/></svg><span id="playText">播放</span></button>
+    <button class="control" id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+    <button class="control" id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>重置</button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const names = ['判空','读取队头','移动指针','连续出队','取模回绕'];
+  const cells = [], dots = [], links = [];
+  let step = 0, phase = 0, playing = false, paused = false;
+  let timer = null, deadline = 0, remaining = 0;
+  const frames = [1,1,1,6,3];
+  const delays = [[1800],[1800],[1800],[300,300,300,300,300,1600],[900,800,1800]];
+  const diagram = $('diagram');
+  const frontPointer = $('frontPointer');
+  const rearPointer = $('rearPointer');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  names.forEach((name,i) => {
+    if(i){
+      const line = document.createElement('span');
+      line.className='link';line.setAttribute('aria-hidden','true');
+      $('steps').appendChild(line);links.push(line);
+    }
+    const button=document.createElement('button');
+    button.type='button';button.className='step';
+    button.innerHTML='<i>'+(i+1)+'</i><span>'+name+'</span>';
+    button.setAttribute('aria-label','步骤 '+(i+1)+'，'+name);
+    button.addEventListener('click',()=>go(i));
+    $('steps').appendChild(button);dots.push(button);
+  });
+  for(let i=0;i<10;i++){
+    const slot=document.createElement('div');
+    slot.className='slot';
+    slot.innerHTML='<div class="cell"><span class="value"></span><small></small></div><div class="index">'+i+'</div>';
+    $('array').appendChild(slot);
+    cells.push({slot,cell:slot.children[0],value:slot.querySelector('.value'),note:slot.querySelector('small'),index:slot.children[1]});
+  }
+
+  function position(pointer,index){
+    const slot=cells[index].slot;
+    pointer.style.left=(slot.offsetLeft+slot.offsetWidth/2)+'px';
+  }
+  function state(){
+    if(step===4){
+      const wrapped=phase===2;
+      return {front:wrapped?0:9,rear:2,x:phase===0?'—':'b1',count:wrapped?2:3};
+    }
+    const front=step<2?0:step===2?1:phase+1;
+    return {front,rear:6,x:step===0?'—':step===1?'a1':'a'+front,count:6-front};
+  }
+  function updateButtons(){
+    $('prev').disabled=step===0;
+    $('next').disabled=step===4;
+    $('playText').textContent=playing?'暂停':paused?'继续':step===4&&phase===2?'重播':'播放';
+    $('playIcon').innerHTML=playing?'<path d="M7 5V19M17 5V19" stroke-width="4"/>':'<path d="M7 4L20 12L7 20Z" fill="currentColor" stroke="none"/>';
+    $('play').setAttribute('aria-label',$('playText').textContent);
+  }
+  function render(snap=false){
+    const {front,rear,x,count}=state();
+    const empty=front===rear;
+    diagram.classList.toggle('snap',snap || (step===4&&phase===2));
+    diagram.classList.toggle('fast',step===3);
+    $('badge').textContent='步骤 '+(step+1)+' / 5';
+    dots.forEach((d,i)=>{
+      d.classList.toggle('active',i===step);d.classList.toggle('done',i<step);
+      if(i===step)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');
+    });
+    links.forEach((line,i)=>line.classList.toggle('done',i<step));
+    $('frontValue').textContent='front = '+front;
+    $('rearValue').textContent='rear = '+rear;
+    $('frontValue').classList.toggle('empty',empty);
+    $('rearValue').classList.toggle('empty',empty);
+    $('xValue').textContent='x = '+x;
+    $('xValue').classList.toggle('result',step===1 || (step===4&&phase===1));
+    $('capacity').textContent=(step===4?'独立示例 · ':'')+'MaxSize = 10 · '+count+' 个元素';
+    cells.forEach(({slot,cell,value,note,index},i)=>{
+      let item='',gone=false;
+      if(step===4){
+        item=i===9?'b1':i===0?'b2':i===1?'b3':'';
+        gone=i===9&&phase===2;
+      }else{
+        item=i<6?'a'+(i+1):'';gone=i<front;
+      }
+      let cls='cell';
+      if(gone)cls+=' gone';else if(item)cls+=' live';
+      if(i===front&&empty)cls+=' overlap';
+      else if(i===front&&(step===1||(step===4&&phase===1)))cls+=' read';
+      else if(i===front)cls+=' focus';
+      else if(i===rear)cls+=' tail';
+      cell.className=cls;
+      value.textContent=item||'·';
+      note.textContent=gone?'已出队':'';
+      note.hidden=!gone;
+      index.className='index'+(i===front&&empty?' equal':i===front?' head':i===rear?' tail':'');
+      slot.setAttribute('aria-label','下标 '+i+'，'+(item||'空闲')+(gone?'，已出队':'')+(i===front?'，队头指针':'')+(i===rear?'，队尾指针':''));
+    });
+    frontPointer.classList.toggle('equal',empty);
+    rearPointer.classList.toggle('equal',empty);
+    position(frontPointer,front);position(rearPointer,rear);
+    $('wrapPath').classList.toggle('show',step===4&&phase>=1);
+    let formula='',result='',sentence='',warn=false;
+    switch(step){
+      case 0:
+        formula='<strong>front != rear</strong> &nbsp;→&nbsp; 0 != 6';
+        result='允许出队';
+        sentence='队头和队尾指针<strong>没有重合</strong>，可以从第 0 格取出 a1。';
+        break;
+      case 1:
+        formula='x = data[<strong>0</strong>] &nbsp;→&nbsp; <em>x = a1</em>';
+        result='读取队头';
+        sentence='把第 0 格的 <strong>a1 复制给 x</strong>，此时 front 仍然是 0。';
+        break;
+      case 2:
+        formula='front = (0 + 1) % 10 = <strong>1</strong>';
+        result='出队成功';
+        sentence='<strong>front 从 0 移到 1</strong>，a2 成为新队头，第 0 格的旧值已不属于队列。';
+        break;
+      case 3:
+        if(empty){
+          formula='<em>front == rear</em> &nbsp;→&nbsp; 6 == 6';
+          result='出队失败';warn=true;
+          sentence='两个指针都指向第 6 格，<strong>队列已空，不能再出队</strong>。';
+        }else{
+          formula='front = ('+front+' + 1) % 10 = <strong>'+(front+1)+'</strong>';
+          result='还剩 '+count+' 个元素';
+          sentence='依次取出 a2 到 a6，每出队一个元素，<strong>front 就前进一格</strong>。';
+        }
+        break;
+      case 4:
+        if(phase===0){
+          formula='<strong>front = 9</strong> &nbsp;·&nbsp; rear = 2';
+          result='独立示例';
+          sentence='换一个非空循环队列，元素按 <strong>9 → 0 → 1</strong> 的顺序存放。';
+        }else if(phase===1){
+          formula='x = data[9] &nbsp;→&nbsp; <em>x = b1</em>';
+          result='准备回绕';
+          sentence='取出末格的 <strong>b1</strong> 后，front 的下一个位置需要对 10 取模。';
+        }else{
+          formula='front = (9 + 1) % 10 = <strong>0</strong>';
+          result='回绕成功';
+          sentence='<strong>10 除以 10 的余数是 0</strong>，所以 front 从第 9 格绕回第 0 格，指向 b2。';
+        }
+        break;
+    }
+    $('formula').innerHTML=formula;
+    $('outcome').textContent=result;
+    $('outcome').classList.toggle('warn',warn);
+    $('explain').classList.toggle('warn',warn);
+    $('label').textContent=names[step];
+    if($('sentence').innerHTML!==sentence)$('sentence').innerHTML=sentence;
+    updateButtons();
+    postHeight();
+  }
+  function cancel(){
+    clearTimeout(timer);timer=null;
+  }
+  function schedule(ms){
+    cancel();remaining=ms;deadline=performance.now()+ms;
+    timer=setTimeout(tick,ms);
+  }
+  function tick(){
+    timer=null;
+    if(phase<frames[step]-1){
+      phase++;render();
+      if(phase<frames[step]-1||playing)schedule(delays[step][phase]);
+    }else if(playing&&step<4){
+      step++;phase=0;render(step===4);schedule(delays[step][0]);
+    }else{
+      playing=false;paused=false;updateButtons();
+    }
+  }
+  function go(target){
+    cancel();playing=false;paused=false;
+    const old=step;
+    step=Math.max(0,Math.min(4,target));phase=0;
+    if(reduced.matches&&step===3)phase=5;
+    render(step===4||old===4||Math.abs(old-step)>1||step===3);
+    if(phase<frames[step]-1)schedule(delays[step][phase]);
+  }
+  $('play').addEventListener('click',()=>{
+    if(playing){
+      remaining=Math.max(0,deadline-performance.now());
+      cancel();playing=false;paused=true;updateButtons();return;
+    }
+    if(paused){
+      paused=false;playing=true;updateButtons();schedule(remaining);return;
+    }
+    if(step===4&&phase===2){
+      cancel();step=0;phase=0;render(true);
+    }
+    playing=true;updateButtons();
+    if(timer===null)schedule(delays[step][phase]);
+  });
+  $('prev').addEventListener('click',()=>go(step-1));
+  $('next').addEventListener('click',()=>go(step+1));
+  $('reset').addEventListener('click',()=>go(0));
+  window.addEventListener('resize',()=>{
+    const {front,rear}=state();
+    diagram.classList.add('snap');position(frontPointer,front);position(rearPointer,rear);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'&&step>0){e.preventDefault();go(step-1);}
+    if(e.key==='ArrowRight'&&step<4){e.preventDefault();go(step+1);}
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
+  });
+  render(true);
+})();
+</script>
+</body>
+</html>

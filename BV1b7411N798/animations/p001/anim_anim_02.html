@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：自命题院校大纲逐条比对与查缺补漏</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --muted: #64736c;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --green: #1f6f54;
+  --orange: #b36b00;
+  --orange-text: #945600;
+  --gray: #606b75;
+  --border: #dfe6df;
+  --subtle: #f6f8f6;
+  --green-bg: #e8f5ed;
+  --blue-bg: #edf4fc;
+  --orange-bg: #fff3dc;
+  --gray-bg: #edf0f2;
+  --focus-bg: #f0f8f3;
+  --focus-orange: #fff9ee;
+  --focus-gray: #f5f6f8;
+  --button-text: #ffffff;
+  --shadow: 0 3px 12px rgba(25, 53, 42, .045);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17211e;
+  --text: #e7efe9;
+  --muted: #a5b7ad;
+  --accent: #75d5ae;
+  --blue: #8dbefa;
+  --green: #7cdbb1;
+  --orange: #efae4e;
+  --orange-text: #ffbf60;
+  --gray: #b2bdc7;
+  --border: #35463e;
+  --subtle: #1d2a25;
+  --green-bg: #203f32;
+  --blue-bg: #20354b;
+  --orange-bg: #45351e;
+  --gray-bg: #303b41;
+  --focus-bg: #1d352b;
+  --focus-orange: #352d20;
+  --focus-gray: #293339;
+  --button-text: #10271e;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+svg {
+  display: block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 24px 18px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+h1 {
+  font-size: clamp(17px, 2.65vw, 21px);
+  line-height: 1.45;
+  letter-spacing: .01em;
+  margin: 0;
+  font-weight: 750;
+}
+.step-badge {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--green-bg);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.subhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0 12px;
+}
+.example {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.example svg { width: 14px; height: 14px; }
+.progress { display: flex; align-items: center; flex-shrink: 0; }
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  min-width: 18px;
+  height: 26px;
+  border-radius: 5px;
+}
+.dot::before {
+  content: "";
+  display: block;
+  height: 7px;
+  width: 7px;
+  border-radius: 6px;
+  background: var(--border);
+  transition: background .25s, width .3s;
+}
+.dot.done::before { background: var(--accent); opacity: .48; }
+.dot.current::before { width: 23px; background: var(--accent); }
+.dot:hover::before { background: var(--accent); }
+.stage {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr) 34px minmax(0, 1fr) 100px;
+  align-items: center;
+  padding: 0 14px;
+  column-gap: 7px;
+}
+.table-head {
+  min-height: 54px;
+  background: var(--subtle);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
+}
+.col-title {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  line-height: 1.45;
+}
+.col-title svg { width: 17px; height: 17px; }
+.school-title { color: var(--accent); }
+.book-title { color: var(--blue); }
+.small-head {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  font-weight: 500;
+}
+.vs {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+  letter-spacing: .05em;
+}
+.row {
+  min-height: 49px;
+  position: relative;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  transition: background .35s, box-shadow .35s;
+  border-bottom: 1px solid var(--border);
+}
+.row:last-child { border-bottom: 0; }
+.row[data-kind="normal"] {
+  --tone: var(--green);
+  --tint: var(--green-bg);
+  --focus: var(--focus-bg);
+}
+.row[data-kind="extra"] {
+  --tone: var(--orange-text);
+  --tint: var(--orange-bg);
+  --focus: var(--focus-orange);
+}
+.row[data-kind="skip"] {
+  --tone: var(--gray);
+  --tint: var(--gray-bg);
+  --focus: var(--focus-gray);
+}
+.row.focus {
+  background: var(--focus);
+  box-shadow: inset 4px 0 var(--tone);
+}
+.index {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  background: var(--subtle);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  margin: auto;
+  transition: color .25s, background .25s;
+}
+.focus .index { background: var(--tone); color: var(--bg); }
+.cell {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  transition: color .3s, opacity .3s, transform .3s;
+}
+.cell strong { font-weight: 650; }
+.school { color: var(--text); }
+.book { color: var(--text); }
+[data-step="1"] .school {
+  color: var(--accent);
+  font-weight: 600;
+}
+[data-step="2"] .book { color: var(--blue); font-weight: 600; }
+[data-step="2"] .book-title { text-decoration: underline; text-underline-offset: 5px; }
+.book-wrap {
+  position: relative;
+  min-width: 0;
+}
+.book-wrap::after {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 72%;
+  height: 7px;
+  border-radius: 8px;
+  background: var(--border);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity .25s;
+}
+[data-step="1"] .book-wrap::after { opacity: .65; }
+[data-step="1"] .book {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(10px);
+}
+[data-step="2"] .book {
+  transition-delay: calc(var(--i) * 55ms);
+}
+[data-step="1"] .book-title { color: var(--muted); font-weight: 500; }
+.link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--border);
+  font-size: 17px;
+  font-weight: 700;
+  transition: color .25s, transform .3s;
+}
+.link svg { width: 23px; height: 17px; }
+.matched .link { color: var(--tone); }
+.focus .link { transform: scale(1.13); }
+.matched .detail { color: var(--tone); font-weight: 700; }
+.matched[data-kind="skip"] .book { color: var(--muted); }
+.judgment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 27px;
+  font-size: 13px;
+}
+.pending { color: var(--muted); opacity: .7; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--tone);
+  background: var(--tint);
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tag svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.arrive { animation: appear .38s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes appear {
+  from { opacity: 0; transform: translateY(5px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.stage-foot {
+  background: var(--subtle);
+  border-top: 1px solid var(--border);
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 17px;
+  gap: 10px;
+}
+.stage-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.count b { color: var(--accent); font-weight: 750; }
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+.summary .extra { color: var(--orange-text); }
+.summary .skip { color: var(--gray); }
+.summary .normal { color: var(--green); }
+.slash { color: var(--muted); font-weight: 400; opacity: .55; }
+.caption {
+  margin-top: 12px;
+  background: var(--green-bg);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  min-height: 66px;
+  --caption-tone: var(--accent);
+  transition: background .3s;
+}
+.caption[data-type="book"] {
+  background: var(--blue-bg);
+  --caption-tone: var(--blue);
+}
+.caption[data-type="extra"] {
+  background: var(--orange-bg);
+  --caption-tone: var(--orange-text);
+}
+.caption[data-type="skip"] {
+  background: var(--gray-bg);
+  --caption-tone: var(--gray);
+}
+.caption-icon {
+  color: var(--caption-tone);
+  flex-shrink: 0;
+}
+.caption-icon svg { width: 23px; height: 23px; stroke-width: 1.9; }
+.caption p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.caption strong { color: var(--caption-tone); font-weight: 750; }
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.control {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 17px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s, border-color .2s, opacity .2s, transform .15s;
+}
+.control svg { width: 16px; height: 16px; }
+.control:not(:disabled):hover { background: var(--subtle); border-color: var(--accent); }
+.control:not(:disabled):active { transform: translateY(1px); }
+.control:disabled { opacity: .38; cursor: not-allowed; }
+.control.primary {
+  min-width: 112px;
+  color: var(--button-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.control.primary:hover { background: var(--accent); filter: brightness(1.08); }
+.control.reset {
+  color: var(--muted);
+  border-color: transparent;
+  padding-left: 13px;
+  padding-right: 13px;
+}
+[hidden] { display: none !important; }
+@media (max-width: 630px) {
+  .card { padding: 15px 12px; }
+  .grid {
+    grid-template-columns: 25px minmax(0, 1fr) 21px minmax(0, 1fr) 75px;
+    padding-left: 9px;
+    padding-right: 9px;
+    column-gap: 5px;
+  }
+  .cell { font-size: 13px; }
+  .table-head { min-height: 49px; font-size: 12px; }
+  .col-title { gap: 4px; }
+  .col-title svg { display: none; }
+  .index { width: 22px; height: 22px; font-size: 11px; }
+  .row { min-height: 50px; }
+  .link svg { width: 19px; }
+  .tag { font-size: 12px; gap: 3px; padding: 5px 6px; }
+  .tag svg { width: 13px; height: 13px; }
+  .stage-foot { padding: 9px 11px; }
+  .caption { padding: 11px 12px; gap: 9px; }
+  .caption p { font-size: 14px; }
+  .controls { gap: 7px; margin-top: 13px; }
+  .control { padding: 9px 12px; gap: 4px; }
+  .control.primary { min-width: 88px; }
+  .control.reset { padding: 9px; }
+  .summary { font-size: 13px; gap: 5px 9px; }
+}
+@media (max-width: 420px) {
+  .card { padding: 13px 9px; }
+  .header { gap: 9px; align-items: flex-start; }
+  h1 { font-size: 16px; }
+  .step-badge { font-size: 12px; padding: 5px 8px; }
+  .example { font-size: 11px; }
+  .example svg { display: none; }
+  .dot { min-width: 15px; padding: 0 3px; }
+  .dot.current::before { width: 17px; }
+  .grid {
+    grid-template-columns: 21px minmax(0,1fr) 16px minmax(0,1fr) 61px;
+    column-gap: 4px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .cell { font-size: 12px; }
+  .tag { padding: 5px; gap: 2px; font-size: 12px; }
+  .tag svg { width: 12px; height: 12px; }
+  .small-head { font-size: 11px; }
+  .row { min-height: 51px; }
+  .stage-note, .count { font-size: 11px; }
+  .summary { font-size: 12px; gap: 4px 6px; }
+  .caption-icon svg { width: 19px; height: 19px; }
+  .controls { gap: 5px; }
+  .control { padding: 9px 8px; gap: 3px; font-size: 13px; }
+  .control.primary { min-width: 76px; }
+  .control.reset { padding: 9px 5px; }
+  .control svg { width: 14px; height: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="card" id="card" data-step="1">
+  <header>
+    <div class="header">
+      <h1>自命题院校大纲逐条比对与查缺补漏</h1>
+      <div class="step-badge" id="stepBadge">步骤 1 / 6</div>
+    </div>
+    <div class="subhead">
+      <div class="example">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+        <span>线性表示例 · 条目为教学简写，以当年大纲为准</span>
+      </div>
+      <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="目标院校与教材 408 考纲逐项对照">
+    <div role="table" aria-label="线性表考纲对照表">
+      <div class="grid table-head" role="row">
+        <div class="small-head" role="columnheader">序号</div>
+        <div class="col-title school-title" role="columnheader">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5H3zM5 19V12m5 7V12m4 7V12m5 7V12M3 21h18"/></svg>
+          <span>目标院校大纲</span>
+        </div>
+        <div class="vs" role="columnheader" aria-label="比对">VS</div>
+        <div class="col-title book-title" role="columnheader">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>
+          <span id="bookHeading">待打开教材</span>
+        </div>
+        <div class="small-head" role="columnheader">学习安排</div>
+      </div>
+      <div id="rows" role="rowgroup"></div>
+    </div>
+    <div class="stage-foot">
+      <div class="stage-note" id="stageNote">先确认目标院校采用自命题。</div>
+      <div class="count" id="count">已比对 <b>0</b> / 5 项</div>
+      <div class="summary" id="summary" hidden>
+        <span class="extra">需补充 1 项</span>
+        <span class="slash" aria-hidden="true">/</span>
+        <span class="skip">可跳过 1 项</span>
+        <span class="slash" aria-hidden="true">/</span>
+        <span class="normal">其余正常学</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="caption" id="caption" data-type="school" aria-live="polite" aria-atomic="true">
+    <div class="caption-icon" id="captionIcon" aria-hidden="true"></div>
+    <p id="captionText"></p>
+  </section>
+
+  <div class="controls" role="group" aria-label="动画播放控制">
+    <button type="button" class="control" id="prev" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span>上一步</span>
+    </button>
+    <button type="button" class="control primary" id="play" aria-label="播放" aria-pressed="false">
+      <span id="playIcon" aria-hidden="true"></span>
+      <span id="playLabel">播放</span>
+    </button>
+    <button type="button" class="control" id="next">
+      <span>下一步</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button type="button" class="control reset" id="reset">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>
+      <span>重置</span>
+    </button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const icons = {
+    school: '<path d="M3 9l9-5 9 5H3zM5 19V12m5 7V12m4 7V12m5 7V12M3 21h18"/>',
+    book: '<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',
+    normal: '<path d="M5 12l4.5 4.5L19 7"/>',
+    extra: '<path d="M12 5v14M5 12h14"/>',
+    skip: '<path d="M5 12h14"/>',
+    checked: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    add: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    minus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+    list: '<path d="M3 6l2 2 3-4M11 6h10M3 13l2 2 3-4M11 13h10M4 20h3m4 0h10"/>',
+    play: '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',
+    pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+    waiting: '<path d="M3 12h18" stroke-dasharray="3 4"/>',
+    equal: '<path d="M5 9h14M5 15h14"/>',
+    deeper: '<path d="M7 5l10 7-10 7"/>',
+    different: '<path d="M5 9h14M5 15h14M16 5L8 19"/>'
+  };
+
+  function svg(name) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[name] + '</svg>';
+  }
+
+  const items = [
+    {
+      school: '掌握线性表的定义',
+      book: '掌握线性表的定义',
+      kind: 'normal',
+      at: 3
+    },
+    {
+      school: '掌握顺序表的插入与删除',
+      book: '掌握顺序表的插入与删除',
+      kind: 'normal',
+      at: 6
+    },
+    {
+      school: '单链表逆置，<span class="detail">另证算法正确性</span>',
+      book: '设计单链表逆置算法',
+      kind: 'extra',
+      at: 4
+    },
+    {
+      school: '分析线性表操作的时间复杂度',
+      book: '分析线性表操作的时间复杂度',
+      kind: 'normal',
+      at: 6
+    },
+    {
+      school: '静态链表<span class="detail">明确不考</span>',
+      book: '了解静态链表',
+      kind: 'skip',
+      at: 5
+    }
+  ];
+
+  const steps = [
+    {
+      title: '列出院校要求',
+      type: 'school',
+      icon: 'school',
+      focus: -1,
+      note: '先确认目标院校采用自命题。',
+      text: '找到目标院校当年的<strong>自命题大纲</strong>，把本章的考查要求逐条列出来。'
+    },
+    {
+      title: '打开 408 考纲说明',
+      type: 'book',
+      icon: 'book',
+      focus: -1,
+      note: '相同知识点放在同一行，方便对照。',
+      text: '翻到教材本章开头，把<strong>408 考纲说明</strong>放到右侧，逐行比较考查范围和深度。'
+    },
+    {
+      title: '第 1 条，正常学',
+      type: 'normal',
+      icon: 'checked',
+      focus: 0,
+      note: '第 1 条 · 考查内容与深度一致',
+      text: '两边都要求掌握线性表的定义，跟着教材<strong>正常学</strong>就好。'
+    },
+    {
+      title: '第 3 条，需补充',
+      type: 'extra',
+      icon: 'add',
+      focus: 2,
+      note: '第 3 条 · 院校要求更深',
+      text: '院校还要求证明逆置算法的正确性，学完算法后<strong>需补充证明练习</strong>。'
+    },
+    {
+      title: '第 5 条，可跳过',
+      type: 'skip',
+      icon: 'minus',
+      focus: 4,
+      note: '第 5 条 · 院校明确排除该考点',
+      text: '408 涉及静态链表，但目标院校明确不考，备考该校时这一项<strong>可跳过</strong>。'
+    },
+    {
+      title: '汇总学习安排',
+      type: 'normal',
+      icon: 'list',
+      focus: -1,
+      note: '',
+      text: '第 2、4 条也符合要求，全章共 3 项正常学，<strong>对照完再决定学习顺序</strong>。'
+    }
+  ];
+
+  const labels = {
+    normal: '正常学',
+    extra: '需补充',
+    skip: '可跳过'
+  };
+
+  const comparisons = {
+    normal: { icon: 'equal', text: '要求一致' },
+    extra: { icon: 'deeper', text: '院校要求更深' },
+    skip: { icon: 'different', text: '院校不考' }
+  };
+
+  let current = 1;
+  let timer = null;
+  const rowNodes = [];
+  const dots = [];
+
+  items.forEach((item, index) => {
+    const row = document.createElement('div');
+    row.className = 'grid row';
+    row.dataset.kind = item.kind;
+    row.style.setProperty('--i', index);
+    row.setAttribute('role', 'row');
+    row.innerHTML =
+      '<div class="index" role="rowheader">' + String(index + 1).padStart(2, '0') + '</div>' +
+      '<div class="cell school" role="cell">' + item.school + '</div>' +
+      '<div class="link" role="cell"></div>' +
+      '<div class="book-wrap" role="cell"><div class="cell book">' + item.book + '</div></div>' +
+      '<div class="judgment" role="cell"></div>';
+    $('rows').appendChild(row);
+    rowNodes.push(row);
+  });
+
+  steps.forEach((step, index) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    dot.title = '步骤 ' + (index + 1) + ' · ' + step.title;
+    dot.setAttribute('aria-label', dot.title);
+    dot.addEventListener('click', () => {
+      pause();
+      render(index + 1);
+    });
+    $('progress').appendChild(dot);
+    dots.push(dot);
+  });
+
+  function animateIn(element) {
+    element.classList.remove('arrive');
+    void element.offsetWidth;
+    element.classList.add('arrive');
+  }
+
+  function render(number) {
+    current = Math.max(1, Math.min(steps.length, number));
+    const step = steps[current - 1];
+    const finished = current === steps.length;
+
+    $('card').dataset.step = current;
+    $('stepBadge').textContent = '步骤 ' + current + ' / ' + steps.length;
+    $('bookHeading').textContent = current === 1 ? '待打开教材' : '教材 408 考纲';
+
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('done', index + 1 < current);
+      dot.classList.toggle('current', index + 1 === current);
+      if (index + 1 === current) {
+        dot.setAttribute('aria-current', 'step');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+
+    let matchedCount = 0;
+
+    rowNodes.forEach((row, index) => {
+      const item = items[index];
+      const matched = current >= item.at;
+      const wasMatched = row.classList.contains('matched');
+      const focus = step.focus === index;
+      const link = row.querySelector('.link');
+      const judgment = row.querySelector('.judgment');
+      const book = row.querySelector('.book');
+
+      row.classList.toggle('matched', matched);
+      row.classList.toggle('focus', focus);
+      book.setAttribute('aria-hidden', current === 1 ? 'true' : 'false');
+
+      if (matched) {
+        matchedCount++;
+        link.innerHTML = svg(comparisons[item.kind].icon);
+        link.setAttribute('aria-label', comparisons[item.kind].text);
+        if (!wasMatched) {
+          judgment.innerHTML =
+            '<span class="tag arrive">' + svg(item.kind) + labels[item.kind] + '</span>';
+        }
+      } else {
+        link.innerHTML = current === 1 ? '' : svg('waiting');
+        link.setAttribute('aria-label', '待比对');
+        judgment.innerHTML = '<span class="pending" aria-label="待比对">—</span>';
+      }
+    });
+
+    $('stageNote').hidden = finished;
+    $('count').hidden = finished;
+    $('summary').hidden = !finished;
+
+    if (finished) {
+      animateIn($('summary'));
+    } else {
+      $('stageNote').textContent = step.note;
+      $('count').innerHTML = '已比对 <b>' + matchedCount + '</b> / 5 项';
+    }
+
+    $('caption').dataset.type = step.type;
+    $('captionIcon').innerHTML = svg(step.icon);
+    $('captionText').innerHTML = step.text;
+    animateIn($('captionText'));
+
+    $('prev').disabled = current === 1;
+    $('next').disabled = finished;
+
+    if (finished && timer !== null) pause();
+    updatePlayButton();
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function updatePlayButton() {
+    const playing = timer !== null;
+    $('playIcon').innerHTML = svg(playing ? 'pause' : 'play');
+    $('playLabel').textContent = playing ? '暂停' : '播放';
+    $('play').setAttribute('aria-pressed', String(playing));
+    $('play').setAttribute('aria-label',
+      playing ? '暂停' : current === steps.length ? '从头播放' : '播放'
+    );
+    $('play').title = playing ? '暂停' : current === steps.length ? '从头播放' : '自动播放';
+  }
+
+  function pause() {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+    updatePlayButton();
+  }
+
+  function play() {
+    if (timer !== null) return;
+    if (current === steps.length) render(1);
+    timer = window.setInterval(() => {
+      if (current < steps.length) {
+        render(current + 1);
+      } else {
+        pause();
+      }
+    }, 1800);
+    updatePlayButton();
+  }
+
+  $('play').addEventListener('click', () => {
+    if (timer === null) play();
+    else pause();
+  });
+
+  $('prev').addEventListener('click', () => {
+    pause();
+    render(current - 1);
+  });
+
+  $('next').addEventListener('click', () => {
+    pause();
+    render(current + 1);
+  });
+
+  $('reset').addEventListener('click', () => {
+    pause();
+    render(1);
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      pause();
+      render(current + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render(1);
+})();
+</script>
+</body>
+</html>

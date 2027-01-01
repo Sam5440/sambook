@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b049",
+  "order": 49,
+  "type": "code",
+  "section_id": "sec_04",
+  "timestamp": "",
+  "level": 0,
+  "callout_kind": "",
+  "text": "typedef struct ThreadNode {\n    ElemType data;\n    struct ThreadNode *lchild, *rchild;\n    int ltag, rtag;\n} ThreadNode, *ThreadTree;\n\nvoid InThread(ThreadTree T, ThreadNode *&pre) {\n    if (T != NULL) {\n        InThread(T->lchild, pre);   // 递归左子树\n        visit(T, pre);              // 处理根节点：建立前驱/后继线索\n        InThread(T->rchild, pre);   // 递归右子树\n    }\n}\n\nvoid CreateInThread(ThreadTree T) {\n    ThreadNode *pre = NULL;         // 第一个访问节点无前驱\n    if (T != NULL) {\n        InThread(T, pre);\n        if (pre->rchild == NULL) {  // 处理最后一个节点\n            pre->rtag = 1;\n        }\n    }\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\ntypedef struct ThreadNode {\n    ElemType data;\n    struct ThreadNode *lchild, *rchild;\n    int ltag, rtag;\n} ThreadNode, *ThreadTree;\n\nvoid InThread(ThreadTree T, ThreadNode *&pre) {\n    if (T != NULL) {\n        InThread(T->lchild, pre);   // 递归左子树\n        visit(T, pre);              // 处理根节点：建立前驱/后继线索\n        InThread(T->rchild, pre);   // 递归右子树\n    }\n}\n\nvoid CreateInThread(ThreadTree T) {\n    ThreadNode *pre = NULL;         // 第一个访问节点无前驱\n    if (T != NULL) {\n        InThread(T, pre);\n        if (pre->rchild == NULL) {  // 处理最后一个节点\n            pre->rtag = 1;\n        }\n    }\n}\n```"
+}

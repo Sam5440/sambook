@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示 · 孩子表示法找孩子与找父</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #637269;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --surface: #f6f8f6;
+      --green-soft: #eaf5ee;
+      --blue-soft: #edf4fc;
+      --warning-soft: #fff4df;
+      --focus-ring: #225fa3;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #151c19;
+      --text: #e8efe9;
+      --muted: #a6b6ac;
+      --accent: #74c5a1;
+      --blue: #8ab8ed;
+      --warning: #edbc68;
+      --border: #35453b;
+      --surface: #1e2923;
+      --green-soft: #213c2e;
+      --blue-soft: #233449;
+      --warning-soft: #40331e;
+      --focus-ring: #8ab8ed;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Atkinson Hyperlegible Next", system-ui, -apple-system,
+        "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      width: min(100%, 860px);
+      margin: 0 auto;
+      padding: 20px 24px;
+    }
+
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      margin: 0 0 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(19px, 3.4vw, 25px);
+      line-height: 1.4;
+      letter-spacing: -.03em;
+    }
+
+    .step-badge {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .progress {
+      display: flex;
+      gap: 7px;
+      margin: 10px 0 8px;
+    }
+
+    .progress button {
+      display: grid;
+      width: 30px;
+      height: 22px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .progress button::before {
+      width: 24px;
+      height: 5px;
+      border-radius: 4px;
+      background: var(--border);
+      content: "";
+      transition: background .25s, transform .25s;
+    }
+
+    .progress button.passed::before { background: var(--accent); }
+    .progress button[aria-current="step"]::before {
+      background: var(--accent);
+      transform: scaleY(1.6);
+    }
+
+    .stage {
+      padding: 12px 14px 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .stage-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 28px;
+      margin-bottom: 7px;
+    }
+
+    .task {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .scan-status {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .table-head, .node-row {
+      display: grid;
+      grid-template-columns: 54px 66px minmax(80px, 1fr) minmax(145px, 1.6fr);
+      align-items: center;
+    }
+
+    .table-head {
+      min-height: 26px;
+      padding: 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .table-head > :nth-child(-n+3) { text-align: center; }
+
+    .node-row {
+      min-height: 35px;
+      margin-top: 3px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: var(--bg);
+      transition: background .3s, border-color .3s, box-shadow .3s;
+    }
+
+    .index, .data {
+      justify-self: center;
+      display: grid;
+      width: 28px;
+      height: 27px;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 15px;
+      font-weight: 650;
+      transition: color .3s, background .3s, border-color .3s;
+    }
+
+    .index { color: var(--muted); }
+
+    .pointer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      color: var(--muted);
+      transition: color .3s;
+    }
+
+    .pointer-dot {
+      width: 8px;
+      height: 8px;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+    }
+
+    .pointer-line {
+      position: relative;
+      width: calc(100% - 20px);
+      height: 2px;
+      background: currentColor;
+    }
+
+    .pointer-line::after, .tail-line::after {
+      position: absolute;
+      top: -3px;
+      right: 0;
+      width: 7px;
+      height: 7px;
+      border-top: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      transform: rotate(45deg);
+      content: "";
+    }
+
+    .chain {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .child-node {
+      display: flex;
+      align-items: center;
+      width: 66px;
+      height: 26px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      transition: background .3s, border-color .3s, color .3s, transform .3s;
+    }
+
+    .child-value {
+      flex: 1;
+      text-align: center;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .next-field {
+      display: grid;
+      width: 19px;
+      height: 100%;
+      place-items: center;
+      border-left: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .tail-line {
+      position: relative;
+      width: 20px;
+      height: 0;
+      border-top: 1px dashed var(--muted);
+      color: var(--muted);
+    }
+
+    .tail-line::after {
+      top: -3px;
+      width: 5px;
+      height: 5px;
+      border-width: 1px;
+    }
+
+    .ellipsis {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .null {
+      color: var(--muted);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .empty { color: var(--muted); font-size: 12px; }
+
+    .node-row.target .index {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--green-soft);
+    }
+
+    .node-row.child-focus {
+      border-color: var(--accent);
+      background: var(--green-soft);
+    }
+
+    .node-row.child-focus .pointer { color: var(--accent); }
+
+    .node-row.child-focus .child-node {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--green-soft);
+      transform: translateX(3px);
+    }
+
+    .node-row.scanning {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .node-row.scanning .pointer { color: var(--blue); }
+
+    .node-row.scanning .child-node {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .node-row.found {
+      border-color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .node-row.found .pointer { color: var(--warning); }
+
+    .node-row.found .data,
+    .node-row.found .child-node {
+      color: var(--warning);
+      border-color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .stage-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .explanation {
+      display: flex;
+      align-items: center;
+      min-height: 65px;
+      margin: 10px 0;
+      padding: 11px 14px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: var(--green-soft);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .explanation p { margin: 0; }
+    .explanation strong { color: var(--accent); }
+    .explanation[data-tone="scan"] {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .explanation[data-tone="scan"] strong { color: var(--blue); }
+    .explanation[data-tone="found"] {
+      border-color: var(--warning);
+      background: var(--warning-soft);
+    }
+    .explanation[data-tone="found"] strong { color: var(--warning); }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 13px;
+    }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 47px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      transition: background .3s, color .3s, border-color .3s;
+    }
+
+    .metric span { font-size: 12px; }
+    .metric b { font-size: 14px; white-space: nowrap; }
+    .metric.active-child {
+      border-color: var(--accent);
+      background: var(--green-soft);
+      color: var(--accent);
+    }
+    .metric.active-parent {
+      border-color: var(--warning);
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr .8fr;
+      gap: 9px;
+    }
+
+    .controls button {
+      min-height: 39px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      transition: border-color .2s, background .2s, opacity .2s;
+      touch-action: manipulation;
+    }
+
+    .controls button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .controls .play {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .controls .play:hover:not(:disabled) {
+      background: var(--accent);
+      filter: brightness(1.08);
+    }
+
+    .controls button:disabled { opacity: .35; cursor: default; }
+
+    button:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 15px 12px; }
+      .heading { gap: 8px; align-items: flex-start; }
+      h1 { font-size: 19px; }
+      .step-badge { margin-top: 3px; padding: 4px 7px; font-size: 11px; }
+      .stage { padding: 9px 8px; }
+      .stage-heading { align-items: flex-start; flex-direction: column; gap: 1px; }
+      .scan-status { text-align: left; font-size: 11px; }
+      .table-head, .node-row {
+        grid-template-columns: 35px 38px minmax(65px, .9fr) minmax(112px, 1.4fr);
+      }
+      .table-head, .node-row { padding-right: 3px; padding-left: 3px; }
+      .table-head { font-size: 10px; }
+      .child-node { width: 57px; }
+      .chain { gap: 6px; }
+      .tail-line { width: 14px; }
+      .explanation { font-size: 14px; min-height: 72px; }
+      .metric { padding: 8px; align-items: flex-start; flex-direction: column; gap: 2px; }
+      .metric b { font-size: 13px; }
+      .controls { gap: 6px; }
+      .controls button { padding: 8px 3px; font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="title">
+    <header class="heading">
+      <div>
+        <p class="eyebrow">5.4.1 树的存储结构</p>
+        <h1 id="title">孩子表示法找孩子与找父</h1>
+      </div>
+      <span class="step-badge" id="stepBadge">步骤 1 / 4</span>
+    </header>
+
+    <nav class="progress" aria-label="选择演示步骤">
+      <button type="button" aria-label="步骤 1，查找孩子" aria-current="step"></button>
+      <button type="button" aria-label="步骤 2，开始查找父亲"></button>
+      <button type="button" aria-label="步骤 3，发现父亲"></button>
+      <button type="button" aria-label="步骤 4，总结复杂度"></button>
+    </nav>
+
+    <section class="stage" aria-label="数组与孩子链表">
+      <div class="stage-heading">
+        <span class="task" id="task">找孩子 · 目标 E（下标 4）</span>
+        <span class="scan-status" id="scanStatus">数组[4] → firstChild → 10</span>
+      </div>
+
+      <div role="table" aria-label="孩子表示法存储结构节选">
+        <div class="table-head" role="row">
+          <span role="columnheader">下标</span>
+          <span role="columnheader">数据</span>
+          <span role="columnheader">firstChild</span>
+          <span role="columnheader">孩子链表（首结点）</span>
+        </div>
+        <div id="rows" role="rowgroup"></div>
+      </div>
+
+      <p class="stage-note">
+        链结点左格存孩子的数组下标，右格指向下一结点。仅展示数组 0–5 和各链表首结点，后续链结点及数组 6、7、10 等条目未展开。
+      </p>
+    </section>
+
+    <section class="explanation" id="explanation" data-tone="child"
+      aria-live="polite" aria-atomic="true">
+      <p id="explanationText"></p>
+    </section>
+
+    <div class="comparison" aria-label="操作复杂度比较">
+      <div class="metric" id="childMetric">
+        <span>找孩子 · k 为孩子数</span>
+        <b>O(1) + O(k)</b>
+      </div>
+      <div class="metric" id="parentMetric">
+        <span>找父 · n 为树的结点数</span>
+        <b>最坏 O(n)</b>
+      </div>
+    </div>
+
+    <div class="controls" role="group" aria-label="动画控制">
+      <button type="button" id="previous">上一步</button>
+      <button type="button" id="play" class="play" aria-pressed="false">播放</button>
+      <button type="button" id="next">下一步</button>
+      <button type="button" id="reset">重置</button>
+    </div>
+    <noscript><p>请启用 JavaScript 以使用分步演示和播放控制。</p></noscript>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const nodes = [
+        { name: 'A', child: 1 },
+        { name: 'B', child: 4 },
+        { name: 'C', child: 6 },
+        { name: 'D', child: 7 },
+        { name: 'E', child: 10 },
+        { name: 'F', child: null }
+      ];
+
+      const steps = [
+        {
+          task: '找孩子 · 目标 E（下标 4）',
+          status: '数组[4] → firstChild → 10',
+          tone: 'child',
+          explanation: '找孩子先<strong>定位数组下标 4</strong>，再走孩子链表，首个孩子的下标为 <strong>10</strong>。'
+        },
+        {
+          task: '找父亲 · 搜索谁的孩子链表含 4',
+          status: '从 A 开始扫描 · 当前 1 ≠ 4',
+          tone: 'scan',
+          explanation: '找父亲要<strong>依次遍历各数组元素的孩子链表</strong>，从 A 开始，当前读到的 1 与目标 4 不同。'
+        },
+        {
+          task: '找到父亲 · B 的孩子链表含 4',
+          status: '扫描到 B · 当前 4 = 4',
+          tone: 'found',
+          explanation: '继续扫描，在 B 的孩子链表中发现 <strong>4</strong>，因此 <strong>B 是 4 号结点 E 的父亲</strong>。'
+        },
+        {
+          task: '总结 · 定位孩子与逐表找父',
+          status: '找到父亲即可停止查找',
+          tone: 'child',
+          explanation: '<strong>找孩子方便</strong>，定位后沿链读取即可；找父需逐表查找，<strong>最坏遍历全部孩子链表</strong>。'
+        }
+      ];
+
+      const rowsContainer = document.getElementById('rows');
+      const rowElements = nodes.map(function (node, index) {
+        const row = document.createElement('div');
+        row.className = 'node-row';
+        row.setAttribute('role', 'row');
+
+        const chainMarkup = node.child === null
+          ? '<span class="empty">空链表</span>'
+          : '<span class="child-node">' +
+              '<span class="child-value">' + node.child + '</span>' +
+              '<span class="next-field" aria-hidden="true">↗</span>' +
+            '</span>' +
+            '<span class="tail-line" aria-hidden="true"></span>' +
+            '<span class="ellipsis" aria-label="后续内容未展开">…</span>';
+
+        const pointerMarkup = node.child === null
+          ? '<span class="null">NULL</span>'
+          : '<span class="pointer-dot" aria-hidden="true"></span>' +
+            '<span class="pointer-line" aria-hidden="true"></span>';
+
+        row.innerHTML =
+          '<span class="index" role="cell">' + index + '</span>' +
+          '<span class="data" role="cell">' + node.name + '</span>' +
+          '<span class="pointer" role="cell" aria-label="' +
+            (node.child === null ? 'firstChild 为空' : '指向孩子链表首结点') +
+          '">' + pointerMarkup + '</span>' +
+          '<span class="chain" role="cell">' + chainMarkup + '</span>';
+
+        rowsContainer.appendChild(row);
+        return row;
+      });
+
+      const progressButtons = Array.from(document.querySelectorAll('.progress button'));
+      const stepBadge = document.getElementById('stepBadge');
+      const task = document.getElementById('task');
+      const scanStatus = document.getElementById('scanStatus');
+      const explanation = document.getElementById('explanation');
+      const explanationText = document.getElementById('explanationText');
+      const childMetric = document.getElementById('childMetric');
+      const parentMetric = document.getElementById('parentMetric');
+      const previousButton = document.getElementById('previous');
+      const nextButton = document.getElementById('next');
+      const playButton = document.getElementById('play');
+      const resetButton = document.getElementById('reset');
+
+      let currentStep = 0;
+      let timer = null;
+
+      function postHeight() {
+        if (window.parent && window.parent !== window) {
+          var h = Math.ceil(document.body.getBoundingClientRect().height);
+          window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+        }
+      }
+
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'vb-theme') {
+          document.documentElement.classList.toggle('dark', !!e.data.dark);
+          if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+        }
+      });
+      window.addEventListener('load', postHeight);
+      window.addEventListener('resize', postHeight);
+
+      function pause() {
+        window.clearInterval(timer);
+        timer = null;
+        playButton.textContent = '播放';
+        playButton.setAttribute('aria-pressed', 'false');
+      }
+
+      function render() {
+        const step = steps[currentStep];
+
+        stepBadge.textContent = '步骤 ' + (currentStep + 1) + ' / ' + steps.length;
+        task.textContent = step.task;
+        scanStatus.textContent = step.status;
+        explanation.dataset.tone = step.tone;
+        explanationText.innerHTML = step.explanation;
+
+        rowElements.forEach(function (row, index) {
+          row.className = 'node-row';
+          if (index === 4 && currentStep < 3) row.classList.add('target');
+          if (index === 4 && currentStep === 0) row.classList.add('child-focus');
+          if (index === 0 && currentStep === 1) row.classList.add('scanning');
+          if (index === 1 && currentStep === 2) row.classList.add('found');
+        });
+
+        progressButtons.forEach(function (button, index) {
+          button.classList.toggle('passed', index < currentStep);
+          if (index === currentStep) {
+            button.setAttribute('aria-current', 'step');
+          } else {
+            button.removeAttribute('aria-current');
+          }
+        });
+
+        childMetric.classList.toggle('active-child', currentStep === 0 || currentStep === 3);
+        parentMetric.classList.toggle('active-parent', currentStep > 0);
+        previousButton.disabled = currentStep === 0;
+        nextButton.disabled = currentStep === steps.length - 1;
+
+        postHeight();
+        window.requestAnimationFrame(postHeight);
+      }
+
+      function goToStep(index) {
+        pause();
+        currentStep = Math.max(0, Math.min(steps.length - 1, index));
+        render();
+      }
+
+      previousButton.addEventListener('click', function () {
+        goToStep(currentStep - 1);
+      });
+
+      nextButton.addEventListener('click', function () {
+        goToStep(currentStep + 1);
+      });
+
+      resetButton.addEventListener('click', function () {
+        goToStep(0);
+      });
+
+      progressButtons.forEach(function (button, index) {
+        button.addEventListener('click', function () {
+          goToStep(index);
+        });
+      });
+
+      playButton.addEventListener('click', function () {
+        if (timer !== null) {
+          pause();
+          return;
+        }
+
+        if (currentStep === steps.length - 1) {
+          currentStep = 0;
+          render();
+        }
+
+        playButton.textContent = '暂停';
+        playButton.setAttribute('aria-pressed', 'true');
+
+        timer = window.setInterval(function () {
+          currentStep += 1;
+          if (currentStep === steps.length - 1) pause();
+          render();
+        }, 1800);
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) pause();
+      });
+
+      render();
+    }());
+  </script>
+</body>
+</html>

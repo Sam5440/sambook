@@ -1,0 +1,594 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p055",
+  "title": "4-1 拥塞控制——基础",
+  "source_sha256": "3171b78f6c047ad56871fffb",
+  "block_count": 57,
+  "annotation_count": 27,
+  "level_counts": {
+    "2": 14,
+    "3": 6,
+    "4": 1,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 14,
+    "blue_bold": 4,
+    "wavy": 7,
+    "underline": 2
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "4-1 拥塞控制——基础"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 13 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=55)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "拥塞发生在不同的时间尺度上"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 4,
+      "preview": "拥塞控制是计算机网络的核心议题。Internet 这样的分组交换网络会经历短期或长期的拥塞，因此必须控制进入网络的数据量，避免网络性能崩溃。接下来的几讲将讨论拥"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "讲师先从三个时间尺度解释拥塞。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "时间尺度 | 典型情形 | 直接后果"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "讲师以两个分组争用输出端口为例说明第一种情形。红色分组先到，另一个分组紧随其后，两者都需要同一条输出链路。链路只能依次发送，于是路由器内部出现短暂的队列积压。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "流级拥塞持续得更久。例如，下载网页或发送邮件的 TCP 流，其发送速率会随时间变化。当两条流共同经过一个路由器，且总速率超过输出链路容量时，缓冲区中的数据便会不"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "02:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "本讲主要关注持续多个往返时间（RTT）的流级拥塞。在这一时间尺度上，网络可以把拥塞信息反馈给发送方，由发送方调整注入网络的数据量，避免路由器持续过载。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "02:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[发送方注入数据] --> B[多条流汇聚到路由器]\n    B --> C[总到达速率超过输出容量]\n    C --> D[队列"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "从瓶颈链路到拥塞的反馈效应"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "考虑发送方 A、B 向同一个目的地 X 发送数据。两者都希望以 12 Mbps 发送，但路由器通往 X 的链路容量只有 12 Mbps。数字 12 只是为了方便"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "用确定性的流体队列模型，假设发送速率恒定，时间 \\(t\\) 以秒计，累计数据量以兆比特计，则两条流的累计到达量分别为"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "\\[ A_1(t)=12t,\\qquad A_2(t)=12t \\]"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "总累计到达量为 \\(24t\\)，而持续繁忙的输出链路最多只能以 12 Mbps 发送，因此累计离开量为"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "\\[ D(t)=12t \\]"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "若队列初始为空，并暂时假设缓冲区无限大，队列积压量就是"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "\\[ Q(t)=A_1(t)+A_2(t)-D(t)=12t \\]"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "累计量曲线的斜率代表速率。只要到达速率持续大于离开速率，队列就会持续增长。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "实际缓冲区容量有限，积压最终会导致丢包。可靠传输又会触发重传，使更多数据重新进入网络，形成进一步加重拥塞的反馈效应。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "02:25",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[发送负载超过链路容量] --> B[队列积压]\n    B --> C[缓冲区溢出并丢包]\n    C --> D[发送方重传]\n"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "如果把 A、B 的期望速率记为 \\(r_1\\)、\\(r_2\\)，瓶颈链路容量记为 \\(R\\)，并且两者的需求都超过 \\(R/2\\)，那么一个直观的分配是让两条流"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "真实网络包含多个路由器和许多条流。不同流的瓶颈可能出现在不同位置，因此带宽分配很快就会变得复杂。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "多个瓶颈带来的资源浪费与公平问题"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:48",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "在前面的网络中加入第二个路由器，并增加发送方 C。A、B 的数据先经过第一条链路，再与 C 的数据汇合，共享第二条链路。两条链路的容量都是 12 Mbps，三个"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "04:48",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[发送方 A] --> R1[路由器 1]\n    B[发送方 B] --> R1\n    R1 -->|12 Mbps| R2[路"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:48",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "如果三条流始终按期望速率发送，网络一定会丢包。尤其值得注意的是，A、B 的某些分组已经通过第一条拥塞链路，随后却在第二个路由器被丢弃。它们消耗的上游带宽没有产生"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:48",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "因此，拥塞控制需要把下游的拥塞信息传回源端，减少那些最终只会在下游被丢弃的数据。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:48",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "带宽应如何分配，也并不显然。假设每个路由器都简单地在两个输入方向之间平分输出容量，那么第一条链路上 A、B 各获得 6 Mbps。到了第二条链路，C 获得一半容"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "04:48",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "流 | 最终速率"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:48",
+      "file": "blocks/b031.json",
+      "annotation_count": 1,
+      "preview": "如果按端到端流来考虑公平，也许更希望三个发送方各获得 4 Mbps。局部的平均分配，并不自动带来端到端的公平。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "再加入发送方 D，假设它只需要 1 Mbps。四条流共享 12 Mbps 链路，平均份额为 3 Mbps，但 D 的需求低于这一份额。合理的做法是满足它的 1 "
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "这说明，公平分配既要考虑链路容量，也要考虑每条流的实际需求。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "分组交换依靠统计复用提高链路利用率。不同流的发送时机和速率存在波动，汇聚后自然会出现暂时超出容量的情况。讲师据此强调，适度的拥塞与高利用率往往相伴出现，拥塞控制"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "06:24",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "编者说明：链路持续繁忙时，即使队列很短，也能保持高利用率。这里的讲解强调统计复用下的负载波动，队列长期满载并非高利用率的必要条件。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "06:24",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "最大最小公平性"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "要设计或比较拥塞控制算法，必须先明确期望的公平标准。考虑三个路由器串联的网络，其中第一条共享链路容量为 2，第二条为 1。A 经过两条链路，B 只经过第一条，C"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[流 A] --> R1[路由器 1]\n    B[流 B] --> R1\n    R1 -->|容量 2，承载 A 与 B| R2"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "可行分配必须满足"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "\\[ r_A+r_B\\leq 2,\\qquad r_A+r_C\\leq 1 \\]"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "比较下面两种方案。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "分配方案 | \\(r_A\\) | \\(r_B\\) | \\(r_C\\) | 各流速率之和"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "编者说明：此处按两组分配所满足的约束修正了字幕中的链路容量与求和识别错误。第二条共享链路容量为 1，方案一的各流速率之和为 2.75。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "两种方案都用满了两条共享链路。方案一的总吞吐量较高，但经过两条链路的 A 只得到 0.25。方案二让 A、C 在第二条瓶颈链路上各获得 0.5，分配更加均衡，总"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "08:00",
+      "file": "blocks/b045.json",
+      "annotation_count": 1,
+      "preview": "公平性与总吞吐量可能存在取舍。经过多条链路的流会消耗多处资源，若只追求各流速率之和最大，便可能压低这类流的分配。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:55",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "本课程采用最大最小公平性（max-min fairness）作为公平标准。其正式含义是，在满足链路容量和流需求约束的前提下，若要提高任意一条流的速率，都必须降低"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "09:55",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "这一标准优先改善较小的分配值。上表中的方案二就是最大最小公平分配。例如，要把 B 的速率提高到 1.5 以上，就必须降低共享第一条链路的 A 的速率，而 A 当"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:58",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "单条链路上的例子更直观。设输出容量为 1，A、B 各需要 0.5，C 需要 0.2，总需求为 1.2。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:58",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "如果三条流平均分配，每条流可得 \\(1/3\\)。C 只需要 0.2，因此先满足 C，再将剩余的 0.8 平分给 A、B。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:58",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "\\[ r_C=0.2,\\qquad r_A=r_B=\\frac{1-0.2}{2}=0.4 \\]"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "10:58",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "流 | 需求 | 最大最小公平分配"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "10:58",
+      "file": "blocks/b052.json",
+      "annotation_count": 1,
+      "preview": "C 的需求得到满足，A、B 平分剩余容量。若继续提高 A 或 B 的速率，就必须降低另一条速率不高于它的流，因此这一分配满足最大最小公平性。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "10:58",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "拥塞控制算法的设计目标"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:12",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "明确拥塞与公平性的含义之后，才能评价具体的拥塞控制机制。讲师提出四项目标。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "12:12",
+      "file": "blocks/b055.json",
+      "annotation_count": 4,
+      "preview": "目标 | 对机制的要求"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:12",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "新流进入网络时，已有流需要适当降低发送速率，防止负载过高。其他流结束、释放带宽时，剩余流又应及时提高速率。响应过慢会让拥塞持续，或让可用带宽闲置。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "12:12",
+      "file": "blocks/b057.json",
+      "annotation_count": 4,
+      "preview": "Internet 的规模决定了拥塞控制必须采用分布式机制。全网各条流的发送速率无法依靠一个中心节点统一决定。后续讨论 TCP 的具体机制时，将围绕这些目标考察算"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:53+08:00"
+}

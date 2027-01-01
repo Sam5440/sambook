@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="并查集路径压缩前后对比。压缩前，从 l 经 e、b 到根 a 需要 3 步。压缩后，l、e、b 都直接指向 a，下次从 l 查找根只需 1 步。">
+  <title>路径压缩前后对比示意图</title>
+  <desc>箭头从子节点指向父节点，括号内为节点编号。蓝色实线表示当前父指针，灰色虚线表示已删除的旧指针。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#225fa3"/>
+    </marker>
+    <marker id="oldArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#748079"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .card { fill:#fff; stroke:#d2ddd5 }
+      .heading { font-size:20px; font-weight:700 }
+      .note { font-size:13px; fill:#53615b }
+      .root { fill:#e4f1ea; stroke:#1f6f54; stroke-width:1.5 }
+      .node { fill:#e3eefb; stroke:#225fa3; stroke-width:1.5 }
+      .code { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .name { font-size:18px; font-weight:700; text-anchor:middle; fill:#225fa3 }
+      .ptr { fill:none; stroke:#225fa3; stroke-width:2.7; marker-end:url(#arrow) }
+      .old { fill:none; stroke:#748079; stroke-width:2; stroke-dasharray:5 5; marker-end:url(#oldArrow) }
+      .value { font-size:15px; fill:#225fa3 }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">路径压缩前后对比示意图</text>
+  <text x="32" y="65" class="note">从 l（11 号）出发，沿父指针查找根。每经过一条实线箭头，记为一步。</text>
+
+  <rect class="card" x="32" y="85" width="420" height="385" rx="12"/>
+  <rect class="card" x="468" y="85" width="460" height="385" rx="12"/>
+  <text x="54" y="120" class="heading">压缩前</text>
+  <text x="490" y="120" class="heading">压缩后</text>
+  <path d="M54 136 H430 M490 136 H906" stroke="#d2ddd5"/>
+
+  <g aria-label="压缩前，l 指向 e，e 指向 b，b 指向 a">
+    <rect class="root" x="116" y="154" width="208" height="52" rx="10"/>
+    <text x="220" y="177" class="code name" style="fill:#1f6f54">a (0)</text>
+    <text x="220" y="195" text-anchor="middle" font-size="13" fill="#1f6f54">根，<tspan class="code">s[a]</tspan> 为负</text>
+
+    <rect class="node" x="166" y="245" width="108" height="41" rx="9"/>
+    <rect class="node" x="166" y="325" width="108" height="41" rx="9"/>
+    <rect class="node" x="166" y="405" width="108" height="41" rx="9"/>
+    <g class="code name">
+      <text x="220" y="272" class="name">b (1)</text>
+      <text x="220" y="352" class="name">e (4)</text>
+      <text x="220" y="432" class="name">l (11)</text>
+    </g>
+    <path class="ptr" d="M220 245 V207"/>
+    <path class="ptr" d="M220 325 V287"/>
+    <path class="ptr" d="M220 405 V367"/>
+    <g class="code">
+      <text x="237" y="232" class="value">s[b]=a</text>
+      <text x="237" y="312" class="value">s[e]=b</text>
+      <text x="237" y="392" class="value">s[l]=e</text>
+    </g>
+  </g>
+
+  <g aria-label="压缩后，l 和 e 直接指向根 a，b 原本就指向 a">
+    <rect class="root" x="594" y="154" width="208" height="52" rx="10"/>
+    <text x="698" y="177" class="code name" style="fill:#1f6f54">a (0)</text>
+    <text x="698" y="195" text-anchor="middle" font-size="13" fill="#1f6f54">根，<tspan class="code">s[a]</tspan> 为负</text>
+
+    <path class="ptr" d="M546 326 C546 270 620 260 634 207"/>
+    <path class="ptr" d="M698 326 V207"/>
+    <path class="ptr" d="M850 326 C850 270 776 260 762 207"/>
+
+    <rect class="node" x="495" y="326" width="102" height="46" rx="9"/>
+    <rect class="node" x="647" y="326" width="102" height="46" rx="9"/>
+    <rect class="node" x="799" y="326" width="102" height="46" rx="9"/>
+    <g class="code name">
+      <text x="546" y="356" class="name">l (11)</text>
+      <text x="698" y="356" class="name">e (4)</text>
+      <text x="850" y="356" class="name">b (1)</text>
+    </g>
+    <path class="old" d="M598 349 H646"/>
+    <path class="old" d="M750 349 H798"/>
+    <text x="546" y="397" text-anchor="middle" font-size="14" font-weight="700" style="fill:#1f6f54">下次查找 1 步到根</text>
+    <text x="850" y="397" text-anchor="middle" class="note">原本就指向 a</text>
+
+    <path class="ptr" d="M535 440 H567"/>
+    <text x="577" y="445" class="note">当前父指针</text>
+    <path class="old" d="M709 440 H741"/>
+    <text x="751" y="445" class="note">已删除的旧指针</text>
+  </g>
+
+  <rect x="32" y="486" width="896" height="38" rx="10" fill="#e4f1ea"/>
+  <text x="480" y="510" text-anchor="middle" font-size="15" style="fill:#1f6f54">查找路径由 <tspan font-weight="700">3 步</tspan>压缩为 <tspan font-weight="700">1 步</tspan>。</text>
+</svg>

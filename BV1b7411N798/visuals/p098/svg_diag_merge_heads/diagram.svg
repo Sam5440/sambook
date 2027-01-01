@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="二路归并的三下标协作。初始时 i、j、k 均为 0。比较左侧的 12 和右侧的 7，将 7 写入输出首格。随后 j 和 k 移至 1，i 仍指向 12。">
+  <title>二路归并的三下标协作</title>
+  <desc>左序列为 12、16、24 左、37，右序列为 7、10、21、24 右、33。输出数组初始为九个空格。蓝色格子标出两个候选值，绿色箭头表示首次写入，虚线指向写入后的下标位置。</desc>
+  <defs>
+    <marker id="writeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="pointerArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#19726b"/>
+    </marker>
+    <rect id="cell" width="54" height="46" rx="6"/>
+    <rect id="pill" width="34" height="24" rx="12"/>
+    <style>
+      text {font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono {font-family:'JetBrains Mono',ui-monospace,monospace;text-anchor:middle}
+      .index {font-size:13px;fill:#53615b}
+      .number {font-size:22px;font-weight:600}
+      .source {font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;font-size:11px;fill:#53615b}
+      .ordinary {fill:#fff;stroke:#b7c7bd}
+      .head {fill:#e3eefb;stroke:#225fa3;stroke-width:2}
+      .pointer {fill:#e0f7f5;stroke:#19726b}
+      .link {fill:none;stroke:#19726b;stroke-width:2;marker-end:url(#pointerArrow)}
+      .next {stroke-dasharray:4 4}
+      .note {font-size:14px;fill:#53615b}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="43" font-size="22" font-weight="700">二路归并的三下标协作</text>
+  <text x="32" y="68" font-size="13" fill="#53615b">8.5.1　归并排序　／　首次写入时，比较两边的队首。</text>
+
+  <rect x="28" y="89" width="646" height="415" rx="14" fill="#fff" stroke="#d2ddd5"/>
+  <g font-size="16" font-weight="700">
+    <text x="54" y="124">左序列 L</text>
+    <text x="354" y="124">右序列 R</text>
+    <text x="54" y="340">输出数组</text>
+  </g>
+  <text x="132" y="340" class="note">初始 9 格均为空</text>
+
+  <g class="mono index" y="151">
+    <text y="151"><tspan x="81">0</tspan><tspan x="139">1</tspan><tspan x="197">2</tspan><tspan x="255">3</tspan></text>
+    <text y="151"><tspan x="381">0</tspan><tspan x="439">1</tspan><tspan x="497">2</tspan><tspan x="555">3</tspan><tspan x="613">4</tspan></text>
+  </g>
+  <g transform="translate(0 160)">
+    <use href="#cell" x="54" class="head"/>
+    <use href="#cell" x="112" class="ordinary"/>
+    <use href="#cell" x="170" class="ordinary"/>
+    <use href="#cell" x="228" class="ordinary"/>
+    <use href="#cell" x="354" class="head"/>
+    <use href="#cell" x="412" class="ordinary"/>
+    <use href="#cell" x="470" class="ordinary"/>
+    <use href="#cell" x="528" class="ordinary"/>
+    <use href="#cell" x="586" class="ordinary"/>
+    <text class="mono number" y="31">
+      <tspan x="81" fill="#225fa3">12</tspan><tspan x="139">16</tspan><tspan x="197">24<tspan class="source">左</tspan></tspan><tspan x="255">37</tspan>
+      <tspan x="381" fill="#225fa3">7</tspan><tspan x="439">10</tspan><tspan x="497">21</tspan><tspan x="555">24<tspan class="source">右</tspan></tspan><tspan x="613">33</tspan>
+    </text>
+  </g>
+
+  <g class="pointer">
+    <use href="#pill" x="64" y="228"/>
+    <use href="#pill" x="364" y="228"/>
+    <use href="#pill" x="64" y="456"/>
+  </g>
+  <g class="mono" font-size="16" font-weight="700">
+    <text x="81" y="245" fill="#175e59">i</text>
+    <text x="381" y="245" fill="#175e59">j</text>
+    <text x="81" y="473" fill="#175e59">k</text>
+  </g>
+  <path class="link" d="M81 228Q81 218 81 208"/>
+  <path class="link" d="M381 228Q381 218 381 208"/>
+  <path class="link next" d="M398 240H423Q439 240 439 224V208"/>
+  <text x="106" y="245" class="note">停在 0</text>
+  <text x="452" y="244" class="note">写入后移至 1</text>
+
+  <path d="M354 187C322 187 338 270 300 282C256 296 105 271 52 313C38 326 40 350 40 370V395Q40 402 52 402" fill="none" stroke="#1f6f54" stroke-width="3.4" marker-end="url(#writeArrow)"/>
+  <text x="196" y="273" font-size="17" font-weight="700" fill="#1f6f54">7 &lt; 12</text>
+  <text x="335" y="292" font-size="14" fill="#1f6f54">取右侧的 7，写入首格</text>
+
+  <text y="368" class="mono index">
+    <tspan x="81">0</tspan><tspan x="139">1</tspan><tspan x="197">2</tspan><tspan x="255">3</tspan><tspan x="313">4</tspan><tspan x="371">5</tspan><tspan x="429">6</tspan><tspan x="487">7</tspan><tspan x="545">8</tspan>
+  </text>
+  <g transform="translate(0 379)">
+    <use href="#cell" x="54" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+    <g class="ordinary">
+      <use href="#cell" x="112"/><use href="#cell" x="170"/><use href="#cell" x="228"/><use href="#cell" x="286"/>
+      <use href="#cell" x="344"/><use href="#cell" x="402"/><use href="#cell" x="460"/><use href="#cell" x="518"/>
+    </g>
+    <text x="81" y="31" class="mono number" fill="#1f6f54">7</text>
+  </g>
+  <path class="link" d="M81 456Q81 441 81 427"/>
+  <path class="link next" d="M98 468H122Q139 468 139 452V427"/>
+  <text x="154" y="473" class="note">写入后移至 1</text>
+
+  <rect x="693" y="89" width="239" height="415" rx="14" fill="#f2f6f3" stroke="#d2ddd5"/>
+  <g font-size="17" font-weight="700">
+    <text x="714" y="126">两路输入各自有序</text>
+    <text x="714" y="233">每次输出剩余最小值</text>
+    <text x="714" y="351">下一轮比较</text>
+  </g>
+  <g class="note">
+    <text x="714" y="156">每一路的队首，都是该路</text>
+    <text x="714" y="179">剩余元素中的最小值。</text>
+    <text x="714" y="263">取两个队首中较小的一个。</text>
+    <text x="714" y="286">本轮取 7，移动 j 和 k。</text>
+    <text x="714" y="382">左侧仍是 12，右侧变为 10。</text>
+  </g>
+  <path d="M714 201H911M714 317H911M714 411H911" stroke="#d2ddd5"/>
+  <text x="714" y="442" font-size="14" font-weight="700">相同关键字</text>
+  <text x="714" y="466" class="note">两个 24 的关键字相同，</text>
+  <text x="714" y="487" class="note">“左”“右”仅标记来源。</text>
+</svg>

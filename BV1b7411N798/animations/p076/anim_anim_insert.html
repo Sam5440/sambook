@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：插入关键字 12 的递归定位与指针挂接</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f5f8f5;
+  --text: #1c2622;
+  --muted: #62716a;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --red: #c33737;
+  --border: #dfe6df;
+  --green-soft: #e6f3eb;
+  --red-soft: #fff0ef;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17201c;
+  --surface: #202c25;
+  --text: #edf4ef;
+  --muted: #afc1b5;
+  --accent: #78cfa7;
+  --blue: #8ebdf5;
+  --amber: #f3bc65;
+  --red: #ff9393;
+  --border: #3a4c40;
+  --green-soft: #263e30;
+  --red-soft: #412a2b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+button { font: inherit; }
+.card {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+}
+.course { margin: 0 0 7px; color: var(--muted); font-size: 12px; }
+h1 { margin: 0; font-size: clamp(18px, 2.6vw, 23px); line-height: 1.45; }
+.badge {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.progress { display: flex; gap: 7px; margin: 17px 0; }
+.dot { height: 5px; flex: 1; border-radius: 8px; background: var(--border); transition: background .25s; }
+.dot.past { background: var(--accent); opacity: .45; }
+.dot.current { background: var(--accent); }
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(225px, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.tree { min-width: 0; padding: 8px; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: inherit; fill: var(--text); }
+.edge { stroke: var(--border); stroke-width: 3; fill: none; transition: stroke .3s; }
+.edge.visited { stroke: var(--accent); }
+.node circle { fill: var(--bg); stroke: var(--border); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.node text { font-size: 23px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.node.active circle { fill: var(--green-soft); stroke: var(--accent); stroke-width: 3; }
+.node.active text { fill: var(--accent); }
+.node.visited circle { stroke: var(--accent); }
+.small { font-size: 14px; fill: var(--muted); }
+#pointer { stroke: var(--border); stroke-width: 2.5; transition: stroke .3s; }
+#pointer.focus { stroke: var(--red); }
+#pointer.connected { stroke: var(--accent); }
+#pointerLabel { fill: var(--muted); font-size: 14px; }
+#pointerLabel.focus { fill: var(--red); font-weight: 700; }
+#nullSlot { transition: opacity .25s; }
+#nullSlot rect { fill: var(--bg); stroke: var(--border); stroke-dasharray: 4 4; }
+#nullSlot.focus rect { fill: var(--red-soft); stroke: var(--red); }
+#nullSlot text { text-anchor: middle; font-size: 16px; fill: var(--muted); }
+#newNode { transition: transform .5s ease, opacity .3s; }
+#newNode circle { fill: var(--green-soft); stroke: var(--accent); stroke-width: 3; }
+#newNode .value { font-size: 23px; font-weight: 700; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+#children line { stroke: var(--accent); stroke-width: 1.5; }
+#children text { font-size: 13px; fill: var(--muted); text-anchor: middle; }
+.detail {
+  padding: 22px 20px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 13px;
+  background: var(--bg);
+}
+.detail-label { margin: 0; font-size: 12px; color: var(--muted); }
+h2 { margin: 0; font-size: 19px; }
+.comparison {
+  font-size: 30px;
+  font-weight: 750;
+  color: var(--accent);
+  line-height: 1.25;
+}
+.code {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.reference { margin: 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.reference strong { color: var(--red); }
+.caption {
+  margin: 14px 0;
+  padding: 13px 16px;
+  border-left: 4px solid var(--accent);
+  background: var(--green-soft);
+  border-radius: 0 8px 8px 0;
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 77px;
+}
+.caption strong { color: var(--accent); }
+.controls { display: flex; gap: 9px; align-items: center; }
+button {
+  min-height: 42px;
+  padding: 9px 17px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--bg);
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+button:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { opacity: .38; cursor: default; }
+#play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 100px; font-weight: 700; }
+#play:hover { background: var(--accent); filter: brightness(1.08); }
+#reset { margin-left: auto; }
+.hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 600px) {
+  .card { padding: 16px; }
+  .heading { gap: 9px; }
+  .badge { font-size: 12px; padding: 6px 8px; }
+  .stage { grid-template-columns: 1fr; }
+  .tree { padding: 0 18px; }
+  svg { max-height: 265px; }
+  .detail {
+    padding: 14px 16px;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    align-items: center;
+  }
+  .detail-label { display: none; }
+  h2 { font-size: 16px; }
+  .comparison { font-size: 24px; }
+  .code { grid-column: 2; grid-row: 1 / 4; font-size: 11px; padding: 8px; }
+  .reference { grid-column: 1; font-size: 12px; }
+  .caption { font-size: 14px; }
+  .controls { gap: 6px; }
+  button { padding: 9px 10px; font-size: 13px; }
+  #play { min-width: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="二叉排序树插入交互演示">
+  <header class="heading">
+    <div>
+      <p class="course">王道计算机考研 · 数据结构 / 7.3.1 二叉排序树</p>
+      <h1>插入关键字 12 的递归定位与指针挂接</h1>
+    </div>
+    <span class="badge" id="stepBadge">步骤 1 / 5</span>
+  </header>
+
+  <div class="progress" role="progressbar" aria-label="演示进度" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <section class="stage" aria-label="树结构与递归状态">
+    <div class="tree">
+      <svg viewBox="0 0 460 320" role="img" aria-labelledby="treeTitle treeDescription">
+        <title id="treeTitle">二叉排序树插入 12</title>
+        <desc id="treeDescription">从根 19 开始，沿左孩子到 13，再沿左孩子到 11，准备访问 11 的右孩子。</desc>
+        <defs>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="var(--red)"/>
+          </marker>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="var(--accent)"/>
+          </marker>
+        </defs>
+
+        <text x="20" y="27" class="small">待插入关键字</text>
+        <rect x="119" y="9" width="38" height="26" rx="6" fill="var(--green-soft)"/>
+        <text x="138" y="28" text-anchor="middle" style="fill:var(--accent);font-size:17px;font-weight:700">12</text>
+
+        <path id="edge19" class="edge" d="M 287 68 L 218 113"/>
+        <path id="edge13" class="edge" d="M 180 147 L 123 190"/>
+
+        <g id="node19" class="node" transform="translate(310 53)">
+          <circle r="27"/><text>19</text>
+        </g>
+        <g id="node13" class="node" transform="translate(199 130)">
+          <circle r="27"/><text>13</text>
+        </g>
+        <g id="node11" class="node" transform="translate(102 207)">
+          <circle r="27"/><text>11</text>
+        </g>
+
+        <line id="pointer" x1="130" y1="218" x2="216" y2="253"/>
+        <text id="pointerLabel" x="162" y="216">rchild</text>
+        <g id="nullSlot">
+          <rect x="218" y="240" width="65" height="33" rx="7"/>
+          <text x="250.5" y="262">NULL</text>
+        </g>
+
+        <g id="newNode" style="opacity:0;transform:translate(357px, 257px)">
+          <circle r="25"/>
+          <text class="value">12</text>
+          <g id="children">
+            <line x1="-17" y1="20" x2="-38" y2="39"/>
+            <line x1="17" y1="20" x2="38" y2="39"/>
+            <text x="-42" y="56">NULL</text>
+            <text x="42" y="56">NULL</text>
+          </g>
+          <text id="allocationLabel" x="0" y="-37" text-anchor="middle" style="font-size:13px;fill:var(--accent)">malloc 新建</text>
+        </g>
+        <text id="treeStatus" x="20" y="303" class="small">从根开始定位插入位置</text>
+      </svg>
+    </div>
+
+    <aside class="detail">
+      <p class="detail-label">当前递归调用</p>
+      <h2 id="stepTitle"></h2>
+      <div class="comparison" id="comparison"></div>
+      <pre class="code" id="code"></pre>
+      <p class="reference" id="reference"></p>
+    </aside>
+  </section>
+
+  <div class="caption" id="caption" aria-live="polite" aria-atomic="true"></div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button" aria-pressed="false">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+  <p class="hint">每步约 1.8 秒 · 可用 ← / → 切换步骤，空格播放或暂停</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const steps = [
+    {
+      title: '比较根节点 19',
+      comparison: '12 < 19',
+      code: 'T → 19\nBST_Insert(T->lchild, 12);',
+      reference: '下一次调用沿左孩子指针进入 13。',
+      caption: '12 小于 19，沿着根的<strong>左孩子指针</strong>递归查找。',
+      description: '根节点 19 高亮。12 小于 19，下一步递归进入左孩子 13。',
+      status: '比较 19 → 向左'
+    },
+    {
+      title: '递归进入 13',
+      comparison: '12 < 13',
+      code: 'T → 13\nBST_Insert(T->lchild, 12);',
+      reference: '下一次调用沿左孩子指针进入 11。',
+      caption: '12 小于 13，继续沿着<strong>左孩子指针</strong>递归查找。',
+      description: '节点 13 高亮。12 小于 13，下一步递归进入左孩子 11。',
+      status: '19 → 13 → 向左'
+    },
+    {
+      title: '递归进入 11',
+      comparison: '12 > 11',
+      code: 'T → 11\nBST_Insert(T->rchild, 12);\n// 下一层 T 引用 11->rchild',
+      reference: '红箭头标出 <strong>11 的右孩子指针</strong>，下一层的 T 引用这个指针。',
+      caption: '12 大于 11，向右递归，把<strong>11 的右孩子指针按引用传入</strong>下一层。',
+      description: '节点 11 高亮。红箭头标出 11 的右孩子指针，它当前指向 NULL，下一层参数 T 引用这个指针。',
+      status: '19 → 13 → 11 → 向右'
+    },
+    {
+      title: '空位处申请节点',
+      comparison: 'T == NULL',
+      code: 'p = (BSTree)malloc(sizeof(BSTNode));\np->data = 12;\np->lchild = NULL;\np->rchild = NULL;',
+      reference: '用临时指针 p 展示分配过程，<strong>T 仍引用 11->rchild</strong>。',
+      caption: '发现空指针，malloc 创建绿色节点 <strong>12</strong>，两个孩子都置为 NULL，等待挂接。',
+      description: '11 的右孩子仍为空。右侧出现 malloc 创建的新节点 12，它的左孩子和右孩子均为空，尚未挂接。',
+      status: '已创建节点 12，等待写回引用'
+    },
+    {
+      title: '写回引用，完成挂接',
+      comparison: '11 < 12 < 13 < 19',
+      code: 'T = p;\n// 即 11->rchild = p\n// 中序遍历 11, 12, 13, 19',
+      reference: 'T 与 11->rchild 指向同一指针变量，赋值立即更新父节点的右孩子。',
+      caption: '把 T 改为指向 12，完成挂接，BST 校验通过，<strong>新节点必为叶子</strong>。',
+      description: '新节点 12 成为节点 11 的右孩子，左右孩子均为空。中序遍历为 11、12、13、19，严格递增，二叉排序树校验通过。',
+      status: '✓ 中序严格递增 · BST 校验通过'
+    }
+  ];
+
+  const get = id => document.getElementById(id);
+  const dots = document.querySelectorAll('.dot');
+  const progress = document.querySelector('.progress');
+  let current = 0;
+  let timer = null;
+
+  function setPlaying(playing) {
+    window.clearInterval(timer);
+    timer = null;
+    if (playing) {
+      timer = window.setInterval(function () {
+        if (current < steps.length - 1) {
+          current += 1;
+          render();
+        }
+        if (current === steps.length - 1) setPlaying(false);
+      }, 1800);
+    }
+    get('play').textContent = playing ? 'Ⅱ 暂停' : '▶ 播放';
+    get('play').setAttribute('aria-pressed', String(playing));
+  }
+
+  function render() {
+    const step = steps[current];
+    get('stepBadge').textContent = '步骤 ' + (current + 1) + ' / 5';
+    progress.setAttribute('aria-valuenow', current + 1);
+    dots.forEach(function (dot, index) {
+      dot.classList.toggle('past', index < current);
+      dot.classList.toggle('current', index === current);
+    });
+
+    get('stepTitle').textContent = step.title;
+    get('comparison').textContent = step.comparison;
+    get('comparison').style.fontSize = current === 4 ? 'clamp(18px, 2.5vw, 25px)' : '';
+    get('code').textContent = step.code;
+    get('reference').innerHTML = step.reference;
+    get('caption').innerHTML = step.caption;
+    get('treeDescription').textContent = step.description;
+    get('treeStatus').textContent = step.status;
+    get('treeStatus').style.fill = current === 4 ? 'var(--accent)' : '';
+
+    ['node19', 'node13', 'node11'].forEach(function (id, index) {
+      const node = get(id);
+      node.classList.toggle('active', current === index);
+      node.classList.toggle('visited', current > index);
+    });
+    get('edge19').classList.toggle('visited', current >= 1);
+    get('edge13').classList.toggle('visited', current >= 2);
+
+    const pointer = get('pointer');
+    pointer.classList.toggle('focus', current === 2 || current === 3);
+    pointer.classList.toggle('connected', current === 4);
+    if (current >= 2) {
+      pointer.setAttribute('marker-end', current === 4 ? 'url(#arrowGreen)' : 'url(#arrowRed)');
+    } else {
+      pointer.removeAttribute('marker-end');
+    }
+    get('pointerLabel').classList.toggle('focus', current === 2 || current === 3);
+    get('nullSlot').classList.toggle('focus', current === 2 || current === 3);
+    get('nullSlot').style.opacity = current === 4 ? '0' : '1';
+    get('newNode').style.opacity = current >= 3 ? '1' : '0';
+    get('newNode').style.transform = current === 4
+      ? 'translate(250px, 257px)'
+      : 'translate(357px, 257px)';
+    get('allocationLabel').style.opacity = current === 3 ? '1' : '0';
+    get('prev').disabled = current === 0;
+    get('next').disabled = current === steps.length - 1;
+    postHeight();
+  }
+
+  function move(direction) {
+    setPlaying(false);
+    current = Math.max(0, Math.min(steps.length - 1, current + direction));
+    render();
+  }
+
+  get('prev').addEventListener('click', function () { move(-1); });
+  get('next').addEventListener('click', function () { move(1); });
+  get('play').addEventListener('click', function () {
+    if (timer !== null) {
+      setPlaying(false);
+      return;
+    }
+    if (current === steps.length - 1) {
+      current = 0;
+      render();
+    }
+    setPlaying(true);
+  });
+  get('reset').addEventListener('click', function () {
+    setPlaying(false);
+    current = 0;
+    render();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest('button, input, textarea, select, [contenteditable]')) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      move(-1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      move(1);
+    } else if (event.code === 'Space') {
+      event.preventDefault();
+      get('play').click();
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) setPlaying(false);
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

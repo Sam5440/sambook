@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：二叉排序树 ASL 逐层累加计算</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --accent: #1f6f54;
+    --secondary: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --muted: #647169;
+    --node: #e9edea;
+    --edge: #c2ccc5;
+    --highlight: #e4f2e9;
+    --warning-bg: #fff5e3;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #ecf2ed;
+    --accent: #83d2ae;
+    --secondary: #91bff3;
+    --warning: #f1bd68;
+    --border: #3b4a40;
+    --surface: #202c25;
+    --muted: #adbcb2;
+    --node: #344139;
+    --edge: #536258;
+    --highlight: #294638;
+    --warning-bg: #3d321f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  button { font: inherit; }
+  .card {
+    max-width: 980px;
+    margin: auto;
+    padding: 23px 24px 20px;
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .eyebrow { margin: 0 0 6px; color: var(--muted); font-size: 12px; }
+  h1 { margin: 0; font-size: clamp(18px, 2.8vw, 23px); line-height: 1.4; }
+  .badge {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress { display: flex; gap: 7px; margin: 17px 0; }
+  .dot {
+    height: 5px;
+    flex: 1;
+    border-radius: 4px;
+    background: var(--border);
+    transition: background .25s;
+  }
+  .dot.complete { background: var(--accent); opacity: .45; }
+  .dot.current { background: var(--accent); opacity: 1; }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(225px, 1fr);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .tree-panel { min-width: 0; padding: 12px 8px 0; }
+  .panel-title {
+    margin: 0 0 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .edge { stroke: var(--edge); stroke-width: 2; }
+  .node circle {
+    fill: var(--node);
+    stroke: var(--border);
+    stroke-width: 2;
+    transition: fill .3s, stroke .3s, stroke-width .3s;
+  }
+  .value {
+    fill: var(--text);
+    font-size: 18px;
+    font-weight: 650;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .comparison {
+    fill: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    text-anchor: middle;
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .node.counted circle { fill: var(--highlight); }
+  .node.active circle { fill: var(--highlight); stroke: var(--accent); stroke-width: 3.5; }
+  .node.active .comparison, .summary .node .comparison { opacity: 1; }
+  .level { fill: var(--muted); font-size: 11px; }
+  .formula-panel {
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+    padding: 15px 18px;
+    min-height: 320px;
+  }
+  .formula-panel h2 {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .terms { padding-top: 13px; min-height: 168px; }
+  .term {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 9px;
+    margin-bottom: 3px;
+    border-radius: 6px;
+    font-size: 21px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .term small { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .term.active { background: var(--highlight); color: var(--accent); }
+  .term .plus { width: 14px; color: var(--muted); font-weight: 400; }
+  .result {
+    border-top: 1px solid var(--border);
+    margin-top: 5px;
+    padding-top: 12px;
+    color: var(--accent);
+    font-size: 19px;
+    font-weight: 750;
+    line-height: 1.5;
+  }
+  .fraction {
+    display: inline-flex;
+    flex-direction: column;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1.2;
+    margin: 0 3px;
+    font-size: 17px;
+  }
+  .fraction span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 5px 2px; }
+  .fraction span:last-child { padding-top: 2px; }
+  .note {
+    margin: 10px 0 0;
+    padding: 8px 10px;
+    border: 1px solid var(--warning);
+    border-radius: 7px;
+    background: var(--warning-bg);
+    color: var(--warning);
+    font-size: 12px;
+    line-height: 1.6;
+    animation: appear .25s ease-out;
+  }
+  [hidden] { display: none !important; }
+  .caption {
+    margin: 13px 0 16px;
+    min-height: 64px;
+    padding: 13px 15px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--surface);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .caption strong { color: var(--accent); }
+  .controls { display: flex; gap: 9px; align-items: center; }
+  .controls button {
+    min-height: 42px;
+    padding: 9px 17px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .controls button:hover:not(:disabled) { border-color: var(--accent); background: var(--highlight); }
+  .controls .primary { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 104px; font-weight: 700; }
+  .controls .primary:hover:not(:disabled) { background: var(--accent); opacity: .9; }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .controls button:last-child { margin-left: auto; }
+  button:focus-visible { outline: 3px solid var(--secondary); outline-offset: 3px; }
+  @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 600px) {
+    .card { padding: 16px 12px; }
+    .heading { gap: 8px; align-items: flex-start; }
+    h1 { font-size: 18px; }
+    .badge { padding: 6px 8px; font-size: 12px; }
+    .stage { grid-template-columns: 1fr; }
+    .tree-panel { padding-top: 10px; }
+    svg { max-height: 270px; }
+    .formula-panel { border-left: 0; border-top: 1px solid var(--border); min-height: 130px; padding: 12px 14px; }
+    .terms { display: flex; flex-wrap: wrap; padding-top: 8px; min-height: 38px; gap: 2px; }
+    .term { padding: 4px; font-size: 17px; gap: 4px; margin: 0; }
+    .term small { display: none; }
+    .term .plus { width: 11px; }
+    .result { font-size: 18px; }
+    .caption { font-size: 14px; margin: 10px 0 12px; }
+    .controls { gap: 6px; }
+    .controls button { padding: 9px 10px; font-size: 13px; }
+    .controls .primary { min-width: 90px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="二叉排序树成功查找平均查找长度动画">
+  <header class="heading">
+    <div>
+      <p class="eyebrow">7.1 查找的基本概念 · 成功查找</p>
+      <h1>二叉排序树 ASL 逐层累加计算</h1>
+    </div>
+    <span class="badge" id="stepBadge">步骤 1 / 6</span>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <section class="stage" aria-label="二叉排序树与 ASL 计算">
+    <div class="tree-panel">
+      <h2 class="panel-title">节点所在层数 = 成功找到它的比较次数</h2>
+      <svg id="tree" viewBox="0 0 520 310" role="img" aria-labelledby="treeTitle treeDesc">
+        <title id="treeTitle">8 个节点的二叉排序树</title>
+        <desc id="treeDesc">根节点为 50，第二层为 26、66，第三层为 13、35、58、80，第四层为 80 的右孩子 90。</desc>
+        <g aria-hidden="true">
+          <text class="level" x="5" y="45">1 层</text>
+          <text class="level" x="5" y="117">2 层</text>
+          <text class="level" x="5" y="189">3 层</text>
+          <text class="level" x="5" y="261">4 层</text>
+          <path class="edge" fill="none" d="M260 42 L150 114 M260 42 L370 114 M150 114 L88 186 M150 114 L212 186 M370 114 L310 186 M370 114 L432 186 M432 186 L478 258"/>
+        </g>
+        <g class="node" data-level="1" transform="translate(260 42)">
+          <circle r="22"/><text class="value">50</text>
+          <text class="comparison" y="40">比较 1 次</text>
+        </g>
+        <g class="node" data-level="2" transform="translate(150 114)">
+          <circle r="22"/><text class="value">26</text>
+          <text class="comparison" y="40">比较 2 次</text>
+        </g>
+        <g class="node" data-level="2" transform="translate(370 114)">
+          <circle r="22"/><text class="value">66</text>
+          <text class="comparison" y="40">比较 2 次</text>
+        </g>
+        <g class="node" data-level="3" transform="translate(88 186)">
+          <circle r="22"/><text class="value">13</text>
+          <text class="comparison" y="40">比较 3 次</text>
+        </g>
+        <g class="node" data-level="3" transform="translate(212 186)">
+          <circle r="22"/><text class="value">35</text>
+          <text class="comparison" y="40">比较 3 次</text>
+        </g>
+        <g class="node" data-level="3" transform="translate(310 186)">
+          <circle r="22"/><text class="value">58</text>
+          <text class="comparison" y="40">比较 3 次</text>
+        </g>
+        <g class="node" data-level="3" transform="translate(432 186)">
+          <circle r="22"/><text class="value">80</text>
+          <text class="comparison" y="40">比较 3 次</text>
+        </g>
+        <g class="node" data-level="4" transform="translate(478 258)">
+          <circle r="22"/><text class="value">90</text>
+          <text class="comparison" y="40">比较 4 次</text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="formula-panel" aria-label="平均查找长度公式">
+      <h2>ASL 成功 · 逐层累计</h2>
+      <div class="terms" id="terms">
+        <div class="term" data-term="1" hidden><span class="plus"></span><span>1 × 1</span><small>第 1 层</small></div>
+        <div class="term" data-term="2" hidden><span class="plus">+</span><span>2 × 2</span><small>第 2 层</small></div>
+        <div class="term" data-term="3" hidden><span class="plus">+</span><span>3 × 4</span><small>第 3 层</small></div>
+        <div class="term" data-term="4" hidden><span class="plus">+</span><span>4 × 1</span><small>第 4 层</small></div>
+      </div>
+      <div class="result" id="result" hidden aria-label="ASL 等于 21 除以 8，等于 2.625">
+        ASL = <span class="fraction"><span>21</span><span>8</span></span> = 2.625
+      </div>
+      <p class="note" id="probability" hidden>8 个元素等概率，每个概率 1/8</p>
+    </aside>
+  </section>
+
+  <div class="caption" id="caption" aria-live="polite" aria-atomic="true"></div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="previous" type="button" disabled>上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+</main>
+
+<script>
+  const explanations = [
+    '先看这棵 <strong>8 节点二叉排序树</strong>，接下来按层累计成功查找的比较次数。',
+    '找到根节点 50 只需<strong>比较 1 次</strong>，这一层贡献 <strong>1 × 1 = 1</strong>。',
+    '找到 26、66 各需<strong>比较 2 次</strong>，这一层贡献 <strong>2 × 2 = 4</strong>。',
+    '找到 13、35、58、80 各需<strong>比较 3 次</strong>，这一层贡献 <strong>3 × 4 = 12</strong>。',
+    '找到 90 需<strong>比较 4 次</strong>，这一层贡献 <strong>4 × 1 = 4</strong>。',
+    '每个元素各查找成功一次，共比较 <strong>21 次</strong>，平均为 <strong>21 ÷ 8 = 2.625 次</strong>。'
+  ];
+
+  const nodes = document.querySelectorAll('.node');
+  const terms = document.querySelectorAll('.term');
+  const dots = document.querySelectorAll('.dot');
+  const previousButton = document.getElementById('previous');
+  const nextButton = document.getElementById('next');
+  const playButton = document.getElementById('play');
+  let step = 0;
+  let timer = null;
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  function pause() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    playButton.textContent = '▶ 播放';
+    playButton.setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    const finished = step === 5;
+    document.getElementById('stepBadge').textContent = `步骤 ${step + 1} / 6`;
+    document.getElementById('caption').innerHTML = explanations[step];
+    document.getElementById('tree').classList.toggle('summary', finished);
+
+    nodes.forEach((node) => {
+      const level = Number(node.dataset.level);
+      node.classList.toggle('counted', level <= step);
+      node.classList.toggle('active', level === step && !finished);
+    });
+    terms.forEach((term) => {
+      const level = Number(term.dataset.term);
+      term.hidden = level > step;
+      term.classList.toggle('active', level === step && !finished);
+    });
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('complete', index < step);
+      dot.classList.toggle('current', index === step);
+    });
+    document.getElementById('result').hidden = !finished;
+    document.getElementById('probability').hidden = !finished;
+    previousButton.disabled = step === 0;
+    nextButton.disabled = finished;
+    if (finished) pause();
+    postHeight();
+  }
+
+  previousButton.addEventListener('click', () => {
+    pause();
+    step = Math.max(0, step - 1);
+    render();
+  });
+
+  nextButton.addEventListener('click', () => {
+    pause();
+    step = Math.min(5, step + 1);
+    render();
+  });
+
+  playButton.addEventListener('click', () => {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (step === 5) {
+      step = 0;
+      render();
+    }
+    playButton.textContent = 'Ⅱ 暂停';
+    playButton.setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(() => {
+      step = Math.min(5, step + 1);
+      render();
+    }, 1800);
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    pause();
+    step = 0;
+    render();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  render();
+</script>
+</body>
+</html>

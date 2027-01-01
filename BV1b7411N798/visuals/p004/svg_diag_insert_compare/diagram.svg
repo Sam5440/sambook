@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="顺序存储与链式存储插入 C 的对比。顺序存储需要将 F、E、D 依次后移，再写入 C，时间复杂度为 O(n)。链式存储在已知前驱节点 B 时，只需修改两个后继指针，时间复杂度为 O(1)。同一插入运算，实现成本不同。">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#225fa3"/>
+    </marker>
+    <marker id="arrow-move" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#be123c"/>
+    </marker>
+    <marker id="arrow-new" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L9 4.5L0 9Z" fill="#08786d"/>
+    </marker>
+    <marker id="arrow-old" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#889891"/>
+    </marker>
+    <marker id="arrow-insert" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#b45309"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .title{font-size:22px;font-weight:700}
+      .sub{font-size:13px;fill:#53615b}
+      .heading{font-size:19px;font-weight:700}
+      .body{font-size:14px}
+      .note{font-size:13px;fill:#53615b}
+      .index{font-size:12px;fill:#53615b}
+      .letter{font-size:22px;font-weight:700;fill:#225fa3}
+      .green{fill:#1f6f54}
+      .blue{fill:#225fa3}
+      .red{fill:#be123c}
+      .amber{fill:#a34a08}
+      .teal{fill:#08786d}
+      .bold{font-weight:700}
+      .center{text-anchor:middle}
+      .cell{fill:#e3eefb;stroke:#9ebcdd;stroke-width:1.3}
+      .node{fill:#e3eefb;stroke:#739ecb;stroke-width:1.5}
+      .move{fill:none;stroke:#be123c;stroke-width:2.2;stroke-linecap:round;marker-end:url(#arrow-move)}
+      .link{fill:none;stroke:#225fa3;stroke-width:2.2;stroke-linecap:round;marker-end:url(#arrow)}
+      .newlink{fill:none;stroke:#08786d;stroke-width:2.6;stroke-linecap:round;marker-end:url(#arrow-new)}
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <rect x="28" y="23" width="5" height="44" rx="2.5" fill="#1f6f54"/>
+  <text x="46" y="40" class="title">顺序存储与链式存储插入 C 的对比</text>
+  <text x="46" y="64" class="sub">同一目标：在 B 与 D 之间插入 C，使逻辑顺序变为 A → B → C → D → E → F。</text>
+
+  <rect x="24" y="85" width="446" height="370" rx="14" fill="#ffffff" stroke="#d2ddd5" stroke-width="1.4"/>
+  <rect x="490" y="85" width="446" height="370" rx="14" fill="#ffffff" stroke="#d2ddd5" stroke-width="1.4"/>
+
+  <g aria-label="顺序存储：连续排列，插入时需要移动元素">
+    <rect x="44" y="103" width="32" height="30" rx="8" fill="#e3eefb"/>
+    <g fill="#225fa3">
+      <rect x="50" y="112" width="5" height="12" rx="1"/>
+      <rect x="57.5" y="112" width="5" height="12" rx="1"/>
+      <rect x="65" y="112" width="5" height="12" rx="1"/>
+    </g>
+    <text x="87" y="125" class="heading blue">顺序存储</text>
+    <text x="449" y="123" text-anchor="end" class="note">连续存放</text>
+    <path d="M44 145H450" stroke="#e1e8e3"/>
+
+    <text x="48" y="169" class="body bold">插入前</text>
+    <text x="315" y="167" class="center red bold" font-size="13">依次后移（F、E、D）</text>
+
+    <g class="mono index center">
+      <text x="93" y="200">0</text>
+      <text x="155" y="200">1</text>
+      <text x="217" y="200">2</text>
+      <text x="279" y="200">3</text>
+      <text x="341" y="200">4</text>
+      <text x="403" y="200">5</text>
+    </g>
+
+    <path d="M226 195C235 174 261 174 270 195" class="move"/>
+    <path d="M288 195C297 174 323 174 332 195" class="move"/>
+    <path d="M350 195C359 174 385 174 394 195" class="move"/>
+
+    <g>
+      <rect x="63" y="209" width="60" height="45" rx="5" class="cell"/>
+      <rect x="125" y="209" width="60" height="45" rx="5" class="cell"/>
+      <rect x="187" y="209" width="60" height="45" rx="5" class="cell"/>
+      <rect x="249" y="209" width="60" height="45" rx="5" class="cell"/>
+      <rect x="311" y="209" width="60" height="45" rx="5" class="cell"/>
+      <rect x="373" y="209" width="60" height="45" rx="5" fill="#f7f9f8" stroke="#9aaea2" stroke-width="1.3" stroke-dasharray="4 4"/>
+      <g class="mono letter center">
+        <text x="93" y="239">A</text>
+        <text x="155" y="239">B</text>
+        <text x="217" y="239">D</text>
+        <text x="279" y="239">E</text>
+        <text x="341" y="239">F</text>
+      </g>
+      <text x="403" y="236" class="center note">空</text>
+    </g>
+
+    <text x="48" y="284" class="body bold">插入后</text>
+    <path d="M217 260V293" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow-insert)"/>
+    <text x="231" y="281" class="amber bold" font-size="13">空位写入 C</text>
+
+    <g>
+      <rect x="63" y="300" width="60" height="45" rx="5" class="cell"/>
+      <rect x="125" y="300" width="60" height="45" rx="5" class="cell"/>
+      <rect x="187" y="300" width="60" height="45" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <rect x="249" y="300" width="60" height="45" rx="5" class="cell"/>
+      <rect x="311" y="300" width="60" height="45" rx="5" class="cell"/>
+      <rect x="373" y="300" width="60" height="45" rx="5" class="cell"/>
+      <g class="mono letter center">
+        <text x="93" y="330">A</text>
+        <text x="155" y="330">B</text>
+        <text x="217" y="330" class="amber">C</text>
+        <text x="279" y="330">D</text>
+        <text x="341" y="330">E</text>
+        <text x="403" y="330">F</text>
+      </g>
+    </g>
+    <path d="M249 353V358H433V353" fill="none" stroke="#be123c" stroke-width="1.4" stroke-linecap="round"/>
+    <text x="341" y="376" class="center red" font-size="13">移动了 3 个元素</text>
+
+    <rect x="44" y="390" width="406" height="48" rx="10" fill="#fff0f2"/>
+    <text x="60" y="419" class="body bold red">主要成本：元素移动</text>
+    <text x="433" y="421" text-anchor="end" class="mono red bold" font-size="23">O(n)</text>
+  </g>
+
+  <g aria-label="链式存储：已知前驱节点 B，先令 C 指向 D，再令 B 指向 C">
+    <rect x="510" y="103" width="32" height="30" rx="8" fill="#e0f7f5"/>
+    <g fill="none" stroke="#08786d" stroke-width="1.7" stroke-linecap="round">
+      <rect x="516" y="111" width="8" height="7" rx="2"/>
+      <rect x="528" y="119" width="8" height="7" rx="2"/>
+      <path d="M524 114.5H531V119"/>
+    </g>
+    <text x="553" y="125" class="heading green">链式存储</text>
+    <text x="915" y="123" text-anchor="end" class="note">离散存放</text>
+    <path d="M510 145H916" stroke="#e1e8e3"/>
+
+    <text x="511" y="169" class="body bold">已知前驱节点 B</text>
+    <text x="915" y="169" text-anchor="end" class="note">原有节点无需移动</text>
+
+    <g>
+      <rect x="513" y="209" width="65" height="45" rx="7" class="node"/>
+      <path d="M555 210V253" stroke="#739ecb" stroke-width="1.3"/>
+      <text x="534" y="239" class="mono letter center">B</text>
+      <circle cx="566.5" cy="231.5" r="3.5" fill="#08786d"/>
+
+      <rect x="655" y="209" width="65" height="45" rx="7" class="node"/>
+      <path d="M697 210V253" stroke="#739ecb" stroke-width="1.3"/>
+      <text x="676" y="239" class="mono letter center">D</text>
+      <circle cx="708.5" cy="231.5" r="3.5" fill="#225fa3"/>
+
+      <rect x="751" y="209" width="65" height="45" rx="7" class="node"/>
+      <path d="M793 210V253" stroke="#739ecb" stroke-width="1.3"/>
+      <text x="772" y="239" class="mono letter center">E</text>
+      <circle cx="804.5" cy="231.5" r="3.5" fill="#225fa3"/>
+
+      <rect x="847" y="209" width="65" height="45" rx="7" class="node"/>
+      <path d="M889 210V253" stroke="#739ecb" stroke-width="1.3"/>
+      <text x="868" y="239" class="mono letter center">F</text>
+      <path d="M894 238L907 225" stroke="#53615b" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+
+    <path d="M578 231.5H653" fill="none" stroke="#889891" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrow-old)"/>
+    <text x="616" y="218" class="center note">作废</text>
+    <path d="M611 226L621 237M621 226L611 237" stroke="#be123c" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M708.5 231.5H749" class="link"/>
+    <path d="M804.5 231.5H845" class="link"/>
+
+    <rect x="586" y="300" width="70" height="45" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+    <path d="M631 301V344" stroke="#b45309" stroke-width="1.3"/>
+    <text x="608.5" y="330" class="mono letter center amber">C</text>
+    <circle cx="643.5" cy="322.5" r="3.5" fill="#08786d"/>
+
+    <path d="M566.5 231.5V266C566.5 287 608.5 276 608.5 298" class="newlink"/>
+    <path d="M643.5 322.5H666C692 322.5 676 278 676 256" class="newlink"/>
+
+    <circle cx="539" cy="284" r="11" fill="#e0f7f5" stroke="#98d4ca"/>
+    <text x="539" y="289" class="mono center teal bold" font-size="13">2</text>
+    <text x="539" y="310" class="center teal bold" font-size="13">B 指向 C</text>
+
+    <circle cx="720" cy="285" r="11" fill="#e0f7f5" stroke="#98d4ca"/>
+    <text x="720" y="290" class="mono center teal bold" font-size="13">1</text>
+    <text x="740" y="290" class="teal bold" font-size="13">C 指向 D</text>
+
+    <text x="621" y="368" class="center amber bold" font-size="13">新节点 C</text>
+    <g aria-label="指针颜色图例">
+      <path d="M748 346H774" class="newlink"/>
+      <text x="784" y="351" class="note">新后继指针</text>
+      <path d="M748 369H774" fill="none" stroke="#889891" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arrow-old)"/>
+      <text x="784" y="374" class="note">原后继指针</text>
+    </g>
+
+    <rect x="510" y="390" width="406" height="48" rx="10" fill="#e4f1ea"/>
+    <text x="526" y="419" class="body bold green">主要成本：修改 2 个指针</text>
+    <text x="899" y="421" text-anchor="end" class="mono green bold" font-size="23">O(1)</text>
+  </g>
+
+  <rect x="24" y="470" width="912" height="52" rx="12" fill="#e4f1ea"/>
+  <circle cx="58" cy="496" r="13" fill="#1f6f54"/>
+  <path d="M52 496L56 500L64 491" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="83" y="502" class="green bold" font-size="18">同一插入运算，实现成本不同。</text>
+  <path d="M380 483V509" stroke="#b1cec0" stroke-width="1.3"/>
+  <text x="402" y="501" class="body green">运算由逻辑结构定义，具体实现受存储结构约束。</text>
+  <text x="914" y="501" text-anchor="end" class="note" font-size="12">不计查找前驱的时间</text>
+</svg>

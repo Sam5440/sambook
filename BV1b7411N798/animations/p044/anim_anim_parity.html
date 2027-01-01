@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：按 n 的奇偶反推 n₀、n₁、n₂</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--line:#dfe6df;--muted:#63736b;--panel:#f6f9f7;--edge:#a8b9b0;--soft:#e9f5ef;--sky:#eaf2fc;--gold:#fff3dc;--on:#fff}
+:root.dark{color-scheme:dark;--bg:#17211d;--ink:#e9f1ed;--accent:#72d5ad;--blue:#8bbcff;--amber:#ffc46b;--line:#35483e;--muted:#a6baaf;--panel:#1d2b25;--edge:#5e786a;--soft:#233f34;--sky:#243b55;--gold:#49381f;--on:#102a20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.card{max-width:960px;margin:auto;padding:20px 24px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+header,.row,.controls,.legend,.dots{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.7vw,22px);line-height:1.4;letter-spacing:-.4px;margin:0;font-weight:750}
+.badge,.tag{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:13px;font-weight:700;border-radius:20px;padding:5px 12px;background:var(--soft);color:var(--accent)}
+.dots{gap:7px;margin:10px 0 14px}
+button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+button:not(:disabled):active{transform:scale(.97)}
+.dot{padding:7px 0;flex:1;border:none;background:transparent}
+.dot:after{content:'';display:block;background:var(--line);height:5px;border-radius:8px;transition:background .3s,transform .3s}
+.dot.done:after{background:var(--accent);opacity:.45}
+.dot.current:after{background:var(--accent);transform:scaleY(1.5)}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:288px;padding:16px;display:grid;align-items:center}
+.demo{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center}
+.treebox{min-width:0;text-align:center}
+.treehead{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}
+.treehead strong{font-size:21px}
+.treehead .tag{background:var(--gold);color:var(--amber);padding:3px 11px}
+.tree{display:block;width:100%;max-height:190px;margin:4px auto}
+.tree line{stroke:var(--edge);stroke-width:2.8;stroke-linecap:round;transition:stroke .35s}
+.tree circle{fill:var(--bg);stroke:var(--edge);stroke-width:2.4;transition:fill .35s,stroke .35s}
+.tree text{fill:var(--ink);font-size:17px;font-weight:650;text-anchor:middle;dominant-baseline:central}
+.tree .leaf circle{stroke:var(--accent);fill:var(--soft)}
+.tree .leaf text{fill:var(--accent)}
+.tree .one circle{stroke:var(--amber);fill:var(--gold);stroke-width:3.5}
+.tree .one text{fill:var(--amber)}
+.tree .two circle{stroke:var(--blue);fill:var(--sky)}
+.tree .two text{fill:var(--blue)}
+.tree .focus circle{stroke-width:4}
+.tree .faded{opacity:.35}
+.tree .missing circle{fill:none;stroke-dasharray:4 5;stroke:var(--edge);stroke-width:1.6}
+.tree .missing text{fill:var(--muted);font-size:13px;font-weight:400}
+.tree .missingLine{stroke-dasharray:4 6;stroke-width:1.6}
+.tree .hotLine{stroke:var(--amber);stroke-width:3.5}
+.tree .new{transform-box:fill-box;transform-origin:center;animation:appear .5s ease-out both}
+@keyframes appear{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:scale(1)}}
+.legend{justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.work{display:grid;gap:9px;min-width:0}
+.worktitle{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.5px}
+.formula{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 13px;min-height:60px;display:flex;flex-direction:column;justify-content:center;transition:background .3s,border-color .3s}
+.formula small{color:var(--muted);font-size:12px;display:block}
+.formula b{font-size:clamp(16px,2.3vw,20px);font-weight:650;line-height:1.5}
+.formula.active{background:var(--soft);border-color:var(--accent);color:var(--accent);animation:lift .32s ease-out}
+.formula.warn{background:var(--gold);border-color:var(--amber);color:var(--amber)}
+.formula.pending{color:var(--muted);border-style:dashed;background:transparent}
+.formula.pending b{font-weight:450;font-size:15px}
+@keyframes lift{from{transform:translateY(5px);opacity:.55}to{transform:translateY(0);opacity:1}}
+.answer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.answer span:first-child{color:var(--blue)}
+.answer span:last-child{color:var(--accent)}
+.explain{display:flex;align-items:center;gap:12px;padding:14px 15px;margin:12px 0 17px;background:var(--soft);border-radius:10px;min-height:64px;line-height:1.65}
+.explain .number{background:var(--accent);color:var(--on);border-radius:50%;font-size:14px;font-weight:750;width:27px;height:27px;display:grid;place-items:center;flex:none}
+.explain strong{color:var(--accent);font-weight:750}
+.controls{gap:10px}
+.controls button{height:43px;display:flex;justify-content:center;align-items:center;gap:7px;font-weight:600;flex:1;white-space:nowrap}
+.controls button:hover:not(:disabled){background:var(--panel);border-color:var(--accent)}
+.controls #play{background:var(--accent);border-color:var(--accent);color:var(--on);flex:1.25}
+.controls #play:hover{filter:brightness(1.08)}
+.controls #reset{flex:.8;color:var(--muted)}
+.controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;animation:lift .35s ease-out}
+.case{background:var(--bg);border:1px solid var(--line);border-radius:12px;text-align:center;padding:12px 7px}
+.case .tree{max-height:105px;margin:5px auto}
+.case h2{font-size:17px;margin:0;color:var(--ink)}
+.case .rule{font-size:21px;font-weight:750;color:var(--amber);margin:3px 0}
+.case .result{font-size:16px;font-weight:650;color:var(--accent)}
+.case .example{font-size:13px;color:var(--muted);margin-top:3px}
+.shared{grid-column:1/-1;text-align:center;background:var(--soft);border-radius:8px;color:var(--accent);padding:8px;font-weight:650}
+[hidden]{display:none!important}
+@media(max-width:620px){.card{padding:14px 12px;border-radius:12px}.stage{padding:12px}.demo{grid-template-columns:1fr;gap:12px}.tree{max-height:151px}.treehead strong{font-size:18px}.work{gap:6px}.worktitle{display:none}.formula{padding:7px 10px;min-height:44px;display:grid;grid-template-columns:90px 1fr;align-items:center;gap:6px}.formula b{font-size:16px}.formula small{font-size:12px}.legend{gap:10px}.controls{gap:6px}.controls button{font-size:14px;gap:3px;padding:0 4px}.controls svg{width:15px;height:15px}.explain{font-size:14px;padding:11px 10px;margin:10px 0 13px;gap:8px}.badge{font-size:12px;padding:4px 8px}.dots{margin:6px 0 9px;gap:5px}.summary{gap:7px}.case h2{font-size:15px}.case .rule{font-size:19px}.case .result{font-size:14px}.case .example{font-size:12px}.case .tree{max-height:100px}.shared{font-size:14px}}
+@media(max-width:370px){.controls svg{display:none}.formula{grid-template-columns:77px 1fr}.formula b{font-size:15px}.legend{font-size:11px;gap:7px}.case{padding:10px 3px}.case .result{font-size:13px}.answer{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="完全二叉树节点数量推导动画">
+<header><h1>动态演示：按 n 的奇偶反推 n₀、n₁、n₂</h1><span class="badge" id="badge">步骤 1 / 8</span></header>
+<nav class="dots" id="dots" aria-label="选择演示步骤"></nav>
+<section class="stage" id="stage" aria-label="完全二叉树与计算过程">
+<div class="demo" id="demo">
+<div class="treebox">
+<div class="treehead"><strong id="total">n = 6</strong><span class="tag" id="parity">偶数</span></div>
+<div id="drawing"></div>
+<div class="legend" aria-label="按孩子数量分类"><span><i style="--c:var(--accent)"></i>n₀ 叶节点</span><span><i style="--c:var(--amber)"></i>n₁ 单孩子</span><span><i style="--c:var(--blue)"></i>n₂ 双孩子</span></div>
+</div>
+<div class="work"><div class="worktitle">完全二叉树 · 逐步推导</div><div class="formula" id="first"></div><div class="formula" id="second"></div><div class="formula" id="third"></div></div>
+</div>
+<div class="summary" id="summary" hidden></div>
+</section>
+<div class="explain" role="status" aria-live="polite" aria-atomic="true"><span class="number" id="number">1</span><div id="caption"></div></div>
+<div class="controls" aria-label="动画控制">
+<button id="prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" fill="currentColor" stroke="none" d="M6 4L20 12 6 20Z"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const $=id=>document.getElementById(id);
+const captions=[
+'这棵完全二叉树共有 <strong>6 个节点</strong>，先判断出 n 是<strong>偶数</strong>。',
+'最后一层从左往右填，只有 <strong>3 号节点</strong>少一个右孩子，所以 <strong>n₁ = 1</strong>。',
+'从 6 个节点里扣掉 1 个单孩子节点，剩下 <strong>n₀ + n₂ = 5</strong>，是奇数。',
+'叶节点比双孩子节点多 1 个，把 5 拆成 2 和 3，得到 <strong>n₂ = 2，n₀ = 3</strong>。',
+'补上 7 号节点，节点总数变成 <strong>n = 7</strong>，现在是<strong>奇数</strong>。',
+'3 号节点也有两个孩子了，所以 <strong>n₁ = 0</strong>，全部 7 个节点都计入 <strong>n₀ + n₂</strong>。',
+'由 n₀ = n₂ + 1，把 7 拆成相邻的 3 和 4，得到 <strong>n₂ = 3，n₀ = 4</strong>。',
+'完全二叉树中，<strong>n 偶则 n₁ = 1，n 奇则 n₁ = 0</strong>，再由 n₀ = n₂ + 1 求出 n₀、n₂。'
+];
+const labels=['判断 6 的奇偶','确定单孩子节点数','计算其余节点总数','求出叶节点和双孩子节点数','切换到 7 个节点','确定单孩子节点数及其余节点总数','求出两类节点数量','对比总结'];
+let step=0,timer=null;
+const points=[[0,0],[175,25],[95,92],[255,92],[55,159],[135,159],[215,159],[295,159]];
+function tree(n,phase,mini=false){
+  let edges='',nodes='';
+  for(let i=2;i<=7;i++){
+    const [x,y]=points[Math.floor(i/2)],[u,v]=points[i];
+    const cls=i>n?'missingLine':phase===1&&i===6?'hotLine':'';
+    edges+=`<line class="${cls}" x1="${x}" y1="${y}" x2="${u}" y2="${v}"/>`;
+  }
+  for(let i=1;i<=7;i++){
+    const [x,y]=points[i];
+    const degree=Math.min(2,Math.max(0,n-2*i+1));
+    let cls='';
+    if(i>n)cls='missing';
+    else if(phase===1)cls=i===3?'one focus':'faded';
+    else if(phase===2)cls=degree===1?'faded':degree===0?'leaf':'two';
+    else if(phase===3||phase===6||mini)cls=['leaf','one','two'][degree];
+    else if(phase===4)cls=i===7?'leaf focus new':'';
+    else if(phase===5)cls=degree===2?'two focus':'leaf';
+    nodes+=`<g class="${cls}"><circle cx="${x}" cy="${y}" r="19"/><text x="${x}" y="${y}">${i>n?'空':i}</text></g>`;
+  }
+  const desc=n===6?'6 个节点的完全二叉树，3 号节点只有左孩子 6':'7 个节点的完全二叉树，1、2、3 号节点各有两个孩子';
+  return `<svg class="tree" viewBox="0 0 350 185" role="img" aria-label="${desc}">${edges}${nodes}</svg>`;
+}
+function formula(id,title,value,state=''){
+  const el=$(id);
+  el.className='formula '+state;
+  el.innerHTML=`<small>${title}</small><b>${value}</b>`;
+}
+function renderDemo(){
+  const n=step<4?6:7,one=n===6?1:0,sum=n-one,two=(sum-1)/2,zero=two+1;
+  const initial=step===0||step===4,solved=step===3||step===6;
+  $('total').textContent='n = '+n;
+  $('parity').textContent=n===6?'偶数':'奇数';
+  $('drawing').innerHTML=tree(n,step);
+  if(initial){
+    formula('first','节点总数',`n = ${n} = ${n===6?'2 × 3':'2 × 3 + 1'}`,'active');
+    formula('second','按孩子数分类','n = n₀ + n₁ + n₂');
+    formula('third','二叉树性质','n₀ = n₂ + 1');
+    return;
+  }
+  formula('first',n===6?'单孩子节点 · 3 号':'没有单孩子节点',`n₁ = ${one}`,step===1||step===5?'active warn':'');
+  if(step===1){
+    formula('second','其余节点','n₀ + n₂ = n − n₁','pending');
+    formula('third','二叉树性质','n₀ = n₂ + 1','pending');
+    return;
+  }
+  formula('second',`剩余 ${n} − ${one} = ${sum}（奇数）`,`n₀ + n₂ = ${sum}`,solved?'':'active');
+  if(solved){
+    formula('third',`n₂ = (${sum} − 1) ÷ 2`,`<span class="answer"><span>n₂ = ${two}</span><span>n₀ = ${zero}</span></span>`,'active');
+  }else{
+    formula('third','两类相差 1','n₀ = n₂ + 1','pending');
+  }
+}
+function renderSummary(){
+  $('summary').innerHTML=[6,7].map(n=>{
+    const even=n===6;
+    return `<article class="case"><h2>${even?'偶数 n = 2k':'奇数 n = 2k + 1'}</h2>${tree(n,7,true)}<div class="rule">n₁ = ${even?1:0}</div><div class="result">${even?'n₂ = k − 1，n₀ = k':'n₂ = k，n₀ = k + 1'}</div><div class="example">n = ${n} 时，n₂ = ${even?2:3}，n₀ = ${even?3:4}</div></article>`;
+  }).join('')+'<div class="shared">n₀ + n₂ = n − n₁　·　n₀ = n₂ + 1</div>';
+}
+function syncPlay(){
+  const playing=timer!==null;
+  $('playText').textContent=playing?'暂停':'播放';
+  $('playIcon').setAttribute('d',playing?'M5 4H10V20H5Z M14 4H19V20H14Z':'M6 4L20 12 6 20Z');
+  $('play').setAttribute('aria-label',playing?'暂停自动播放':step===7?'从头播放':'自动播放');
+}
+function stop(){clearInterval(timer);timer=null;syncPlay()}
+function render(){
+  $('badge').textContent=`步骤 ${step+1} / 8`;
+  $('number').textContent=step+1;
+  $('caption').innerHTML=captions[step];
+  $('demo').hidden=step===7;
+  $('summary').hidden=step!==7;
+  if(step===7){renderSummary();stop()}else renderDemo();
+  Array.from($('dots').children).forEach((dot,i)=>{
+    dot.className='dot'+(i===step?' current':i<step?' done':'');
+    if(i===step)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');
+  });
+  $('prev').disabled=step===0;
+  $('next').disabled=step===7;
+  syncPlay();
+  postHeight();
+}
+function go(i){stop();step=Math.max(0,Math.min(7,i));render()}
+labels.forEach((label,i)=>{
+  const dot=document.createElement('button');
+  dot.type='button';dot.title=`第 ${i+1} 步：${label}`;
+  dot.setAttribute('aria-label',dot.title);
+  dot.addEventListener('click',()=>go(i));$('dots').appendChild(dot);
+});
+$('prev').addEventListener('click',()=>go(step-1));
+$('next').addEventListener('click',()=>go(step+1));
+$('reset').addEventListener('click',()=>go(0));
+$('play').addEventListener('click',()=>{
+  if(timer!==null){stop();return}
+  if(step===7){step=0;render()}
+  timer=setInterval(()=>{if(step<7){step++;render()}else stop()},1800);
+  syncPlay();
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();go(step+(e.key==='ArrowLeft'?-1:1));
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+render();
+</script>
+</body>
+</html>

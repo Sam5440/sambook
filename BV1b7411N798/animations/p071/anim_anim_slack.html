@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：关键路径活动余量</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #ffffff;
+      --surface: #f7f9f7;
+      --ink: #1c2622;
+      --muted: #58665f;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --track: #edf1ed;
+      --critical-bg: #e4f2eb;
+      --critical-border: #1f6f54;
+      --shadow: 0 12px 32px rgba(28, 38, 34, 0.08);
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --page: #151b18;
+      --surface: #202923;
+      --ink: #eaf1ec;
+      --muted: #b2beb6;
+      --accent: #65c89c;
+      --blue: #82b6f0;
+      --warning: #f0b75c;
+      --border: #3c4941;
+      --track: #2b352e;
+      --critical-bg: #203b2e;
+      --critical-border: #65c89c;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      padding: 16px;
+    }
+
+    .card {
+      width: min(100%, 920px);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--page);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 3vw, 23px);
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+    }
+
+    .step-badge {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 750;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      display: flex;
+      gap: 5px;
+      padding: 13px 22px 0;
+    }
+
+    .progress-dot {
+      height: 5px;
+      flex: 1;
+      border-radius: 99px;
+      background: var(--track);
+      transition: background-color 220ms ease, transform 220ms ease;
+    }
+
+    .progress-dot.done {
+      background: var(--accent);
+    }
+
+    .progress-dot.current {
+      background: var(--warning);
+      transform: scaleY(1.45);
+    }
+
+    .stage-wrap {
+      padding: 14px 22px 0;
+    }
+
+    .stage-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stage {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .edge {
+      stroke: var(--border);
+      stroke-width: 2;
+      transition: stroke 220ms ease, stroke-width 220ms ease, opacity 220ms ease;
+    }
+
+    .edge.active {
+      stroke: var(--blue);
+      stroke-width: 4;
+    }
+
+    .edge.critical {
+      stroke: var(--accent);
+      stroke-width: 5;
+    }
+
+    .node {
+      fill: var(--page);
+      stroke: var(--border);
+      stroke-width: 2;
+      transition: fill 220ms ease, stroke 220ms ease;
+    }
+
+    .node.active {
+      fill: var(--critical-bg);
+      stroke: var(--accent);
+    }
+
+    .node-text {
+      fill: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .arc-label {
+      fill: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      text-anchor: middle;
+    }
+
+    .graph-note {
+      fill: var(--muted);
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      padding: 14px 22px 0;
+    }
+
+    .table-title {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 610px;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    th {
+      color: var(--muted);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      padding-left: 14px;
+    }
+
+    tr.current-row td {
+      background: color-mix(in srgb, var(--blue) 10%, var(--page));
+    }
+
+    tr.critical-row td {
+      background: var(--critical-bg);
+      color: var(--ink);
+      font-weight: 750;
+    }
+
+    tr.critical-row.current-row td {
+      background: color-mix(in srgb, var(--accent) 22%, var(--page));
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-mark {
+      display: inline-grid;
+      width: 17px;
+      height: 17px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--page);
+      background: var(--accent);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    .explanation {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin: 14px 22px 0;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      background: var(--surface);
+      min-height: 54px;
+    }
+
+    .explanation-icon {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--page);
+      background: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .explanation p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .explanation strong {
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 16px 22px 20px;
+    }
+
+    button {
+      min-height: 40px;
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--page);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--critical-bg);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--blue) 48%, transparent);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .play-button {
+      min-width: 116px;
+      border-color: var(--accent);
+      color: var(--page);
+      background: var(--accent);
+    }
+
+    .play-button:hover:not(:disabled) {
+      color: var(--page);
+      background: color-mix(in srgb, var(--accent) 84%, var(--ink));
+    }
+
+    .summary {
+      display: none;
+      margin: 0 22px 18px;
+      padding: 11px 14px;
+      border: 1px solid var(--critical-border);
+      border-radius: 10px;
+      color: var(--accent);
+      background: var(--critical-bg);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .summary.visible {
+      display: block;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 8px;
+      }
+
+      .topbar {
+        padding: 16px 14px 13px;
+      }
+
+      .progress {
+        padding-right: 14px;
+        padding-left: 14px;
+      }
+
+      .stage-wrap,
+      .table-wrap {
+        padding-right: 14px;
+        padding-left: 14px;
+      }
+
+      .explanation {
+        margin-right: 14px;
+        margin-left: 14px;
+      }
+
+      .controls {
+        padding-right: 14px;
+        padding-left: 14px;
+      }
+
+      .summary {
+        margin-right: 14px;
+        margin-left: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="animation-title">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">关键路径 · 活动余量判定</p>
+        <h1 id="animation-title">动态演示：逐活动计算 e、l 与时间余量</h1>
+      </div>
+      <div id="stepBadge" class="step-badge" aria-live="polite">步骤 0 / 9</div>
+    </header>
+
+    <div id="progress" class="progress" aria-label="演示进度"></div>
+
+    <section class="stage-wrap" aria-label="活动网络图">
+      <div class="stage-label">
+        <span>活动网络与权值</span>
+        <span>时间余量 = l − e</span>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 800 230" role="img" aria-labelledby="graphTitle graphDesc">
+          <title id="graphTitle">关键路径活动网络</title>
+          <desc id="graphDesc">八条活动弧连接事件 v1 至 v6，当前计算的活动会高亮显示。</desc>
+
+          <line id="edge-a1" class="edge" x1="90" y1="115" x2="260" y2="55"/>
+          <line id="edge-a2" class="edge" x1="90" y1="115" x2="260" y2="175"/>
+          <line id="edge-a3" class="edge" x1="260" y1="55" x2="490" y2="55"/>
+          <line id="edge-a4" class="edge" x1="260" y1="55" x2="490" y2="175"/>
+          <line id="edge-a5" class="edge" x1="260" y1="175" x2="490" y2="55"/>
+          <line id="edge-a6" class="edge" x1="260" y1="175" x2="710" y2="115"/>
+          <line id="edge-a7" class="edge" x1="490" y1="55" x2="710" y2="115"/>
+          <line id="edge-a8" class="edge" x1="490" y1="175" x2="710" y2="115"/>
+
+          <text class="arc-label" x="169" y="70">a1 · 3</text>
+          <text class="arc-label" x="168" y="171">a2 · 2</text>
+          <text class="arc-label" x="375" y="43">a3 · 2</text>
+          <text class="arc-label" x="383" y="131">a4 · 3</text>
+          <text class="arc-label" x="381" y="102">a5 · 4</text>
+          <text class="arc-label" x="479" y="193">a6 · 3</text>
+          <text class="arc-label" x="602" y="62">a7 · 2</text>
+          <text class="arc-label" x="601" y="174">a8 · 1</text>
+
+          <circle id="node-v1" class="node" cx="90" cy="115" r="26"/>
+          <circle id="node-v2" class="node" cx="260" cy="55" r="26"/>
+          <circle id="node-v3" class="node" cx="260" cy="175" r="26"/>
+          <circle id="node-v4" class="node" cx="490" cy="55" r="26"/>
+          <circle id="node-v5" class="node" cx="490" cy="175" r="26"/>
+          <circle id="node-v6" class="node" cx="710" cy="115" r="26"/>
+
+          <text class="node-text" x="90" y="115">v1</text>
+          <text class="node-text" x="260" y="55">v2</text>
+          <text class="node-text" x="260" y="175">v3</text>
+          <text class="node-text" x="490" y="55">v4</text>
+          <text class="node-text" x="490" y="175">v5</text>
+          <text class="node-text" x="710" y="115">v6</text>
+
+          <text class="graph-note" x="18" y="220">弧上数字表示活动持续时间</text>
+          <text class="graph-note" x="596" y="220">关键活动会以绿色标出</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="table-wrap" aria-label="活动余量表">
+      <h2 class="table-title">逐项填入 e、l 和余量</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">活动</th>
+              <th scope="col">弧</th>
+              <th scope="col">权</th>
+              <th scope="col">e</th>
+              <th scope="col">l</th>
+              <th scope="col">l − e</th>
+              <th scope="col">判定</th>
+            </tr>
+          </thead>
+          <tbody id="activityRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="explanation" aria-live="polite" aria-atomic="true">
+      <span class="explanation-icon" aria-hidden="true">i</span>
+      <p id="explanationText">从 a1 开始。先看活动起点的最早时刻 e，再用弧头最迟时刻减去活动权值求 l。</p>
+    </section>
+
+    <div id="summary" class="summary" aria-live="polite"></div>
+
+    <nav class="controls" aria-label="动画控制">
+      <button id="previousButton" type="button">上一步</button>
+      <button id="playButton" class="play-button" type="button" aria-pressed="false">▶ 播放</button>
+      <button id="nextButton" type="button">下一步</button>
+      <button id="resetButton" type="button">重置</button>
+    </nav>
+  </main>
+
+  <script>
+    const activities = [
+      { id: "a1", arc: "v1→v2", weight: 3, e: 0, l: 1, slack: 1, formula: "l = 4 − 3 = 1", from: "v1", to: "v2" },
+      { id: "a2", arc: "v1→v3", weight: 2, e: 0, l: 0, slack: 0, formula: "l = 2 − 2 = 0", from: "v1", to: "v3" },
+      { id: "a3", arc: "v2→v4", weight: 2, e: 3, l: 4, slack: 1, formula: "l = 6 − 2 = 4", from: "v2", to: "v4" },
+      { id: "a4", arc: "v2→v5", weight: 3, e: 3, l: 4, slack: 1, formula: "l = 7 − 3 = 4", from: "v2", to: "v5" },
+      { id: "a5", arc: "v3→v4", weight: 4, e: 2, l: 2, slack: 0, formula: "l = 6 − 4 = 2", from: "v3", to: "v4" },
+      { id: "a6", arc: "v3→v6", weight: 3, e: 2, l: 5, slack: 3, formula: "l = 8 − 3 = 5", from: "v3", to: "v6" },
+      { id: "a7", arc: "v4→v6", weight: 2, e: 6, l: 6, slack: 0, formula: "l = 8 − 2 = 6", from: "v4", to: "v6" },
+      { id: "a8", arc: "v5→v6", weight: 1, e: 6, l: 7, slack: 1, formula: "l = 8 − 1 = 7", from: "v5", to: "v6" }
+    ];
+
+    const totalSteps = activities.length + 1;
+    const rowsContainer = document.getElementById("activityRows");
+    const progressContainer = document.getElementById("progress");
+    const stepBadge = document.getElementById("stepBadge");
+    const explanationText = document.getElementById("explanationText");
+    const summary = document.getElementById("summary");
+    const previousButton = document.getElementById("previousButton");
+    const nextButton = document.getElementById("nextButton");
+    const playButton = document.getElementById("playButton");
+    const resetButton = document.getElementById("resetButton");
+
+    let currentStep = 0;
+    let timer = null;
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    function buildTable() {
+      rowsContainer.innerHTML = activities.map((activity, index) => `
+        <tr id="row-${activity.id}" data-index="${index}">
+          <td><strong>${activity.id}</strong></td>
+          <td>${activity.arc}</td>
+          <td>${activity.weight}</td>
+          <td class="value-e"><span class="empty">—</span></td>
+          <td class="value-l"><span class="empty">—</span></td>
+          <td class="value-slack"><span class="empty">—</span></td>
+          <td class="value-status"><span class="empty">待计算</span></td>
+        </tr>
+      `).join("");
+
+      progressContainer.innerHTML = Array.from({ length: totalSteps }, (_, index) => `
+        <span class="progress-dot" aria-hidden="true"></span>
+      `).join("");
+    }
+
+    function render() {
+      const isSummary = currentStep === activities.length;
+      const activeActivity = isSummary ? null : activities[currentStep - 1] || null;
+
+      stepBadge.textContent = `步骤 ${currentStep} / ${activities.length + 1}`;
+
+      document.querySelectorAll(".progress-dot").forEach((dot, index) => {
+        dot.classList.toggle("done", index < currentStep);
+        dot.classList.toggle("current", index === currentStep);
+      });
+
+      activities.forEach((activity, index) => {
+        const row = document.getElementById(`row-${activity.id}`);
+        const isFilled = index < currentStep;
+        const isCurrent = index === currentStep - 1 && !isSummary;
+        const isCritical = isFilled && activity.slack === 0;
+
+        row.classList.toggle("current-row", isCurrent);
+        row.classList.toggle("critical-row", isCritical);
+
+        row.querySelector(".value-e").innerHTML = isFilled ? activity.e : '<span class="empty">—</span>';
+        row.querySelector(".value-l").innerHTML = isFilled ? `${activity.formula}` : '<span class="empty">—</span>';
+        row.querySelector(".value-slack").innerHTML = isFilled ? activity.slack : '<span class="empty">—</span>';
+
+        if (!isFilled) {
+          row.querySelector(".value-status").innerHTML = '<span class="empty">待计算</span>';
+        } else if (activity.slack === 0) {
+          row.querySelector(".value-status").innerHTML = '<span class="status"><span class="status-mark">✓</span>关键</span>';
+        } else {
+          row.querySelector(".value-status").textContent = "非关键";
+        }
+
+        const edge = document.getElementById(`edge-${activity.id}`);
+        edge.classList.toggle("active", isCurrent);
+        edge.classList.toggle("critical", isCritical);
+      });
+
+      document.querySelectorAll(".node").forEach(node => node.classList.remove("active"));
+      if (activeActivity) {
+        document.getElementById(`node-${activeActivity.from}`).classList.add("active");
+        document.getElementById(`node-${activeActivity.to}`).classList.add("active");
+      } else if (isSummary) {
+        ["v1", "v3", "v4", "v6"].forEach(nodeId => {
+          document.getElementById(`node-${nodeId}`).classList.add("active");
+        });
+      }
+
+      if (currentStep === 0) {
+        explanationText.innerHTML = "从 <strong>a1</strong> 开始。先看活动起点的最早时刻 e，再用弧头最迟时刻减去活动权值求 l。";
+      } else if (isSummary) {
+        explanationText.innerHTML = "余量为 0 的活动没有可拖延时间，关键活动是 <strong>a2、a5、a7</strong>。";
+      } else {
+        const activity = activities[currentStep - 1];
+        const verdict = activity.slack === 0
+          ? `余量为 <strong>0</strong>，${activity.id} 是关键活动。`
+          : `余量为 <strong>${activity.slack}</strong>，${activity.id} 还有 ${activity.slack} 个时间单位可拖。`;
+        explanationText.innerHTML = `<strong>${activity.id}</strong>（${activity.arc}）：e = ${activity.e}，${activity.formula}，l − e = ${activity.slack}。${verdict}`;
+      }
+
+      summary.classList.toggle("visible", isSummary);
+      summary.textContent = isSummary ? "关键活动：a2 · a5 · a7　　关键路径：v1 → v3 → v4 → v6" : "";
+
+      previousButton.disabled = currentStep === 0;
+      nextButton.disabled = isSummary;
+      postHeight();
+    }
+
+    function stopPlayback() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      playButton.textContent = "▶ 播放";
+      playButton.setAttribute("aria-pressed", "false");
+    }
+
+    function goToStep(step) {
+      currentStep = Math.max(0, Math.min(totalSteps - 1, step));
+      render();
+      if (currentStep === totalSteps - 1) {
+        stopPlayback();
+      }
+    }
+
+    previousButton.addEventListener("click", () => {
+      stopPlayback();
+      goToStep(currentStep - 1);
+    });
+
+    nextButton.addEventListener("click", () => {
+      stopPlayback();
+      goToStep(currentStep + 1);
+    });
+
+    playButton.addEventListener("click", () => {
+      if (timer !== null) {
+        stopPlayback();
+        return;
+      }
+
+      if (currentStep >= totalSteps - 1) {
+        goToStep(0);
+      }
+
+      playButton.textContent = "Ⅱ 暂停";
+      playButton.setAttribute("aria-pressed", "true");
+      timer = window.setInterval(() => {
+        goToStep(currentStep + 1);
+      }, 1800);
+    });
+
+    resetButton.addEventListener("click", () => {
+      stopPlayback();
+      goToStep(0);
+    });
+
+    buildTable();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：删除 38 后向右兄弟够借</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #ffffff;
+      --surface: #f7f9f7;
+      --text: #1c2622;
+      --muted: #5f6d65;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --danger: #b42318;
+      --danger-bg: #fff0ed;
+      --border: #dfe6df;
+      --node: #ffffff;
+      --shadow: 0 8px 24px rgba(28, 38, 34, 0.07);
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --page: #151a18;
+      --surface: #202824;
+      --text: #eef3ef;
+      --muted: #b4c0b7;
+      --accent: #67c49b;
+      --blue: #8ab8f0;
+      --warning: #edb65f;
+      --danger: #ff8d7f;
+      --danger-bg: #3a2422;
+      --border: #3c4941;
+      --node: #252e29;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    body { padding: 16px; }
+
+    .card {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--page);
+      box-shadow: var(--shadow);
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(19px, 3vw, 25px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--page));
+      font-size: 13px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      margin: 13px 0 16px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: transform 220ms ease, background 220ms ease;
+    }
+
+    .dot.active {
+      transform: scale(1.35);
+      background: var(--accent);
+    }
+
+    .dot.done { background: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+
+    .stage {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:
+        radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 65%),
+        var(--surface);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 250px;
+    }
+
+    .node {
+      fill: var(--node);
+      stroke: var(--border);
+      stroke-width: 2;
+      transition: fill 250ms ease, stroke 250ms ease, transform 250ms ease;
+    }
+
+    .node.active {
+      fill: color-mix(in srgb, var(--accent) 11%, var(--node));
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .node.warn {
+      fill: color-mix(in srgb, var(--danger) 12%, var(--node));
+      stroke: var(--danger);
+      stroke-width: 3;
+    }
+
+    .key-text {
+      fill: var(--text);
+      font: 700 21px system-ui, sans-serif;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .small-text {
+      fill: var(--muted);
+      font: 600 14px system-ui, sans-serif;
+      text-anchor: middle;
+    }
+
+    .caption {
+      fill: var(--muted);
+      font: 600 13px system-ui, sans-serif;
+      text-anchor: middle;
+    }
+
+    .arrow {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      marker-end: url(#arrowhead);
+      opacity: 0.85;
+    }
+
+    .arrow.danger { stroke: var(--danger); marker-end: url(#redhead); }
+    .arrow.accent { stroke: var(--accent); marker-end: url(#greenhead); }
+
+    .warning-box {
+      fill: var(--danger-bg);
+      stroke: var(--danger);
+      stroke-width: 1.5;
+      rx: 10;
+    }
+
+    .warning-text {
+      fill: var(--danger);
+      font: 750 15px system-ui, sans-serif;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .blink { animation: blink 700ms ease-in-out infinite alternate; }
+
+    @keyframes blink {
+      from { opacity: 1; }
+      to { opacity: 0.3; }
+    }
+
+    .explain {
+      min-height: 58px;
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .explain strong { color: var(--accent); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--page);
+      color: var(--text);
+      font: 700 14px system-ui, sans-serif;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    button:hover { border-color: var(--accent); background: var(--surface); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 50%, transparent); outline-offset: 2px; }
+
+    button.primary {
+      min-width: 130px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover { filter: brightness(1.07); }
+    button:disabled { opacity: 0.45; cursor: default; }
+
+    .hint {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 9px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .topline { align-items: flex-start; }
+      .badge { font-size: 12px; }
+      .hint { width: 100%; margin-left: 0; }
+      svg { min-height: 210px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="B树删除借位交互演示">
+    <header class="topline">
+      <h1>动态演示：删除 38 后向右兄弟够借</h1>
+      <div class="badge" id="stepBadge" aria-live="polite">步骤 1 / 6</div>
+    </header>
+
+    <nav class="progress" id="progress" aria-label="演示步骤进度"></nav>
+
+    <section class="stage" aria-label="B树节点变化舞台">
+      <svg viewBox="0 0 800 320" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">B树删除 38 后从右兄弟借位</title>
+        <desc id="svgDesc">逐步展示下溢、父关键字下移、右兄弟关键字上移以及有序性检查。</desc>
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--blue)"></path>
+          </marker>
+          <marker id="redhead" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--danger)"></path>
+          </marker>
+          <marker id="greenhead" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)"></path>
+          </marker>
+        </defs>
+
+        <text x="400" y="35" class="small-text">父节点</text>
+        <rect id="parentBox" class="node" x="355" y="48" width="90" height="48" rx="10"></rect>
+        <text id="parentKey" x="400" y="72" class="key-text">49</text>
+
+        <path class="arrow" d="M380 99 C340 125 270 132 245 158"></path>
+        <path class="arrow" d="M420 99 C460 125 530 132 555 158"></path>
+
+        <text x="240" y="145" class="small-text">当前节点</text>
+        <rect id="currentBox" class="node active" x="145" y="160" width="190" height="58" rx="12"></rect>
+        <text id="currentKeys" x="240" y="190" class="key-text">25</text>
+        <text id="underflowLabel" x="240" y="243" class="caption blink" fill="var(--danger)">下溢，少于 2 个</text>
+
+        <text x="560" y="145" class="small-text">右兄弟</text>
+        <rect id="siblingBox" class="node" x="465" y="160" width="190" height="58" rx="12"></rect>
+        <text id="siblingKeys" x="560" y="190" class="key-text">70, …</text>
+
+        <path id="transferArrow" class="arrow danger" d="M480 176 C425 135 350 135 305 176" opacity="0"></path>
+        <rect id="warningBox" class="warning-box" x="230" y="263" width="340" height="38" opacity="0"></rect>
+        <text id="warningText" class="warning-text" x="400" y="282" opacity="0">70 大于父 49，破坏左小右大</text>
+
+        <text id="checkText" x="400" y="282" class="small-text" opacity="0">左子树 &lt; 70 &lt; 右子树</text>
+      </svg>
+    </section>
+
+    <div class="explain" id="explanation" aria-live="polite"></div>
+
+    <div class="controls" aria-label="动画控制">
+      <button id="prevButton" type="button">上一步</button>
+      <button id="playButton" class="primary" type="button">播放</button>
+      <button id="nextButton" type="button">下一步</button>
+      <button id="resetButton" type="button">重置</button>
+      <span class="hint">自动播放每步约 1.8 秒</span>
+    </div>
+  </main>
+
+  <script>
+    const steps = [
+      {
+        text: "删掉 38 后，当前叶子只剩 <strong>[25]</strong>，少于最少的 2 个关键字，发生下溢。",
+        current: "[25]",
+        parent: "49",
+        sibling: "70, …",
+        stage: "underflow"
+      },
+      {
+        text: "右兄弟关键字够用，可以借。中间隔着父节点关键字 <strong>49</strong>。",
+        current: "[25]",
+        parent: "49",
+        sibling: "[70, …]",
+        stage: "show"
+      },
+      {
+        text: "如果把 <strong>70</strong> 直接搬进左边，70 会越过父关键字 49，顺序就错了。",
+        current: "[25]",
+        parent: "49",
+        sibling: "[70, …]",
+        stage: "warning"
+      },
+      {
+        text: "先让父节点的 <strong>49 下拉</strong> 到当前节点，当前节点变成 [25, 49]。",
+        current: "[25, 49]",
+        parent: "49",
+        sibling: "[70, …]",
+        stage: "down"
+      },
+      {
+        text: "再让右兄弟最小的 <strong>70 上移</strong>，顶替父节点的 49。",
+        current: "[25, 49]",
+        parent: "70",
+        sibling: "[后续关键字…]",
+        stage: "up"
+      },
+      {
+        text: "检查左右范围：左子树关键字都小于 70，右子树关键字都大于 70，借位完成。",
+        current: "[25, 49]",
+        parent: "70",
+        sibling: "[后续关键字…]",
+        stage: "done"
+      }
+    ];
+
+    const badge = document.getElementById("stepBadge");
+    const explanation = document.getElementById("explanation");
+    const currentBox = document.getElementById("currentBox");
+    const parentBox = document.getElementById("parentBox");
+    const siblingBox = document.getElementById("siblingBox");
+    const currentKeys = document.getElementById("currentKeys");
+    const parentKey = document.getElementById("parentKey");
+    const siblingKeys = document.getElementById("siblingKeys");
+    const underflowLabel = document.getElementById("underflowLabel");
+    const transferArrow = document.getElementById("transferArrow");
+    const warningBox = document.getElementById("warningBox");
+    const warningText = document.getElementById("warningText");
+    const checkText = document.getElementById("checkText");
+    const progress = document.getElementById("progress");
+    const playButton = document.getElementById("playButton");
+
+    let currentStep = 0;
+    let timer = null;
+
+    steps.forEach((_, index) => {
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.setAttribute("aria-hidden", "true");
+      progress.appendChild(dot);
+    });
+
+    function render() {
+      const step = steps[currentStep];
+      badge.textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+      explanation.innerHTML = step.text;
+      currentKeys.textContent = step.current;
+      parentKey.textContent = step.parent;
+      siblingKeys.textContent = step.sibling;
+
+      currentBox.classList.toggle("warn", step.stage === "underflow" || step.stage === "warning");
+      currentBox.classList.toggle("active", step.stage !== "warning");
+      parentBox.classList.toggle("active", ["show", "down", "up", "done"].includes(step.stage));
+      siblingBox.classList.toggle("active", ["show", "up", "done"].includes(step.stage));
+
+      underflowLabel.style.opacity = step.stage === "underflow" ? "1" : "0";
+      underflowLabel.classList.toggle("blink", step.stage === "underflow");
+
+      transferArrow.style.opacity = step.stage === "warning" ? "1" : "0";
+      transferArrow.setAttribute("class", step.stage === "down" ? "arrow accent" : "arrow danger");
+      if (step.stage === "down") {
+        transferArrow.setAttribute("d", "M400 96 C390 120 320 140 285 170");
+        transferArrow.style.opacity = "1";
+      } else if (step.stage === "up") {
+        transferArrow.setAttribute("d", "M500 165 C455 125 435 110 420 91");
+        transferArrow.style.opacity = "1";
+      }
+
+      warningBox.style.opacity = step.stage === "warning" ? "1" : "0";
+      warningText.style.opacity = step.stage === "warning" ? "1" : "0";
+      checkText.style.opacity = step.stage === "done" ? "1" : "0";
+      checkText.textContent = step.stage === "done" ? "左子树 < 70 < 右子树　✓ 借位完成" : "";
+
+      [...progress.children].forEach((dot, index) => {
+        dot.classList.toggle("active", index === currentStep);
+        dot.classList.toggle("done", index < currentStep);
+      });
+
+      document.getElementById("prevButton").disabled = currentStep === 0;
+      document.getElementById("nextButton").disabled = currentStep === steps.length - 1;
+      postHeight();
+    }
+
+    function stopPlayback() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      playButton.textContent = "播放";
+    }
+
+    function goToStep(index) {
+      currentStep = Math.max(0, Math.min(steps.length - 1, index));
+      render();
+      if (currentStep === steps.length - 1) stopPlayback();
+    }
+
+    document.getElementById("prevButton").addEventListener("click", () => {
+      stopPlayback();
+      goToStep(currentStep - 1);
+    });
+
+    document.getElementById("nextButton").addEventListener("click", () => {
+      stopPlayback();
+      goToStep(currentStep + 1);
+    });
+
+    document.getElementById("resetButton").addEventListener("click", () => {
+      stopPlayback();
+      goToStep(0);
+    });
+
+    playButton.addEventListener("click", () => {
+      if (timer !== null) {
+        stopPlayback();
+        return;
+      }
+      if (currentStep === steps.length - 1) goToStep(0);
+      playButton.textContent = "暂停";
+      timer = setInterval(() => {
+        if (currentStep >= steps.length - 1) {
+          stopPlayback();
+          return;
+        }
+        goToStep(currentStep + 1);
+      }, 1800);
+    });
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    render();
+  </script>
+</body>
+</html>

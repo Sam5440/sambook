@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：插入 80 后按第 3 个关键字分裂</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #1c2622;
+      --muted: #53665d;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --amber: #b36b00;
+      --red: #aa302d;
+      --line: #dfe6df;
+      --stage: #f6f8f5;
+      --green-fill: #e6f3eb;
+      --blue-fill: #e5effc;
+      --amber-fill: #fff2d9;
+      --red-fill: #ffe9e6;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #18211d;
+      --ink: #eff5f0;
+      --muted: #b3c5b9;
+      --accent: #8bdbb5;
+      --blue: #a1c9ff;
+      --amber: #ffca73;
+      --red: #ffaaa1;
+      --line: #394c40;
+      --stage: #111b16;
+      --green-fill: #223f30;
+      --blue-fill: #223951;
+      --amber-fill: #42351f;
+      --red-fill: #492a29;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main {
+      max-width: 900px;
+      margin: auto;
+      padding: clamp(14px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    header, .progress, footer { display: flex; align-items: center; gap: 12px; }
+    header { justify-content: space-between; flex-wrap: wrap; }
+    .course { margin: 0 0 5px; color: var(--muted); font-size: 13px; }
+    h1 { margin: 0; font-size: clamp(19px, 3.2vw, 27px); line-height: 1.35; }
+    .progress { gap: 8px; flex-wrap: wrap; }
+    #badge {
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    #dots { display: flex; align-items: center; gap: 4px; }
+    #dots span {
+      width: 6px; height: 6px; border-radius: 5px; background: var(--line);
+      transition: width .25s ease;
+    }
+    #dots .done, #dots .current { background: var(--accent); }
+    #dots .current { width: 17px; }
+    figure {
+      margin: 21px 0 0;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    .stage {
+      background-color: var(--stage);
+      background-image: radial-gradient(var(--line) 1px, transparent 1px);
+      background-size: 16px 16px;
+      padding: 14px 10px 6px;
+    }
+    .spec { padding-left: 8px; color: var(--muted); font-size: 13px; }
+    svg { display: block; width: 100%; height: clamp(200px, 32vw, 260px); }
+    svg text { text-anchor: middle; fill: var(--ink); }
+    .key { transition: transform .65s cubic-bezier(.22,.75,.2,1), opacity .3s ease; }
+    .key rect { fill: var(--paper); stroke: var(--muted); stroke-width: 1.6; }
+    .key text { font: 700 28px "IBM Plex Mono", ui-monospace, monospace; }
+    .full rect { fill: var(--amber-fill); stroke: var(--amber); }
+    .over rect { fill: var(--red-fill); stroke: var(--red); stroke-width: 3; }
+    .pivot rect { fill: var(--blue-fill); stroke: var(--blue); stroke-width: 3; }
+    .pivot text { fill: var(--blue); }
+    .child rect { fill: var(--green-fill); stroke: var(--accent); }
+    .annotation { font-size: 19px; font-weight: 700; }
+    #label { fill: var(--muted); }
+    #label.warning { fill: var(--red); animation: pulse .85s ease-in-out 3; }
+    #label.selection { fill: var(--blue); }
+    @keyframes pulse { 50% { opacity: .45; } }
+    #links, #checks { opacity: 0; transition: opacity .35s; }
+    #links.visible { opacity: 1; transition-delay: .3s; }
+    #checks.visible { opacity: 1; }
+    #links path { fill: none; stroke: var(--muted); stroke-width: 2.5; }
+    #links.checked path { stroke: var(--accent); marker-end: url(#arrow); }
+    #checks text { fill: var(--accent); }
+    figcaption {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      font-size: clamp(15px, 2.2vw, 18px);
+    }
+    strong { color: var(--accent); }
+    footer { margin-top: 16px; gap: 8px; flex-wrap: wrap; }
+    button {
+      min-height: 40px; padding: 7px 17px;
+      border-radius: 8px; border: 1px solid var(--line);
+      font: inherit; font-weight: 600;
+      color: var(--ink); background: var(--paper); cursor: pointer;
+    }
+    button:hover:enabled { border-color: var(--accent); }
+    button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    button:disabled { opacity: .4; cursor: default; }
+    #play { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+    #reset { margin-left: auto; }
+    @media (max-width: 430px) {
+      footer { display: grid; grid-template-columns: repeat(4, 1fr); }
+      button { padding: 7px 3px; font-size: 14px; }
+      #reset { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, #links.visible { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="course">数据结构 · 7.4.1 · B 树的插入</p>
+        <h1>插入 80 后按第 3 个关键字分裂</h1>
+      </div>
+      <div class="progress">
+        <span id="badge">步骤 1 / 5</span>
+        <div id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </header>
+
+    <figure>
+      <div class="stage">
+        <div class="spec">五阶 B 树 · 每个节点最多 4 个关键字</div>
+        <svg id="tree" viewBox="0 0 540 240" role="img" aria-labelledby="diagramTitle">
+          <title id="diagramTitle">根节点已满，包含 25、38、49、60</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M0 0 10 5 0 10Z" fill="var(--accent)"/>
+            </marker>
+          </defs>
+          <g id="links">
+            <path d="M247 76 L132 162"/>
+            <path d="M293 76 L408 162"/>
+          </g>
+          <g id="keys"></g>
+          <text id="label" class="annotation" x="270" y="83"></text>
+          <g id="checks" class="annotation">
+            <text x="132" y="230">25、38 均 &lt; 49</text>
+            <text x="408" y="230">60、80 均 &gt; 49</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption id="caption" aria-live="polite" aria-atomic="true"></figcaption>
+    </figure>
+
+    <footer aria-label="动画控制">
+      <button id="prev" type="button">上一步</button>
+      <button id="play" type="button">▶ 播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const byId = id => document.getElementById(id);
+    const values = [25, 38, 49, 60, 80];
+    const steps = [
+      ['根节点 · 4 格已满', '插入 60 后，根节点的 <strong>4 个位置都已占满</strong>。'],
+      ['超上限 · 5 > 4', '80 排在 60 后面，根节点有了 <strong>5 个关键字</strong>，超过上限。'],
+      ['第 ⌈m/2⌉ = 3 个关键字', '从左往右数，取第 <strong>⌈5/2⌉ = 3</strong> 个关键字 <strong>49</strong> 上移。'],
+      ['新根', '<strong>49 上移成为新根</strong>，左边的 25、38 和右边的 60、80 各组成一个子节点。'],
+      ['新根', '沿箭头检查，左子树全部小于 49，右子树全部大于 49，<strong>分裂完成，树高加一</strong>。']
+    ];
+    const keys = values.map(value => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const group = document.createElementNS(ns, 'g');
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('width', '60');
+      rect.setAttribute('height', '44');
+      rect.setAttribute('rx', '4');
+      const text = document.createElementNS(ns, 'text');
+      text.setAttribute('x', '30');
+      text.setAttribute('y', '32');
+      text.textContent = value;
+      group.append(rect, text);
+      byId('keys').append(group);
+      return group;
+    });
+    const splitPositions = [[72,164], [132,164], [240,32], [348,164], [408,164]];
+    let step = 0;
+    let timer = null;
+
+    function render() {
+      const split = step >= 3;
+      keys.forEach((key, index) => {
+        const start = step === 0 ? 150 : 120;
+        const [x, y] = split ? splitPositions[index] : [start + index * 60, 99];
+        key.style.transform = `translate(${x}px, ${y}px)`;
+        key.style.opacity = step === 0 && index === 4 ? '0' : '1';
+        let state = '';
+        if (step === 0) state = 'full';
+        if (step === 1 && index === 4) state = 'over';
+        if (step >= 2 && index === 2) state = 'pivot';
+        if (split && index !== 2) state = 'child';
+        key.setAttribute('class', `key ${state}`);
+      });
+      const label = byId('label');
+      label.textContent = steps[step][0];
+      label.setAttribute('y', split ? '22' : '83');
+      label.setAttribute('class', 'annotation' + (step === 1 ? ' warning' : step >= 2 ? ' selection' : ''));
+      byId('links').classList.toggle('visible', split);
+      byId('links').classList.toggle('checked', step === 4);
+      byId('checks').classList.toggle('visible', step === 4);
+      byId('caption').innerHTML = steps[step][1];
+      byId('diagramTitle').textContent = split
+        ? '新根 49，左子节点 25、38，右子节点 60、80'
+        : steps[step][0] + '，根节点包含 ' + values.slice(0, step === 0 ? 4 : 5).join('、');
+      byId('badge').textContent = `步骤 ${step + 1} / ${steps.length}`;
+      Array.from(byId('dots').children).forEach((dot, index) => {
+        dot.className = index === step ? 'current' : index < step ? 'done' : '';
+      });
+      byId('prev').disabled = step === 0;
+      byId('next').disabled = step === steps.length - 1;
+      byId('play').textContent = timer === null ? '▶ 播放' : 'Ⅱ 暂停';
+      postHeight();
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+    }
+    function goTo(index) {
+      stop();
+      step = index;
+      render();
+    }
+    byId('prev').onclick = () => goTo(Math.max(0, step - 1));
+    byId('next').onclick = () => goTo(Math.min(steps.length - 1, step + 1));
+    byId('reset').onclick = () => goTo(0);
+    byId('play').onclick = () => {
+      if (timer !== null) {
+        stop();
+      } else {
+        if (step === steps.length - 1) step = 0;
+        timer = setInterval(() => {
+          step++;
+          if (step === steps.length - 1) stop();
+          render();
+        }, 1800);
+      }
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>

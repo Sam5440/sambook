@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="前缀表达式栈求值示意图。从右向左扫描 - + a b * c d，遇到运算符时，先弹出左操作数，后弹出右操作数，计算结果压回栈中，最终得到 (a+b)-(c*d)。">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#225fa3"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#1f6f54"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .title{font-size:22px;font-weight:700}
+      .sub{font-size:13px;fill:#53615b}
+      .heading{font-size:16px;font-weight:700}
+      .body{font-size:14px}
+      .small{font-size:12px;fill:#53615b}
+      .blue{fill:#225fa3}
+      .green{fill:#1f6f54}
+      .amber{fill:#a34b08}
+      .bold{font-weight:700}
+      .center{text-anchor:middle}
+      .card{fill:#fff;stroke:#d2ddd5;stroke-width:1.2}
+      .stack{fill:none;stroke:#647e71;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .pop{fill:none;stroke:#225fa3;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+      .cell{fill:#e3eefb;stroke:#a8c6e8;stroke-width:1}
+      .cell2{fill:#f1f6fc;stroke:#a8c6e8;stroke-width:1}
+      .result{fill:#e4f1ea;stroke:#b9d8c6;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+
+  <g>
+    <rect x="28" y="22" width="5" height="25" rx="2.5" fill="#1f6f54"/>
+    <text x="45" y="42" class="title">前缀表达式栈求值示意图</text>
+    <text x="45" y="65" class="sub">从右往左扫描，遇到操作数就入栈，遇到运算符就弹出两个操作数，计算后将结果压回栈中。</text>
+    <rect x="757" y="22" width="175" height="34" rx="17" fill="#e3eefb"/>
+    <text x="844.5" y="44" class="body blue bold center">先弹左，后弹右</text>
+  </g>
+
+  <g>
+    <rect x="28" y="82" width="904" height="116" rx="12" class="card"/>
+    <text x="48" y="107" class="body bold green">初始入栈</text>
+
+    <path d="M52 119 V181 H139 V119" class="stack"/>
+    <rect x="58" y="124" width="75" height="24" rx="5" class="cell"/>
+    <rect x="58" y="152" width="75" height="24" rx="5" class="cell2"/>
+    <text x="95.5" y="141" class="mono heading blue center">c</text>
+    <text x="95.5" y="169" class="mono heading blue center">d</text>
+    <text x="150" y="141" class="small blue bold">栈顶</text>
+    <text x="150" y="169" class="small">栈底</text>
+
+    <path d="M199 100 V181" stroke="#d2ddd5" stroke-width="1.2"/>
+    <text x="221" y="113" class="body bold">扫描序列</text>
+    <text x="221" y="139" class="sub">先读 d，再读 c</text>
+    <text x="221" y="163" class="sub">随后遇到乘号 *</text>
+
+    <g class="mono center bold" font-size="23">
+      <rect x="368" y="100" width="62" height="43" rx="8" fill="#fef3c7" stroke="#e8cf8c"/>
+      <rect x="445" y="100" width="62" height="43" rx="8" fill="#fef3c7" stroke="#e8cf8c"/>
+      <rect x="522" y="100" width="62" height="43" rx="8" fill="#f5f8f6" stroke="#d2ddd5"/>
+      <rect x="599" y="100" width="62" height="43" rx="8" fill="#f5f8f6" stroke="#d2ddd5"/>
+      <rect x="676" y="100" width="62" height="43" rx="8" fill="#fef3c7" stroke="#d6a34b" stroke-width="1.5"/>
+      <rect x="753" y="100" width="62" height="43" rx="8" fill="#e3eefb" stroke="#a8c6e8"/>
+      <rect x="830" y="100" width="62" height="43" rx="8" fill="#e3eefb" stroke="#a8c6e8"/>
+      <text x="399" y="129" class="mono amber">-</text>
+      <text x="476" y="129" class="mono amber">+</text>
+      <text x="553" y="129" class="mono">a</text>
+      <text x="630" y="129" class="mono">b</text>
+      <text x="707" y="130" class="mono amber">*</text>
+      <text x="784" y="129" class="mono blue">c</text>
+      <text x="861" y="129" class="mono blue">d</text>
+    </g>
+
+    <path d="M887 159 H374" fill="none" stroke="#1f6f54" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrowGreen)"/>
+    <text x="630" y="184" class="body bold green center">从右向左扫描</text>
+    <text x="861" y="183" class="small green center">起点</text>
+    <text x="399" y="183" class="small green center">终点</text>
+  </g>
+
+  <g>
+    <rect x="28" y="212" width="292" height="239" rx="12" class="card"/>
+    <circle cx="53" cy="238" r="13" fill="#1f6f54"/>
+    <text x="53" y="243" font-size="14" font-weight="700" text-anchor="middle" style="fill:#fff">1</text>
+    <text x="76" y="244" class="heading">遇到乘号</text>
+    <rect x="156" y="223" width="30" height="29" rx="6" fill="#fef3c7"/>
+    <text x="171" y="245" class="mono amber bold center" font-size="21">*</text>
+    <text x="300" y="243" text-anchor="end" class="small">第 3 步</text>
+    <path d="M45 263 H303" stroke="#e0e8e2"/>
+
+    <text x="92" y="283" class="small center">弹出前的栈</text>
+    <path d="M48 293 V378 H136 V293" class="stack"/>
+    <rect x="54" y="299" width="76" height="32" rx="5" class="cell"/>
+    <rect x="54" y="337" width="76" height="32" rx="5" class="cell2"/>
+    <text x="92" y="321" class="mono blue bold center" font-size="19">c</text>
+    <text x="92" y="359" class="mono blue bold center" font-size="19">d</text>
+
+    <path d="M136 315 H163" class="pop"/>
+    <path d="M136 353 H163" class="pop"/>
+    <circle cx="177" cy="315" r="11" fill="#225fa3"/>
+    <circle cx="177" cy="353" r="11" fill="#e3eefb" stroke="#225fa3"/>
+    <text x="177" y="319.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">1</text>
+    <text x="177" y="357.5" class="blue bold center" font-size="12">2</text>
+    <text x="194" y="311" class="body blue bold">先弹出 c</text>
+    <text x="194" y="327" class="small blue">左操作数</text>
+    <text x="194" y="349" class="body bold">后弹出 d</text>
+    <text x="194" y="365" class="small">右操作数</text>
+
+    <rect x="45" y="394" width="258" height="40" rx="8" class="result"/>
+    <text x="61" y="419" class="body green bold">压回栈中</text>
+    <text x="223" y="421" class="mono green center bold" font-size="20">c*d</text>
+  </g>
+
+  <g>
+    <rect x="334" y="212" width="292" height="239" rx="12" class="card"/>
+    <circle cx="359" cy="238" r="13" fill="#1f6f54"/>
+    <text x="359" y="243" font-size="14" font-weight="700" text-anchor="middle" style="fill:#fff">2</text>
+    <text x="382" y="244" class="heading">遇到加号</text>
+    <rect x="462" y="223" width="30" height="29" rx="6" fill="#fef3c7"/>
+    <text x="477" y="244" class="mono amber bold center" font-size="21">+</text>
+    <text x="606" y="243" text-anchor="end" class="small">第 4–5 步</text>
+    <path d="M351 263 H609" stroke="#e0e8e2"/>
+
+    <text x="398" y="283" class="small center">依次压入 b、a</text>
+    <path d="M354 291 V383 H442 V291" class="stack"/>
+    <rect x="360" y="295" width="76" height="25" rx="5" class="cell"/>
+    <rect x="360" y="324" width="76" height="25" rx="5" class="cell2"/>
+    <rect x="360" y="353" width="76" height="25" rx="5" class="result"/>
+    <text x="398" y="313" class="mono blue bold center" font-size="17">a</text>
+    <text x="398" y="342" class="mono blue bold center" font-size="17">b</text>
+    <text x="398" y="371" class="mono green bold center" font-size="16">c*d</text>
+
+    <path d="M442 307.5 C454 307.5 457 315 469 315" class="pop"/>
+    <path d="M442 336.5 C454 336.5 457 353 469 353" class="pop"/>
+    <circle cx="483" cy="315" r="11" fill="#225fa3"/>
+    <circle cx="483" cy="353" r="11" fill="#e3eefb" stroke="#225fa3"/>
+    <text x="483" y="319.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">1</text>
+    <text x="483" y="357.5" class="blue bold center" font-size="12">2</text>
+    <text x="500" y="311" class="body blue bold">先弹出 a</text>
+    <text x="500" y="327" class="small blue">左操作数</text>
+    <text x="500" y="349" class="body bold">后弹出 b</text>
+    <text x="500" y="365" class="small">右操作数</text>
+
+    <rect x="351" y="394" width="258" height="40" rx="8" class="result"/>
+    <text x="367" y="419" class="body green bold">压回栈中</text>
+    <text x="529" y="421" class="mono green center bold" font-size="20">a+b</text>
+  </g>
+
+  <g>
+    <rect x="640" y="212" width="292" height="239" rx="12" class="card"/>
+    <circle cx="665" cy="238" r="13" fill="#1f6f54"/>
+    <text x="665" y="243" font-size="14" font-weight="700" text-anchor="middle" style="fill:#fff">3</text>
+    <text x="688" y="244" class="heading">遇到减号</text>
+    <rect x="768" y="223" width="30" height="29" rx="6" fill="#fef3c7"/>
+    <text x="783" y="244" class="mono amber bold center" font-size="21">-</text>
+    <text x="912" y="243" text-anchor="end" class="small">第 6 步</text>
+    <path d="M657 263 H915" stroke="#e0e8e2"/>
+
+    <text x="704" y="283" class="small center">两个子表达式</text>
+    <path d="M660 293 V378 H748 V293" class="stack"/>
+    <rect x="666" y="299" width="76" height="32" rx="5" class="cell"/>
+    <rect x="666" y="337" width="76" height="32" rx="5" class="cell2"/>
+    <text x="704" y="321" class="mono blue bold center" font-size="17">a+b</text>
+    <text x="704" y="359" class="mono blue bold center" font-size="17">c*d</text>
+
+    <path d="M748 315 H775" class="pop"/>
+    <path d="M748 353 H775" class="pop"/>
+    <circle cx="789" cy="315" r="11" fill="#225fa3"/>
+    <circle cx="789" cy="353" r="11" fill="#e3eefb" stroke="#225fa3"/>
+    <text x="789" y="319.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">1</text>
+    <text x="789" y="357.5" class="blue bold center" font-size="12">2</text>
+    <text x="806" y="311" class="body blue bold">先弹出 a+b</text>
+    <text x="806" y="327" class="small blue">左操作数</text>
+    <text x="806" y="349" class="body bold">后弹出 c*d</text>
+    <text x="806" y="365" class="small">右操作数</text>
+
+    <rect x="657" y="394" width="258" height="40" rx="8" fill="#1f6f54"/>
+    <text x="671" y="419" font-size="13" font-weight="700" style="fill:#fff">最终结果</text>
+    <text x="823" y="420" class="mono center bold" font-size="17" style="fill:#fff">(a+b)-(c*d)</text>
+  </g>
+
+  <g>
+    <rect x="28" y="465" width="904" height="57" rx="12" fill="#e3eefb" stroke="#c1d7ee"/>
+    <circle cx="55" cy="493.5" r="13" fill="#225fa3"/>
+    <path d="M49 493 L53 497 L61 489" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="78" y="499" class="heading blue">弹出顺序</text>
+    <path d="M165 477 V510" stroke="#b2cbe6"/>
+    <text x="186" y="499" class="body blue bold">前缀</text>
+    <text x="232" y="499" class="body blue bold">先弹左操作数</text>
+    <path d="M328 493.5 H354" class="pop"/>
+    <text x="366" y="499" class="body blue bold">后弹右操作数</text>
+    <rect x="479" y="479" width="76" height="29" rx="14.5" fill="#fff"/>
+    <text x="517" y="498.5" class="sub center bold">顺序相反</text>
+    <text x="578" y="499" class="body bold">后缀</text>
+    <text x="624" y="499" class="body">先弹右操作数</text>
+    <path d="M720 493.5 H746" class="pop"/>
+    <text x="758" y="499" class="body">后弹左操作数</text>
+  </g>
+</svg>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：两节点反例如何区分有无中序</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--border:#dfe6df;--muted:#637269;--soft:#f5f8f5;--green-bg:#e6f3eb;--green:#1f6f54;--red-bg:#fff0ee;--red:#b83232}
+:root.dark{color-scheme:dark;--bg:#17201c;--text:#edf4ef;--accent:#82d5ad;--blue:#91bfff;--warn:#efbc66;--border:#3c4d42;--muted:#adbbb1;--soft:#202d25;--green-bg:#233e30;--green:#98e0b3;--red-bg:#422626;--red:#ffaaa3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.card{max-width:860px;margin:auto;padding:20px 24px;border:1px solid var(--border);border-radius:16px;background:var(--bg)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:19px;line-height:1.45;margin:0;font-weight:750}
+.badge{white-space:nowrap;background:var(--soft);border:1px solid var(--border);padding:6px 10px;border-radius:20px;font-size:13px;font-weight:700}
+.progress{display:flex;gap:7px;margin:12px 0 4px}
+.dot{height:5px;flex:1;background:var(--border);border-radius:4px;transition:background .3s}
+.dot.done{background:var(--accent)}
+svg{width:100%;height:165px;display:block;overflow:visible}
+.tree{transition:opacity .35s}
+.tree.pending{opacity:0}
+.tree.dim{opacity:.45}
+.tree circle{fill:var(--bg);stroke:var(--border);stroke-width:2.5;transition:stroke .3s,fill .3s}
+.tree.active circle{stroke:var(--accent);fill:var(--green-bg)}
+.tree.edge-focus circle{stroke:var(--red);fill:var(--red-bg)}
+.tree line{stroke:var(--muted);stroke-width:3;stroke-linecap:round;transition:stroke .3s}
+.tree.active line{stroke:var(--accent)}
+.tree.edge-focus line{stroke:var(--red);stroke-width:4}
+svg text{fill:var(--text);font-family:inherit;text-anchor:middle}
+.node{font-size:23px;font-weight:750}
+.tree-title{font-size:15px;font-weight:700}
+.edge-label{font-size:13px;fill:var(--muted)}
+.waiting{fill:var(--muted);font-size:15px}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--border);transition:background .3s,color .3s}
+tr:last-child td,tr:last-child th{border-bottom:0}
+thead th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600}
+tbody th{font-weight:600}
+.sequence{font-family:ui-monospace,Consolas,monospace;font-size:17px;font-weight:700;white-space:pre}
+.same th,.same td{background:var(--green-bg);color:var(--green)}
+.different th,.different td{background:var(--red-bg);color:var(--red)}
+.focus-left td:nth-child(2),.focus-right td:nth-child(3){background:var(--green-bg);color:var(--accent)}
+.verdict{font-size:12px;font-weight:750}
+.caption{margin:12px 0 0;padding:11px 14px;min-height:66px;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;font-size:15px;line-height:1.6;display:flex;align-items:center}
+.caption strong{color:var(--accent)}
+.caption.conclusion{border-left-color:var(--warn);animation:appear .3s ease-out}
+.caption.conclusion strong{color:var(--warn)}
+.controls{display:flex;gap:8px;margin-top:14px}
+button{font:inherit;font-size:14px;min-height:42px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:9px 16px;cursor:pointer;transition:background .2s,opacity .2s}
+button:hover:enabled{background:var(--soft)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+#play{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:750;min-width:100px}
+#play:hover{filter:brightness(.94);background:var(--accent)}
+#reset{margin-left:auto}
+@keyframes appear{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.card{padding:16px 12px;border-radius:10px}h1{font-size:16px}.badge{font-size:12px;padding:5px 8px}svg{height:155px}th,td{padding:8px 4px}.controls{gap:6px}button{padding:8px 10px;font-size:13px}#play{min-width:88px}.caption{min-height:88px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="两节点二叉树遍历反例交互演示">
+<header>
+<h1>两节点反例如何区分有无中序</h1>
+<span class="badge" id="badge">步骤 1 / 5</span>
+</header>
+<div class="progress" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+<section aria-label="树形与遍历结果">
+<svg viewBox="0 0 800 174" role="img" aria-labelledby="treeTitle treeDesc">
+<title id="treeTitle">同样的节点，两种孩子位置</title>
+<desc id="treeDesc">左树的根为 a，左孩子为 b。</desc>
+<g id="leftTree" class="tree active">
+<text x="205" y="22" class="tree-title">左树 · b 是左孩子</text>
+<line x1="216" y1="73" x2="180" y2="116"/>
+<text x="173" y="91" class="edge-label">左</text>
+<circle cx="232" cy="55" r="23"/><text x="232" y="63" class="node">a</text>
+<circle cx="164" cy="134" r="23"/><text x="164" y="142" class="node">b</text>
+</g>
+<g id="rightTree" class="tree pending" aria-hidden="true">
+<text x="595" y="22" class="tree-title">右树 · b 是右孩子</text>
+<line x1="584" y1="73" x2="620" y2="116"/>
+<text x="627" y="91" class="edge-label">右</text>
+<circle cx="568" cy="55" r="23"/><text x="568" y="63" class="node">a</text>
+<circle cx="636" cy="134" r="23"/><text x="636" y="142" class="node">b</text>
+</g>
+<text id="waiting" x="595" y="94" class="waiting">下一步揭晓右树</text>
+</svg>
+<table aria-label="两棵树的遍历序列对照">
+<thead><tr><th scope="col">遍历方式</th><th scope="col">左树</th><th scope="col">右树</th><th scope="col">对比</th></tr></thead>
+<tbody>
+<tr><th scope="row">前序</th><td class="sequence">a b</td><td class="sequence right-value">—</td><td class="verdict">待对比</td></tr>
+<tr><th scope="row">后序</th><td class="sequence">b a</td><td class="sequence right-value">—</td><td class="verdict">待对比</td></tr>
+<tr><th scope="row">层序</th><td class="sequence">a b</td><td class="sequence right-value">—</td><td class="verdict">待对比</td></tr>
+<tr><th scope="row">中序</th><td class="sequence">b a</td><td class="sequence right-value">—</td><td class="verdict">待对比</td></tr>
+</tbody>
+</table>
+</section>
+<div class="caption" id="caption" aria-live="polite" aria-atomic="true"></div>
+<nav class="controls" aria-label="动画控制">
+<button type="button" id="prev">上一步</button>
+<button type="button" id="play" aria-pressed="false">播放</button>
+<button type="button" id="next">下一步</button>
+<button type="button" id="reset">重置</button>
+</nav>
+</main>
+<script>
+(function () {
+  'use strict';
+  const explanations = [
+    '先看左树，b 挂在 a 的左边，四种遍历中只有<strong>中序先读 b，再读 a</strong>。',
+    '把 b 换到右边，前序、后序、层序保持原样，<strong>中序变成 a b</strong>。',
+    '逐行对照，<strong>前序、后序、层序全部相同</strong>，这三种序列都分不清孩子在左还是在右。',
+    '中序按“左—根—右”读取，左树是 <strong>b a</strong>，右树是 <strong>a b</strong>，差异出现了。',
+    '<strong>前序+后序、前序+层序、后序+层序都无法区分这两棵树；必须加入中序。</strong>'
+  ];
+  const rightValues = ['a b', 'b a', 'a b', 'a b'];
+  const rows = Array.from(document.querySelectorAll('tbody tr'));
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const leftTree = document.getElementById('leftTree');
+  const rightTree = document.getElementById('rightTree');
+  const caption = document.getElementById('caption');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const play = document.getElementById('play');
+  let step = 0;
+  let timer = null;
+
+  function stop() {
+    window.clearInterval(timer);
+    timer = null;
+    play.textContent = '播放';
+    play.setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    document.getElementById('badge').textContent = '步骤 ' + (step + 1) + ' / 5';
+    dots.forEach((dot, index) => dot.classList.toggle('done', index <= step));
+    leftTree.setAttribute('class', 'tree' + (step === 0 ? ' active' : step === 1 ? ' dim' : step === 3 ? ' edge-focus' : ''));
+    rightTree.setAttribute('class', 'tree' + (step === 0 ? ' pending' : step === 1 ? ' active' : step === 3 ? ' edge-focus' : ''));
+    rightTree.setAttribute('aria-hidden', String(step === 0));
+    document.getElementById('waiting').style.display = step === 0 ? '' : 'none';
+    document.getElementById('treeDesc').textContent = step === 0
+      ? '左树的根为 a，左孩子为 b。'
+      : '左树的根为 a，左孩子为 b。右树的根为 a，右孩子为 b。两棵树的结构不同。';
+    rows.forEach((row, index) => {
+      row.querySelector('.right-value').textContent = step === 0 ? '—' : rightValues[index];
+      row.className = '';
+      let verdict = '待对比';
+      if (step === 0) row.className = 'focus-left';
+      if (step === 1) row.className = 'focus-right';
+      if (step >= 2 && index < 3) {
+        verdict = '✓ 相同';
+        if (step !== 3) row.className = 'same';
+      }
+      if (step >= 3 && index === 3) {
+        row.className = 'different';
+        verdict = '≠ 不同';
+      }
+      row.querySelector('.verdict').textContent = verdict;
+    });
+    caption.className = 'caption' + (step === 4 ? ' conclusion' : '');
+    caption.innerHTML = '<span>' + explanations[step] + '</span>';
+    prev.disabled = step === 0;
+    next.disabled = step === 4;
+    postHeight();
+  }
+
+  prev.addEventListener('click', function () {
+    stop();
+    step = Math.max(0, step - 1);
+    render();
+  });
+  next.addEventListener('click', function () {
+    stop();
+    step = Math.min(4, step + 1);
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    stop();
+    step = 0;
+    render();
+  });
+  play.addEventListener('click', function () {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (step === 4) {
+      step = 0;
+      render();
+    }
+    play.textContent = '暂停';
+    play.setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(function () {
+      step += 1;
+      if (step === 4) stop();
+      render();
+    }, 1800);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop();
+  });
+  render();
+})();
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+</script>
+</body>
+</html>

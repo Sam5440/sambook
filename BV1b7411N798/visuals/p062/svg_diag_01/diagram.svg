@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="判断边 (b,d) 是否存在。邻接矩阵直接读取第 b 行第 d 列的 1，一次寻址 O(1)。邻接表从 b 的首个邻接点开始，依次比较 a、c、d，在第三次比较时命中并停止。最坏扫描 v−1 个结点，耗时 O(v)。">
+  <title>邻接矩阵与邻接表判断边 (b,d) 是否存在</title>
+  <desc>示例图包含顶点 a、b、c、d、e。矩阵展示 a 至 d 的局部区域，邻接表展开 b 的边表。黄色交叉格表示存在边，红色虚线表示实际扫描路径，绿色勾表示命中。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8Z" fill="#53615b"/>
+    </marker>
+    <marker id="scanArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8Z" fill="#be123c"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .minor { font-size:14px; fill:#53615b }
+      .heading { font-size:20px; font-weight:700 }
+      .mid { text-anchor:middle }
+      .link { fill:none; stroke:#53615b; stroke-width:2; marker-end:url(#arrow) }
+      .scan { fill:none; stroke:#be123c; stroke-width:2; stroke-dasharray:5 4; marker-end:url(#scanArrow) }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="42" font-size="22" font-weight="700">判断边 (b,d) 是否存在</text>
+  <text x="32" y="67" font-size="13" fill="#53615b">6.2.5 图的基本操作　｜　同一条边，两种查找过程</text>
+  <path d="M32 82H928" stroke="#d2ddd5"/>
+
+  <rect x="28" y="100" width="376" height="410" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="50" y="137" class="heading">邻接矩阵</text>
+  <text x="50" y="164" class="minor">按起点选行，按终点选列。</text>
+
+  <g aria-label="矩阵局部，列标与行标均为 a、b、c、d">
+    <rect x="136" y="216" width="176" height="176" fill="#fff" stroke="#9aaea2"/>
+    <path d="M136 260H312V304H136Z M268 216H312V392H268Z" fill="#e3eefb"/>
+    <path d="M180 216V392 M224 216V392 M268 216V392 M136 260H312 M136 304H312 M136 348H312" stroke="#b7c7bd"/>
+    <rect x="268" y="260" width="44" height="44" fill="#ffe46b" stroke="#996400" stroke-width="2.5"/>
+    <g class="mono mid" font-size="19">
+      <text y="204"><tspan x="158">a</tspan><tspan x="202">b</tspan><tspan x="246">c</tspan><tspan x="290" fill="#225fa3" font-weight="700">d</tspan></text>
+      <text x="116" y="245">a</text>
+      <text x="116" y="289" fill="#225fa3" font-weight="700">b</text>
+      <text x="116" y="333">c</text>
+      <text x="116" y="377">d</text>
+      <text y="245"><tspan x="158">0</tspan><tspan x="202">1</tspan><tspan x="246">0</tspan><tspan x="290">0</tspan></text>
+      <text y="289"><tspan x="158">1</tspan><tspan x="202">0</tspan><tspan x="246">1</tspan><tspan x="290" font-size="24" font-weight="700">1</tspan></text>
+      <text y="333"><tspan x="158">0</tspan><tspan x="202">1</tspan><tspan x="246">0</tspan><tspan x="290">0</tspan></text>
+      <text y="377"><tspan x="158">0</tspan><tspan x="202">1</tspan><tspan x="246">0</tspan><tspan x="290">0</tspan></text>
+    </g>
+    <text x="224" y="416" class="minor mid">矩阵局部 · 仅展示 a 至 d</text>
+  </g>
+
+  <rect x="48" y="440" width="336" height="50" rx="10" fill="#e3eefb"/>
+  <text x="66" y="471" font-size="17" font-weight="700" fill="#225fa3">一次寻址</text>
+  <text x="366" y="472" text-anchor="end" class="mono" font-size="21" font-weight="700" fill="#225fa3">O(1)</text>
+
+  <rect x="420" y="100" width="512" height="410" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="442" y="137" class="heading">邻接表</text>
+  <text x="442" y="164" class="minor">从 b 的首个邻接点开始，沿指针逐个与 d 比较。</text>
+  <text x="462" y="202" class="minor mid">顶点表</text>
+  <text x="563" y="202" class="minor">b 的边表</text>
+
+  <g class="mid mono" font-size="18">
+    <rect x="442" y="214" width="40" height="160" rx="5" fill="#f6f8f6" stroke="#9aaea2"/>
+    <rect x="442" y="246" width="40" height="32" fill="#e3eefb" stroke="#225fa3" stroke-width="2"/>
+    <path d="M442 310H482 M442 342H482" stroke="#b7c7bd"/>
+    <text x="462" y="236">a</text>
+    <text x="462" y="268" fill="#225fa3" font-weight="700">b</text>
+    <text x="462" y="300">c</text>
+    <text x="462" y="332">d</text>
+    <text x="462" y="364">e</text>
+  </g>
+
+  <text x="521" y="246" class="mono mid" font-size="13" fill="#53615b">firstarc</text>
+  <path d="M484 262H561" class="link"/>
+  <path d="M617 262H654 M710 262H747 M803 262H840" class="link"/>
+  <g class="mid mono" font-size="21">
+    <rect x="563" y="241" width="54" height="42" rx="6" fill="#f1f4f2" stroke="#9aaea2"/>
+    <rect x="656" y="241" width="54" height="42" rx="6" fill="#f1f4f2" stroke="#9aaea2"/>
+    <rect x="749" y="241" width="54" height="42" rx="6" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+    <rect x="842" y="241" width="54" height="42" rx="6" fill="#fff" stroke="#b7c7bd"/>
+    <text x="590" y="269">a</text>
+    <text x="683" y="269">c</text>
+    <text x="776" y="269" font-weight="700" fill="#1f6f54">d</text>
+    <text x="869" y="269" fill="#53615b">e</text>
+  </g>
+
+  <g aria-label="扫描轨迹，a 和 c 未命中，d 命中，e 未访问">
+    <path d="M590 283V300 M683 283V300 M776 283V300" stroke="#9aaea2" stroke-dasharray="3 3"/>
+    <path d="M607 316H665 M700 316H758" class="scan"/>
+    <g fill="#ffe4e6">
+      <circle cx="590" cy="316" r="14"/>
+      <circle cx="683" cy="316" r="14"/>
+    </g>
+    <g fill="none" stroke="#be123c" stroke-width="2.6" stroke-linecap="round">
+      <path d="M585 311L595 321 M595 311L585 321"/>
+      <path d="M678 311L688 321 M688 311L678 321"/>
+    </g>
+    <circle cx="776" cy="316" r="14" fill="#1f6f54"/>
+    <path d="M769 316L774 321L783 310" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="minor mid">
+      <text x="590" y="351">第 1 次</text>
+      <text x="683" y="351">第 2 次</text>
+      <text x="776" y="351" fill="#1f6f54" font-weight="700">第 3 次命中</text>
+      <text x="869" y="351">未访问</text>
+    </g>
+  </g>
+
+  <path d="M442 389H910" stroke="#d2ddd5"/>
+  <text x="442" y="416" font-size="15">最好情况　首个结点就是 d</text>
+  <text x="893" y="416" class="mono" text-anchor="end" font-size="17">O(1)</text>
+  <rect x="440" y="440" width="472" height="50" rx="10" fill="#e4f1ea"/>
+  <text x="458" y="471" font-size="17" font-weight="700" fill="#1f6f54">最坏扫完 v−1 个结点</text>
+  <text x="894" y="472" text-anchor="end" class="mono" font-size="21" font-weight="700" fill="#1f6f54">O(v)</text>
+  <text x="929" y="531" text-anchor="end" font-size="13" fill="#53615b">v 为简单图的顶点数</text>
+</svg>

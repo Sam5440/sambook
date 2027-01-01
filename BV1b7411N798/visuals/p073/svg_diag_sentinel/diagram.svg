@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="哨兵顺序查找示意图。把 key 写入 0 号位置，从表尾 6 号位置向左逐格比较。遇到相等元素即停止，返回正下标表示成功，返回 0 表示失败。">
+  <title>哨兵实现：0 号位置存放待查关键字，从表尾向前扫描</title>
+  <defs>
+    <marker id="scanArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="pointerArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#13776e"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .note { fill:#53615b }
+      .green { fill:#1f6f54 }
+      .red { fill:#a51336 }
+      .index { fill:#53615b; font-size:17px }
+      .value { fill:#225fa3; font-size:28px; font-weight:700 }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="40" y="45" font-size="22" font-weight="700">哨兵实现：0 号位置存放待查关键字，从表尾向前扫描</text>
+  <text x="40" y="73" font-size="13" class="note">7.2.1 顺序查找　｜　从右向左比较，遇到第一个与 key 相等的元素就停止。</text>
+
+  <rect x="32" y="98" width="896" height="318" rx="14" fill="#fff" stroke="#d2ddd5"/>
+  <text x="58" y="133" font-size="16" font-weight="700" fill="#924408">哨兵 = key（人为填入）</text>
+  <path d="M140 143V161" fill="none" stroke="#b45309" stroke-width="2"/>
+  <text x="490" y="133" text-anchor="middle" font-size="16" font-weight="600" fill="#225fa3">真实数据从 1 号开始</text>
+  <path d="M192 158V149H788V158" fill="none" stroke="#819ab6" stroke-width="1.5"/>
+
+  <text x="51" y="184" font-size="13" class="note">下标</text>
+  <g text-anchor="middle" class="mono index">
+    <text x="140" y="185" class="mono" fill="#924408">0</text>
+    <text x="240" y="185" class="mono">1</text>
+    <text x="340" y="185" class="mono">2</text>
+    <text x="440" y="185" class="mono">3</text>
+    <text x="540" y="185" class="mono">4</text>
+    <text x="640" y="185" class="mono">5</text>
+    <text x="740" y="185" class="mono">6</text>
+  </g>
+
+  <rect x="90" y="197" width="700" height="68" rx="8" fill="#e3eefb" stroke="#819ab6" stroke-width="1.5"/>
+  <path d="M98 197H190V265H98Q90 265 90 257V205Q90 197 98 197Z" fill="#ffcb83" stroke="#b45309" stroke-width="1.5"/>
+  <path d="M290 197V265M390 197V265M490 197V265M590 197V265M690 197V265" fill="none" stroke="#819ab6" stroke-width="1.5"/>
+  <g text-anchor="middle" class="value">
+    <text x="140" y="241" class="mono" fill="#753504">key</text>
+    <text x="240" y="241" class="mono">7</text>
+    <text x="340" y="241" class="mono">13</text>
+    <text x="440" y="241" class="mono">19</text>
+    <text x="540" y="241" class="mono">29</text>
+    <text x="640" y="241" class="mono">37</text>
+    <text x="740" y="241" class="mono">43</text>
+  </g>
+
+  <rect x="837" y="177" width="61" height="34" rx="17" fill="#e0f7f5" stroke="#13776e"/>
+  <text x="867" y="200" class="mono" text-anchor="middle" font-size="17" font-weight="700" fill="#115e59">i=6</text>
+  <path d="M837 194C816 194 818 231 791 231" fill="none" stroke="#13776e" stroke-width="2.5" marker-end="url(#pointerArrow)"/>
+  <text x="867" y="236" text-anchor="middle" font-size="14" class="note">表尾起点</text>
+
+  <path d="M140 267V288" stroke="#b45309" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <g stroke="#9aaea2" stroke-dasharray="3 4" fill="none">
+    <path d="M240 267V299M340 267V299M440 267V299M540 267V299M640 267V299M740 267V299"/>
+  </g>
+  <g fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" marker-end="url(#scanArrow)">
+    <path d="M734 306H650"/>
+    <path d="M634 306H550"/>
+    <path d="M534 306H450"/>
+    <path d="M434 306H350"/>
+    <path d="M334 306H250"/>
+    <path d="M234 306H165" stroke-dasharray="5 5"/>
+  </g>
+  <g fill="#1f6f54">
+    <circle cx="740" cy="306" r="4"/><circle cx="640" cy="306" r="4"/>
+    <circle cx="540" cy="306" r="4"/><circle cx="440" cy="306" r="4"/>
+    <circle cx="340" cy="306" r="4"/><circle cx="240" cy="306" r="4"/>
+  </g>
+  <path d="M132 287H148L159 298V314L148 325H132L121 314V298Z" fill="#be123c"/>
+  <text x="140" y="312" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">停</text>
+  <text x="490" y="341" text-anchor="middle" font-size="16" font-weight="600" class="green">不相等就令 <tspan class="mono">i--</tspan>，向左比较下一格</text>
+
+  <rect x="58" y="361" width="377" height="40" rx="8" fill="#ffe4e6"/>
+  <text x="76" y="387" font-size="16" font-weight="600" class="red">扫到哨兵必停，返回 0 即失败</text>
+  <text x="467" y="387" font-size="15" class="note">在真实数据中匹配成功，则返回所在下标 i。</text>
+
+  <rect x="32" y="436" width="896" height="72" rx="12" fill="#e4f1ea" stroke="#d2ddd5"/>
+  <text x="59" y="479" font-size="16" class="green" font-weight="600">循环条件只有</text>
+  <rect x="181" y="451" width="220" height="41" rx="7" fill="#fff" stroke="#a9c5b5"/>
+  <text x="291" y="478" text-anchor="middle" class="mono green" font-size="19" font-weight="700">elem[i] != key</text>
+  <path d="M426 452V492" stroke="#adbfB3"/>
+  <text x="453" y="478" font-size="15" class="note">到 0 号格时条件一定为假，无需判断越界。</text>
+</svg>

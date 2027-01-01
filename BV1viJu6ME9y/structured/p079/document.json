@@ -1,0 +1,364 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p079",
+  "title": "5-8 DNS（一）",
+  "source_sha256": "7f2f5ffcdba69b0ec7b169d6",
+  "block_count": 34,
+  "annotation_count": 41,
+  "level_counts": {
+    "2": 21,
+    "3": 18,
+    "4": 0,
+    "5": 2
+  },
+  "style_counts": {
+    "blue_bold": 16,
+    "underline": 2,
+    "bold": 21,
+    "wavy": 2
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5-8 DNS（一）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=79)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从 URL 到主机名解析"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "在浏览器中输入的普通 URL 通常包含三个部分。以 `http://www.stanford.edu/path` 为例："
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 3,
+      "preview": "部分 | 示例 | 作用"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 3,
+      "preview": "此前讨论 Internet 时，我们经常用 IP 地址，尤其是 IPv4 地址，来标识通信端点。但人们输入 URL 时通常使用主机名。于是，在联系目标主机之前，"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "讲师指出，也可以尝试直接输入 IP 地址访问主机，但易读的名字对人来说方便得多。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:07",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "Internet 规模还很小时，主机名与地址的映射保存在一个名为 **`HOSTS.TXT`** 的文件中，由 SRI-NIC 维护。RFC 952 记录了相关"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:07",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "这种做法在主机数量很少时可行，但扩展性有限。假设有 \\(n\\) 个节点，每个节点都定期下载一份长度与 \\(n\\) 成正比的文件，所需的网络传输量就会大致随 \\("
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:07",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "DNS 的设计目标与分层命名"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:54",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "域名系统（DNS）由此诞生。DNS 将人类可读的名字映射到地址或其他值。它最初用于查找 IP 地址，如今用途更加广泛。设计 DNS 时，需要同时满足几个目标。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "01:54",
+      "file": "blocks/b012.json",
+      "annotation_count": 4,
+      "preview": "可扩展性：系统需要处理遍布全球的大量记录，其规模可与 IPv4 地址空间相比。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b013.json",
+      "annotation_count": 3,
+      "preview": "讲师指出，两个特点使这个全球性数据库的设计变得可行。第一，DNS 读多写少。主机加入或离开网络、名称与地址的映射发生变化，都需要更新记录，但查询远比更新频繁。第"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:41",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "因此，DNS 可以广泛使用缓存。查询者取得结果后，在记录允许的有效期内保存并复用，不必每次都向同一个服务器查询。缓存的服务器也可以用保存的结果回答其他客户端。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:39",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "DNS 用层级结构分散管理权。最顶端是根，写作一个点 `.`。根之下是 `.edu`、`.com`、`.org` 等顶级域，以及国家或地区顶级域。再往下是组织的"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "03:39",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    Root[\"根 .\"] --> EDU[\"edu\"]\n    Root --> COM[\"com\"]\n    Root --> ORG"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:39",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "每个管理区域可以把下级区域的管理权委派出去。讲师以 Stanford 为例说明，`.edu` 将相应域名的管理权交给 Stanford 后，后续名称由 Stan"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:39",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "一个区域还可以由多台服务器提供服务。服务器之间复制区域数据，其中一台故障时，其他服务器仍可响应查询。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:39",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "根服务器与查询引导"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:54",
+      "file": "blocks/b020.json",
+      "annotation_count": 2,
+      "preview": "解析器开始工作时，需要有办法找到 DNS 层级的起点。名称服务器通常预先配置了根服务器的 IP 地址。如果解析器需要查找 `.edu` 下的名称，可以先询问根服"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:54",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "DNS 根服务器使用从 A 到 M 的 13 个根服务器标识。这些标识背后通过 IP Anycast 部署了分布在全球的多个实例。多个实例可以共享同一个 IP "
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:54",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "讲师展示了根服务器实例的全球分布，并以在沙特阿拉伯发起查询为例，说明查询可以由附近的实例处理，无需跨越很远的距离。大量分布式实例和相对简单的任务，也使根服务器具"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:55",
+      "file": "blocks/b023.json",
+      "annotation_count": 2,
+      "preview": "攻击者曾多次尝试通过大规模 DDoS 攻击瘫痪根服务器，进而干扰 DNS。讲师指出，截至讲课时，这些尝试尚未使整个 DNS 系统停摆，但攻击仍在持续发生。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "05:55",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "递归查询与逐级解析"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:13",
+      "file": "blocks/b025.json",
+      "annotation_count": 3,
+      "preview": "DNS 查询可分为递归查询和非递归查询。递归查询要求收到请求的服务器代为完成解析。非递归查询中，服务器回答当前能够处理的一步，例如提供下一组应当联系的服务器信息"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:13",
+      "file": "blocks/b026.json",
+      "annotation_count": 3,
+      "preview": "DNS 常使用 UDP 端口 53，也可以使用 TCP 端口 53。讲师提到传统 DNS UDP 消息的 512 字节限制。通过 TCP 传输时，DNS 消息带"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "07:13",
+      "file": "blocks/b027.json",
+      "annotation_count": 2,
+      "preview": "编者说明：现代 DNS 可通过 EDNS 扩展 UDP 消息大小，实际可用长度还取决于通信双方和网络条件。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:54",
+      "file": "blocks/b028.json",
+      "annotation_count": 2,
+      "preview": "假设客户端要查询 `www.stanford.edu` 的 IP 地址，并已通过 DHCP 获得 DNS 解析器的地址。客户端向解析器发送递归查询。若解析器没有"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "07:54",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant C as 客户端\n    participant R as DNS 解析器\n    partic"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:54",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "解析器先向根服务器询问应联系谁来查询 `.edu`。根服务器返回相关信息后，解析器可以将其缓存。接着，解析器询问 `.edu` 服务器应由谁负责 `stanfo"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:54",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "这里，客户端向解析器请求递归服务，解析器则通过一系列非递归查询逐步取得答案。如果解析器此前已经缓存了所需结果，就可以在缓存有效期内直接回答，无需重新联系其他服务"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "07:54",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "DNS 缓存投毒"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "缓存减少了重复查询，也带来了安全问题。DNS 缓存投毒指攻击者设法让解析器接受并缓存错误的记录。例如，攻击者让解析器误以为 `www.stanford.edu`"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "10:20",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "只要错误记录仍在缓存中，向该解析器查询这一名称的客户端就可能持续收到错误答案。讲师将在后续安全部分讨论缓存投毒如何发生，以及 DNS 如何应对。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:57+08:00"
+}

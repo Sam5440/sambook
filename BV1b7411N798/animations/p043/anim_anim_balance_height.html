@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：平衡二叉树高度差判定与查找70路径对比</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #62736b;
+  --line: #dfe6df;
+  --edge: #a7b9b0;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warn: #b36b00;
+  --red: #b94338;
+  --soft: #f5f8f6;
+  --green-bg: #e9f5ee;
+  --blue-bg: #eaf2fc;
+  --red-bg: #fceeea;
+  --warn-bg: #fff4df;
+  --node: #ffffff;
+  --button-ink: #ffffff;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #161f1c;
+  --ink: #e6efe9;
+  --muted: #a1b6aa;
+  --line: #35463e;
+  --edge: #647e70;
+  --accent: #79d4ab;
+  --blue: #8cbbfa;
+  --warn: #f1bb66;
+  --red: #ff9387;
+  --soft: #1c2923;
+  --green-bg: #203b30;
+  --blue-bg: #20354b;
+  --red-bg: #442c2a;
+  --warn-bg: #3c3220;
+  --node: #202f28;
+  --button-ink: #10211a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .38; }
+.card {
+  max-width: 990px;
+  margin: 0 auto;
+  padding: 18px 21px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+h1 { font-size: clamp(17px, 2.25vw, 22px); line-height: 1.45; letter-spacing: -.35px; margin: 0; }
+.badge {
+  flex: none;
+  color: var(--accent);
+  background: var(--green-bg);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 20px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.progress { display: flex; gap: 6px; align-items: center; margin: 7px 0 9px; }
+.dot {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  height: 22px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+.dot::before {
+  content: "";
+  width: 100%;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--line);
+  transition: background .25s, height .25s;
+}
+.dot.done::before { background: var(--accent); opacity: .38; }
+.dot.current::before { background: var(--accent); height: 7px; }
+.dot:hover::before { background: var(--accent); }
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+#taskTitle {
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#taskTitle::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+#rule { font-size: 12px; color: var(--muted); text-align: right; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 13px;
+  padding: 11px 10px 10px;
+  transition: background .3s, border-color .3s, box-shadow .3s;
+}
+.panel.active {
+  background: var(--bg);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 .5px var(--accent);
+}
+.panel.bad.active { border-color: var(--red); box-shadow: inset 0 0 0 .5px var(--red); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 4px; }
+.panel-title { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; }
+.panel-title::before { content: ""; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+.bad .panel-title::before { background: var(--red); }
+.panel:not(.active) .panel-title::before { background: var(--edge); }
+.tree-height { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tree {
+  display: block;
+  width: 100%;
+  height: clamp(238px, 31vw, 286px);
+  overflow: visible;
+}
+.panel:not(.active) .tree { opacity: .62; }
+.tree { transition: opacity .3s; }
+.tree text { font-family: inherit; user-select: none; }
+.tree .value { font-size: 16px; font-weight: 650; fill: var(--ink); }
+.tree .edge { stroke: var(--edge); stroke-width: 2; stroke-linecap: round; fill: none; }
+.tree .disc { fill: var(--node); stroke: var(--edge); stroke-width: 1.7; }
+.tree .guide { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
+.tree .focus .disc { fill: var(--accent); stroke: var(--accent); stroke-width: 2.4; }
+.tree .focus .value { fill: var(--button-ink); }
+.tree .focus.fail .disc { fill: var(--red); stroke: var(--red); }
+.tree .halo { fill: none; stroke-width: 5; opacity: .17; }
+.tree .left .disc { fill: var(--blue-bg); stroke: var(--blue); }
+.tree .left .value { fill: var(--blue); }
+.tree .right .disc { fill: var(--green-bg); stroke: var(--accent); }
+.tree .right .value { fill: var(--accent); }
+.tree .over .disc { fill: var(--red-bg); stroke: var(--red); }
+.tree .over .value { fill: var(--red); }
+.tree .measure { font-size: 14px; font-weight: 700; }
+.tree .label { font-size: 12px; font-weight: 600; fill: var(--muted); }
+.tree .check-node { animation: checkIn .28s ease-out both; animation-delay: var(--delay); }
+.tree .check-tag { animation: appear .24s ease-out both; animation-delay: var(--delay); }
+.tree .check-node .disc { fill: var(--green-bg); stroke: var(--accent); stroke-width: 2; }
+.tree .check-node .value { fill: var(--accent); }
+.tree .route-node { animation: appear .22s ease-out both; animation-delay: var(--delay); }
+.tree .route-edge { animation: trace .18s ease-out both; animation-delay: var(--delay); }
+.tree .found { animation: found .45s ease-out both; animation-delay: var(--delay); transform-box: fill-box; transform-origin: center; }
+.tree .enter { animation: appear .32s ease-out both; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes trace { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes checkIn { from { opacity: .3; } to { opacity: 1; } }
+@keyframes found { 0% { opacity: 0; transform: scale(.8); } 65% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+.stats {
+  min-height: 48px;
+  border-radius: 8px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+  text-align: center;
+}
+.active .stats { background: var(--green-bg); color: var(--accent); }
+.bad.active .stats { background: var(--red-bg); color: var(--red); }
+.stats strong { font-size: 18px; font-weight: 750; white-space: nowrap; }
+.stats .sep { width: 1px; height: 24px; background: currentColor; opacity: .24; }
+.stats .small { font-size: 12px; }
+.stats .route { font-size: 14px; font-weight: 650; letter-spacing: .1px; }
+.stats .number { font-size: 22px; font-weight: 750; margin: 0 2px; }
+.stats .verdict { font-weight: 700; }
+.explain {
+  margin: 12px 0;
+  padding: 12px 15px;
+  min-height: 56px;
+  border-radius: 10px;
+  background: var(--soft);
+  border-left: 4px solid var(--accent);
+  font-size: 15px;
+  line-height: 1.7;
+  display: flex;
+  align-items: center;
+}
+.explain strong { color: var(--accent); }
+.explain.alert { border-color: var(--red); }
+.explain.alert strong, .explain .danger { color: var(--red); }
+.explain .blue { color: var(--blue); }
+.explain .amber { color: var(--warn); }
+.controls { display: flex; justify-content: center; gap: 10px; }
+.control {
+  min-height: 42px;
+  min-width: 106px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 17px;
+  transition: transform .15s, background .2s, border-color .2s;
+}
+.control svg { width: 17px; height: 17px; flex: none; }
+.control:not(:disabled):hover { background: var(--soft); border-color: var(--edge); }
+.control:not(:disabled):active { transform: scale(.97); }
+.control.primary { min-width: 126px; background: var(--accent); color: var(--button-ink); border-color: var(--accent); }
+.control.primary:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.08); }
+.control.reset { min-width: 88px; color: var(--muted); }
+@media (max-width: 700px) {
+  .card { padding: 14px; }
+  .stage { gap: 8px; }
+  .panel { padding: 10px 6px 7px; }
+  .panel-title { font-size: 13px; gap: 5px; }
+  .stats { gap: 6px; font-size: 12px; padding: 5px; }
+  .stats strong { font-size: 16px; }
+  .stats .route { font-size: 12px; }
+  .tree { height: 220px; }
+  .control { min-width: 0; flex: 1; padding: 8px 10px; }
+  .control.primary { min-width: 0; flex: 1.15; }
+  .control.reset { min-width: 0; flex: .83; }
+}
+@media (max-width: 560px) {
+  .card { padding: 13px 11px; border-radius: 12px; }
+  header { align-items: flex-start; gap: 8px; }
+  h1 { font-size: 17px; }
+  .badge { padding: 5px 9px; font-size: 12px; }
+  .task { margin-bottom: 9px; }
+  #taskTitle { font-size: 14px; }
+  #rule { font-size: 11px; }
+  .stage:not(.summary) { grid-template-columns: 1fr; }
+  .stage:not(.summary) .panel:not(.active) { display: none; }
+  .stage:not(.summary) .tree { height: 258px; }
+  .stage:not(.summary) .panel { padding: 11px 10px 9px; }
+  .stage:not(.summary) .panel-title { font-size: 14px; }
+  .stage:not(.summary) .stats { font-size: 13px; }
+  .stage:not(.summary) .stats strong { font-size: 18px; }
+  .summary .tree { height: 200px; }
+  .summary .panel-head { flex-direction: column; gap: 3px; }
+  .summary .panel-title { font-size: 12px; }
+  .summary .stats { flex-direction: column; gap: 0; }
+  .summary .stats .sep { display: none; }
+  .summary .stats .number { font-size: 19px; }
+  .explain { font-size: 14px; padding: 10px 12px; margin: 10px 0; }
+  .controls { gap: 6px; }
+  .control { font-size: 13px; padding: 8px 3px; gap: 4px; }
+  .control svg { width: 15px; height: 15px; }
+}
+@media (max-width: 350px) {
+  .control svg { display: none; }
+  .control.primary svg { display: block; }
+  .panel-title { font-size: 12px; }
+  .summary .tree { height: 175px; }
+  #rule { max-width: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="平衡二叉树交互式教学动画">
+  <header>
+    <h1>平衡二叉树高度差判定与查找 70 路径对比</h1>
+    <span class="badge" id="badge">步骤 1 / 7</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+  <div class="task">
+    <div id="taskTitle">检查根节点 40</div>
+    <div id="rule">平衡条件：每个节点的高度差 ≤ 1</div>
+  </div>
+  <div class="stage" id="stage">
+    <section class="panel good active" id="goodPanel" aria-label="平衡二叉排序树">
+      <div class="panel-head">
+        <div class="panel-title">平衡二叉排序树</div>
+        <span class="tree-height">树高 4</span>
+      </div>
+      <svg class="tree" id="goodTree" viewBox="0 0 360 300" role="img" aria-label="平衡二叉排序树的结构"></svg>
+      <div class="stats" id="goodStats"></div>
+    </section>
+    <section class="panel bad" id="badPanel" aria-label="非平衡二叉排序树">
+      <div class="panel-head">
+        <div class="panel-title">非平衡二叉排序树</div>
+        <span class="tree-height">树高 7</span>
+      </div>
+      <svg class="tree" id="badTree" viewBox="0 0 360 300" role="img" aria-label="非平衡二叉排序树的结构"></svg>
+      <div class="stats" id="badStats"></div>
+    </section>
+  </div>
+  <div class="explain" id="explain" role="status" aria-live="polite" aria-atomic="true">
+    <span id="caption"></span>
+  </div>
+  <div class="controls" role="group" aria-label="动画播放控制">
+    <button class="control" id="prev" type="button" aria-label="上一步">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      上一步
+    </button>
+    <button class="control primary" id="play" type="button" aria-label="播放" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="playIcon"><path d="M6 4.8a1 1 0 0 1 1.52-.85l12 7.2a1 1 0 0 1 0 1.7l-12 7.2A1 1 0 0 1 6 19.2z"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button class="control" id="next" type="button" aria-label="下一步">
+      下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="control reset" id="reset" type="button" aria-label="重置动画">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7"/></svg>
+      重置
+    </button>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const steps = [
+    {
+      title: "检查根节点 40",
+      rule: "平衡条件：每个节点的高度差 ≤ 1",
+      caption: '根节点 40 的<span class="blue">左子树高 2</span>，右子树高 3，<strong>高度差为 1，满足条件</strong>。'
+    },
+    {
+      title: "继续检查节点 66",
+      rule: "子树高度按层数计算",
+      caption: '节点 66 的左边只有 55，右边有 70 和 80 两层，<strong>高度差仍为 1</strong>。'
+    },
+    {
+      title: "逐个检查其余节点",
+      rule: "空树高 0，叶子节点高 1",
+      caption: '全部 8 个节点的左右子树高度差都<strong>不超过 1</strong>，所以这是一棵<strong>平衡二叉树</strong>。'
+    },
+    {
+      title: "检查另一棵树的根节点 20",
+      rule: "任一节点的高度差 > 1 即不平衡",
+      caption: '根节点 20 的左子树高 1，右子树高 6，<strong>高度差为 5，超过上限 1</strong>，整棵树不平衡。'
+    },
+    {
+      title: "在平衡树中查找 70",
+      rule: "目标值较大向右，较小向左",
+      caption: '70 比 40 和 66 都大，连续向右走<strong>两步</strong>就找到 70，连同根节点共<strong>比较 3 次</strong>。'
+    },
+    {
+      title: "在非平衡树中查找 70",
+      rule: "每访问一个节点，比较一次",
+      caption: '先沿右链走到 80，再向左找到 70，共走<strong>6 步、比较 7 次</strong>。'
+    },
+    {
+      title: "相同的 8 个关键字，不同的树形",
+      rule: "查找目标均为 70",
+      caption: '树越胖越矮，最坏情况下需要的比较次数越少；本例查找 70，平衡树只需<strong>3 次</strong>，非平衡树需要<span class="danger"><b>7 次</b></span>。'
+    }
+  ];
+
+  // 两棵树由相同的关键字构成。每项依次为关键字、横坐标、纵坐标和父节点。
+  const good = [
+    [40, 169, 34, null],
+    [20, 83, 101, 40],
+    [66, 243, 101, 40],
+    [10, 39, 168, 20],
+    [30, 126, 168, 20],
+    [55, 194, 168, 66],
+    [70, 285, 168, 66],
+    [80, 322, 235, 70]
+  ];
+  const bad = [
+    [20, 95, 24, null],
+    [10, 43, 66, 20],
+    [30, 143, 66, 20],
+    [40, 176, 108, 30],
+    [55, 209, 150, 40],
+    [66, 242, 192, 55],
+    [80, 275, 234, 66],
+    [70, 242, 276, 80]
+  ];
+
+  function buildTree(rows) {
+    const nodes = rows.map(([v,x,y,parent]) => ({v,x,y,parent,left:null,right:null}));
+    const map = new Map(nodes.map(n => [n.v,n]));
+    nodes.forEach(n => {
+      if (n.parent !== null) {
+        const p = map.get(n.parent);
+        p[n.v < p.v ? "left" : "right"] = n;
+      }
+    });
+    const root = nodes[0];
+    const order = [];
+    function height(n) {
+      if (!n) return 0;
+      n.lh = height(n.left);
+      n.rh = height(n.right);
+      n.diff = Math.abs(n.lh - n.rh);
+      order.push(n.v);
+      return Math.max(n.lh,n.rh) + 1;
+    }
+    const h = height(root);
+    const route = [];
+    let current = root;
+    while (current) {
+      route.push(current.v);
+      if (current.v === 70) break;
+      current = 70 < current.v ? current.left : current.right;
+    }
+    return {nodes,map,root,order,h,route};
+  }
+
+  const balanced = buildTree(good);
+  const unbalanced = buildTree(bad);
+
+  function descendants(n, result = []) {
+    if (n) {
+      result.push(n.v);
+      descendants(n.left,result);
+      descendants(n.right,result);
+    }
+    return result;
+  }
+
+  function text(x,y,value,cls="",extra="") {
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${cls}" ${extra}>${value}</text>`;
+  }
+
+  function line(a,b,color,width=2,extra="") {
+    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" ${extra}/>`;
+  }
+
+  function bracket(x,y1,y2,direction,color) {
+    const t = direction * 7;
+    return `<path d="M${x+t} ${y1}H${x}V${y2}H${x+t}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+
+  function pill(x,y,label,color,background,width=68) {
+    return `<g><rect x="${x-width/2}" y="${y-13}" width="${width}" height="26" rx="8" fill="${background}"/>${text(x,y,label,"measure",`fill="${color}"`)}</g>`;
+  }
+
+  function routeArrow(a,b,color,delay,r,animate) {
+    const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy);
+    const ux=dx/len, uy=dy/len;
+    const start={x:a.x+ux*(r+1),y:a.y+uy*(r+1)};
+    const tip={x:b.x-ux*(r+2),y:b.y-uy*(r+2)};
+    const base={x:tip.x-ux*7,y:tip.y-uy*7};
+    const poly=`${tip.x},${tip.y} ${base.x-uy*4.3},${base.y+ux*4.3} ${base.x+uy*4.3},${base.y-ux*4.3}`;
+    return `<g>
+      ${line(start,base,color,3.2,animate ? `class="route-edge" pathLength="1" stroke-dasharray="1" style="--delay:${delay}s"` : "")}
+      <polygon points="${poly}" fill="${color}" class="${animate?"route-node":""}" style="--delay:${delay+.1}s"/>
+    </g>`;
+  }
+
+  function renderTree(tree,isBad,mode) {
+    const svg = $(isBad?"badTree":"goodTree");
+    const r = isBad ? 16 : 19;
+    const color = isBad ? "var(--red)" : "var(--accent)";
+    const search = mode === "search" || mode === "summary" || mode === "previous";
+    const animate = mode === "search";
+    const checking = mode === "all";
+    const focus = mode === "root" ? tree.root : mode === "node66" ? tree.map.get(66) : null;
+    const left = focus ? descendants(focus.left) : [];
+    const right = focus ? descendants(focus.right) : [];
+    let guides="", edges="", measures="", nodes="", overlay="";
+
+    const levels = [...new Set(tree.nodes.map(n=>n.y))];
+    levels.forEach(y => {
+      guides += `<line class="guide" x1="12" y1="${y}" x2="348" y2="${y}"/>`;
+    });
+
+    if (focus) {
+      if (!isBad && mode === "root") {
+        measures = `
+          ${bracket(12,80,189,1,"var(--blue)")}
+          ${bracket(348,80,256,-1,"var(--accent)")}
+          ${pill(82,220,"左高 2","var(--blue)","var(--blue-bg)",75)}
+          ${pill(277,278,"右高 3","var(--accent)","var(--green-bg)",75)}
+        `;
+      } else if (!isBad) {
+        measures = `
+          ${bracket(164,147,189,1,"var(--blue)")}
+          ${bracket(348,147,256,-1,"var(--accent)")}
+          ${pill(192,220,"左高 1","var(--blue)","var(--blue-bg)",75)}
+          ${pill(277,278,"右高 2","var(--accent)","var(--green-bg)",75)}
+        `;
+      } else {
+        measures = `
+          ${bracket(15,47,85,1,"var(--blue)")}
+          ${bracket(324,47,294,-1,"var(--red)")}
+          ${pill(55,113,"左高 1","var(--blue)","var(--blue-bg)",76)}
+          ${pill(274,84,"右高 6","var(--red)","var(--red-bg)",76)}
+        `;
+      }
+    }
+
+    tree.nodes.forEach(n => {
+      if (n.parent === null) return;
+      const p=tree.map.get(n.parent);
+      let edgeColor="var(--edge)", width=2;
+      if (left.includes(n.v)) { edgeColor="var(--blue)"; width=2.5; }
+      if (right.includes(n.v)) { edgeColor=color; width=2.5; }
+      edges+=line(p,n,edgeColor,width);
+    });
+
+    if (search) {
+      tree.route.slice(1).forEach((v,i) => {
+        const a=tree.map.get(tree.route[i]);
+        const b=tree.map.get(v);
+        edges+=routeArrow(a,b,color,.09+i*(isBad?.205:.39),r,animate);
+      });
+    }
+
+    tree.nodes.forEach(n => {
+      let cls="", style="", extra="";
+      const isFocus=focus && n.v===focus.v;
+      if (isFocus) {
+        cls="focus"+(isBad?" fail":"");
+        extra=`<circle class="halo" cx="${n.x}" cy="${n.y}" r="${r+4}" stroke="${color}"/>`;
+      } else if (left.includes(n.v)) cls="left";
+      else if (right.includes(n.v)) cls=isBad?"over":"right";
+      if (checking) {
+        const delay=tree.order.indexOf(n.v)*.135;
+        cls="check-node";
+        style=`style="--delay:${delay}s"`;
+        const tx = n.x+15, ty=n.y-15;
+        overlay+=`<g class="check-tag" style="--delay:${delay+.07}s">
+          <circle cx="${tx}" cy="${ty}" r="9.5" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5"/>
+          <path d="M${tx-4} ${ty}l2.8 2.8 5-5.5" fill="none" stroke="var(--button-ink)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>`;
+      }
+      nodes+=`<g class="${cls}" ${style}>
+        <title>节点 ${n.v}，左子树高 ${n.lh}，右子树高 ${n.rh}，高度差 ${n.diff}</title>
+        ${extra}
+        <circle class="disc" cx="${n.x}" cy="${n.y}" r="${r}"/>
+        ${text(n.x,n.y,n.v,"value")}
+      </g>`;
+
+      const index=tree.route.indexOf(n.v);
+      if (search && index>=0) {
+        const delay=index*(isBad?.205:.39);
+        const found=n.v===70;
+        overlay+=`<g class="${animate?"route-node":""}" style="--delay:${delay}s">
+          ${found?`<circle class="${animate?"found":""}" cx="${n.x}" cy="${n.y}" r="${r+4}" fill="none" stroke="${color}" stroke-width="2" style="--delay:${delay}s"/>`:""}
+          <circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${found?color:(isBad?"var(--red-bg)":"var(--green-bg)")}" stroke="${color}" stroke-width="2.5"/>
+          ${text(n.x,n.y,n.v,"",`fill="${found?"var(--button-ink)":color}" font-size="16" font-weight="750"`)}
+        </g>`;
+      }
+    });
+
+    if (checking) {
+      measures+=`<g class="check-tag" style="--delay:1.05s">
+        ${pill(157,271,"全部通过 ✓","var(--accent)","var(--green-bg)",116)}
+      </g>`;
+    }
+
+    if (search && !isBad) {
+      overlay+=`<g class="${animate?"route-node":""}" style="--delay:.88s">
+        ${pill(236,223,"找到 70","var(--accent)","var(--green-bg)",83)}
+      </g>`;
+    }
+    if (search && isBad) {
+      overlay+=`<g class="${animate?"route-node":""}" style="--delay:1.29s">
+        ${pill(169,276,"找到 70","var(--red)","var(--red-bg)",83)}
+      </g>`;
+    }
+    if (mode === "summary") {
+      measures+=isBad
+        ? pill(77,199,"瘦而高","var(--red)","var(--red-bg)",82)
+        : pill(91,253,"胖而矮","var(--accent)","var(--green-bg)",82);
+    }
+
+    svg.innerHTML=guides+edges+`<g class="${focus?"enter":""}">${measures}</g>`+nodes+overlay;
+    const description = isBad
+      ? "根节点20，左孩子10，右子树依次为30、40、55、66、80，80的左孩子为70。"
+      : "根节点40，左子树为20、10、30，右子树为66、55、70、80。";
+    svg.setAttribute("aria-label",description+(search?"查找路径为"+tree.route.join("、")+"。":focus?`当前节点${focus.v}，左高${focus.lh}，右高${focus.rh}，高度差${focus.diff}。`:""));
+  }
+
+  const stats = {
+    goodIdle: '<span>左、右子树都较矮</span>',
+    badIdle: '<span>相同的 8 个关键字</span><span class="sep"></span><span>右侧形成长链</span>',
+    root: '<strong>|2 − 3| = 1</strong><span class="sep"></span><span class="verdict">✓ 满足条件</span>',
+    node66: '<strong>|1 − 2| = 1</strong><span class="sep"></span><span class="verdict">✓ 满足条件</span>',
+    all: '<strong>8 / 8</strong><span>节点通过</span><span class="sep"></span><span class="verdict">平衡二叉树</span>',
+    fail: '<strong>|1 − 6| = 5</strong><span class="sep"></span><span class="verdict">5 &gt; 1，超限</span>',
+    goodPath: '<span class="route">40 → 66 → 70</span><span class="sep"></span><span>比较 <b class="number">3</b> 次</span>',
+    badPath: '<span>走 <b class="number">6</b> 步</span><span class="sep"></span><span>比较 <b class="number">7</b> 次</span>',
+    goodEnd: '<span>胖而矮</span><span class="sep"></span><span>比较 <b class="number">3</b> 次</span>',
+    badEnd: '<span>瘦而高</span><span class="sep"></span><span>比较 <b class="number">7</b> 次</span>'
+  };
+
+  const views = [
+    ["root","idle","root","badIdle"],
+    ["node66","idle","node66","badIdle"],
+    ["all","idle","all","badIdle"],
+    ["idle","root","all","fail"],
+    ["search","idle","goodPath","badIdle"],
+    ["previous","search","goodPath","badPath"],
+    ["summary","summary","goodEnd","badEnd"]
+  ];
+
+  let step=0, playing=false, timer=null;
+  let remaining=1800, deadline=0;
+  let pausedAnimations=false;
+  const progress=$("progress");
+  steps.forEach((s,i)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="dot";
+    button.title=`第 ${i+1} 步 · ${s.title}`;
+    button.setAttribute("aria-label",button.title);
+    button.addEventListener("click",()=>jump(i));
+    progress.appendChild(button);
+  });
+
+  function render() {
+    const s=steps[step], v=views[step];
+    $("badge").textContent=`步骤 ${step+1} / ${steps.length}`;
+    $("taskTitle").textContent=s.title;
+    $("rule").textContent=s.rule;
+    $("caption").innerHTML=s.caption;
+    $("explain").classList.toggle("alert",step===3 || step===5);
+    $("stage").classList.toggle("summary",step===6);
+    $("goodPanel").classList.toggle("active",step!==3 && step!==5);
+    $("badPanel").classList.toggle("active",step===3 || step===5 || step===6);
+    $("goodStats").innerHTML=stats[v[2]];
+    $("badStats").innerHTML=stats[v[3]];
+    renderTree(balanced,false,v[0]);
+    renderTree(unbalanced,true,v[1]);
+    [...progress.children].forEach((button,i)=>{
+      button.className="dot"+(i===step?" current":i<step?" done":"");
+      if (i===step) button.setAttribute("aria-current","step");
+      else button.removeAttribute("aria-current");
+    });
+    $("prev").disabled=step===0;
+    $("next").disabled=step===steps.length-1;
+    pausedAnimations=false;
+    remaining=1800;
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function syncPlay() {
+    $("playText").textContent=playing?"暂停":"播放";
+    $("play").setAttribute("aria-label",playing?"暂停":step===6?"从头播放":"播放");
+    $("play").setAttribute("aria-pressed",String(playing));
+    $("playIcon").innerHTML=playing
+      ? '<rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/>'
+      : '<path d="M6 4.8a1 1 0 0 1 1.52-.85l12 7.2a1 1 0 0 1 0 1.7l-12 7.2A1 1 0 0 1 6 19.2z"/>';
+  }
+
+  function setAnimationState(state) {
+    $("stage").querySelectorAll(".tree *").forEach(el=>{
+      el.style.animationPlayState=state;
+    });
+  }
+
+  function stop(freeze=false) {
+    if (playing && freeze) {
+      remaining=Math.max(80,deadline-performance.now());
+      setAnimationState("paused");
+      pausedAnimations=true;
+    }
+    playing=false;
+    clearTimeout(timer);
+    timer=null;
+    syncPlay();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    deadline=performance.now()+remaining;
+    timer=setTimeout(()=>{
+      if (!playing) return;
+      if (step<steps.length-1) {
+        step++;
+        render();
+      }
+      if (step===steps.length-1) stop();
+      else schedule();
+    },remaining);
+  }
+
+  function togglePlay() {
+    if (playing) {
+      stop(true);
+      return;
+    }
+    if (step===steps.length-1) {
+      step=0;
+      render();
+    } else if (pausedAnimations) {
+      setAnimationState("running");
+      pausedAnimations=false;
+    }
+    playing=true;
+    syncPlay();
+    schedule();
+  }
+
+  function jump(target) {
+    stop();
+    step=Math.max(0,Math.min(steps.length-1,target));
+    render();
+    syncPlay();
+  }
+
+  $("prev").addEventListener("click",()=>jump(step-1));
+  $("next").addEventListener("click",()=>jump(step+1));
+  $("reset").addEventListener("click",()=>jump(0));
+  $("play").addEventListener("click",togglePlay);
+
+  document.addEventListener("keydown",e=>{
+    if(e.altKey || e.ctrlKey || e.metaKey) return;
+    if(e.key==="ArrowLeft" && step>0) {
+      e.preventDefault();
+      jump(step-1);
+    } else if(e.key==="ArrowRight" && step<6) {
+      e.preventDefault();
+      jump(step+1);
+    } else if(e.code==="Space" && !e.target.closest("button")) {
+      e.preventDefault();
+      togglePlay();
+    }
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden && playing) stop(true);
+  });
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  render();
+  syncPlay();
+})();
+</script>
+</body>
+</html>

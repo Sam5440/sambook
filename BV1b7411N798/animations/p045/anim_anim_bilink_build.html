@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：二叉链表建树与父节点查找</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #1c2622;
+  --muted: #586961;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --green: #18704c;
+  --orange: #a15d00;
+  --line: #dfe6df;
+  --stage: #f6f8f5;
+  --mint: #e2f3e9;
+  --amber: #fff0d8;
+  --wire: #74877b;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #18221e;
+  --ink: #eef5ef;
+  --muted: #b3c3b8;
+  --accent: #85d9af;
+  --blue: #95c8ff;
+  --green: #83dfab;
+  --orange: #ffbf66;
+  --line: #405047;
+  --stage: #202c25;
+  --mint: #263e30;
+  --amber: #493821;
+  --wire: #96aa9c;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 Inter, system-ui, sans-serif }
+main { max-width: 960px; margin: auto; padding: clamp(14px, 3vw, 28px); }
+header, .stage-head, footer, .progress { display: flex; align-items: center; gap: 10px }
+header, .stage-head { justify-content: space-between }
+.course { margin: 0 0 4px; color: var(--muted); font-size: 13px }
+h1 { margin: 0; font-size: clamp(20px, 3vw, 29px); line-height: 1.3; letter-spacing: -.03em }
+#badge { white-space: nowrap; font: 600 13px/1.4 monospace; color: var(--accent); border: 1px solid var(--line); border-radius: 18px; padding: 5px 10px }
+.progress { gap: 5px; margin: 8px 0 }
+button { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 9px 16px; cursor: pointer; font: inherit; transition: background .2s, opacity .2s }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+button:disabled { cursor: default; opacity: .42 }
+.progress button { width: 25px; height: 26px; border: 0; padding: 0; display: grid; place-items: center }
+.progress button::after { content: ""; width: 8px; height: 8px; border-radius: 8px; background: var(--line); transition: width .2s, background .2s }
+.progress button.done::after { background: var(--wire) }
+.progress button[aria-current="step"]::after { width: 24px; background: var(--accent) }
+figure { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
+.stage { background: var(--stage); padding: 12px 14px 0 }
+.stage-head { font-size: 14px; color: var(--muted) }
+#operation { font-weight: 700; color: var(--ink) }
+svg { display: block; width: 100%; height: auto; max-height: 258px; }
+svg text { fill: var(--ink); text-anchor: middle; font-family: "IBM Plex Mono", ui-monospace, monospace }
+.box { fill: var(--paper); stroke: var(--wire); stroke-width: 1.6 }
+.field { font-size: 13px; fill: var(--muted) }
+.value { font-size: 18px; font-weight: 650 }
+.divider { stroke: var(--line) }
+.read { fill: var(--mint) }
+.read-text { fill: var(--green) }
+.hit { fill: var(--amber) }
+.hit-text { fill: var(--orange) }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round }
+.scan { stroke-dasharray: 7 6; animation: trace .85s linear 2 }
+.appear { animation: appear .35s ease-out both }
+@keyframes trace { to { stroke-dashoffset: -39 } }
+@keyframes appear { from { opacity: 0; transform: translateY(5px) } }
+#code { margin: 0; padding: 9px 14px; background: var(--stage); border-top: 1px solid var(--line); color: var(--blue); white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.5 "IBM Plex Mono", ui-monospace, monospace }
+figcaption { padding: 12px 15px; border-top: 1px solid var(--line); min-height: 51px }
+figcaption strong { color: var(--green) }
+figcaption.search strong { color: var(--orange) }
+footer { margin-top: 14px; flex-wrap: wrap }
+#play { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 650; min-width: 85px }
+#reset { margin-left: auto }
+@media (max-width: 530px) {
+  main { padding: 12px }
+  header { align-items: flex-start }
+  .stage { padding: 9px 4px 0 }
+  .stage-head { padding: 0 6px }
+  footer { gap: 5px }
+  footer button { padding: 8px 10px; font-size: 14px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { animation: none !important; transition: none !important }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="course">王道计算机考研 · 数据结构　/　5.2.2 二叉树的存储结构</p>
+  <header><h1>二叉链表建树与父节点查找</h1><span id="badge"></span></header>
+  <nav class="progress" aria-label="选择演示步骤"></nav>
+  <figure>
+    <div class="stage">
+      <div class="stage-head"><span id="operation"></span><span id="structure"></span></div>
+      <svg id="tree" viewBox="0 0 620 250" role="img" aria-labelledby="diagram-title"></svg>
+    </div>
+    <pre id="code"></pre>
+    <figcaption id="caption" aria-live="polite" aria-atomic="true"></figcaption>
+  </figure>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+const steps = [
+  ["初始化根指针", "root = NULL;", "还没有分配节点，<strong>root 为 NULL</strong>，这是一棵空树。"],
+  ["分配根节点", "root = malloc(sizeof *root);\n*root = (BiTNode){.data = 1, .lchild = NULL, .rchild = NULL};", "分配节点 1 并让 <strong>root 指向它</strong>，两个孩子指针都初始化为 NULL。"],
+  ["接入左孩子", "p = malloc(sizeof *p);\n*p = (BiTNode){.data = 2, .lchild = NULL, .rchild = NULL}; root->lchild = p;", "把 p 存进根节点的 <strong>lchild</strong>，节点 2 就成了节点 1 的左孩子。"],
+  ["接入右孩子", "q = malloc(sizeof *q);\n*q = (BiTNode){.data = 3, .lchild = NULL, .rchild = NULL}; root->rchild = q;", "把新节点 3 的地址存进 <strong>root->rchild</strong>，根节点现在有了左右两个孩子。"],
+  ["读取 p 的孩子", "p->lchild  →  NULL\np->rchild  →  NULL", "直接读 p 的两个孩子指针就知道节点 2 没有孩子，耗时 <strong>O(1)</strong>。"],
+  ["从根查找 p 的父节点", "root->lchild == p  →  true", "从 root 开始检查孩子指针，本例第一处就找到 p 的父节点 1，最坏要遍历全树，耗时 <strong>O(n)</strong>。"],
+  ["直接读取父指针", "p->parent  →  root", "给每个节点增加 parent 指针后，从 p 直接读到父节点 1，耗时 <strong>O(1)</strong>。"]
+];
+const $ = id => document.getElementById(id);
+const progress = document.querySelector(".progress");
+let step = 0;
+let timer = null;
+const colors = { base: "var(--wire)", blue: "var(--blue)", green: "var(--green)", orange: "var(--orange)" };
+
+function wire(path, color, scan = false) {
+  return `<path class="wire${scan ? " scan" : ""}" d="${path}" stroke="${colors[color]}" marker-end="url(#arrow-${color})"/>`;
+}
+
+function node(id, x, y) {
+  const parentMode = step === 6;
+  const names = parentMode ? ["data", "lchild", "rchild", "parent"] : ["data", "lchild", "rchild"];
+  const values = [id, id === 1 && step >= 2 ? "→ 2" : "NULL", id === 1 && step >= 3 ? "→ 3" : "NULL", id === 1 ? "NULL" : "→ 1"];
+  const width = names.length * 61;
+  const fresh = step === id;
+  let fields = "";
+  names.forEach((name, i) => {
+    const read = (step === 4 && id === 2 && i > 0) || (parentMode && id === 2 && name === "parent");
+    const hit = step === 5 && id === 1 && name === "lchild";
+    const left = i * 61;
+    if (read || hit) fields += `<rect x="${left+2}" y="2" width="57" height="54" rx="5" class="${read ? "read" : "hit"}"/>`;
+    if (i) fields += `<path d="M${left} 5v48" class="divider"/>`;
+    fields += `<text x="${left+30.5}" y="20" class="field">${name}</text>
+      <text x="${left+30.5}" y="44" class="value ${read ? "read-text" : hit ? "hit-text" : ""}">${values[i]}</text>`;
+  });
+  return `<g transform="translate(${x-width/2} ${y})"><g class="${fresh ? "appear" : ""}">
+    <rect width="${width}" height="58" rx="8" class="box" style="${fresh ? "stroke:var(--blue);stroke-width:2.5" : ""}"/>
+    ${fields}</g></g>`;
+}
+
+function diagram() {
+  const markers = Object.entries(colors).map(([key, color]) =>
+    `<marker id="arrow-${key}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${color}"/></marker>`).join("");
+  const rootLeft = step === 6 ? 188 : 218.5;
+  let drawing = `<title id="diagram-title">${steps[step][2].replace(/<[^>]*>/g, "")}</title><defs>${markers}</defs>`;
+  if (step === 0) {
+    drawing += `<text x="223" y="124" class="value" style="fill:var(--blue)">root</text>
+      ${wire("M258 118H308","blue")}<rect x="315" y="91" width="100" height="54" rx="8" class="box" style="stroke:var(--blue);stroke-dasharray:5 4"/>
+      <text x="365" y="125" class="value">NULL</text><text x="310" y="180" class="field">空树 · 0 个节点</text>`;
+  } else {
+    drawing += `<text x="${rootLeft-87}" y="62" class="value" style="fill:var(--blue)">root</text>
+      ${wire(`M${rootLeft-56} 55H${rootLeft-3}`, "blue")}`;
+    if (step >= 2) {
+      const leftStart = step === 6 ? 279.5 : 310;
+      const lineColor = step === 5 ? "orange" : step === 2 ? "blue" : "base";
+      drawing += wire(`M${leftStart} 84C${leftStart} 127 177 111 177 167`, lineColor, step === 5);
+      drawing += `<text x="131" y="156" class="value" style="fill:var(--blue)">p</text>${wire("M143 150L154 167","blue")}`;
+    }
+    if (step >= 3) {
+      const rightStart = step === 6 ? 340.5 : 371;
+      drawing += wire(`M${rightStart} 84C${rightStart} 125 445 115 445 167`, step === 3 ? "blue" : "base");
+    }
+    if (step === 6) drawing += wire("M268.5 169C268.5 128 240 129 240 86", "green");
+    drawing += node(1,310,26);
+    if (step >= 2) drawing += node(2,177,170);
+    if (step >= 3) drawing += node(3,445,170);
+    if (step === 5) drawing += `<text x="300" y="153" class="field hit-text">地址相等 ✓</text>`;
+  }
+  $("tree").innerHTML = drawing;
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $("play").textContent = "▶ 播放";
+}
+
+function render() {
+  const [operation, code, caption] = steps[step];
+  $("badge").textContent = `步骤 ${step+1} / ${steps.length}`;
+  $("operation").textContent = operation;
+  $("structure").textContent = step === 6 ? "三叉链表" : "二叉链表";
+  $("code").textContent = code;
+  $("caption").innerHTML = caption;
+  $("caption").classList.toggle("search", step === 5);
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === steps.length-1;
+  Array.from(progress.children).forEach((button, index) => {
+    button.classList.toggle("done", index < step);
+    if (index === step) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+  diagram();
+  postHeight();
+}
+
+function select(index) {
+  stop();
+  step = index;
+  render();
+}
+
+steps.forEach(([label], index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.setAttribute("aria-label", `步骤 ${index+1}，${label}`);
+  button.title = label;
+  button.onclick = () => select(index);
+  progress.appendChild(button);
+});
+$("prev").onclick = () => select(step-1);
+$("next").onclick = () => select(step+1);
+$("reset").onclick = () => select(0);
+$("play").onclick = () => {
+  if (timer !== null) { stop(); return; }
+  if (step === steps.length-1) select(0);
+  $("play").textContent = "Ⅱ 暂停";
+  timer = setInterval(() => {
+    step++;
+    if (step === steps.length-1) stop();
+    render();
+  }, 1800);
+};
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+render();
+</script>
+</body>
+</html>

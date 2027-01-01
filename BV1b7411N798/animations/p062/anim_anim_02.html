@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：邻接表删除顶点 c 的双向清理过程</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #63716a;
+      --accent: #1f6f54;
+      --secondary: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --surface: #f6f8f6;
+      --active-bg: #edf5f0;
+      --scan-bg: #edf3fb;
+      --warning-bg: #fff4df;
+      --released-bg: #e8ebe8;
+      --released-text: #87928a;
+      --line: #86958b;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #17201c;
+      --text: #e6eee8;
+      --muted: #a7b6ab;
+      --accent: #7bc6a4;
+      --secondary: #88b9f1;
+      --warning: #f1bb61;
+      --border: #3b4b40;
+      --surface: #202c25;
+      --active-bg: #243c30;
+      --scan-bg: #24364b;
+      --warning-bg: #41351e;
+      --released-bg: #313c34;
+      --released-text: #8a988e;
+      --line: #8c9e91;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", sans-serif;
+    }
+
+    body { padding: 12px; }
+
+    button {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    .stage:focus-visible {
+      outline: 3px solid var(--secondary);
+      outline-offset: 3px;
+    }
+
+    .card {
+      max-width: 920px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg);
+    }
+
+    .header { padding: 20px 24px 15px; }
+
+    .course {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.6vw, 23px);
+      line-height: 1.45;
+      font-weight: 720;
+      letter-spacing: -.35px;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      margin-top: 3px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    #step-title {
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .dots { display: flex; gap: 5px; }
+
+    .dot {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background .2s, transform .2s;
+    }
+
+    .dot.done::before { background: var(--accent); }
+    .dot[aria-current="step"]::before {
+      background: var(--accent);
+      transform: scale(1.45);
+    }
+
+    .stage {
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      scrollbar-width: thin;
+    }
+
+    .diagram {
+      display: block;
+      width: 100%;
+      min-width: 600px;
+      height: auto;
+    }
+
+    .diagram text {
+      fill: var(--text);
+      font-family: inherit;
+    }
+
+    .diagram .column-label {
+      fill: var(--muted);
+      font-size: 13px;
+    }
+
+    .diagram .phase-label {
+      fill: var(--accent);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .row-band {
+      fill: var(--active-bg);
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    .row-band.focused { opacity: 1; }
+
+    .vertex rect,
+    .edge-node rect {
+      fill: var(--bg);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      transition: fill .25s, stroke .25s;
+    }
+
+    .vertex .value,
+    .edge-node .value {
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 22px;
+      font-weight: 650;
+    }
+
+    .vertex .sub-label {
+      fill: var(--warning);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .vertex.pending rect {
+      fill: var(--warning-bg);
+      stroke: var(--warning);
+      stroke-width: 2;
+    }
+
+    .vertex.empty rect {
+      fill: var(--surface);
+      stroke: var(--line);
+      stroke-dasharray: 5 4;
+    }
+
+    .vertex.empty .value,
+    .vertex.empty .sub-label { fill: var(--muted); }
+
+    .edge-node.scan rect {
+      fill: var(--scan-bg);
+      stroke: var(--secondary);
+      stroke-width: 2;
+    }
+
+    .edge-node.target rect {
+      fill: var(--warning-bg);
+      stroke: var(--warning);
+      stroke-width: 2.5;
+    }
+
+    .edge-node.released rect {
+      fill: var(--released-bg);
+      stroke: var(--released-text);
+    }
+
+    .edge-node.released text { fill: var(--released-text); }
+
+    .edge-node,
+    .pointer,
+    .null-mark {
+      opacity: 1;
+      transition: opacity .28s;
+    }
+
+    .removed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .divider {
+      stroke: var(--border);
+      stroke-width: 1.5;
+    }
+
+    .pointer-dot { fill: var(--line); }
+
+    .pointer {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 1.7;
+      marker-end: url(#arrow);
+    }
+
+    .pointer.reconnected {
+      stroke: var(--accent);
+      stroke-width: 2.6;
+      marker-end: url(#accent-arrow);
+    }
+
+    .diagram .null-mark {
+      fill: var(--muted);
+      font-size: 19px;
+    }
+
+    .scroll-hint {
+      display: none;
+      margin: 0;
+      padding: 6px 16px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .explanation {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 76px;
+      padding: 15px 24px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .explanation::before {
+      content: "";
+      align-self: stretch;
+      flex: 0 0 4px;
+      min-height: 30px;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+
+    #explanation {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    #explanation strong { color: var(--accent); }
+
+    .complexity {
+      margin: 0;
+      padding: 11px 24px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr 1fr;
+      gap: 10px;
+      padding: 15px 24px 20px;
+    }
+
+    .control {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, opacity .2s, transform .15s;
+    }
+
+    .control:hover:not(:disabled) { background: var(--surface); }
+    .control:active:not(:disabled) { transform: translateY(1px); }
+
+    .control.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .control.primary:hover { filter: brightness(.94); }
+    .control:disabled { opacity: .38; cursor: default; }
+
+    @media (max-width: 620px) {
+      body { padding: 6px; }
+      .header { padding: 16px 15px 11px; }
+      .title-row { gap: 9px; }
+      .badge { padding: 5px 7px; font-size: 11px; }
+      .course { font-size: 11px; }
+      .scroll-hint { display: block; }
+      .explanation { padding: 12px 15px; min-height: 88px; }
+      #explanation { font-size: 14px; }
+      .complexity { padding: 10px 15px 0; }
+      .controls { gap: 6px; padding: 12px 15px 16px; }
+      .control { padding: 8px 3px; font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="animation-title">
+    <header class="header">
+      <p class="course">王道计算机考研 · 数据结构 · 6.2.5 图的基本操作</p>
+      <div class="title-row">
+        <h1 id="animation-title">邻接表删除顶点 c 的双向清理过程</h1>
+        <span class="badge" id="step-badge">步骤 1 / 6</span>
+      </div>
+      <div class="progress-row">
+        <span id="step-title">初始状态</span>
+        <nav class="dots" id="progress" aria-label="选择演示步骤"></nav>
+      </div>
+    </header>
+
+    <div class="stage" tabindex="0" role="region" aria-label="邻接表演示舞台，可横向滚动">
+      <svg class="diagram" viewBox="0 0 800 316" role="img"
+           aria-labelledby="diagram-title diagram-description">
+        <title id="diagram-title">删除顶点 c 的邻接表变化</title>
+        <desc id="diagram-description">
+          无向图的邻接表。a 的边表为 b、c、d，b 的边表为 a、d，
+          c 的边表为 a、d，d 的边表为 a、b、c。
+          依次标记 c、释放 c 的边表、删除其他边表中的 c，最后清空顶点槽位。
+        </desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--line)"></path>
+          </marker>
+          <marker id="accent-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--accent)"></path>
+          </marker>
+        </defs>
+        <text class="column-label" x="40" y="27">顶点表</text>
+        <text class="column-label" x="250" y="27">边表 · 结点存邻接顶点</text>
+        <text class="phase-label" id="phase-label" x="766" y="27" text-anchor="end">无向图示例</text>
+        <g id="rows"></g>
+      </svg>
+    </div>
+    <p class="scroll-hint">左右滑动可查看完整边表</p>
+
+    <section class="explanation" aria-label="当前步骤解说">
+      <p id="explanation" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <p class="complexity">
+      e 为原图边数，v 为顶点数。边结点扫描最坏 O(e)；计入遍历顶点表，总时间为 O(v + e)。
+    </p>
+
+    <footer class="controls" aria-label="动画控制">
+      <button class="control" id="previous" type="button">上一步</button>
+      <button class="control primary" id="play" type="button" aria-pressed="false">播放</button>
+      <button class="control" id="next" type="button">下一步</button>
+      <button class="control" id="reset" type="button">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const steps = [
+      {
+        title: "初始状态",
+        description: "找到顶点 <strong>c</strong>，它自己的边表是 <strong>a → d</strong>，a、d 的边表中也各有一个 c。"
+      },
+      {
+        title: "标记待删除的顶点 c",
+        description: "先把顶点表中的 <strong>c 标为待删除</strong>，接着清理与它关联的边结点。"
+      },
+      {
+        title: "释放 c 自己的整条边表",
+        description: "沿着 c 的边表，<strong>先释放 a 结点，再释放 d 结点</strong>，最后让表头指针置空。"
+      },
+      {
+        title: "扫描 a 的边表并重新接链",
+        description: "在 a 的边表找到 <strong>c</strong>，让前驱 b 的指针接到 d，再释放这个 c 结点。"
+      },
+      {
+        title: "继续扫描，清理 d 的边表",
+        description: "b 的边表中没有 c；继续扫描 d，<strong>删除表尾 c</strong>，让前驱 b 的指针置空。"
+      },
+      {
+        title: "清空顶点表中的 c",
+        description: "将顶点表的 <strong>c 位置置空</strong>；最坏需扫完全部边结点 <strong>O(e)</strong>。"
+      }
+    ];
+
+    const graph = [
+      { name: "a", neighbors: ["b", "c", "d"] },
+      { name: "b", neighbors: ["a", "d"] },
+      { name: "c", neighbors: ["a", "d"] },
+      { name: "d", neighbors: ["a", "b", "c"] }
+    ];
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const rows = [];
+    const positions = [250, 435, 620];
+    const rowContainer = document.getElementById("rows");
+    const progress = document.getElementById("progress");
+    const previousButton = document.getElementById("previous");
+    const playButton = document.getElementById("play");
+    const nextButton = document.getElementById("next");
+    const resetButton = document.getElementById("reset");
+    const phaseLabel = document.getElementById("phase-label");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function svgElement(tag, attributes, parent, text) {
+      const element = document.createElementNS(svgNS, tag);
+      Object.entries(attributes).forEach(([name, value]) => {
+        element.setAttribute(name, value);
+      });
+      if (text !== undefined) element.textContent = text;
+      parent.appendChild(element);
+      return element;
+    }
+
+    graph.forEach((data, rowIndex) => {
+      const y = 75 + rowIndex * 65;
+      const row = svgElement("g", {}, rowContainer);
+      const band = svgElement("rect", {
+        x: 18, y: y - 28, width: 764, height: 56,
+        rx: 10, class: "row-band"
+      }, row);
+
+      const vertex = svgElement("g", { class: "vertex" }, row);
+      svgElement("rect", {
+        x: 40, y: y - 21, width: 106, height: 42, rx: 7
+      }, vertex);
+      const value = svgElement("text", {
+        x: 69, y: y + 7, class: "value", "text-anchor": "middle"
+      }, vertex, data.name);
+      svgElement("line", {
+        x1: 98, y1: y - 20, x2: 98, y2: y + 20, class: "divider"
+      }, vertex);
+      svgElement("circle", {
+        cx: 121, cy: y, r: 3, class: "pointer-dot"
+      }, vertex);
+      const subLabel = svgElement("text", {
+        x: 69, y: y + 16, class: "sub-label", "text-anchor": "middle"
+      }, vertex, "");
+
+      const head = svgElement("path", {
+        d: `M 121 ${y} H 247`, class: "pointer"
+      }, row);
+      const headNull = svgElement("text", {
+        x: 176, y: y + 6, class: "null-mark removed"
+      }, row, "∅");
+
+      const nodes = data.neighbors.map((neighbor, index) => {
+        const x = positions[index];
+        const group = svgElement("g", { class: "edge-node" }, row);
+        svgElement("rect", {
+          x, y: y - 20, width: 96, height: 40, rx: 6
+        }, group);
+        svgElement("text", {
+          x: x + 31, y: y + 7, class: "value", "text-anchor": "middle"
+        }, group, neighbor);
+        svgElement("line", {
+          x1: x + 62, y1: y - 19, x2: x + 62, y2: y + 19,
+          class: "divider"
+        }, group);
+        svgElement("circle", {
+          cx: x + 79, cy: y, r: 3, class: "pointer-dot"
+        }, group);
+
+        const isLast = index === data.neighbors.length - 1;
+        const endpoint = isLast ? x + 133 : positions[index + 1] - 3;
+        const normalPath = `M ${x + 79} ${y} H ${endpoint}`;
+        const pointer = svgElement("path", {
+          d: normalPath, class: "pointer"
+        }, row);
+        const nullMark = svgElement("text", {
+          x: x + 145, y: y + 6,
+          class: isLast ? "null-mark" : "null-mark removed"
+        }, row, "∅");
+        return { group, pointer, nullMark, normalPath };
+      });
+
+      rows.push({ band, vertex, value, subLabel, head, headNull, nodes, y });
+    });
+
+    const dots = steps.map((step, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "dot";
+      button.setAttribute("aria-label", `步骤 ${index + 1}，${step.title}`);
+      button.addEventListener("click", () => navigate(index));
+      progress.appendChild(button);
+      return button;
+    });
+
+    let stepIndex = 0;
+    let elapsed = 0;
+    let playing = false;
+    let animating = false;
+    let frameId = 0;
+    let lastTime = null;
+    let lastPhase = -1;
+    const stepDuration = 1800;
+
+    function phaseForCurrentStep() {
+      const time = reducedMotion.matches ? stepDuration : elapsed;
+      const thresholds = {
+        2: [250, 600, 900, 1250],
+        3: [300, 700, 1000],
+        4: [400, 650, 900, 1150, 1400]
+      };
+      const current = thresholds[stepIndex] || [];
+      return current.filter(threshold => time >= threshold).length;
+    }
+
+    function hide(element, hidden = true) {
+      element.classList.toggle("removed", hidden);
+    }
+
+    function releaseNode(rowIndex, nodeIndex, gone) {
+      const node = rows[rowIndex].nodes[nodeIndex];
+      node.group.classList.add("released");
+      hide(node.group, gone);
+      hide(node.pointer, gone);
+      hide(node.nullMark, gone);
+    }
+
+    function clearOwnList() {
+      const row = rows[2];
+      row.nodes.forEach((node, index) => releaseNode(2, index, true));
+      hide(row.head);
+      hide(row.headNull, false);
+    }
+
+    function reconnectA() {
+      const row = rows[0];
+      releaseNode(0, 1, true);
+      row.nodes[0].pointer.setAttribute(
+        "d",
+        `M 329 ${row.y} C 398 ${row.y + 35}, 554 ${row.y + 35}, 617 ${row.y}`
+      );
+      row.nodes[0].pointer.classList.add("reconnected");
+    }
+
+    function reconnectD() {
+      const row = rows[3];
+      releaseNode(3, 2, true);
+      row.nodes[1].pointer.setAttribute("d", `M 514 ${row.y} H 568`);
+      row.nodes[1].pointer.classList.add("reconnected");
+      hide(row.nodes[1].nullMark, false);
+    }
+
+    function renderDiagram() {
+      const phase = phaseForCurrentStep();
+      lastPhase = phase;
+
+      rows.forEach((row, rowIndex) => {
+        row.band.classList.remove("focused");
+        row.vertex.setAttribute("class", "vertex");
+        row.value.textContent = graph[rowIndex].name;
+        row.value.setAttribute("y", row.y + 7);
+        row.subLabel.textContent = "";
+        hide(row.head, false);
+        hide(row.headNull);
+        row.nodes.forEach((node, nodeIndex) => {
+          node.group.setAttribute("class", "edge-node");
+          node.pointer.setAttribute("class", "pointer");
+          node.pointer.setAttribute("d", node.normalPath);
+          hide(node.nullMark, nodeIndex !== row.nodes.length - 1);
+        });
+      });
+
+      phaseLabel.textContent = "无向图示例";
+      const cRow = rows[2];
+
+      if (stepIndex >= 1 && stepIndex <= 4) {
+        cRow.vertex.classList.add("pending");
+        cRow.value.setAttribute("y", cRow.y - 2);
+        cRow.subLabel.textContent = "待删除";
+      }
+
+      if (stepIndex === 1) {
+        cRow.band.classList.add("focused");
+        phaseLabel.textContent = "锁定顶点 c";
+      }
+
+      if (stepIndex === 2) {
+        cRow.band.classList.add("focused");
+        phaseLabel.textContent = "逐个释放 c 的边结点";
+        if (phase === 0) cRow.nodes[0].group.classList.add("target");
+        if (phase === 1) releaseNode(2, 0, false);
+        if (phase >= 2) {
+          releaseNode(2, 0, true);
+          hide(cRow.head);
+          if (phase === 2) cRow.nodes[1].group.classList.add("target");
+        }
+        if (phase === 3) releaseNode(2, 1, false);
+        if (phase >= 4) {
+          clearOwnList();
+          phaseLabel.textContent = "c 的边表已释放";
+        }
+      }
+
+      if (stepIndex >= 3) clearOwnList();
+
+      if (stepIndex === 3) {
+        rows[0].band.classList.add("focused");
+        phaseLabel.textContent = "扫描 a 的边表";
+        if (phase === 0) rows[0].nodes[0].group.classList.add("scan");
+        if (phase === 1) rows[0].nodes[1].group.classList.add("target");
+        if (phase >= 2) {
+          reconnectA();
+          if (phase === 2) {
+            hide(rows[0].nodes[1].group, false);
+            rows[0].nodes[1].group.classList.add("released");
+          }
+          phaseLabel.textContent = phase === 2 ? "前驱改指后继，释放 c" : "a 的边表变为 b → d";
+        }
+      }
+
+      if (stepIndex >= 4) reconnectA();
+
+      if (stepIndex === 4) {
+        if (phase === 0) {
+          rows[1].band.classList.add("focused");
+          rows[1].nodes.forEach(node => node.group.classList.add("scan"));
+          phaseLabel.textContent = "检查 b，没有 c";
+        } else {
+          rows[3].band.classList.add("focused");
+          phaseLabel.textContent = "继续扫描 d 的边表";
+          if (phase === 1) rows[3].nodes[0].group.classList.add("scan");
+          if (phase === 2) rows[3].nodes[1].group.classList.add("scan");
+          if (phase === 3) rows[3].nodes[2].group.classList.add("target");
+          if (phase >= 4) {
+            reconnectD();
+            if (phase === 4) {
+              hide(rows[3].nodes[2].group, false);
+              rows[3].nodes[2].group.classList.add("released");
+            }
+            phaseLabel.textContent = phase === 4 ? "表尾摘链，释放 c" : "d 的边表变为 a → b";
+          }
+        }
+      }
+
+      if (stepIndex === 5) {
+        reconnectD();
+        cRow.band.classList.add("focused");
+        cRow.vertex.classList.add("empty");
+        cRow.value.textContent = "∅";
+        cRow.value.setAttribute("y", cRow.y - 2);
+        cRow.subLabel.textContent = "已置空";
+        hide(cRow.head);
+        hide(cRow.headNull);
+        phaseLabel.textContent = "清理完成 · 最坏扫描 O(e)";
+      }
+    }
+
+    function updateControls() {
+      previousButton.disabled = stepIndex === 0;
+      nextButton.disabled = stepIndex === steps.length - 1;
+      playButton.textContent = playing ? "暂停" : "播放";
+      playButton.setAttribute("aria-pressed", String(playing));
+      playButton.setAttribute(
+        "aria-label",
+        !playing && stepIndex === steps.length - 1 ? "从头播放" : playButton.textContent
+      );
+    }
+
+    function renderStep() {
+      document.getElementById("step-title").textContent = steps[stepIndex].title;
+      document.getElementById("step-badge").textContent = `步骤 ${stepIndex + 1} / ${steps.length}`;
+      document.getElementById("explanation").innerHTML = steps[stepIndex].description;
+      dots.forEach((dot, index) => {
+        dot.classList.toggle("done", index < stepIndex);
+        if (index === stepIndex) {
+          dot.setAttribute("aria-current", "step");
+        } else {
+          dot.removeAttribute("aria-current");
+        }
+      });
+      renderDiagram();
+      updateControls();
+      postHeight();
+    }
+
+    function stopClock() {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      lastTime = null;
+    }
+
+    function startClock() {
+      if (frameId) return;
+      lastTime = null;
+      frameId = requestAnimationFrame(tick);
+    }
+
+    function tick(timestamp) {
+      frameId = 0;
+      if (!playing && !animating) return;
+      if (lastTime === null) lastTime = timestamp;
+      elapsed += Math.min(timestamp - lastTime, 100);
+      lastTime = timestamp;
+
+      if (phaseForCurrentStep() !== lastPhase) renderDiagram();
+
+      if (elapsed >= stepDuration) {
+        animating = false;
+        if (playing && stepIndex < steps.length - 1) {
+          stepIndex += 1;
+          elapsed = 0;
+          renderStep();
+          if (stepIndex === steps.length - 1) {
+            playing = false;
+            updateControls();
+          }
+        } else {
+          playing = false;
+          updateControls();
+        }
+      }
+
+      if (playing || animating) frameId = requestAnimationFrame(tick);
+      else lastTime = null;
+    }
+
+    function navigate(index) {
+      stopClock();
+      playing = false;
+      stepIndex = Math.max(0, Math.min(steps.length - 1, index));
+      elapsed = 0;
+      animating = stepIndex >= 2 && stepIndex <= 4;
+      renderStep();
+      if (animating) startClock();
+    }
+
+    function togglePlayback() {
+      if (playing) {
+        playing = false;
+        animating = false;
+        stopClock();
+        updateControls();
+        return;
+      }
+      stopClock();
+      if (stepIndex === steps.length - 1) {
+        stepIndex = 0;
+        elapsed = 0;
+      }
+      playing = true;
+      animating = true;
+      renderStep();
+      startClock();
+    }
+
+    previousButton.addEventListener("click", () => navigate(stepIndex - 1));
+    nextButton.addEventListener("click", () => navigate(stepIndex + 1));
+    playButton.addEventListener("click", togglePlayback);
+    resetButton.addEventListener("click", () => navigate(0));
+
+    document.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        navigate(stepIndex - 1);
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        navigate(stepIndex + 1);
+      }
+      if (event.code === "Space" && event.target.tagName !== "BUTTON") {
+        event.preventDefault();
+        togglePlayback();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      lastTime = null;
+    });
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+
+    renderStep();
+  </script>
+</body>
+</html>

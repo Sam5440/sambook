@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="二路归并的缓冲区与外存空间。两个归并段分别按块读入内存，比较蓝框中的记录 4 和 6，将 4 追加到已有 1 和 2 的输出缓冲区。三格写满后整块写入磁盘目标区。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#53615b"/>
+    </marker>
+    <marker id="writeArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#1f6f54"/>
+    </marker>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .label { font-size:16px; font-weight:700 }
+      .note { font-size:13px; fill:#53615b }
+      .num,.idx { font-family:'JetBrains Mono',ui-monospace,monospace; text-anchor:middle }
+      .num { font-size:18px }
+      .idx { font-size:12px; fill:#53615b }
+      .active { fill:#225fa3; font-weight:700 }
+      .block { fill:white; stroke:#b8c9bd }
+      .cell { fill:white; stroke:#b9c8c0 }
+      .head { fill:#e3eefb; stroke:#225fa3; stroke-width:3 }
+      .read { fill:none; stroke:#53615b; stroke-width:1.6; marker-end:url(#arrow) }
+      .write { fill:none; stroke:#1f6f54; stroke-width:2.4; marker-end:url(#writeArrow) }
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="34" font-size="22" font-weight="700">二路归并的缓冲区与外存空间</text>
+  <text x="32" y="56" class="note">磁盘按块读写，内存逐条比较。示例中，每块容纳 3 条记录。</text>
+
+  <rect x="24" y="70" width="912" height="109" rx="12" fill="#e4f1ea" stroke="#d2ddd5"/>
+  <text x="44" y="101" class="label" fill="#1f6f54">磁盘源区</text>
+  <text x="44" y="126" class="note">顺序读取</text>
+  <path d="M145 87V162 M542 87V162" stroke="#c3d5c8"/>
+  <text x="174" y="102" class="label">归并段 A</text>
+  <text x="566" y="102" class="label">归并段 B</text>
+  <g class="block">
+    <rect x="174" y="116" width="130" height="40" rx="7"/>
+    <rect x="352" y="116" width="161" height="40" rx="7"/>
+    <rect x="566" y="116" width="130" height="40" rx="7"/>
+    <rect x="744" y="116" width="161" height="40" rx="7"/>
+  </g>
+  <g class="num">
+    <text x="239" y="142">1　4　8</text>
+    <text x="432" y="142">10　13　17</text>
+    <text x="631" y="142">2　6　9</text>
+    <text x="824" y="142">12　15　18</text>
+  </g>
+  <path class="read" d="M304 136H349"/>
+  <path class="read" d="M696 136H741"/>
+
+  <rect x="24" y="198" width="912" height="226" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <path class="read" d="M239 156V217"/>
+  <path class="read" d="M631 156V217"/>
+  <text x="44" y="229" class="label">内存区</text>
+  <text x="44" y="253" class="note">蓝框标出首个</text>
+  <text x="44" y="272" class="note">未处理记录</text>
+
+  <text x="197" y="238" class="label">输入缓冲区 A</text>
+  <text x="589" y="238" class="label">输入缓冲区 B</text>
+  <g class="idx">
+    <text x="221" y="258">0</text><text x="275" y="258">1</text><text x="329" y="258">2</text>
+    <text x="613" y="258">0</text><text x="667" y="258">1</text><text x="721" y="258">2</text>
+  </g>
+  <g>
+    <rect x="197" y="264" width="48" height="36" rx="5" fill="#eff2ef"/>
+    <rect x="251" y="264" width="48" height="36" rx="5" class="head"/>
+    <rect x="305" y="264" width="48" height="36" rx="5" class="cell"/>
+    <rect x="589" y="264" width="48" height="36" rx="5" fill="#eff2ef"/>
+    <rect x="643" y="264" width="48" height="36" rx="5" class="head"/>
+    <rect x="697" y="264" width="48" height="36" rx="5" class="cell"/>
+  </g>
+  <g class="num">
+    <text x="221" y="288" fill="#53615b">1</text><text x="275" y="288" class="active">4</text><text x="329" y="288">8</text>
+    <text x="613" y="288" fill="#53615b">2</text><text x="667" y="288" class="active">6</text><text x="721" y="288">9</text>
+  </g>
+  <g class="note" text-anchor="middle">
+    <text x="221" y="318">已输出</text><text x="613" y="318">已输出</text>
+  </g>
+  <rect x="362" y="307" width="218" height="34" rx="17" fill="#e3eefb"/>
+  <text x="471" y="329" text-anchor="middle" font-size="15" font-weight="700" fill="#225fa3">比较两路当前最小记录</text>
+  <path class="read" d="M275 301Q275 324 307 324H359"/>
+  <path class="read" d="M667 301Q667 324 635 324H583"/>
+  <path class="write" d="M471 341V375"/>
+  <text x="489" y="363" font-size="14" fill="#1f6f54">4 小于 6，追加 4</text>
+  <text x="225" y="402" class="label">输出缓冲区</text>
+  <g class="idx">
+    <text x="363" y="371">0</text><text x="417" y="371">1</text>
+    <text x="456" y="371">2</text>
+  </g>
+  <rect x="339" y="379" width="48" height="34" rx="5" class="cell"/>
+  <rect x="393" y="379" width="48" height="34" rx="5" class="cell"/>
+  <rect x="447" y="379" width="48" height="34" rx="5" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2"/>
+  <g class="num">
+    <text x="363" y="402">1</text><text x="417" y="402">2</text><text x="471" y="402" fill="#1f6f54" font-weight="700">4</text>
+  </g>
+  <text x="512" y="402" class="note">3 格已满</text>
+
+  <rect x="24" y="464" width="912" height="60" rx="12" fill="#e4f1ea" stroke="#d2ddd5"/>
+  <text x="44" y="501" class="label">磁盘目标区</text>
+  <text x="234" y="499" font-size="15">目标段首块</text>
+  <rect x="339" y="478" width="156" height="32" rx="6" fill="white" stroke="#1f6f54"/>
+  <path d="M391 479V509 M443 479V509" stroke="#c3d5c8"/>
+  <g class="num">
+    <text x="365" y="500">1</text><text x="417" y="500">2</text><text x="469" y="500">4</text>
+  </g>
+  <path class="write" d="M417 413V476"/>
+  <text x="437" y="450" font-size="15" fill="#1f6f54" font-weight="700">整块写回外存</text>
+  <text x="546" y="450" class="note">写完后清空输出缓冲区</text>
+  <text x="601" y="500" font-size="15" fill="#1f6f54">目标段全部写妥后，源空间可回收。</text>
+</svg>

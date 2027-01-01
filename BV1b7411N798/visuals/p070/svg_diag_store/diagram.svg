@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="邻接表、逆邻接表与邻接矩阵查找入边和出边对比图。顶点 2 的前驱是 0、1，后继是 3、4。">
+  <title>邻接表、逆邻接表与邻接矩阵查找入边和出边对比图</title>
+  <desc>三栏表示同一个有向无环图。邻接表的第 2 条链列出后继 3、4，逆邻接表的第 2 条链列出前驱 0、1。矩阵中，编号为 2 的列记录入边，编号为 2 的行记录出边。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .title { font-size:22px; font-weight:700 }
+      .heading { font-size:20px; font-weight:700 }
+      .note { font-size:13px; fill:#53615b }
+      .callout { font-size:15px; font-weight:700 }
+      .num { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:16px; text-anchor:middle }
+      .green { fill:#1f6f54 }
+      .blue { fill:#225fa3 }
+      .card { fill:white; stroke:#d2ddd5 }
+      .link { fill:none; stroke:#536e63; stroke-width:1.6; marker-end:url(#arrow) }
+    </style>
+    <marker id="arrow" viewBox="0 0 7 8" refX="7" refY="4" markerWidth="6" markerHeight="7" orient="auto">
+      <path d="M0 0L7 4L0 8Z" fill="#536e63"/>
+    </marker>
+    <g id="slot">
+      <rect x="0" y="-15" width="48" height="30" rx="5" fill="#f3f6f4" stroke="#bbc9c1"/>
+      <path d="M32 -15V15" stroke="#bbc9c1"/>
+      <circle cx="40" cy="0" r="2.5" fill="#536e63"/>
+      <path d="M43 0H78" class="link"/>
+    </g>
+    <rect id="node" x="0" y="-14" width="40" height="28" rx="5" fill="#fff" stroke="#9aaea2"/>
+    <rect id="out" x="0" y="-14" width="40" height="28" rx="5" fill="#e4f1ea" stroke="#1f6f54"/>
+    <rect id="in" x="0" y="-14" width="40" height="28" rx="5" fill="#e3eefb" stroke="#225fa3"/>
+    <g id="array">
+      <use href="#slot" y="0"/><use href="#slot" y="36"/><use href="#slot" y="72"/>
+      <use href="#slot" y="108"/><use href="#slot" y="144"/>
+      <g class="num">
+        <text x="16" y="6">0</text><text x="16" y="42">1</text><text x="16" y="78" font-weight="700">2</text>
+        <text x="16" y="114">3</text><text x="16" y="150">4</text>
+      </g>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="24" y="40" class="title">邻接表、逆邻接表与邻接矩阵查找入边 / 出边对比图</text>
+  <text x="24" y="66" class="note">6.4.4 拓扑排序　｜　同一个有向图，聚焦顶点 2：哪些边指向它？哪些边从它出发？</text>
+
+  <g transform="translate(24 86)">
+    <rect width="294" height="366" rx="12" class="card"/>
+    <text x="18" y="36" class="heading green">邻接表</text>
+    <text x="18" y="61" class="note">每条边挂在起点的链上</text>
+    <path d="M18 75H276" stroke="#d2ddd5"/>
+    <text x="18" y="99" class="note">顶点数组</text>
+    <text x="100" y="99" class="note">出边指向的邻接点</text>
+    <g transform="translate(18 126)">
+      <rect x="-5" y="54" width="260" height="36" rx="7" fill="#edf6f0"/>
+      <use href="#array"/>
+      <use href="#in" x="78"/><use href="#in" x="78" y="36"/>
+      <use href="#out" x="78" y="72"/><use href="#out" x="154" y="72"/>
+      <path d="M118 72H154" class="link"/>
+      <g class="num">
+        <text x="98" y="6" class="blue">2</text><text x="98" y="42" class="blue">2</text>
+        <text x="98" y="78" class="green">3</text><text x="174" y="78" class="green">4</text>
+        <text x="98" y="114" fill="#53615b">∅</text><text x="98" y="150" fill="#53615b">∅</text>
+      </g>
+    </g>
+    <rect x="16" y="300" width="262" height="51" rx="8" fill="#fef3df"/>
+    <text x="29" y="322" class="callout" fill="#88410b">找入边需全表扫描</text>
+    <text x="29" y="342" class="note">逐链找 2，命中顶点 0、1 的边表。</text>
+  </g>
+
+  <g transform="translate(333 86)">
+    <rect width="294" height="366" rx="12" class="card"/>
+    <text x="18" y="36" class="heading blue">逆邻接表</text>
+    <text x="18" y="61" class="note">每条边挂在终点的链上</text>
+    <path d="M18 75H276" stroke="#d2ddd5"/>
+    <text x="18" y="99" class="note">顶点数组</text>
+    <text x="100" y="99" class="note">指向本顶点的前驱</text>
+    <g transform="translate(18 126)">
+      <rect x="-5" y="54" width="260" height="36" rx="7" fill="#eef4fc"/>
+      <use href="#array"/>
+      <use href="#in" x="78" y="72"/><use href="#in" x="154" y="72"/>
+      <path d="M118 72H154" class="link"/>
+      <use href="#node" x="78" y="108"/><use href="#node" x="78" y="144"/>
+      <g class="num">
+        <text x="98" y="6" fill="#53615b">∅</text><text x="98" y="42" fill="#53615b">∅</text>
+        <text x="98" y="78" class="blue">0</text><text x="174" y="78" class="blue">1</text>
+        <text x="98" y="114">2</text><text x="98" y="150">2</text>
+      </g>
+    </g>
+    <rect x="16" y="300" width="262" height="51" rx="8" fill="#e3eefb"/>
+    <text x="29" y="322" class="callout blue">找入边一步到位</text>
+    <text x="29" y="342" class="note">定位顶点 2，沿链读出前驱 0、1。</text>
+  </g>
+
+  <g transform="translate(642 86)">
+    <rect width="294" height="366" rx="12" class="card"/>
+    <text x="18" y="36" class="heading">邻接矩阵</text>
+    <text x="18" y="61" class="note">行是起点，列是终点，1 表示有边</text>
+    <path d="M18 75H276" stroke="#d2ddd5"/>
+    <g transform="translate(77 114)">
+      <rect width="170" height="170" fill="#fbfcfb"/>
+      <rect x="68" width="34" height="170" fill="#e3eefb"/>
+      <rect y="68" width="170" height="34" fill="#e4f1ea"/>
+      <path d="M68 68H102L68 102Z" fill="#e3eefb"/>
+      <path d="M0 0H170V170H0Z M34 0V170 M68 0V170 M102 0V170 M136 0V170 M0 34H170 M0 68H170 M0 102H170 M0 136H170" fill="none" stroke="#b6c7be"/>
+      <path d="M68 68V0H102V68 M68 102V170H102V102" fill="none" stroke="#225fa3" stroke-width="1.7"/>
+      <rect y="68" width="170" height="34" fill="none" stroke="#1f6f54" stroke-width="1.7"/>
+      <g class="num">
+        <text y="-10"><tspan x="17">0</tspan><tspan x="51">1</tspan><tspan x="85" class="blue" font-weight="700">2</tspan><tspan x="119">3</tspan><tspan x="153">4</tspan></text>
+        <text x="-19" y="23">0</text><text x="-19" y="57">1</text><text x="-19" y="91" class="green" font-weight="700">2</text><text x="-19" y="125">3</text><text x="-19" y="159">4</text>
+        <text y="23"><tspan x="17">0</tspan><tspan x="51">0</tspan><tspan x="85" class="blue" font-weight="700">1</tspan><tspan x="119">0</tspan><tspan x="153">0</tspan></text>
+        <text y="57"><tspan x="17">0</tspan><tspan x="51">0</tspan><tspan x="85" class="blue" font-weight="700">1</tspan><tspan x="119">0</tspan><tspan x="153">0</tspan></text>
+        <text y="91"><tspan x="17">0</tspan><tspan x="51">0</tspan><tspan x="85">0</tspan><tspan x="119" class="green" font-weight="700">1</tspan><tspan x="153" class="green" font-weight="700">1</tspan></text>
+        <text y="125"><tspan x="17">0</tspan><tspan x="51">0</tspan><tspan x="85">0</tspan><tspan x="119">0</tspan><tspan x="153">0</tspan></text>
+        <text y="159"><tspan x="17">0</tspan><tspan x="51">0</tspan><tspan x="85">0</tspan><tspan x="119">0</tspan><tspan x="153">0</tspan></text>
+      </g>
+    </g>
+    <rect x="22" y="304" width="6" height="17" rx="2" fill="#225fa3"/>
+    <text x="42" y="318" class="callout blue">按列扫描即得入边</text>
+    <rect x="17" y="336" width="16" height="6" rx="2" fill="#1f6f54"/>
+    <text x="42" y="345" class="callout green">按行扫描即得出边</text>
+  </g>
+
+  <rect x="24" y="470" width="912" height="53" rx="12" fill="#eef3f0" stroke="#d2ddd5"/>
+  <path d="M252 482V511 M503 482V511" stroke="#bdcdc3"/>
+  <g class="callout" text-anchor="middle">
+    <text x="138" y="503" class="green">邻接表：出边快</text>
+    <text x="378" y="503" class="blue">逆邻接表：入边快</text>
+    <text x="719" y="503">邻接矩阵：行列皆可，但占 <tspan font-family="'JetBrains Mono',ui-monospace,monospace">O(|V|²)</tspan> 空间</text>
+  </g>
+</svg>

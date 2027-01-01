@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：五顶点 path 递归还原完整路径</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --ink: #1c2622;
+    --muted: #52655c;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --amber: #925800;
+    --line: #dfe6df;
+    --wash: #f5f8f5;
+    --focus-bg: #fff3da;
+    --done-bg: #e7f4ec;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --paper: #18211e;
+    --ink: #edf5ef;
+    --muted: #b0c2b8;
+    --accent: #85d7ae;
+    --blue: #9ac7ff;
+    --amber: #ffd07d;
+    --line: #43554b;
+    --wash: #202d26;
+    --focus-bg: #3e3220;
+    --done-bg: #233c30;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 960px; margin: auto; padding: clamp(16px, 3vw, 30px); }
+  header, .status, .controls, .stage-head, .route, .dots {
+    display: flex; align-items: center; gap: 10px;
+  }
+  header, .stage-head { justify-content: space-between; flex-wrap: wrap; }
+  .course { color: var(--accent); font-size: 13px; font-weight: 700; }
+  h1 { font-size: clamp(20px, 3vw, 28px); line-height: 1.3; margin: 5px 0 0; }
+  .status { flex-direction: column; gap: 6px; }
+  #badge { color: var(--accent); font-size: 13px; font-weight: 700; }
+  .dots { gap: 4px; }
+  .dot { width: 9px; height: 5px; border-radius: 5px; background: var(--line); transition: width .25s; }
+  .dot.past, .dot.current { background: var(--accent); }
+  .dot.current { width: 20px; }
+  .stage {
+    margin-top: 20px; padding: 16px; background: var(--wash);
+    border: 1px solid var(--line); border-radius: 14px;
+  }
+  .stage-head { color: var(--muted); font-size: 13px; }
+  code, .pair, .route { font-family: "IBM Plex Mono", Consolas, monospace; }
+  #lookup {
+    background: var(--focus-bg); color: var(--amber); padding: 4px 9px;
+    border-radius: 6px; font-size: 15px; font-weight: 700;
+  }
+  .tree { display: block; width: 100%; height: auto; max-height: 226px; margin: 6px auto; }
+  .branch { fill: none; stroke: var(--line); stroke-width: 2; }
+  .branch.active { stroke: var(--amber); stroke-width: 3; }
+  .tree g, .branch { transition: opacity .35s ease, stroke .35s; }
+  .hidden { opacity: 0; }
+  .pair rect { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+  .pair text { fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-size: 17px; }
+  .pair.done rect { fill: var(--done-bg); stroke: var(--accent); }
+  .pair.focus rect { fill: var(--focus-bg); stroke: var(--amber); stroke-width: 3; }
+  .pair.focus text { font-weight: 700; }
+  .route-box { border-top: 1px solid var(--line); padding-top: 10px; }
+  .route-label { font-size: 12px; color: var(--muted); }
+  .route { gap: clamp(3px, 1vw, 12px); margin-top: 6px; flex-wrap: wrap; }
+  .vertex { padding: 2px 7px; border-radius: 5px; background: var(--paper); font-weight: 700; }
+  .pending { color: var(--muted); }
+  .direct { color: var(--accent); font-weight: bold; }
+  .length { padding: 3px 10px; border-radius: 6px; background: var(--done-bg); color: var(--accent); font: bold 15px/1.5 system-ui; }
+  .caption { margin: 12px 0 16px; padding: 9px 13px; border-left: 4px solid var(--accent); }
+  .caption strong { color: var(--accent); }
+  .controls { gap: 8px; flex-wrap: wrap; }
+  button {
+    min-height: 40px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer;
+  }
+  button:hover:enabled { border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button:disabled { opacity: .42; cursor: default; }
+  #play { background: var(--done-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+  #reset { margin-left: auto; }
+  @media (max-width: 500px) {
+    .stage { padding: 10px; }
+    .status { flex-direction: row; }
+    button { padding-inline: 10px; }
+    .controls { gap: 5px; }
+    .vertex { padding-inline: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="course">数据结构 · Floyd 最短路径算法</div>
+      <h1>动态演示：五顶点 path 递归还原完整路径</h1>
+    </div>
+    <div class="status"><span id="badge"></span><div id="dots" class="dots" aria-hidden="true"></div></div>
+  </header>
+  <section class="stage" aria-label="递归拆分与路径拼接">
+    <div class="stage-head"><span>递归拆分树 · 左段在前，右段在后</span><code id="lookup"></code></div>
+    <svg class="tree" viewBox="0 0 500 220" role="img" aria-labelledby="treeTitle">
+      <title id="treeTitle">从 v0 到 v4 的递归拆分树</title>
+      <g id="branches"></g><g id="pairs"></g>
+    </svg>
+    <div class="route-box">
+      <div class="route-label" id="routeLabel"></div>
+      <div class="route" id="route"></div>
+    </div>
+  </section>
+  <p id="caption" class="caption" aria-live="polite" aria-atomic="true"></p>
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" type="button">▶ 播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+</main>
+<script>
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const byId = id => document.getElementById(id);
+  const steps = [
+    { lookup: 'A[0][4]=4 · path[0][4]=3', focus: '04', route: [0,3,4],
+      text: '总长度是 4，先在 <strong>v3</strong> 拆开，得到 v0→v3 和 v3→v4。' },
+    { lookup: 'path[0][3]=2', focus: '03', route: [0,2,3,4],
+      text: '沿左支查 v0→v3，在 <strong>v2</strong> 拆成 v0→v2 和 v2→v3。' },
+    { lookup: 'path[0][2]=-1', focus: '02', route: [0,2,3,4],
+      text: '这一段可达，且 path 值为 <strong>−1</strong>，所以 v0→v2 直达，递归在这里返回。' },
+    { lookup: 'path[2][3]=1', focus: '23', route: [0,2,1,3,4],
+      text: '回到 v2→v3，在 <strong>v1</strong> 拆开，两段 v2→v1 和 v1→v3 均可直达。' },
+    { lookup: 'path[3][4]=-1', focus: '34', route: [0,2,1,3,4],
+      text: '最后查根节点的右支，<strong>path[3][4]=−1</strong>，确认 v3→v4 直达。' },
+    { lookup: 'A[0][4]=4', focus: '', route: [0,2,1,3,4],
+      text: '从左到右接上四段直达边，相邻两段的公共顶点只写一次，得到<strong>总长度为 4</strong> 的最短路径。' }
+  ];
+  // born 和 direct 分别记录路径段出现、确认为直达的步骤索引。
+  const nodes = [
+    { key:'04', x:285, y:24, born:0 },
+    { key:'03', x:174, y:80, born:0, parent:'04' },
+    { key:'34', x:420, y:80, born:0, parent:'04', direct:4 },
+    { key:'02', x:64, y:136, born:1, parent:'03', direct:2 },
+    { key:'23', x:258, y:136, born:1, parent:'03' },
+    { key:'21', x:170, y:192, born:3, parent:'23', direct:3 },
+    { key:'13', x:344, y:192, born:3, parent:'23', direct:3 }
+  ];
+  function svgElement(tag, attributes, parent) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    parent.appendChild(element);
+    return element;
+  }
+  for (const node of nodes) {
+    if (node.parent) {
+      const parent = nodes.find(item => item.key === node.parent);
+      node.branch = svgElement('path', {
+        d: `M${parent.x},${parent.y+16} L${node.x},${node.y-16}`, class:'branch'
+      }, byId('branches'));
+    }
+    node.group = svgElement('g', {transform:`translate(${node.x} ${node.y})`}, byId('pairs'));
+    svgElement('rect', {x:-43,y:-16,width:86,height:32,rx:8}, node.group);
+    svgElement('text', {x:0,y:0}, node.group).textContent = `v${node.key[0]}→v${node.key[1]}`;
+  }
+  for (const step of steps) {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    byId('dots').appendChild(dot);
+  }
+  let index = 0;
+  let timer = null;
+
+  function render() {
+    const step = steps[index];
+    const last = index === steps.length - 1;
+    byId('badge').textContent = `步骤 ${index+1} / ${steps.length}`;
+    Array.from(byId('dots').children).forEach((dot, i) => {
+      dot.className = 'dot ' + (i === index ? 'current' : i < index ? 'past' : '');
+    });
+    byId('lookup').textContent = step.lookup;
+    byId('caption').innerHTML = step.text;
+    for (const node of nodes) {
+      const hidden = index < node.born;
+      const classes = ['pair'];
+      if (hidden) classes.push('hidden');
+      if (index >= node.direct) classes.push('done');
+      if (node.key === step.focus) classes.push('focus');
+      node.group.setAttribute('class', classes.join(' '));
+      node.group.setAttribute('aria-hidden', String(hidden));
+      if (node.branch) {
+        node.branch.setAttribute('class', 'branch ' + (hidden ? 'hidden' : node.parent === step.focus ? 'active' : ''));
+      }
+    }
+    byId('routeLabel').textContent = last ? '完整最短路径' : '当前拼接顺序　··· 待确认　→ 直达';
+    const route = byId('route');
+    route.replaceChildren();
+    step.route.forEach((vertex, i) => {
+      if (i > 0) {
+        const edge = nodes.find(node => node.key === `${step.route[i-1]}${vertex}`);
+        const confirmed = index >= edge.direct;
+        const arrow = document.createElement('span');
+        arrow.className = confirmed ? 'direct' : 'pending';
+        arrow.textContent = confirmed ? '→' : '···';
+        route.appendChild(arrow);
+      }
+      const chip = document.createElement('span');
+      chip.className = 'vertex';
+      chip.textContent = `v${vertex}`;
+      route.appendChild(chip);
+    });
+    if (last) {
+      const length = document.createElement('strong');
+      length.className = 'length';
+      length.textContent = '总长度 4';
+      route.appendChild(length);
+    }
+    byId('prev').disabled = index === 0;
+    byId('next').disabled = last;
+    byId('play').textContent = timer !== null ? 'Ⅱ 暂停' : '▶ 播放';
+    byId('play').setAttribute('aria-pressed', String(timer !== null));
+    postHeight();
+  }
+
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+  }
+  function goTo(target) {
+    pause();
+    index = target;
+    render();
+  }
+  byId('prev').onclick = () => goTo(Math.max(0, index-1));
+  byId('next').onclick = () => goTo(Math.min(steps.length-1, index+1));
+  byId('reset').onclick = () => goTo(0);
+  byId('play').onclick = () => {
+    if (timer !== null) {
+      pause();
+    } else {
+      if (index === steps.length - 1) index = 0;
+      timer = setInterval(() => {
+        index++;
+        if (index === steps.length - 1) pause();
+        render();
+      }, 1800);
+    }
+    render();
+  };
+  render();
+</script>
+</body>
+</html>

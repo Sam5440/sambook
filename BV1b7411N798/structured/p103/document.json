@@ -1,0 +1,955 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p103",
+  "title": "8.7.4 置换-选择排序",
+  "source_sha256": "af96357e60c05234412d0004",
+  "block_count": 93,
+  "annotation_count": 190,
+  "level_counts": {
+    "2": 165,
+    "3": 8,
+    "4": 15,
+    "5": 2
+  },
+  "style_counts": {
+    "bold": 25,
+    "blue_bold": 133,
+    "highlight": 15,
+    "underline": 11,
+    "wavy": 6
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8.7.4 置换-选择排序"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 11 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=103)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 15,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 回顾：初始归并段为什么受内存容量限制"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "分批内部排序时，每个初始归并段的长度受工作区容量限制。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 外部排序希望减少多少趟归并"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b008.json",
+      "annotation_count": 3,
+      "preview": "外部排序先生成若干个初始归并段，再进行多趟归并。固定归并路数时，初始段越少，所需归并趟数通常越少。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b009.json",
+      "annotation_count": 4,
+      "preview": "符号 | 含义 | 本讲关注的关系"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b010.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：在记录总数固定时，让每个初始段尽量长，就能减少需要合并的段数。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 “土办法”：装满、排序、整批输出"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b012.json",
+      "annotation_count": 4,
+      "preview": "讲师先回顾两个输入缓冲区、工作区最多容纳 6 条记录 的情形，再说明扩大工作区可以增加单批排序的记录数。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([外存待排序文件]) --> B[输入缓冲区]\n    B --> C[工作区装入一批记录]\n    C --> D[内部"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b014.json",
+      "annotation_count": 5,
+      "preview": "装入一批：工作区最多容纳 $l$ 条记录。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "工作区容量 | 分批排序生成的单段长度上限"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "1.3 段数与容量的关系"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b017.json",
+      "annotation_count": 2,
+      "preview": "用分批内部排序处理 $n$ 条记录，每批最多 $l$ 条，初始段数量为"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "$$ r=\\left\\lceil\\frac{n}{l}\\right\\rceil $$"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b019.json",
+      "annotation_count": 3,
+      "preview": "编者说明：讲中用 $n/l$ 表达段数关系。记录数不能整除工作区容量时，末批仍构成一个段，因此精确计数需要向上取整。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b020.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：上述段长上限来自整批装入再排序这种处理方式。下一节通过持续补入新记录，让同一段继续增长。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:04",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "2. 引入置换-选择排序：输出一个，补入一个"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "工作区可以持续接收新记录，初始归并段因此可以超过工作区容量。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "2.1 本讲示例的规模"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b025.json",
+      "annotation_count": 3,
+      "preview": "项目 | 示例设定"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "固定工作区与持续增长的归并段"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2.2 `MINIMAX` 记录当前段的末尾"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b028.json",
+      "annotation_count": 6,
+      "preview": "构造非递减归并段时，后续输出的关键字必须不小于已输出的最后一个关键字。变量 `MINIMAX` 就保存这个末尾值。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b029.json",
+      "annotation_count": 7,
+      "preview": "对象 | 含义或规则"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b030.json",
+      "annotation_count": 2,
+      "preview": "每次输出的关键字满足"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "$$ x=\\min\\{a\\mid a\\text{ 在工作区中，且 }a\\ge\\mathrm{MINIMAX}\\} $$"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:39",
+      "file": "blocks/b032.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：漏掉相等情况会改变规则。讲中称为“递增”，这里允许相同关键字接在一起，即按非递减顺序构造归并段。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:39",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "3. 第一段：选择、补入与冻结"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b035.json",
+      "annotation_count": 1,
+      "preview": "每次选择不小于 MINIMAX 的最小关键字，全部记录被冻结时结束当前段。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "3.1 从输出 `4` 开始"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b037.json",
+      "annotation_count": 7,
+      "preview": "从文件中读入前三条记录，填满工作区。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "第一段开头的输出过程为"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "输出关键字     4 → 6 → 7 → 9 → 11 → 13\nMINIMAX       4 → 6 → 7 → 9 → 11 → 13"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3.2 读入 `10`：最小记录暂时留在工作区"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b041.json",
+      "annotation_count": 1,
+      "preview": "当 `MINIMAX = 13` 时，新读入的 `10` 是工作区最小值。由于 `10 < 13`，它不能接到当前段末尾，需要冻结记录。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "MINIMAX为13时冻结10并选择14"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b043.json",
+      "annotation_count": 4,
+      "preview": "工作区关键字 | 与 `MINIMAX = 13` 比较 | 本轮处理"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b044.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：冻结保留记录。被冻结的记录仍占据原有工作区位置，下一段开始时重新参与选择。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.3 继续输出，直到全部冻结"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b046.json",
+      "annotation_count": 3,
+      "preview": "随后继续输出 `16`、`22`。读入的 `2` 小于当前 `MINIMAX = 22`，于是被冻结，剩余可输出记录中的最小值为 `30`。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "关键时刻 | `MINIMAX` | 处理结果"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "第一段最终为"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "归并段一：4  6  7  9  11  13  14  16  22  30\n段长：10\n段末工作区：10  2  3，全部冻结"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "第一段的选择与冻结交互演示"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "3.4 把选择规则连成完整循环"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([工作区已装入记录]) --> B[新段开始并解冻]\n    B --> C[重置当前段门槛]\n    C --> D{存"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:37",
+      "file": "blocks/b053.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：首次冻结就换段会过早结束当前段。只有工作区中已经没有可输出记录时，才结束这一段。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:03:37",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "4. 后续归并段：解冻、重置，再次选择"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b056.json",
+      "annotation_count": 1,
+      "preview": "新段从冻结记录中重新起步，MINIMAX 随新段重新建立。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "4.1 第二段从 `2` 开始"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b058.json",
+      "annotation_count": 1,
+      "preview": "第一段结束时，工作区留下 `10`、`2`、`3`。开始第二段后，先解冻全部记录，再选择最小的 `2` 输出。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b059.json",
+      "annotation_count": 3,
+      "preview": "阶段 | 输出或新读入记录 | 处理"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "归并段二：2  3  10  17  19  20  23  36\n段长：8\n段末工作区：1  5  12，全部冻结"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b061.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：进入新段时若沿用上一段门槛，冻结记录将一直无法输出。新段的首次选择需要允许所有剩余记录参与。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.2 第三段与输入结束后的处理"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b063.json",
+      "annotation_count": 2,
+      "preview": "第三段从工作区中的 `1`、`5`、`12` 起步，继续执行选择和补入。文件全部读完后，工作区中的剩余记录仍需按当前段规则输出。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b064.json",
+      "annotation_count": 9,
+      "preview": "解冻剩余记录，建立第三段。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b065.json",
+      "annotation_count": 3,
+      "preview": "编者说明：所给文字材料未列出第三段后半部分的全部关键字，下面保留已明确讲出的记录，并按总记录数核算段长。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b066.json",
+      "annotation_count": 3,
+      "preview": "归并段 | 输出关键字 | 长度"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "三个初始归并段的长度与段内顺序"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "4.3 用代码核对选择与换段条件"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b069.json",
+      "annotation_count": 4,
+      "preview": "编者说明：下面的 Python 代码用扫描工作区表达算法规则。`None` 表示新段尚未输出首条记录，代码处理对象为关键字序列。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "def replacement_selection(keys, capacity):\n    if capacity <= 0:\n        raise V"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:06:37",
+      "file": "blocks/b071.json",
+      "annotation_count": 7,
+      "preview": "冻结如何表达：小于 `minimax` 的记录保留在 `work` 中，本段后续选择会继续跳过它们。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:06:37",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "5. 算法效果、磁盘读写与名称含义"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b074.json",
+      "annotation_count": 1,
+      "preview": "置换-选择排序可以生成长于工作区容量的初始段，实际磁盘读写按块组织。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "5.1 本例从八段减少到三段"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "比较项 | 分批内部排序 | 本例的置换-选择排序"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "编者说明：归并趟数需要按 $s=\\lceil\\log_k r\\rceil$ 取整。段数下降跨过相应阈值时，才会减少整趟归并及其磁盘读写。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b078.json",
+      "annotation_count": 9,
+      "preview": "本例效果：初始段更长，后续参与归并的段数减少。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "5.2 记录逐条选择，磁盘按块读写"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b080.json",
+      "annotation_count": 3,
+      "preview": "讲中的输出文件 `FO` 位于磁盘。每次选出的记录先进入输出缓冲区，凑满一块后，再一次写回外存。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b081.json",
+      "annotation_count": 10,
+      "preview": "环节 | 处理方式"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "记录输出与磁盘块写回的区别"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b083.json",
+      "annotation_count": 3,
+      "preview": "编者说明：文件或当前输出任务结束时，输出缓冲区中不足一块的剩余记录也需要写出。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "5.3 “置换”与“选择”分别指什么"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b085.json",
+      "annotation_count": 5,
+      "preview": "名称 | 对应动作 | 选择条件"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:08:17",
+      "file": "blocks/b086.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：工作区中的记录持续更替，输出段持续增长。遇到暂时接不上的小记录，就将它保留到下一段。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:08:17",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:08:17",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "规则与边界"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:08:17",
+      "file": "blocks/b090.json",
+      "annotation_count": 18,
+      "preview": "目标：构造更长的初始归并段，减少初始段数量 $r$。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:08:17",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "结果与读写单位"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:08:17",
+      "file": "blocks/b092.json",
+      "annotation_count": 2,
+      "preview": "记忆项 | 本讲结论"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:08:17",
+      "file": "blocks/b093.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：输出后更新门槛，空位补入新记录；小于门槛先冻结，全冻换段再选择。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:55+08:00"
+}

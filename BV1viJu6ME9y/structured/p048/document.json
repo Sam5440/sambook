@@ -1,0 +1,364 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p048",
+  "title": "3-8 分组交换——实践：交换与转发（二）",
+  "source_sha256": "6cfeeee53115405f9590b761",
+  "block_count": 34,
+  "annotation_count": 21,
+  "level_counts": {
+    "2": 8,
+    "3": 1,
+    "4": 6,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 8,
+    "blue_bold": 1,
+    "wavy": 9,
+    "highlight": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3-8 分组交换——实践：交换与转发（二）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 8 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=48)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从查表到输出排队"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "分组交换机的核心工作有两项。首先，它查询转发表，确定到达分组应当使用哪个输出端口。随后，它将分组交换到该端口，使分组进入对应的输出链路。上一讲讨论了以太网交换机"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "一个基础交换机包含地址查找模块、转发表、排队逻辑，以及拥塞时用于存储分组的缓冲存储器。假设同时到达三个分组，其中两个要发往红色端口，一个要发往蓝色端口。分组穿过"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[输入分组] --> B[地址查找与转发表]\n    B --> C[交换结构]\n    C --> D[红色输出队列]\n    C"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "这种结构称为输出排队交换机，因为分组等待发送的队列位于输出端。队列的位置直接影响交换机对存储器速度的要求。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:16",
+      "file": "blocks/b008.json",
+      "annotation_count": 1,
+      "preview": "假设交换机有 \\(N\\) 个端口，每个端口的速率均为 \\(R\\)。最坏情况下，所有输入端口同时向同一个输出队列写入分组，合计写入速率可达 \\(NR\\)。输出端口"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:16",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "\\[ NR + R = (N+1)R \\]"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:16",
+      "file": "blocks/b010.json",
+      "annotation_count": 2,
+      "preview": "长期而言，系统无法持续以 \\(NR\\) 的速率向一条速率为 \\(R\\) 的输出链路提供流量。拥塞控制等机制需要将流入队列的平均速率控制在 \\(R\\) 以内。从平"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:16",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "当端口数量达到几百甚至几千时，构建可扩展输出排队交换机的难点，就在于使用或设计足够快的存储器层级结构。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:16",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "输入排队与队头阻塞"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "一个直观的办法是把队列从输出端移到输入端，形成输入排队交换机。分组到达输入端后，若目标输出端口暂时忙碌，就留在输入缓冲区，等到可以穿越交换结构时再发送。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "沿用两个红色分组和一个蓝色分组的例子，两个目标不同的分组可以通过交换结构。另一个红色分组由于要争用同一个输出端口，只能在输入端等待。轮到它时，它再通过交换结构并"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "每个输入缓冲区在一个分组时间内最多接收一个分组，同时最多向交换结构发送一个分组，因此所需的存储器总访问速率约为 \\(2R\\)。相比输出排队的 \\((N+1)R\\"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:29",
+      "file": "blocks/b016.json",
+      "annotation_count": 2,
+      "preview": "输入排队也会遇到队头阻塞（Head-of-Line Blocking）。假设一个三输入、三输出交换机的每个输入端都只有一个 FIFO 队列，此时三个队列的队头分"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:29",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "队列后面可能还有发往绿色和黑色端口的分组，而这两个输出端口此时空闲。由于 FIFO 队列只能先处理队头，这些分组仍然无法前进。目标端口空闲，却被前方发往其他端口"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "03:29",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"输入队列 1：红 → 绿\"] --> D[红色输出端口]\n    B[\"输入队列 2：红 → 黑\"] --> D\n    C[\""
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:29",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "用虚拟输出队列消除队头阻塞"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "队头阻塞的一种常用解法是虚拟输出队列（Virtual Output Queue，VOQ）。每个输入端口为每个输出端口分别维护一个 FIFO 队列。对于三输入、三"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "分组到达后，交换机根据目标输出端口将它放入对应队列。同一个队列中的分组都发往同一个输出端口，因此，发往绿色端口的分组不会被发往红色端口的队头分组挡住。交换机可以"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[输入端口] --> B[发往红色端口的队列]\n    A --> C[发往绿色端口的队列]\n    A --> D[发往黑色端口的"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:20",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "这种方案的实现比单一输入队列复杂，但它消除了由不同目标端口的分组混排造成的队头阻塞。每个输入端口仍然一次最多接收一个分组、发出一个分组，缓冲存储器所需的总访问速"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "04:20",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "负载、延迟与吞吐量"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:19",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "比较交换机性能时，可以把负载画在横轴上，把分组经历的平均延迟画在纵轴上。随着负载接近系统容量，排队延迟会急剧上升。理想输出排队交换机的容量边界位于负载的 100"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:19",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "输出排队交换机具有工作保守的特性。在讲师描述的理想交换结构中，只要系统内有分组等待发往某条输出链路，该链路就不会空闲。反过来，如果链路空闲，说明没有分组等待使用"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:20",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "单一 FIFO 输入队列中的队头阻塞会降低吞吐量。讲师给出了一个经典结果。在特定流量模型下，其饱和吞吐量约为"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:20",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "\\[ 2-\\sqrt{2}\\approx 58\\% \\]"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:20",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "具体数值取决于分组到达模式，但队头阻塞可能造成显著的性能损失。使用虚拟输出队列后，吞吐量的容量边界可以达到 100%。它的延迟仍可能略高于理想输出排队交换机，性"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "06:20",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "排队方式 | 缓冲存储器的主要速率要求 | 性能特点"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "06:20",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "道路上的虚拟输出队列"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:12",
+      "file": "blocks/b032.json",
+      "annotation_count": 1,
+      "preview": "讲师用道路车道类比虚拟输出队列。车辆到达路口后，转弯车辆可能需要等待对向车流通过。如果直行或右转车辆也排在同一条车道里，它们就会被前方暂时无法转弯的车辆挡住，即"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:12",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "为不同方向设置专用车道后，等待转弯的车辆进入自己的队列，其他方向的车辆可以继续通行。在靠左行驶的国家，右转专用道也很常见。这个例子对应了虚拟输出队列的基本思路："
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:12",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "回到交换机，地址查找确定分组的输出端口，交换结构和排队机制则负责让分组到达该端口。输出排队能够提供理想的输出链路利用率，但对存储器速度要求很高。带虚拟输出队列的"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:52+08:00"
+}

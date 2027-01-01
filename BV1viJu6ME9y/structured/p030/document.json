@@ -1,0 +1,263 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p030",
+  "title": "2-6b 有限状态机（二）",
+  "source_sha256": "9bc180ab36d8bba69bc6fab5",
+  "block_count": 24,
+  "annotation_count": 27,
+  "level_counts": {
+    "2": 21,
+    "3": 3,
+    "4": 0,
+    "5": 3
+  },
+  "style_counts": {
+    "blue_bold": 3,
+    "bold": 21,
+    "wavy": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2-6b 有限状态机（二）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 0 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=30)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从已知信息推断状态转换"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "假设我们手头只有 TCP 有限状态机的图示，没有额外的文字说明，也没有针对每个状态的完整行为描述。此时，可以通过当前状态、用户程序发起的操作，以及状态机中已经定"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "下面考察两个看似相近的场景。它们都从 CLOSED 状态开始，用户程序也都会调用 `close`，但第一次调用的操作不同，因此中间经历的状态也不同。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "场景一：先监听，再关闭 Socket"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 2,
+      "preview": "初始状态为 CLOSED。用户程序调用 `listen`，协议栈创建监听 Socket，并进入 LISTEN 状态。此时连接尚未与任何远端主机建立，协议栈等待到"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "如果在其他事件发生之前，用户程序调用 `close`，状态机需要处理的是一个处于 LISTEN 状态的 Socket 的关闭操作。关闭监听 Socket 会撤销"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[CLOSED] -->|用户调用 listen| B[LISTEN]\n    B -->|用户调用 close| C[CLOSED"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "因此，这个场景的状态变化为："
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 3,
+      "preview": "步骤 | 事件 | 状态"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "这里没有发生远端连接请求，也没有创建已经建立的 TCP 连接，因此关闭操作只需要结束监听状态。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "场景二：先连接，再关闭 Socket"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:21",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "第二个场景同样从 CLOSED 状态开始，但用户程序调用的是 `connect`。这表示应用程序主动发起连接，TCP 通常会发送 `SYN`，并进入 SYN-S"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:21",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "如果对端响应尚未到达，用户程序就调用 `close`，状态机处理的是 SYN-SENT 状态下的关闭事件。此时连接尚未建立，也不存在需要执行正常四次挥手的已建立"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:21",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant App as 用户程序\n    participant TCP as TCP 状态机\n    p"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:21",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "对应的状态变化如下："
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:21",
+      "file": "blocks/b018.json",
+      "annotation_count": 3,
+      "preview": "步骤 | 事件 | 状态"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:21",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "两种关闭操作的共同结果"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:21",
+      "file": "blocks/b020.json",
+      "annotation_count": 3,
+      "preview": "两个场景的中间状态不同。第一次经过 LISTEN，第二次经过 SYN-SENT。但在远端连接尚未建立、且用户程序主动关闭 Socket 的条件下，最终都会回到 "
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:21",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "graph LR\n    A[CLOSED] -->|listen| B[LISTEN]\n    B -->|close| C[CLOSED]\n\n    A2["
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:21",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "判断这类问题时，可以依次确认三个要点。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:21",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "初始状态是什么。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:21",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "在第一个场景中，`close` 取消的是监听。在第二个场景中，`close` 取消的是尚未完成的主动连接尝试。两者都不需要进入已经建立连接之后的 FIN-WAI"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:49+08:00"
+}

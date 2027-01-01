@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Pop 与 GetTop 的栈状态对比示意图。两个栈最初都含有 a1、a2、a3，栈顶为 a3。Pop 将 a3 写入 x 并删除栈顶元素，新栈顶为 a2。GetTop 将 a3 的值复制到 x，栈顶仍为 a3。">
+  <title>Pop 与 GetTop 的栈状态对比示意图</title>
+  <defs>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .code { font-family: 'JetBrains Mono',ui-monospace,monospace; }
+      .heading { font-size: 22px; font-weight: 700; }
+      .note { font-size: 14px; fill: #53615b; }
+      .value { font-size: 21px; font-weight: 600; text-anchor: middle; }
+      .result { font-size: 18px; font-weight: 600; text-anchor: middle; }
+    </style>
+    <marker id="arrow-pop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#b45309"/>
+    </marker>
+    <marker id="arrow-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#1f6f54"/>
+    </marker>
+    <g id="stack">
+      <path d="M78 134 V254 Q78 261 85 261 H189 Q196 261 196 254 V134" fill="none" stroke="#53615b" stroke-width="3" stroke-linecap="round"/>
+      <rect x="83" y="178" width="108" height="36" rx="5" fill="#e3eefb" stroke="#a7bfd8"/>
+      <rect x="83" y="219" width="108" height="36" rx="5" fill="#e3eefb" stroke="#a7bfd8"/>
+      <text x="137" y="203" class="code value">a2</text>
+      <text x="137" y="244" class="code value">a1</text>
+    </g>
+    <g id="variable">
+      <text x="375" y="128" text-anchor="middle" class="note">变量 <tspan class="code">x</tspan></text>
+      <rect x="341" y="137" width="68" height="36" rx="9" fill="#e0f7f5" stroke="#347a73" stroke-width="2"/>
+      <text x="375" y="162" class="code value">a3</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="42" class="heading">Pop 与 GetTop 的栈状态对比示意图</text>
+  <text x="32" y="71" font-size="13" fill="#53615b">两栈初始状态相同，栈底到栈顶依次为 <tspan class="code">a1、a2、</tspan><tspan class="code" fill="#984509" font-weight="700">a3</tspan>。下图各执行一次操作。</text>
+
+  <g transform="translate(32 93)">
+    <rect width="436" height="350" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <path d="M1 64 H435" stroke="#d2ddd5"/>
+    <text x="22" y="40" class="heading code">Pop(&amp;S, &amp;x)</text>
+    <text x="412" y="39" text-anchor="end" font-size="16" font-weight="700" fill="#984509">出栈</text>
+
+    <use href="#stack"/>
+    <rect x="83" y="137" width="108" height="36" rx="5" fill="none" stroke="#9aaea2" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <text x="137" y="160" text-anchor="middle" class="note">原栈顶位置</text>
+    <text x="18" y="201" class="note">栈顶</text>
+    <path d="M49 196 H74" stroke="#53615b" stroke-width="1.5"/>
+    <text x="265" y="95" text-anchor="middle" font-size="15" font-weight="600" fill="#984509">移出栈顶元素</text>
+    <path d="M139 135 Q153 112 205 118" fill="none" stroke="#b45309" stroke-width="2.5"/>
+    <rect x="205" y="100" width="108" height="36" rx="5" fill="#f8d98a" fill-opacity=".65" stroke="#b45309" stroke-width="2"/>
+    <text x="259" y="125" class="code value" fill="#874009">a3</text>
+    <path d="M314 118 Q328 123 339 152" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrow-pop)"/>
+    <use href="#variable"/>
+
+    <rect x="16" y="284" width="404" height="50" rx="8" fill="#fff4df"/>
+    <text x="218" y="315" class="result">栈内元素减少，<tspan class="code">x = a3</tspan></text>
+  </g>
+
+  <g transform="translate(492 93)">
+    <rect width="436" height="350" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <path d="M1 64 H435" stroke="#d2ddd5"/>
+    <text x="22" y="40" class="heading code">GetTop(S, &amp;x)</text>
+    <text x="412" y="39" text-anchor="end" font-size="16" font-weight="700" fill="#1f6f54">读取栈顶</text>
+
+    <use href="#stack"/>
+    <rect x="83" y="137" width="108" height="36" rx="5" fill="#fef3c7" stroke="#1f6f54" stroke-width="3"/>
+    <text x="137" y="162" class="code value" fill="#874009">a3</text>
+    <text x="18" y="160" class="note">栈顶</text>
+    <path d="M49 155 H74" stroke="#53615b" stroke-width="1.5"/>
+    <text x="137" y="123" text-anchor="middle" font-size="15" font-weight="600" fill="#1f6f54">原位保留</text>
+    <text x="268" y="142" text-anchor="middle" font-size="15" font-weight="600" fill="#1f6f54">复制值</text>
+    <path d="M193 155 H339" stroke="#1f6f54" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#arrow-read)"/>
+    <use href="#variable"/>
+
+    <rect x="16" y="284" width="404" height="50" rx="8" fill="#e4f1ea"/>
+    <text x="218" y="315" class="result">栈内元素不变，<tspan class="code">x = a3</tspan></text>
+  </g>
+
+  <rect x="32" y="461" width="896" height="57" rx="12" fill="#243e34"/>
+  <text x="480" y="497" text-anchor="middle" font-size="20" font-weight="700" fill="#fff"><tspan class="code">Pop</tspan>：返回值 + 删除；<tspan class="code">GetTop</tspan>：只返回值</text>
+</svg>

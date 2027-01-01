@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>零权虚段与三路输入缓冲区</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #66746c;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --panel: #f5f8f5;
+    --green-soft: #eaf4ee;
+    --blue-soft: #edf4fc;
+    --warning-soft: #fff5e3;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #e6eee8;
+    --muted: #a8b8ad;
+    --accent: #79cba4;
+    --blue: #8abcf4;
+    --warning: #efbd6b;
+    --border: #3b4c41;
+    --panel: #202c25;
+    --green-soft: #243e30;
+    --blue-soft: #24374c;
+    --warning-soft: #403422;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  button { font: inherit; }
+  .card { max-width: 920px; margin: auto; padding: 22px 24px 18px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: clamp(18px, 3vw, 23px); margin: 0; letter-spacing: -.4px; }
+  .badge {
+    flex-shrink: 0;
+    color: var(--accent);
+    background: var(--green-soft);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 11px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress { display: flex; align-items: center; gap: 7px; margin: 14px 0 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background .25s, width .25s; }
+  .dot.done { background: var(--accent); }
+  .dot.current { width: 25px; border-radius: 6px; background: var(--accent); }
+  .step-title { margin-left: 5px; font-size: 13px; color: var(--muted); }
+  .stage { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); overflow: hidden; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: inherit; fill: var(--text); font-size: 16px; }
+  svg .small { font-size: 13px; fill: var(--muted); }
+  svg .value { font-size: 23px; font-weight: 750; }
+  svg .node { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+  svg .dummy { stroke-dasharray: 6 5; }
+  svg .wire { fill: none; stroke: var(--border); stroke-width: 2; transition: stroke .3s, opacity .3s; }
+  svg .active { stroke: var(--accent); stroke-width: 3; }
+  svg .selected { fill: var(--green-soft); stroke: var(--accent); stroke-width: 2; }
+  svg .empty { fill: var(--warning-soft); stroke: var(--warning); }
+  svg .empty-text { fill: var(--warning); font-weight: 700; }
+  svg .output { fill: var(--blue-soft); stroke: var(--blue); }
+  svg .blue-text { fill: var(--blue); }
+  .flow { stroke-dasharray: 8 6; animation: flow 1.3s linear infinite; }
+  .paused .flow { animation-play-state: paused; }
+  @keyframes flow { to { stroke-dashoffset: -28; } }
+  .meters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .counts { display: flex; gap: 18px; }
+  .counts strong { font-variant-numeric: tabular-nums; color: var(--blue); font-size: 18px; }
+  .scope { color: var(--muted); }
+  .explanation {
+    margin: 12px 0;
+    min-height: 62px;
+    padding: 12px 15px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--green-soft);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .explanation strong { color: var(--accent); }
+  .controls { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr; gap: 9px; }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    padding: 11px 8px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 650;
+    transition: background .2s, opacity .2s;
+  }
+  button:hover:not(:disabled) { background: var(--panel); }
+  button.primary { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  button.primary:hover { background: var(--accent); filter: brightness(.95); }
+  button:disabled { cursor: default; opacity: .4; }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .summary { padding: 16px 22px; min-height: 320px; }
+  .summary h2 { font-size: 17px; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { font-weight: 500; color: var(--muted); font-size: 12px; }
+  th, td { text-align: right; padding: 9px 5px; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  .first-row td:first-child { color: var(--accent); font-weight: 700; }
+  .sum {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-top: 12px; font-size: 14px;
+  }
+  .sum strong { font-size: 23px; color: var(--accent); }
+  .summary-note { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 540px) {
+    .card { padding: 16px 12px; }
+    header { align-items: flex-start; }
+    .badge { font-size: 12px; padding: 5px 8px; }
+    .controls { gap: 6px; }
+    .summary { padding: 15px 12px; min-height: 290px; }
+    .counts { gap: 12px; }
+    .explanation { min-height: 86px; }
+    svg { min-height: 260px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card paused" id="card">
+  <header>
+    <h1>零权虚段与三路输入缓冲区</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+
+  <div class="progress" aria-label="演示进度">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="step-title" id="stepTitle">初始 · 两个真实段与一个虚段</span>
+  </div>
+
+  <section class="stage" aria-label="三路归并动态演示">
+    <svg id="diagram" viewBox="0 0 800 320" role="img" aria-labelledby="svgTitle svgDesc">
+      <title id="svgTitle">三路归并输入与输出</title>
+      <desc id="svgDesc">两个真实磁盘段分别有2块和3块，零权虚段有0块。下方展示输入缓冲区A、B、C和输出缓冲区。</desc>
+
+      <text x="26" y="29" class="small">磁盘段 · 长度以块计</text>
+      <rect id="diskA" class="node" x="60" y="45" width="170" height="61" rx="10"/>
+      <text x="145" y="69" text-anchor="middle" class="small">真实段</text>
+      <text x="145" y="94" text-anchor="middle" class="value">2 块</text>
+      <rect id="diskB" class="node" x="315" y="45" width="170" height="61" rx="10"/>
+      <text x="400" y="69" text-anchor="middle" class="small">真实段</text>
+      <text x="400" y="94" text-anchor="middle" class="value">3 块</text>
+      <rect id="diskC" class="node dummy" x="570" y="45" width="170" height="61" rx="10"/>
+      <text x="655" y="69" text-anchor="middle" class="small">零权虚段</text>
+      <text x="655" y="94" text-anchor="middle" class="value">0 块</text>
+
+      <path id="readA" class="wire" d="M145 108 V147"/>
+      <path id="readB" class="wire" d="M400 108 V147"/>
+      <path id="readC" class="wire" d="M655 108 V147"/>
+      <text id="readLabelA" x="155" y="132" class="small"></text>
+      <text id="readLabelB" x="410" y="132" class="small"></text>
+      <text id="readLabelC" x="665" y="132" class="small"></text>
+
+      <rect id="bufferA" class="node" x="60" y="149" width="170" height="58" rx="10"/>
+      <text x="145" y="171" text-anchor="middle">输入缓冲区 A</text>
+      <text id="stateA" x="145" y="194" text-anchor="middle" class="small">等待连接</text>
+      <rect id="bufferB" class="node" x="315" y="149" width="170" height="58" rx="10"/>
+      <text x="400" y="171" text-anchor="middle">输入缓冲区 B</text>
+      <text id="stateB" x="400" y="194" text-anchor="middle" class="small">等待连接</text>
+      <rect id="bufferC" class="node" x="570" y="149" width="170" height="58" rx="10"/>
+      <text x="655" y="171" text-anchor="middle">输入缓冲区 C</text>
+      <text id="stateC" x="655" y="194" text-anchor="middle" class="small">等待连接</text>
+
+      <path id="mergeA" class="wire" d="M145 209 V235 H283"/>
+      <path id="mergeB" class="wire" d="M400 209 V235 H377"/>
+      <rect id="merger" class="node" x="283" y="216" width="94" height="40" rx="9"/>
+      <text x="330" y="241" text-anchor="middle">归并器</text>
+      <text id="mergeNote" x="475" y="240" class="small">从有效输入中选择最小记录</text>
+
+      <path id="outWire" class="wire" d="M330 257 V283 H420"/>
+      <rect id="output" class="node" x="422" y="263" width="195" height="43" rx="9"/>
+      <text x="519" y="281" text-anchor="middle" class="small">输出缓冲区</text>
+      <text id="outputState" x="519" y="299" text-anchor="middle" class="small">等待接收</text>
+      <path id="newWire" class="wire" d="M619 285 H647"/>
+      <rect id="newDisk" class="node" x="649" y="263" width="115" height="43" rx="9"/>
+      <text id="newDiskText" x="706" y="289" text-anchor="middle">新段 0 块</text>
+    </svg>
+
+    <div class="summary" id="summary" hidden>
+      <h2>后续三路归并与 I/O 结算</h2>
+      <table aria-label="各次归并的磁盘读写次数">
+        <thead>
+          <tr><th scope="col">归并段长（块）</th><th scope="col">读</th><th scope="col">写</th><th scope="col">I/O</th></tr>
+        </thead>
+        <tbody>
+          <tr class="first-row"><td>2 + 3 + 0 → 5</td><td>5</td><td>5</td><td>10</td></tr>
+          <tr><td>5 + 6 + 9 → 20</td><td>20</td><td>20</td><td>40</td></tr>
+          <tr><td>12 + 17 + 18 → 47</td><td>47</td><td>47</td><td>94</td></tr>
+          <tr><td>20 + 24 + 47 → 91</td><td>91</td><td>91</td><td>182</td></tr>
+        </tbody>
+      </table>
+      <div class="sum"><span>10 + 40 + 94 + 182</span><strong>326 次 I/O</strong></div>
+      <p class="summary-note">每读或写一个块计 1 次 I/O，统计范围为上述归并过程。</p>
+    </div>
+
+    <div class="meters">
+      <span class="scope" id="scope">本次归并 · 每次读写 1 块</span>
+      <div class="counts">
+        <span>读 <strong id="reads">0</strong> 次</span>
+        <span>写 <strong id="writes">0</strong> 次</span>
+        <span>虚段 I/O <strong>0</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="explanation" id="explanation" aria-live="polite" aria-atomic="true"></div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button" title="回到初始状态，可再次播放">重置</button>
+  </nav>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const get = id => document.getElementById(id);
+  const steps = [
+    {
+      title: '初始 · 两个真实段与一个虚段',
+      text: '准备归并 <strong>2 块、3 块和 0 块</strong>三个段，虚线框表示零权虚段。',
+      reads: 0, writes: 0
+    },
+    {
+      title: '连接 A、B · 按块分批读取',
+      text: 'A、B 各先读入 <strong>1 块</strong>，块内记录用完后再续读，当前共读 2 次。',
+      reads: 2, writes: 0
+    },
+    {
+      title: '连接 C · 直接标记已耗尽',
+      text: 'C 连接零权虚段后立即标记<strong>已耗尽</strong>，读取计数仍为 2 次。',
+      reads: 2, writes: 0
+    },
+    {
+      title: '选择记录 · 只比较有效输入',
+      text: '归并器比较 A、B 的当前记录并选择最小者送往输出，<strong>C 始终已耗尽</strong>。',
+      reads: 2, writes: 0
+    },
+    {
+      title: '完成首轮 · 累计输出 5 块',
+      text: '反复选择、续读并写出，最终形成 <strong>5 块新段</strong>，本次读 5 次、写 5 次。',
+      reads: 5, writes: 5
+    },
+    {
+      title: '后续归并 · 汇总全部磁盘 I/O',
+      text: '后续合成 20、47、91 块的段，全部归并共 <strong>326 次 I/O</strong>，虚段贡献始终为 0。',
+      reads: 163, writes: 163
+    }
+  ];
+
+  let index = 0;
+  let timer = null;
+  const dots = document.querySelectorAll('.dot');
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    get('play').textContent = '播放';
+    get('play').setAttribute('aria-pressed', 'false');
+    get('card').classList.add('paused');
+  }
+
+  function render() {
+    const step = steps[index];
+    const connected = index >= 1;
+    const dummyConnected = index >= 2;
+    const selecting = index === 3;
+    const completed = index >= 4;
+
+    get('badge').textContent = '步骤 ' + (index + 1) + ' / ' + steps.length;
+    get('stepTitle').textContent = step.title;
+    get('explanation').innerHTML = step.text;
+    get('reads').textContent = step.reads;
+    get('writes').textContent = step.writes;
+    get('scope').textContent = index === 5 ? '全部归并 · 每次读写 1 块' : '本次归并 · 每次读写 1 块';
+    get('diagram').hidden = index === 5;
+    get('summary').hidden = index !== 5;
+
+    dots.forEach((dot, position) => {
+      dot.classList.toggle('done', position < index);
+      dot.classList.toggle('current', position === index);
+    });
+
+    ['A', 'B'].forEach(name => {
+      get('disk' + name).setAttribute('class', connected ? 'node selected' : 'node');
+      get('read' + name).setAttribute('class', connected ? 'wire active' : 'wire');
+      get('buffer' + name).setAttribute('class', connected ? 'node selected' : 'node');
+      get('state' + name).textContent = completed ? '已耗尽' : connected ? '已读入 1 块 · 可供选择' : '等待连接';
+      get('readLabel' + name).textContent = completed ? '读取完成' : connected ? '按需续读' : '';
+      get('merge' + name).setAttribute('class', selecting ? 'wire active flow' : completed ? 'wire active' : 'wire');
+    });
+
+    get('readC').setAttribute('class', dummyConnected ? 'wire active dummy' : 'wire');
+    get('readLabelC').textContent = dummyConnected ? '无需读盘' : '';
+    get('bufferC').setAttribute('class', dummyConnected ? 'node empty' : 'node');
+    get('stateC').setAttribute('class', dummyConnected ? 'small empty-text' : 'small');
+    get('stateC').textContent = dummyConnected ? '已耗尽 · 读取 0 次' : '等待连接';
+    get('merger').setAttribute('class', selecting ? 'node selected' : 'node');
+    get('mergeNote').textContent = completed ? '本次归并完成' : selecting ? '比较 A、B 的当前记录' : '从有效输入中选择最小记录';
+    get('outWire').setAttribute('class', selecting ? 'wire active flow' : completed ? 'wire active' : 'wire');
+    get('output').setAttribute('class', selecting || completed ? 'node output' : 'node');
+    get('outputState').textContent = completed ? '累计写出 5 块 · 已清空' : selecting ? '接收记录 · 满 1 块即写盘' : '等待接收';
+    get('newWire').setAttribute('class', completed ? 'wire active' : 'wire');
+    get('newDisk').setAttribute('class', completed ? 'node output' : 'node');
+    get('newDiskText').textContent = completed ? '新段 5 块' : '新段 0 块';
+
+    get('previous').disabled = index === 0;
+    get('next').disabled = index === steps.length - 1;
+    postHeight();
+  }
+
+  get('previous').addEventListener('click', function () {
+    stop();
+    index = Math.max(0, index - 1);
+    render();
+  });
+
+  get('next').addEventListener('click', function () {
+    stop();
+    index = Math.min(steps.length - 1, index + 1);
+    render();
+  });
+
+  get('reset').addEventListener('click', function () {
+    stop();
+    index = 0;
+    render();
+  });
+
+  get('play').addEventListener('click', function () {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (index === steps.length - 1) {
+      index = 0;
+      render();
+    }
+    get('play').textContent = '暂停';
+    get('play').setAttribute('aria-pressed', 'true');
+    get('card').classList.remove('paused');
+    timer = setInterval(function () {
+      index += 1;
+      if (index === steps.length - 1) stop();
+      render();
+    }, 1800);
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

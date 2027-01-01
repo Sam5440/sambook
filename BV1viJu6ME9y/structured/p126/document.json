@@ -1,0 +1,273 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p126",
+  "title": "8-6g 机密性",
+  "source_sha256": "a90a3c5d2575be1fbeaa56ed",
+  "block_count": 25,
+  "annotation_count": 18,
+  "level_counts": {
+    "2": 12,
+    "3": 0,
+    "4": 5,
+    "5": 1
+  },
+  "style_counts": {
+    "bold": 12,
+    "highlight": 1,
+    "wavy": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8-6g 机密性"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 2 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=126)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从分组密码到电子密码本模式"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "假设我们已经有一个可靠的分组密码。它一次处理固定长度的数据块，例如 64 位或 128 位，而实际消息通常比一个分组长。如何用它加密整条消息？"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "一种直接的做法是电子密码本模式，即 ECB。先把消息拆成 $m_1、m_2、m_3、m_4$ 等分组，再用同一个密钥分别加密，得到 $c_1、c_2、c_3、c"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    M1[明文分组 m₁] --> E1[使用密钥 K 加密]\n    M2[明文分组 m₂] --> E2[使用密钥 K 加密]\n   "
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "ECB 简单且速度快。各分组可以并行处理，在现代多核处理器上尤其有优势。讲师先提出一个看似合理的推论：如果底层加密算法安全，攻击者无法解密任何一个分组，那么整条"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:38",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "这个推论忽略了重复分组泄露的信息。在同一密钥下，分组加密是确定性的。若 $m_1=m_2$，必然有 $c_1=c_2$。即使攻击者不能直接解密，也可以从密文中识"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:38",
+      "file": "blocks/b009.json",
+      "annotation_count": 3,
+      "preview": "讲师用 Tux 图像展示这一现象。图像经过 ECB 加密后，原图中相同的区域，例如空白区域，仍会产生相同的密文块，因此 Tux 的大致轮廓依然可见。理想情况下，"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:38",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "密文链接模式与初始化向量"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b011.json",
+      "annotation_count": 3,
+      "preview": "密文链接模式，即 CBC，通过把相邻分组的加密过程连接起来，避免 ECB 那样直接暴露重复的明文分组。发送方首先选择一个与分组长度相同的初始化向量（IV）。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "第一个明文分组 $m_1$ 先与 IV 做异或运算，结果再经分组密码加密，得到 $c_1$。之后，每个明文分组都先与前一个密文分组异或，再进行加密。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "\\[ c_1=E_K(m_1\\oplus IV),\\qquad c_i=E_K(m_i\\oplus c_{i-1})\\quad(i\\geq 2) \\]"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    IV[初始化向量 IV] --> X1[异或]\n    M1[明文分组 m₁] --> X1\n    X1 --> E1[使用密钥 K"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "讲师指出，在单个密钥只用于一条消息的简化情形下，可以把 IV 设为零。跨消息使用同一密钥时，IV 的选择则需要格外小心。假设两条消息都把 IV 设为零，如果它们"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "对 Tux 图像使用 CBC 后，讲师展示的密文图像不再呈现原图轮廓。要在多条消息之间保持安全，还需要正确选择和使用初始化向量。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "01:09",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "编者说明：CBC 加密通常要求每条消息使用不可预测的 IV。IV 一般可以随密文公开传输，无须保密。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "01:09",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "其他分组密码模式"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "ECB 和 CBC 只是分组密码的两种使用方式，其他模式在处理消息长度和并行性方面各有特点。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "02:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 3,
+      "preview": "模式 | 讲师介绍的工作方式 | 特点"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "ECB 和 CBC 的基本形式按完整分组处理。当消息长度不是分组大小的整数倍时，通常需要填充。CFB 等模式则可以在不补零凑满分组的情况下处理消息。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "02:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "CTR 的并行性使它很容易高效实现。讲师强调，如果没有巧妙地安排 IV 或计数器，同一密钥只能安全地用于一条消息。跨消息使用密钥时，必须避免重复使用同一个计数器"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "02:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "课堂小测验"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:38",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "假设你和通信对方共享一个只有双方知道的密钥。你使用 CBC 模式的分组密码加密消息，再通过网络发送出去。这样做安全吗？"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "02:38",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "<!--"
+    }
+  ],
+  "updated_at": "2026-12-31T16:57:04+08:00"
+}

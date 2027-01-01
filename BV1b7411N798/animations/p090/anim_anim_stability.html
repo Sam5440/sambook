@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：稳定性判定中紫色三与红色三的相对位置变化</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --ink: #1c2622;
+      --muted: #56655d;
+      --accent: #1f6f54;
+      --line: #dfe6df;
+      --stage: #f6f8f6;
+      --neutral: #e1e7e3;
+      --purple: #73439a;
+      --red: #a93d48;
+      --green-ink: #196343;
+      --green-bg: #e0f2e8;
+      --red-ink: #982e3a;
+      --red-bg: #fbe4e6;
+      --blue-ink: #225fa3;
+      --blue-bg: #e6eff9;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --bg: #19221e;
+      --ink: #edf3ef;
+      --muted: #b4c4ba;
+      --accent: #80caaa;
+      --line: #405048;
+      --stage: #202d26;
+      --neutral: #39463f;
+      --purple: #784f9b;
+      --red: #a14752;
+      --green-ink: #a5e5bd;
+      --green-bg: #254534;
+      --red-ink: #ffb1bb;
+      --red-bg: #492c32;
+      --blue-ink: #b4d4fc;
+      --blue-bg: #273c51;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(8px, 2vw, 20px);
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main {
+      max-width: 800px;
+      margin: auto;
+      padding: clamp(14px, 3vw, 26px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    header, .stage-head, footer, .dots {
+      display: flex;
+      align-items: center;
+    }
+    header, .stage-head { justify-content: space-between; gap: 12px; }
+    .course, .reference, .stage-head { color: var(--muted); font-size: 13px; }
+    h1 { margin: 3px 0 0; font-size: clamp(19px, 3.3vw, 27px); line-height: 1.35; }
+    .progress { flex: none; text-align: center; }
+    #badge {
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .dots { justify-content: center; gap: 5px; margin-top: 10px; }
+    .dots i { width: 6px; height: 6px; border-radius: 8px; background: var(--line); }
+    .dots .current { width: 18px; background: var(--accent); }
+    .stage {
+      margin-top: 20px;
+      padding: 15px clamp(10px, 3vw, 24px);
+      border: 1px solid var(--line);
+      border-radius: 12px 12px 0 0;
+      background: var(--stage);
+    }
+    .stage-head { flex-wrap: wrap; gap: 4px 12px; }
+    #phase { color: var(--ink); font-weight: 700; }
+    .reference { font-variant-numeric: tabular-nums; }
+    .track {
+      position: relative;
+      max-width: 480px;
+      height: 140px;
+      margin: auto;
+    }
+    .piece {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      width: 25%;
+      display: grid;
+      place-items: center;
+      transform: translateX(calc(var(--slot) * 100%));
+      transition: transform 780ms cubic-bezier(.42,0,.2,1);
+    }
+    .tile {
+      display: grid;
+      place-content: center;
+      text-align: center;
+      width: min(80%, 68px);
+      height: 68px;
+      border-radius: 12px;
+      background: var(--neutral);
+      font: 700 30px/1.1 "IBM Plex Mono", monospace;
+    }
+    .tile small { font: 600 12px/1.5 Inter, sans-serif; }
+    .purple .tile, .red .tile {
+      color: white;
+      outline: 1px solid var(--muted);
+      outline-offset: 3px;
+    }
+    .purple .tile { background: var(--purple); }
+    .red .tile { background: var(--red); }
+    .outcome {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      text-align: center;
+    }
+    .label, .verdict {
+      padding: 4px 12px;
+      border-radius: 6px;
+      color: var(--blue-ink);
+      background: var(--blue-bg);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .good, .summary .good { color: var(--green-ink); background: var(--green-bg); }
+    .bad, .summary .bad { color: var(--red-ink); background: var(--red-bg); }
+    .verdict { border: 1px solid currentColor; animation: pop .35s ease-out both; }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+    .summary {
+      min-height: 176px;
+      display: grid;
+      align-content: center;
+      gap: 10px;
+    }
+    .summary div {
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    [hidden] { display: none !important; }
+    #caption {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 0 10px 10px;
+      padding: 12px 16px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+    footer { gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 8px 15px;
+      min-height: 42px;
+      font: 600 15px/1.3 inherit;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover:enabled { border-color: var(--accent); }
+    button:focus-visible { outline: 3px solid var(--blue-ink); outline-offset: 3px; }
+    button:disabled { opacity: .42; cursor: default; }
+    #play { background: var(--ink); color: var(--bg); min-width: 90px; }
+    #reset { margin-left: auto; }
+    @media (max-width: 450px) {
+      footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+      button { padding: 7px 2px; font-size: 14px; }
+      #play { min-width: 0; }
+      #reset { margin: 0; }
+      .tile { height: 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .piece { transition: none; }
+      .verdict { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="title">
+    <header>
+      <div>
+        <div class="course">王道计算机考研 · 数据结构 / 8.1 排序的基本概念</div>
+        <h1 id="title">稳定性判定：追踪紫 3 与红 3</h1>
+      </div>
+      <div class="progress">
+        <span id="badge">步骤 1 / 5</span>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="稳定性演示舞台">
+      <div class="stage-head">
+        <span id="phase"></span>
+        <span class="reference">初始序列　[紫3, 红3, 1, 5]</span>
+      </div>
+      <div id="track" class="track" role="img">
+        <div class="piece purple" data-id="purple" style="--slot:0"><div class="tile">3<small>紫</small></div></div>
+        <div class="piece red" data-id="red" style="--slot:1"><div class="tile">3<small>红</small></div></div>
+        <div class="piece" data-id="one" style="--slot:2"><div class="tile">1</div></div>
+        <div class="piece" data-id="five" style="--slot:3"><div class="tile">5</div></div>
+      </div>
+      <div id="outcome" class="outcome"></div>
+      <div id="summary" class="summary" hidden>
+        <div class="good"><span>所有输入中，同键元素都保持先后</span><strong>✓ 稳定排序</strong></div>
+        <div class="bad"><span>存在一个输入，使同键元素颠倒先后</span><strong>× 不稳定排序</strong></div>
+      </div>
+    </section>
+    <p id="caption" aria-live="polite" aria-atomic="true"></p>
+    <footer aria-label="动画控制">
+      <button id="prev" type="button">上一步</button>
+      <button id="play" type="button">▶ 播放</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const byId = id => document.getElementById(id);
+    const initial = ['purple', 'red', 'one', 'five'];
+    const preserved = ['one', 'purple', 'red', 'five'];
+    const reversed = ['one', 'red', 'purple', 'five'];
+    const names = { purple: '紫3', red: '红3', one: '1', five: '5' };
+    const steps = [
+      {
+        phase: '排序前', order: initial, label: '紫3在红3左侧',
+        caption: '两个元素的关键字都是 3，先记住谁在前面：紫 3 在前，红 3 在后。'
+      },
+      {
+        phase: '升序排列 · 移动元素', order: preserved, label: '1 前移，两个 3 右移',
+        caption: '把 1 移到最左边，沿着颜色追踪两个 3，看谁仍在前面。'
+      },
+      {
+        phase: '稳定排序的结果', order: preserved, label: '✓ 相对位置未变',
+        tone: 'good', verdict: '稳定排序',
+        caption: '紫 3 和红 3 都换了位置，紫 3 仍在红 3 左侧。'
+      },
+      {
+        phase: '同一输入 · 不稳定排序的另一种结果', order: reversed,
+        label: '× 红3跑到紫3左侧', tone: 'bad', verdict: '不稳定排序',
+        caption: '数值依然按升序排列，两个 3 的先后却颠倒了，这个输入就能说明算法不稳定。'
+      },
+      {
+        phase: '判定规则', caption: '判断算法是否稳定，只看相同关键字元素的相对位置是否可能改变。'
+      }
+    ];
+
+    const pieces = [...document.querySelectorAll('.piece')];
+    const dots = [...document.querySelectorAll('.dots i')];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+    let timer = null;
+    let arcs = [];
+
+    function stopPlayback() {
+      clearInterval(timer);
+      timer = null;
+      byId('play').textContent = '▶ 播放';
+    }
+
+    function movePieces(order, animate) {
+      arcs.forEach(animation => animation.cancel());
+      arcs = [];
+      pieces.forEach(piece => {
+        const id = piece.dataset.id;
+        const from = Number(piece.style.getPropertyValue('--slot'));
+        const to = order.indexOf(id);
+        piece.style.setProperty('--slot', to);
+        if (!animate || from === to || reducedMotion.matches) return;
+        // Cross moving tiles on separate arcs so their identities stay visible.
+        const lift = id === 'one' ? -34 : id === 'red' && Math.abs(from - to) === 1 && order !== initial ? -24 : 22;
+        arcs.push(piece.firstElementChild.animate([
+          { transform: 'translateY(0)' },
+          { transform: `translateY(${lift}px)`, offset: 0.5 },
+          { transform: 'translateY(0)' }
+        ], { duration: 780, easing: 'ease-in-out' }));
+      });
+      byId('track').setAttribute('aria-label', '从左到右为' + order.map(id => names[id]).join('、'));
+    }
+
+    function render() {
+      const step = steps[index];
+      const showRule = !step.order;
+      const track = byId('track');
+      const wasHidden = track.hidden;
+      track.hidden = showRule;
+      byId('outcome').hidden = showRule;
+      byId('summary').hidden = !showRule;
+      byId('outcome').replaceChildren();
+      if (!showRule) {
+        movePieces(step.order, !wasHidden);
+        const label = document.createElement('span');
+        label.className = 'label ' + (step.tone || '');
+        label.textContent = step.label;
+        byId('outcome').append(label);
+        if (step.verdict) {
+          const verdict = document.createElement('strong');
+          verdict.className = 'verdict ' + step.tone;
+          verdict.textContent = step.verdict;
+          byId('outcome').append(verdict);
+        }
+      }
+      byId('phase').textContent = step.phase;
+      byId('badge').textContent = `步骤 ${index + 1} / ${steps.length}`;
+      byId('caption').textContent = step.caption;
+      dots.forEach((dot, position) => dot.classList.toggle('current', position === index));
+      byId('prev').disabled = index === 0;
+      byId('next').disabled = index === steps.length - 1;
+      if (index === steps.length - 1) stopPlayback();
+      postHeight();
+    }
+
+    function selectStep(position) {
+      stopPlayback();
+      index = Math.max(0, Math.min(steps.length - 1, position));
+      render();
+    }
+
+    byId('prev').addEventListener('click', () => selectStep(index - 1));
+    byId('next').addEventListener('click', () => selectStep(index + 1));
+    byId('reset').addEventListener('click', () => selectStep(0));
+    byId('play').addEventListener('click', () => {
+      if (timer !== null) {
+        stopPlayback();
+        return;
+      }
+      if (index === steps.length - 1) selectStep(0);
+      byId('play').textContent = 'Ⅱ 暂停';
+      timer = setInterval(() => {
+        index++;
+        render();
+      }, 1800);
+    });
+    render();
+  </script>
+</body>
+</html>

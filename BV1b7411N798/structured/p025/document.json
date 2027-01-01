@@ -1,0 +1,975 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p025",
+  "title": "3.2.3 队列的链式实现",
+  "source_sha256": "c9d86cb4f0dcda8a0532b080",
+  "block_count": 95,
+  "annotation_count": 180,
+  "level_counts": {
+    "2": 126,
+    "3": 27,
+    "4": 18,
+    "5": 9
+  },
+  "style_counts": {
+    "bold": 30,
+    "blue_bold": 92,
+    "wavy": 16,
+    "highlight": 27,
+    "underline": 15
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "3.2.3 队列的链式实现"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 9 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=25)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 16,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 链队列的本质与结构定义"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 3,
+      "preview": "链队列就是把单链表的插入限制在表尾、删除限制在表头，因此必须同时保存 `front` 与 `rear` 两个指针。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 队列是单链表的“阉割版”"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "先看这张对比表"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "对比维度 | 单链表 | 链队列"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 6,
+      "preview": "学过单链表后，再学这一节会很轻松，因为队列与单链表 唯一的差别在于插入和删除的位置被限制住了：入队只能发生在表尾，出队只能发生在表头。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 为什么必须再加一个 `rear` 指针"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "单链表标记一个表只需要保存头指针 `L`，后面的结点都能沿着 `next` 逐个找到。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"要用链式结构保存 a1, a2, a3\"]) --> B{\"只保存头指针 front\"}\n    B --> C[\"想"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 6,
+      "preview": "队列每次插入都发生在表尾，这个场景下重复遍历完全没必要，所以**专门用一个尾指针 `rear` 指向最后一个结点**。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "方案 | 入队动作 | 入队时间"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 7,
+      "preview": "出队则正好相反：只需要从头结点后面找到第一个数据结点删掉即可，因此声明队列时 队头队尾两个指针都必须保存。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "1.3 结点与队列的结构体定义"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "typedef struct LinkNode {          // 队列中的每一个结点\n    ElemType data;              "
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 3,
+      "preview": "上半段定义的是队列里“一个一个”的结点，下半段的 `struct` 只做一件事：把 `front` 和 `rear` 两个指针打包进同一个结构体。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "1.4 两种实现版本"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "链队列结构体与双指针指向关系示意图"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 8,
+      "preview": "带头结点：初始化时 `malloc` 出一个不存数据的头结点，`front` 指向它，第一个数据结点在它后面。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：两种版本的差别不只在于多不多一个结点，更在于 front 的指向对象完全不同：一个指向头结点，一个指向首元素。后面的判空、入队、出队都得跟着分开"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "2. 链队列的初始化与判空"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b026.json",
+      "annotation_count": 3,
+      "preview": "初始化就是让 `front`、`rear` 停在“空队”的约定位置，判空则是把这条约定倒过来读。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2.1 带头结点：先申请一个头结点"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "void InitQueue(LinkQueue &Q) {\n    Q.front = Q.rear = (LinkNode*)malloc(sizeof(L"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b029.json",
+      "annotation_count": 9,
+      "preview": "**先 `front = ` 再 `rear =`**：空队里头结点既是队头也是队尾，两个指针 同时指向同一个结点。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "2.2 不带头结点：两个指针都置 `NULL`"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "void InitQueue(LinkQueue &Q) {\n    Q.front = NULL;\n    Q.rear = NULL;\n}"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b032.json",
+      "annotation_count": 2,
+      "preview": "没有实体结点可指时，空状态只能用 空指针 来标记，这是不带头结点版本的唯一选择。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.3 判空条件对照表"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "版本 | 判空写法一 | 判空写法二 | 说明"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "两种链队列初始化后的状态对比示意图"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:11",
+      "file": "blocks/b036.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：不带头结点版本若照抄 `Q.front->next == NULL` 判空，队空时 `front` 本身就是 `NULL`，访问 `front-"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:11",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "3. 带头结点链队列的入队"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b039.json",
+      "annotation_count": 1,
+      "preview": "带头结点的入队只有“尾后接新结点 + 更新 rear”两步指针修改，首元素与后续元素完全共用同一段代码。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3.1 入队的五步动作"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b041.json",
+      "annotation_count": 12,
+      "preview": "造结点：`malloc` 申请新结点 `s`。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3.2 动态演示"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "动态演示：带头结点链队列入队的指针变化"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "3.3 完整代码"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "bool EnQueue(LinkQueue &Q, ElemType x) {\n    LinkNode *s = (LinkNode*)malloc(siz"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b046.json",
+      "annotation_count": 3,
+      "preview": "入队时机 | 带头结点版本的实际动作"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:03:06",
+      "file": "blocks/b047.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：先接链 `rear->next = s`，再挪尾 `rear = s`；顺序颠倒会 自己指向自己，新结点从此与队列失联。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:03:06",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "4. 不带头结点链队列的入队"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b050.json",
+      "annotation_count": 3,
+      "preview": "不带头结点时，插入第一个元素必须同时改写 `front` 与 `rear`，后续元素才退化成普通的尾插。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "4.1 入队分支流程"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"新元素 x 准备入队\"]) --> B[\"malloc 申请结点 s，写入 x\"]\n    B --> C[\"s->n"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b053.json",
+      "annotation_count": 4,
+      "preview": "初始状态下 `front` 与 `rear` 都是 `NULL`，新结点既没有前驱可接、也没有后继可指，所以 两个指针都得亲自赋值。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "4.2 完整代码"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "bool EnQueue(LinkQueue &Q, ElemType x) {\n    LinkNode *s = (LinkNode*)malloc(siz"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "4.3 两版本入队对照"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "步骤 | 带头结点版本 | 不带头结点版本"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:04:18",
+      "file": "blocks/b058.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：不带头结点版本最典型的错误是只改了 `rear` 忘了改 `front`，即 漏改 front。这样首元素虽然挂在 `rear` 上，但后续 `"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:04:18",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "5. 链队列的出队操作"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b061.json",
+      "annotation_count": 2,
+      "preview": "出队永远只删队头第一个元素，难点仅有一处：当它是最后一个结点时必须复位 `rear`，让队列回到空状态。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "5.1 带头结点的出队步骤"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b063.json",
+      "annotation_count": 10,
+      "preview": "先判空：`Q.front == Q.rear` 就返回 `false`，不判空直接摘链 会删掉不该删的结点。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "5.2 动态演示"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "动态演示：带头结点链队列出队与末元素特判"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "5.3 完整代码"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "bool DeQueue(LinkQueue &Q, ElemType &x) {\n    if (Q.front == Q.rear) return fals"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "5.4 为什么删到最后一个结点必须改 `rear`"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "出队最后一个结点时尾指针复位示意图"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b070.json",
+      "annotation_count": 2,
+      "preview": "`rear` 平时几乎不用维护，因为出队只动队头，但例外就是被删的 `p` 恰好等于当前表尾。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b071.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：`free(p)` 之后再判断 `p == Q.rear` 或读取 `rear` 都属 悬空指针访问，程序可能不报错却读出随机值。特判必须写在释"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "5.5 不带头结点版本的出队"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b073.json",
+      "annotation_count": 4,
+      "preview": "不带头结点时 `front` 直接指着第一个数据结点，所以每一次出队都要改 `front`。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "bool DeQueue(LinkQueue &Q, ElemType &x) {\n    if (Q.front == NULL) return false;"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:05:16",
+      "file": "blocks/b075.json",
+      "annotation_count": 2,
+      "preview": "对比项 | 带头结点 | 不带头结点"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:05:16",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "6. 链队列的容量特性与长度统计扩展"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b078.json",
+      "annotation_count": 4,
+      "preview": "链队列按需申请结点，不必判满；结构体还能按需求扩展，例如加一个 `length` 字段把求队长从 `O(n)` 降到 `O(1)`。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "6.1 为什么链队列不用管“队满”"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b080.json",
+      "annotation_count": 4,
+      "preview": "对比维度 | 循环队列（顺序存储） | 链队列（链式存储）"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b081.json",
+      "annotation_count": 2,
+      "preview": "上一节花了很大篇幅处理「队满」，而链队列把这个问题直接消掉了，代价是每个结点多出一个指针域的存储开销。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "6.2 求队列长度：从 `O(n)` 到 `O(1)`"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b083.json",
+      "annotation_count": 3,
+      "preview": "如果要统计队列长度，最朴素的做法是从队头顺着 `next` 一路数结点个数，需要 O(n) 时间。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"需求：统计队列长度\"]) --> B{\"这个长度是否频繁访问\"}\n    B -- \"偶尔查一次\" --> C[\"从队"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "typedef struct {\n    LinkNode *front, *rear;\n    int length;              // 记录当"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b086.json",
+      "annotation_count": 4,
+      "preview": "做法 | 求队长复杂度 | 额外空间 | 维护成本"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b087.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：`length` 字段是用 写操作上多一句自增自减，换读操作的数量级提升，属于典型的时空权衡，并非“教材没写就不能加”。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "6.3 动手写代码前的核对清单"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b089.json",
+      "annotation_count": 15,
+      "preview": "位置限制：入队只在 队尾，出队只在 队头，其他位置一概不能动。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "6.4 数据结构是解决问题的工具"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:06:50",
+      "file": "blocks/b091.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：课程里只讲最容易错、最核心的基本操作，目的是让你掌握原理；真正做题或开发时，按需求改造数据结构才是常态，不必把思维局限在课本给的那几种形态里。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:06:50",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:06:50",
+      "file": "blocks/b094.json",
+      "annotation_count": 2,
+      "preview": "环节 | 带头结点版本 | 不带头结点版本"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:06:50",
+      "file": "blocks/b095.json",
+      "annotation_count": 12,
+      "preview": "一句话本质：链队列就是只能在表尾插、只能在表头删的单链表。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:31:45+08:00"
+}

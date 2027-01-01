@@ -1,0 +1,453 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p091",
+  "title": "6-7 路由——生成树",
+  "source_sha256": "6ce633d4e442313da71d0555",
+  "block_count": 43,
+  "annotation_count": 31,
+  "level_counts": {
+    "2": 23,
+    "3": 5,
+    "4": 1,
+    "5": 2
+  },
+  "style_counts": {
+    "bold": 23,
+    "wavy": 3,
+    "blue_bold": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6-7 路由——生成树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 10 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=91)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "以太网交换为什么也需要路由"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "人们通常把路由与网络层、IP 地址联系起来。讲师在这里采用更宽泛的理解，只要一种机制能够沿选定路径，将数据包从源端送达目的地，它就在执行路由。以太网交换机依据以"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "交换机通过地址学习建立转发表。收到以太网帧时，它检查帧的源地址，将“源 MAC 地址与入端口”的对应关系记录下来。以后若有帧发往这个地址，交换机就知道应使用哪个"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "对于收到的帧，交换机还要查找目的地址。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "目的地址的查找结果 | 转发行为"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "泛洪使交换机在尚未学全地址时，仍然有机会把帧送到目的地。广播帧也需要沿网络传播。问题随之出现，如果交换机之间存在环路，如何保证这些帧不会无限循环？"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "以太网帧没有用于限制转发次数的 TTL 字段。 本讲介绍的解决方法是构建一棵覆盖整个交换网络的生成树，把数据帧的转发范围限制在树上的端口。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "从泛洪环路到全网生成树"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:23",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "讲师用主机 A 第一次向主机 B 发送数据的场景说明问题。两台主机之间连接着多台交换机，交换机之间还有冗余链路，形成了环路。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:23",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "起初，交换机不知道 B 在哪个方向，于是向其他端口泛洪。下一台交换机收到帧后，也向入端口以外的端口泛洪。某个副本沿着环路绕行一周，又回到先前的交换机，随后继续被"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:23",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "即使某个副本最终送达 B，B 也已经作出响应，之前进入环路的帧仍会继续传播。地址学习本身无法消除这些正在循环的帧，必须先解决转发拓扑中的环路问题。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "02:23",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[主机 A 首次向 B 发送帧] --> B[交换机尚无 B 的地址表项]\n    B --> C[向其他可转发端口泛洪]\n    "
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:33",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "生成树协议（Spanning Tree Protocol，STP）为整个交换网络建立一棵共同使用的树。它从交换机组成的图中，选出一个包含所有交换机、保持连通且没"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:33",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "讲师在图示中通过禁用部分链路对应的转发端口，分别切断上方和下方的环路。剩余链路仍能连接所有交换机，A 和 B 因而可以继续通信。物理上的冗余连接得以保留，普通数"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:33",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "这套协议以分布式方式运行在交换机上，需要完成两个相互关联的任务。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "03:33",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "确定整棵树的根桥。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:33",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "通过 BPDU 选出根桥和到根的路径"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:45",
+      "file": "blocks/b020.json",
+      "annotation_count": 1,
+      "preview": "先看希望得到的结果。交换机交换各自的 ID，选出 ID 最小的交换机作为根桥。随后，每台交换机选择通往根桥的路径。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:45",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "课堂例子以跳数衡量距离。一台交换机若可以通过两条路径到达根桥，就选择跳数较少的路径。跳数相同时，还需要规则打破平局。所有交换机完成选择后，就形成了一棵覆盖全网的"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "交换机通过特殊控制消息交换这些信息，消息称为网桥协议数据单元（Bridge Protocol Data Unit，BPDU）。“网桥”是交换机的早期称呼，“协议"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "本讲用三个字段说明 BPDU 的工作原理。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "字段 | 含义"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "交换机 ID 通常利用 MAC 地址保证唯一性，也可以通过管理员配置影响选举结果。课堂推导直接使用图中的交换机编号。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "启动时，每台交换机都认为自己是根桥，因此宣告的根桥 ID 等于自身 ID，到根桥的距离为 0。收到邻居的 BPDU 后，交换机按以下优先顺序比较信息。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "ordered_list",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b027.json",
+      "annotation_count": 3,
+      "preview": "根桥 ID 更小的信息更优。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b028.json",
+      "annotation_count": 1,
+      "preview": "如果一台自认为是根桥的交换机听到了更小的根桥 ID，它就接受这个更优的根桥。随后，它向邻居通告更新后的信息，将根桥 ID 改为新学到的值，将距离增加一跳，并使用"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[启动时宣告自身为根桥<br/>根桥 ID 为自身 ID，距离为 0] --> B[接收邻居 BPDU]\n    B --> C[依"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "这个过程持续进行，直到全网接受同一个最小 ID 的交换机作为根桥，并确定各自通往根桥的路径。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "05:44",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "编者说明：本讲以“每经过一台交换机增加一跳”简化路径计算。实际 STP 使用累计路径开销，通常与链路速率有关。实际 BPDU 和端口选择规则也包含更多字段。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "05:44",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "根端口、指定端口与阻塞端口"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:59",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "确定根桥之后，每台非根交换机选择一个根端口。它是该交换机通往根桥的最佳路径所使用的端口，也就是接收到最优根路径信息的端口。普通数据帧也可以通过根端口转发。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:59",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "另一类允许转发的端口是指定端口。对于一个网段，参与连接的交换机通过比较通告信息，确定由哪个端口为这个网段提供通往根桥的路径。被选中的端口就是该网段的指定端口，它"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "07:59",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "端口角色 | 在生成树中的作用 | 是否转发普通数据帧"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:59",
+      "file": "blocks/b036.json",
+      "annotation_count": 2,
+      "preview": "普通数据帧只通过处于转发状态的根端口和指定端口传播。 多余端口停止转发普通数据，环路因此被切断。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "07:59",
+      "file": "blocks/b037.json",
+      "annotation_count": 1,
+      "preview": "被阻塞的端口仍能接收和处理 BPDU，使交换机继续了解网络状态。发生交换机或链路故障时，协议可以重新选择路径，调整端口角色，形成新的生成树。冗余链路也就有机会在"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "07:59",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "从生成树到最短路径桥接"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:02",
+      "file": "blocks/b039.json",
+      "annotation_count": 4,
+      "preview": "生成树协议由 Radia Perlman 于 1985 年提出。当时，以太网开始大量使用网桥互连，业界需要一种可靠的分布式方法来组织转发路径，避免环路引发广播风"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:02",
+      "file": "blocks/b040.json",
+      "annotation_count": 2,
+      "preview": "经典 STP 的局限之一是收敛速度较慢。协议使用较长的定时器，网络发生故障后，恢复稳定转发可能需要较长时间。随着网络规模扩大，这种等待越来越突出，随后出现的快速"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "09:02",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "编者说明：RSTP 最初于 2001 年作为 IEEE 802.1w 发布，2004 年并入 IEEE 802.1D。课堂提到的 2004 年对应后者。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:43",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "单棵全局生成树还会限制路径选择。所有数据帧都必须沿同一棵树转发，部分物理链路被阻塞，即使两个端点之间存在更短的物理路径，也可能需要沿树绕行。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "09:43",
+      "file": "blocks/b043.json",
+      "annotation_count": 3,
+      "preview": "2012 年标准化的最短路径桥接（Shortest Path Bridging，SPB）进一步采用链路状态方法，为最短路径转发建立所需的树。讲师将其与网络层的 "
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:59+08:00"
+}

@@ -1,0 +1,534 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p070",
+  "title": "5-3 NAT 的影响",
+  "source_sha256": "3edad90023b6bf6d379f385f",
+  "block_count": 51,
+  "annotation_count": 68,
+  "level_counts": {
+    "2": 20,
+    "3": 34,
+    "4": 6,
+    "5": 8
+  },
+  "style_counts": {
+    "bold": 20,
+    "blue_bold": 29,
+    "wavy": 10,
+    "underline": 9
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5-3 NAT 的影响"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 9 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=70)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "NAT 如何影响传入连接"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "网络地址转换（NAT）允许多台主机共享一个公网 IP 地址。在 IPv4 地址日益稀缺的情况下，这项服务非常实用。NAT 对传入流量的限制也能提供一定的安全保护"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "首先考虑一台位于 NAT 后面的主机 A。它的内部地址是 `10.0.0.101`，在 TCP 端口 `22` 上运行 SSH 服务。A 已经主动连接到外部服务"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 3,
+      "preview": "现在，外部主机 B 想通过 SSH 连接 A。数据包必须先到达 NAT，再由 NAT 转发到 `10.0.0.101:22`。问题在于，NAT 中没有对应的映射"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "A 已有的网页连接也无法解决这个问题。它对应另一组连接信息，不能自动成为 SSH 服务的入口。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 3,
+      "preview": "因此，在没有额外配置或穿透机制时，NAT 通常允许内部主机发起出站连接，却使外部主机无法主动建立入站连接。Skype 等应用也会遇到同样的障碍。用户想呼叫一位位"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "这种限制影响了应用可以采用的通信方式，以及用户能够在内部网络中部署的服务。 要让这些应用正常运行，就需要设法建立可用的映射，或者借助外部服务协调通信。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "连接反转与中继"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:42",
+      "file": "blocks/b011.json",
+      "annotation_count": 3,
+      "preview": "第一种办法是连接反转。假设 A 位于 NAT 后面，而 B 可以接受来自外部的连接。B 无法直接连接 A，但 A 可以主动向 B 发起连接。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:42",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "为此，双方先连接一个公网可达的会合服务（rendezvous service）。B 想联系 A 时，先通过会合服务发送请求，通知 A 主动连接 B。这样，原本由"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "01:42",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as NAT 后的 A\n    participant R as 公网会合服务\n    pa"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:42",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "这里，会合服务负责传达连接意图。连接建立后，应用数据可以直接在 A 与 B 之间传输。讲师指出，这是 Skype 使用过的方法之一。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:30",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "如果 A 和 B 都在 NAT 后面，双方直接发起的连接都可能因缺少映射而失败。这时可以让双方主动连接一个具有公网 IP 地址的中继服务器 R。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:30",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "R 在两条连接之间转发数据。它收到 A 的数据后，通过与 B 的连接发给 B。反方向也一样，B 的数据经 R 转交给 A。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:30",
+      "file": "blocks/b017.json",
+      "annotation_count": 2,
+      "preview": "这使两台位于 NAT 后面的主机仍然能够通信，但数据路径中增加了一个中心节点。讲师强调，此时通信需要依赖中继的运行情况与可信程度。如果不信任中继，就应当对应用数"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:30",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "连接反转和中继都利用了内部主机能够主动建立出站连接这一特点。若希望双方直接交换数据，还可以使用更巧妙的 NAT 打洞。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "02:30",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "UDP 打洞如何建立直达路径"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:11",
+      "file": "blocks/b020.json",
+      "annotation_count": 2,
+      "preview": "假设客户端 A 和 B 都位于 NAT 后面，希望直接通信。它们首先联系一个公网服务器，了解自己经过 NAT 转换后呈现出的外部 IP 地址与端口。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:11",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "以 B 为例，它从内部 UDP 端口 `6000` 向服务器发送数据。服务器观察到的源地址是 `76.18.17.20:9091`，并把这一结果告诉 B。B 因"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:11",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "A 也执行同样的操作，得知自己的公网端点为 `128.34.22.8:3005`。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "03:11",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "客户端 | 内部端点 | 服务器观察到的公网端点"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:11",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "双方发给服务器的数据包已经使 NAT 建立了映射。接下来，会合服务把 A 的公网端点告诉 B，也把 B 的公网端点告诉 A。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:11",
+      "file": "blocks/b025.json",
+      "annotation_count": 4,
+      "preview": "先采用一个简化假设，两侧都是全锥形 NAT。在这种情况下，已有映射可以接收来自其他外部端点的数据。因此，B 可以向 `128.34.22.8:3005` 发送 "
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "03:11",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 客户端 A\n    participant NA as A 的 NAT\n    par"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:11",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "会合服务帮助双方发现、交换地址信息。建立直接通信路径后，应用数据便可以在两端之间流动。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "03:11",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "NAT 类型决定打洞能否成功"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:02",
+      "file": "blocks/b029.json",
+      "annotation_count": 3,
+      "preview": "实际的 NAT 可能对入站数据施加更严格的限制。对于受限锥形 NAT和端口受限锥形 NAT，双方可以在得知彼此的公网端点后，尝试同时向对方发送数据。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:02",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "B 从自己的 UDP 端口 `6000` 向 A 的公网端点发送数据，A 同时向 B 的公网端点发送数据。这些出站流量会使各自的 NAT 记录，内部主机正在与哪"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:02",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "即使最初到达的数据包被丢弃，双方持续尝试发送，也可能在两侧状态建立后形成双向通路。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "05:02",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "NAT 类型 | 入站数据的限制 | 本讲所述打洞方式"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:20",
+      "file": "blocks/b033.json",
+      "annotation_count": 2,
+      "preview": "对称 NAT给这一方法带来了困难。A 联系会合服务器时，NAT 为它分配了公网端口 `3005`。但当 A 改为联系 B 一侧的 NAT 时，NAT 可能分配一"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:20",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "于是，会合服务器告诉 B 的 `128.34.22.8:3005`，无法代表 A 与 B 通信时使用的映射。双方依赖旧端点发送数据，便可能无法建立通路。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:20",
+      "file": "blocks/b035.json",
+      "annotation_count": 2,
+      "preview": "讲师将其列为对称 NAT 在实际应用中不受欢迎的原因之一。通过服务器观察到的公网端点，能否在与另一台主机通信时继续使用，是这类打洞过程的重要前提。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "06:20",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "NAT 对传输协议演进的约束"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:09",
+      "file": "blocks/b037.json",
+      "annotation_count": 1,
+      "preview": "NAT 的影响还延伸到了传输层。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:09",
+      "file": "blocks/b038.json",
+      "annotation_count": 4,
+      "preview": "为了建立 TCP 或 UDP 映射，NAT 必须识别数据包使用的协议，理解相应首部，找到端口号，修改相关字段，并正确更新校验和。这意味着，NAT 必须了解它所处"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:09",
+      "file": "blocks/b039.json",
+      "annotation_count": 4,
+      "preview": "如果开发者设计一种新的传输协议，沿途 NAT 可能无法解析其首部，也无法为它建立正确的映射。新协议因此很难直接部署到广泛使用 NAT 的 Internet 中。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:09",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "这里形成了一个循环。设备维护者往往希望某种协议已经广泛使用，再为它增加支持。而一种新协议要流行起来，又需要先能够穿过现有设备。双方互相等待，协议演进就受到阻碍。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:09",
+      "file": "blocks/b041.json",
+      "annotation_count": 2,
+      "preview": "讲师据此强调，在现实部署中，应用通常需要依赖 TCP、UDP 或 ICMP 这些已被网络设备广泛识别的协议。NAT 普及之后，直接部署新的传输协议变得极其困难。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "07:09",
+      "file": "blocks/b042.json",
+      "annotation_count": 4,
+      "preview": "编者说明：ICMP 属于网络层控制协议。这里将它与 TCP、UDP 并列，是在讨论 NAT 普遍识别和处理的协议范围。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "07:09",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "安全收益、调试代价与新的沙漏模型"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:07",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "NAT 的广泛部署有其现实收益。除了节省公网地址，它对未请求入站连接的限制，也提供了一种简单而有效的终端保护。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:07",
+      "file": "blocks/b045.json",
+      "annotation_count": 2,
+      "preview": "讲师以 Linux 或 Windows 主机为例。如果机器上某个监听端口存在漏洞，而 NAT 没有对应的入站映射，外部攻击者通常无法直接连接该端口。这种访问限制"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:07",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "与此同时，应用开发和调试变得更加困难。用户可能报告连接偶尔中断，开发者却很难复现。某个应用从一台服务器切换到另一台服务器时，对称 NAT 可能重新分配公网端口，"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:48",
+      "file": "blocks/b047.json",
+      "annotation_count": 2,
+      "preview": "讲师提到了 Skype 出现之前的 VoIP 软件 Speak Freely。其开发者曾因软件难以在 NAT 环境中正常工作而停止开发。在当时，打洞技术尚未成为"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:48",
+      "file": "blocks/b048.json",
+      "annotation_count": 2,
+      "preview": "这些经历引发了围绕 端到端原则的争论。NAT 在通信路径中加入了需要理解并修改数据包的设备，使应用能否通信取决于中间设备维护的状态。尽管如此，讲师指出，NAT "
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "09:15",
+      "file": "blocks/b049.json",
+      "annotation_count": 2,
+      "preview": "这进一步改变了 Internet 的沙漏模型。传统模型以 IP 为狭窄的“腰部”，下方可以连接多种链路技术，上方可以承载多种传输协议。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "09:15",
+      "file": "blocks/b050.json",
+      "annotation_count": 2,
+      "preview": "NAT 普及以后，网络中的设备还需要理解第四层协议。于是，从实际可部署性的角度看，沙漏的腰部扩展到了 IP，以及被广泛支持的 ICMP、TCP 和 UDP。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "09:15",
+      "file": "blocks/b051.json",
+      "annotation_count": 3,
+      "preview": "新的通信机制仍然可以构建在 UDP 之上。UDP 提供数据报服务，应用可以利用其载荷实现新的协议功能，同时借助现有 NAT 对 UDP 端口和映射的支持穿过网络"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:56+08:00"
+}

@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：从 2 号顶点出发的 BFS 队列变化</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #617168;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --accent-soft: #eaf4ee;
+    --blue-soft: #edf3fb;
+    --warning-soft: #fff3d9;
+    --shadow: 0 8px 30px rgba(28, 38, 34, .045);
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #e6eee8;
+    --muted: #a6b7ac;
+    --accent: #70c7a1;
+    --blue: #8bbcf1;
+    --warning: #efbb60;
+    --border: #35463c;
+    --surface: #1e2a23;
+    --accent-soft: #223e30;
+    --blue-soft: #22354b;
+    --warning-soft: #41341d;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  button { font: inherit; }
+  button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+  }
+
+  .card {
+    max-width: 940px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(16px, 2.5vw, 20px);
+    font-weight: 750;
+    letter-spacing: -.4px;
+  }
+
+  .subtitle {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .progress {
+    display: grid;
+    justify-items: end;
+    flex-shrink: 0;
+    gap: 9px;
+  }
+
+  .step-badge {
+    padding: 3px 10px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dots { display: flex; gap: 6px; }
+
+  .dot {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    cursor: pointer;
+    transition: background .25s, transform .25s;
+  }
+
+  .dot::after {
+    position: absolute;
+    inset: -6px -3px;
+    content: "";
+  }
+
+  .dot.complete { background: var(--accent); border-color: var(--accent); }
+  .dot.active { background: var(--accent); border-color: var(--accent); transform: scale(1.3); }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 26px;
+    padding: 14px 22px;
+  }
+
+  figure { margin: 0; min-width: 0; }
+
+  .graph-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .graph-caption strong { color: var(--text); font-size: 12px; }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 254px;
+    overflow: visible;
+  }
+
+  .edge {
+    stroke: var(--border);
+    stroke-width: 2.5;
+    transition: stroke .3s, stroke-width .3s, opacity .3s;
+  }
+
+  .edge.discovered { stroke: var(--accent); opacity: .42; }
+  .edge.checking { stroke: var(--accent); stroke-width: 4; opacity: 1; }
+  .edge.skipping {
+    stroke: var(--blue);
+    stroke-dasharray: 5 5;
+    opacity: .8;
+  }
+
+  .node circle {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 2;
+    transition: fill .3s, stroke .3s, stroke-width .3s;
+  }
+
+  .node text {
+    fill: var(--muted);
+    font-size: 17px;
+    font-weight: 700;
+    dominant-baseline: central;
+    text-anchor: middle;
+    pointer-events: none;
+    transition: fill .3s;
+  }
+
+  .node.visited circle { fill: var(--accent-soft); stroke: var(--accent); }
+  .node.visited text { fill: var(--accent); }
+  .node.fresh circle { stroke-width: 4; }
+  .node.current circle {
+    fill: var(--warning-soft);
+    stroke: var(--warning);
+    stroke-width: 4;
+  }
+  .node.current text { fill: var(--warning); }
+
+  .level-label {
+    fill: var(--muted);
+    font-size: 10px;
+    text-anchor: middle;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i {
+    width: 9px;
+    height: 9px;
+    display: inline-block;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    background: var(--accent-soft);
+  }
+  .legend .current-key { background: var(--warning-soft); border: 2px solid var(--warning); }
+  .legend .fresh-key { border-width: 3px; }
+
+  .state-panel { display: grid; gap: 16px; min-width: 0; }
+
+  .current-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .current-block {
+    min-width: 74px;
+    padding: 6px 10px;
+    background: var(--warning-soft);
+    border-radius: 9px;
+    text-align: center;
+  }
+
+  .small-label { display: block; color: var(--muted); font-size: 11px; }
+
+  .current-value {
+    color: var(--warning);
+    font-size: 23px;
+    line-height: 1.3;
+    font-weight: 750;
+  }
+
+  .checks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .check {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .check.new { background: var(--accent-soft); color: var(--accent); }
+  .check.skip { background: var(--blue-soft); color: var(--blue); }
+  .check.neutral { padding-left: 0; color: var(--muted); }
+
+  .row-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .row-heading .hint { color: var(--muted); font-size: 10px; font-weight: 400; }
+  .row-heading code { font-size: 11px; color: var(--accent); }
+
+  .queue {
+    position: relative;
+    height: 48px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+
+  .queue-item {
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translate(190px, 0);
+    transition: transform .4s ease, opacity .25s, background .25s;
+  }
+
+  .queue-item.is-new { background: var(--accent-soft); border-width: 2px; color: var(--accent); }
+
+  .empty-queue {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .visit-array { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+
+  .visit-cell {
+    overflow: hidden;
+    padding: 4px 0 5px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    text-align: center;
+    transition: background .3s, border-color .3s, box-shadow .3s;
+  }
+
+  .visit-index { display: block; margin-bottom: 2px; color: var(--muted); font-size: 10px; }
+  .visit-value { display: block; color: var(--muted); font: 10px/1.5 ui-monospace, Consolas, monospace; }
+  .visit-cell.visited { border-color: var(--accent); background: var(--accent-soft); }
+  .visit-cell.visited .visit-value { color: var(--accent); font-weight: 750; }
+  .visit-cell.changed { box-shadow: inset 0 0 0 1px var(--accent); }
+  .visit-cell.changed .visit-index { color: var(--accent); font-weight: 750; }
+
+  .order-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 36px;
+    padding: 7px 22px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .order-row > span { flex-shrink: 0; }
+  .order {
+    color: var(--text);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: .3px;
+    overflow-wrap: anywhere;
+  }
+
+  .order .new-number { color: var(--accent); font-weight: 750; }
+
+  .explanation {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 76px;
+    padding: 13px 22px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .explanation-mark {
+    flex-shrink: 0;
+    width: 4px;
+    height: 34px;
+    border-radius: 4px;
+    background: var(--accent);
+  }
+
+  .explanation p { margin: 0; font-size: 15px; line-height: 1.7; }
+  .explanation strong { color: var(--accent); font-weight: 750; }
+  .explanation .skip-text { color: var(--blue); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 22px;
+  }
+
+  .buttons { display: flex; gap: 8px; }
+
+  .control {
+    min-height: 38px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .2s, opacity .2s, border-color .2s;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+
+  .control:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); }
+  .control.primary { color: var(--bg); border-color: var(--accent); background: var(--accent); min-width: 82px; }
+  .control.primary:hover { background: var(--accent); filter: brightness(1.08); }
+  .control:disabled { opacity: .35; cursor: default; }
+  .keyboard-hint { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+  @media (max-width: 650px) {
+    body { padding: 8px; }
+    .header { padding: 13px 14px; gap: 8px; }
+    h1 { font-size: 16px; max-width: 240px; }
+    .subtitle { font-size: 10px; }
+    .stage { gap: 14px; padding: 12px 14px; }
+    svg { height: 230px; }
+    .graph-caption { flex-direction: column; gap: 0; }
+    .state-panel { gap: 12px; }
+    .current-row { gap: 8px; }
+    .current-block { min-width: 55px; padding: 6px; }
+    .legend { gap: 8px; font-size: 10px; }
+    .keyboard-hint { display: none; }
+    .controls { justify-content: center; padding: 12px 14px; }
+    .order-row { padding-inline: 14px; }
+    .explanation { padding-inline: 14px; }
+  }
+
+  @media (max-width: 490px) {
+    .stage { grid-template-columns: 1fr; gap: 7px; padding-top: 8px; }
+    .graph-caption { flex-direction: row; }
+    svg { height: 158px; }
+    .legend { gap: 15px; }
+    .state-panel { gap: 9px; }
+    .current-block { min-width: 77px; padding: 3px 8px; }
+    .current-value { font-size: 20px; }
+    .current-row { gap: 12px; }
+    .queue { height: 42px; }
+    .queue-item { top: 3px; height: 34px; }
+    .row-heading { margin-bottom: 4px; }
+    .visit-cell { padding: 2px 0 3px; }
+    .visit-index { margin-bottom: 0; }
+    .explanation { min-height: 75px; padding-block: 10px; }
+    .explanation p { font-size: 13px; }
+    .order-row { gap: 8px; font-size: 11px; }
+    .order { font-size: 11px; }
+    .control { padding-inline: 11px; font-size: 12px; }
+    .buttons { width: 100%; justify-content: space-between; gap: 5px; }
+    .control.primary { min-width: 73px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="header">
+    <div>
+      <h1 id="title">从 2 号顶点出发的 BFS 队列变化</h1>
+      <p class="subtitle">图的广度优先遍历 · 邻接点按编号从小到大检查</p>
+    </div>
+    <div class="progress">
+      <span class="step-badge" id="stepBadge">准备 · 全部未访问</span>
+      <nav class="dots" id="dots" aria-label="跳转到出队步骤"></nav>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="图、队列与访问标记">
+    <figure>
+      <figcaption class="graph-caption">
+        <strong>无向图</strong>
+        <span id="graphStatus">等待起点入队</span>
+      </figcaption>
+      <svg viewBox="0 0 370 270" role="img" aria-labelledby="graphTitle graphDescription">
+        <title id="graphTitle">从顶点 2 开始进行广度优先遍历</title>
+        <desc id="graphDescription">图有 8 个顶点，所有顶点尚未访问。</desc>
+        <g aria-hidden="true">
+          <text class="level-label" x="45" y="16">第 0 层</text>
+          <text class="level-label" x="132" y="16">第 1 层</text>
+          <text class="level-label" x="222" y="16">第 2 层</text>
+          <text class="level-label" x="321" y="16">第 3 层</text>
+        </g>
+        <g id="edges"></g>
+        <g id="nodes"></g>
+      </svg>
+      <div class="legend" aria-label="图例">
+        <span><i class="current-key"></i>当前出队</span>
+        <span><i class="fresh-key"></i>本步新访问</span>
+        <span><i></i>已访问</span>
+      </div>
+    </figure>
+
+    <div class="state-panel">
+      <div class="current-row">
+        <div class="current-block">
+          <span class="small-label">当前出队</span>
+          <div class="current-value" id="currentVertex">—</div>
+        </div>
+        <div>
+          <span class="small-label" id="checkLabel">检查邻接点</span>
+          <div class="checks" id="checks"></div>
+        </div>
+      </div>
+
+      <section aria-label="先进先出队列">
+        <div class="row-heading">
+          <span>队列 Q</span>
+          <span class="hint">队头 → 队尾 · <span id="queueCount">0</span> 个顶点</span>
+        </div>
+        <div class="queue" id="queue" role="img" aria-label="队列为空">
+          <span class="empty-queue" id="emptyQueue">空队列 ∅</span>
+        </div>
+      </section>
+
+      <section aria-label="访问标记数组">
+        <div class="row-heading">
+          <span>visit[1…8]</span>
+          <span class="hint"><code>true</code> 标记后再入队</span>
+        </div>
+        <div class="visit-array" id="visitArray"></div>
+      </section>
+    </div>
+  </section>
+
+  <div class="order-row">
+    <span>访问序列</span>
+    <div class="order" id="order" aria-label="访问序列为空">—</div>
+  </div>
+
+  <section class="explanation" aria-label="当前步骤解说">
+    <span class="explanation-mark" aria-hidden="true"></span>
+    <p id="explanation" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <footer class="controls">
+    <div class="buttons">
+      <button type="button" class="control" id="previous" aria-label="上一步">← 上一步</button>
+      <button type="button" class="control primary" id="play" aria-pressed="false">▶ 播放</button>
+      <button type="button" class="control" id="next" aria-label="下一步">下一步 →</button>
+      <button type="button" class="control" id="reset">重置</button>
+    </div>
+    <span class="keyboard-hint">← → 切换 · 空格播放</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const states = [
+    {
+      step: 0,
+      badge: '准备 · 全部未访问',
+      current: [],
+      fresh: [],
+      checks: [],
+      queue: [],
+      visited: [],
+      status: '等待起点入队',
+      text: '先把 <strong>visit[1…8] 全部设为 false</strong>，队列从空开始。'
+    },
+    {
+      step: 0,
+      badge: '准备 · 起点 2 入队',
+      current: [],
+      fresh: [2],
+      checks: [],
+      queue: [2],
+      visited: [2],
+      status: '起点已访问',
+      text: '先把 <strong>visit[2] 设为 true</strong>，再让 <strong>2 入队</strong>。'
+    },
+    {
+      step: 1,
+      current: [2],
+      fresh: [1, 6],
+      checks: [{ vertex: 1, fresh: true }, { vertex: 6, fresh: true }],
+      queue: [1, 6],
+      visited: [2, 1, 6],
+      status: '向第 1 层扩展',
+      text: '<strong>2 出队</strong>，1、6 都没访问过，先标成 true，再依次入队。'
+    },
+    {
+      step: 2,
+      current: [1],
+      fresh: [5],
+      checks: [{ vertex: 2, fresh: false }, { vertex: 5, fresh: true }],
+      queue: [6, 5],
+      visited: [2, 1, 6, 5],
+      status: '发现顶点 5',
+      text: '<strong>1 出队</strong>，2 <strong class="skip-text">已访问就跳过</strong>，把 5 标成 true 后入队。'
+    },
+    {
+      step: 3,
+      current: [6],
+      fresh: [3, 7],
+      checks: [
+        { vertex: 2, fresh: false },
+        { vertex: 3, fresh: true },
+        { vertex: 7, fresh: true }
+      ],
+      queue: [5, 3, 7],
+      visited: [2, 1, 6, 5, 3, 7],
+      status: '发现顶点 3、7',
+      text: '<strong>6 出队</strong>，2 <strong class="skip-text">已访问就跳过</strong>，把 3、7 标成 true 后依次入队。'
+    },
+    {
+      step: 4,
+      current: [5],
+      fresh: [],
+      checks: [{ vertex: 1, fresh: false }],
+      queue: [3, 7],
+      visited: [2, 1, 6, 5, 3, 7],
+      status: '没有新顶点',
+      text: '<strong>5 出队</strong>，邻接点 1 <strong class="skip-text">已访问就跳过</strong>，队列只减少一个顶点。'
+    },
+    {
+      step: 5,
+      current: [3],
+      fresh: [4],
+      checks: [{ vertex: 4, fresh: true }, { vertex: 6, fresh: false }],
+      queue: [7, 4],
+      visited: [2, 1, 6, 5, 3, 7, 4],
+      status: '发现顶点 4',
+      text: '<strong>3 出队</strong>，把 4 标成 true 后入队，6 <strong class="skip-text">已访问就跳过</strong>。'
+    },
+    {
+      step: 6,
+      current: [7],
+      fresh: [8],
+      checks: [{ vertex: 6, fresh: false }, { vertex: 8, fresh: true }],
+      queue: [4, 8],
+      visited: [2, 1, 6, 5, 3, 7, 4, 8],
+      status: '发现顶点 8',
+      text: '<strong>7 出队</strong>，6 <strong class="skip-text">已访问就跳过</strong>，把 8 标成 true 后入队。'
+    },
+    {
+      step: 7,
+      current: [4, 8],
+      fresh: [],
+      checks: [{ vertex: 3, fresh: false }, { vertex: 7, fresh: false }],
+      queue: [],
+      visited: [2, 1, 6, 5, 3, 7, 4, 8],
+      status: '队列为空 · 遍历结束',
+      text: '依次出队 <strong>4、8</strong>，各自的邻接点 3、7 <strong class="skip-text">已访问就跳过</strong>，队列为空，遍历结束。'
+    }
+  ];
+
+  const positions = {
+    1: [132, 71],
+    2: [45, 132],
+    3: [222, 145],
+    4: [321, 145],
+    5: [222, 48],
+    6: [132, 191],
+    7: [222, 232],
+    8: [321, 232]
+  };
+
+  const connections = [[2, 1], [2, 6], [1, 5], [6, 3], [6, 7], [3, 4], [7, 8]];
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const element = id => document.getElementById(id);
+  const nodeElements = new Map();
+  const visitElements = new Map();
+  const queueElements = new Map();
+  const edgeElements = [];
+  const dotElements = [];
+
+  let stateIndex = 0;
+  let timer = null;
+
+  connections.forEach(([from, to]) => {
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', positions[from][0]);
+    line.setAttribute('y1', positions[from][1]);
+    line.setAttribute('x2', positions[to][0]);
+    line.setAttribute('y2', positions[to][1]);
+    line.setAttribute('class', 'edge');
+    element('edges').appendChild(line);
+    edgeElements.push({ from, to, line });
+  });
+
+  for (let vertex = 1; vertex <= 8; vertex++) {
+    const node = document.createElementNS(svgNS, 'g');
+    node.setAttribute('class', 'node');
+    node.setAttribute('transform', 'translate(' + positions[vertex].join(',') + ')');
+
+    const circle = document.createElementNS(svgNS, 'circle');
+    circle.setAttribute('r', '19');
+    const label = document.createElementNS(svgNS, 'text');
+    label.textContent = vertex;
+    node.append(circle, label);
+    element('nodes').appendChild(node);
+    nodeElements.set(vertex, node);
+
+    const cell = document.createElement('div');
+    cell.className = 'visit-cell';
+    const index = document.createElement('span');
+    index.className = 'visit-index';
+    index.textContent = vertex;
+    const value = document.createElement('span');
+    value.className = 'visit-value';
+    value.textContent = 'false';
+    cell.append(index, value);
+    element('visitArray').appendChild(cell);
+    visitElements.set(vertex, { cell, value });
+
+    const item = document.createElement('span');
+    item.className = 'queue-item';
+    item.textContent = vertex;
+    item.setAttribute('aria-hidden', 'true');
+    element('queue').appendChild(item);
+    queueElements.set(vertex, item);
+  }
+
+  for (let step = 1; step <= 7; step++) {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    dot.setAttribute('aria-label', '跳转到步骤 ' + step);
+    dot.title = '步骤 ' + step;
+    dot.addEventListener('click', () => {
+      pause();
+      stateIndex = step + 1;
+      render();
+    });
+    element('dots').appendChild(dot);
+    dotElements.push(dot);
+  }
+
+  function render() {
+    const state = states[stateIndex];
+
+    element('stepBadge').textContent = state.badge || '步骤 ' + state.step + ' / 7';
+    element('currentVertex').textContent = state.current.length ? state.current.join(' → ') : '—';
+    element('graphStatus').textContent = state.status;
+    element('explanation').innerHTML = state.text;
+    element('queueCount').textContent = state.queue.length;
+    element('emptyQueue').hidden = state.queue.length > 0;
+    element('emptyQueue').style.display = state.queue.length ? 'none' : 'grid';
+    element('queue').setAttribute(
+      'aria-label',
+      state.queue.length ? '队头到队尾为 ' + state.queue.join('、') : '队列为空'
+    );
+
+    element('checkLabel').textContent = state.current.length === 2
+      ? '依次检查 4 → 3、8 → 7'
+      : '检查邻接点';
+
+    element('checks').replaceChildren();
+    if (!state.checks.length) {
+      const note = document.createElement('span');
+      note.className = 'check neutral';
+      note.textContent = stateIndex === 0 ? '尚未开始' : '先标记，再入队';
+      element('checks').appendChild(note);
+    }
+
+    state.checks.forEach(check => {
+      const tag = document.createElement('span');
+      tag.className = 'check ' + (check.fresh ? 'new' : 'skip');
+      tag.textContent = check.vertex + (check.fresh ? ' 新访问' : ' 已访问，跳过');
+      element('checks').appendChild(tag);
+    });
+
+    for (let vertex = 1; vertex <= 8; vertex++) {
+      const visited = state.visited.includes(vertex);
+      const fresh = state.fresh.includes(vertex);
+      const current = state.current.includes(vertex);
+      const node = nodeElements.get(vertex);
+      node.classList.toggle('visited', visited);
+      node.classList.toggle('fresh', fresh);
+      node.classList.toggle('current', current);
+
+      const { cell, value } = visitElements.get(vertex);
+      cell.classList.toggle('visited', visited);
+      cell.classList.toggle('changed', fresh);
+      value.textContent = visited ? 'true' : 'false';
+      cell.setAttribute('aria-label', 'visit[' + vertex + '] 为 ' + value.textContent + (fresh ? '，本步变为 true' : ''));
+
+      const queueItem = queueElements.get(vertex);
+      const queueIndex = state.queue.indexOf(vertex);
+      queueItem.classList.toggle('is-new', fresh);
+      queueItem.style.opacity = queueIndex >= 0 ? '1' : '0';
+      queueItem.style.transform = queueIndex >= 0
+        ? 'translate(' + queueIndex * 44 + 'px, 0)'
+        : 'translate(190px, -10px)';
+    }
+
+    edgeElements.forEach(({ from, to, line }) => {
+      const connectedToCurrent = state.current.includes(from) || state.current.includes(to);
+      const other = state.current.includes(from) ? to : from;
+      const discovered = state.visited.includes(from) && state.visited.includes(to);
+      line.classList.toggle('discovered', discovered);
+      line.classList.toggle('checking', connectedToCurrent && state.fresh.includes(other));
+      line.classList.toggle(
+        'skipping',
+        connectedToCurrent && state.visited.includes(other) && !state.fresh.includes(other)
+      );
+    });
+
+    element('order').replaceChildren();
+    if (!state.visited.length) {
+      element('order').textContent = '—';
+    }
+    state.visited.forEach((vertex, index) => {
+      if (index > 0) element('order').appendChild(document.createTextNode(' → '));
+      const number = document.createElement('span');
+      number.textContent = vertex;
+      if (state.fresh.includes(vertex)) number.className = 'new-number';
+      element('order').appendChild(number);
+    });
+    element('order').setAttribute(
+      'aria-label',
+      state.visited.length ? '访问序列为 ' + state.visited.join('、') : '访问序列为空'
+    );
+
+    dotElements.forEach((dot, index) => {
+      dot.classList.toggle('complete', index + 1 < state.step);
+      dot.classList.toggle('active', index + 1 === state.step);
+      if (index + 1 === state.step) {
+        dot.setAttribute('aria-current', 'step');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+
+    element('graphDescription').textContent =
+      '无向图的边为 2—1、2—6、1—5、6—3、6—7、3—4、7—8。' +
+      '当前出队顶点为 ' + (state.current.join('、') || '无') + '。' +
+      '已访问顶点为 ' + (state.visited.join('、') || '无') + '。';
+
+    element('previous').disabled = stateIndex === 0;
+    element('next').disabled = stateIndex === states.length - 1;
+    requestAnimationFrame(postHeight);
+  }
+
+  function pause() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    element('play').textContent = '▶ 播放';
+    element('play').setAttribute('aria-pressed', 'false');
+    element('play').setAttribute('aria-label', '播放，每 1.8 秒前进一步');
+  }
+
+  function togglePlay() {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+
+    if (stateIndex === states.length - 1) {
+      stateIndex = 0;
+      render();
+    }
+
+    element('play').textContent = 'Ⅱ 暂停';
+    element('play').setAttribute('aria-pressed', 'true');
+    element('play').setAttribute('aria-label', '暂停自动播放');
+
+    timer = window.setInterval(() => {
+      stateIndex += 1;
+      render();
+      if (stateIndex === states.length - 1) pause();
+    }, 1800);
+  }
+
+  function move(direction) {
+    pause();
+    stateIndex = Math.max(0, Math.min(states.length - 1, stateIndex + direction));
+    render();
+  }
+
+  element('previous').addEventListener('click', () => move(-1));
+  element('next').addEventListener('click', () => move(1));
+  element('play').addEventListener('click', togglePlay);
+  element('reset').addEventListener('click', () => {
+    pause();
+    stateIndex = 0;
+    render();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.target.isContentEditable) return;
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+
+    if (event.code === 'Space' && event.target.tagName !== 'BUTTON') {
+      event.preventDefault();
+      togglePlay();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  pause();
+  render();
+})();
+</script>
+</body>
+</html>

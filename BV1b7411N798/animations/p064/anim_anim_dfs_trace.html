@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：从2号顶点出发的DFS递归与回溯</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #607168;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warn: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --visited: #e6f2eb;
+    --warning-bg: #fff3da;
+    --blue-bg: #eaf2fb;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #16201b;
+    --text: #e8f0ea;
+    --muted: #a7b7ad;
+    --accent: #7bd2ac;
+    --blue: #8dbfff;
+    --warn: #f4c16c;
+    --border: #374b3f;
+    --surface: #1d2a23;
+    --visited: #263e31;
+    --warning-bg: #423522;
+    --blue-bg: #25384e;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+  }
+
+  button { font: inherit; }
+
+  .card {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg);
+  }
+
+  .heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(17px, 2.6vw, 21px);
+    font-weight: 750;
+    line-height: 1.45;
+  }
+
+  .subtitle {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .badge {
+    flex: none;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: var(--visited);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress {
+    display: flex;
+    gap: 6px;
+    margin: 14px 0;
+  }
+
+  .progress span {
+    height: 5px;
+    flex: 1;
+    border-radius: 5px;
+    background: var(--border);
+    transition: background 220ms ease;
+  }
+
+  .progress .done { background: var(--accent); }
+  .progress .active { background: var(--warn); }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 132px;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .graph-panel { min-width: 0; }
+
+  .panel-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-height: 20px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .dot.current { background: var(--warn); }
+
+  .graph {
+    display: block;
+    width: 100%;
+    height: 218px;
+    overflow: visible;
+  }
+
+  .edge {
+    stroke: var(--border);
+    stroke-width: 3;
+    transition: stroke 250ms ease;
+  }
+
+  .edge.traversed { stroke: var(--accent); }
+
+  .edge-arrow {
+    stroke: var(--warn);
+    stroke-width: 4;
+    fill: none;
+    transition: opacity 180ms ease;
+  }
+
+  .edge-arrow.returning { stroke: var(--blue); }
+
+  .vertex circle {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 2.5;
+    transition: fill 240ms ease, stroke 240ms ease;
+  }
+
+  .vertex text {
+    fill: var(--text);
+    font-size: 22px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .vertex.visited circle {
+    fill: var(--visited);
+    stroke: var(--accent);
+  }
+
+  .vertex.current circle {
+    fill: var(--warning-bg);
+    stroke: var(--warn);
+    stroke-width: 4;
+  }
+
+  .vertex .focus-ring {
+    fill: none;
+    stroke: var(--warn);
+    stroke-width: 2;
+    opacity: 0;
+  }
+
+  .vertex.current .focus-ring { opacity: 1; }
+
+  .graph-note {
+    fill: var(--muted);
+    font-size: 13px;
+  }
+
+  .stack-panel {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border);
+    padding-left: 12px;
+  }
+
+  .stack-title {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  .stack-list {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    gap: 3px;
+    flex: 1;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack-item {
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg);
+    font-size: 12px;
+    font-family: ui-monospace, Consolas, monospace;
+    transition: background 200ms ease, border-color 200ms ease;
+  }
+
+  .stack-item.top {
+    border-color: var(--warn);
+    background: var(--warning-bg);
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .top-label {
+    color: var(--warn);
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+  }
+
+  .stack-empty {
+    margin: auto 0;
+    padding: 12px 0;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+  }
+
+  .state-row {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .state-label {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .visit-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .visit-cell {
+    padding: 4px 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    text-align: center;
+    transition: background 220ms ease, border-color 220ms ease;
+  }
+
+  .visit-cell span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .visit-cell strong {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+
+  .visit-cell.visited {
+    border-color: var(--accent);
+    background: var(--visited);
+  }
+
+  .visit-cell.visited strong { color: var(--accent); }
+
+  .visit-cell.changed {
+    border: 2px solid var(--warn);
+    padding: 3px 1px;
+    background: var(--warning-bg);
+  }
+
+  .visit-cell.changed strong { color: var(--warn); }
+
+  .sequence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+  }
+
+  .sequence-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 6px;
+    color: var(--accent);
+    background: var(--visited);
+    font-weight: 750;
+  }
+
+  .sequence-item.new {
+    color: var(--warn);
+    background: var(--warning-bg);
+    outline: 1px solid var(--warn);
+  }
+
+  .sequence-arrow {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .empty-text { color: var(--muted); font-size: 12px; }
+
+  .explanation {
+    display: flex;
+    align-items: center;
+    min-height: 66px;
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--surface);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .explanation strong { color: var(--accent); }
+  .explanation .warm { color: var(--warn); }
+  .explanation .back { color: var(--blue); }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr 0.8fr;
+    gap: 8px;
+  }
+
+  button {
+    min-height: 40px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 600;
+    touch-action: manipulation;
+    transition: background 160ms ease, border-color 160ms ease;
+  }
+
+  button:hover:not(:disabled) { background: var(--surface); }
+  button:disabled { opacity: 0.4; cursor: default; }
+
+  button.primary {
+    color: var(--bg);
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  button.primary:hover { filter: brightness(1.08); background: var(--accent); }
+
+  button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 6px; }
+    .card { padding: 12px; border-radius: 12px; }
+    .heading { gap: 8px; }
+    h1 { font-size: 17px; }
+    .badge { padding: 5px 7px; }
+    .stage { grid-template-columns: 1fr; gap: 4px; padding: 9px; }
+    .graph { height: auto; aspect-ratio: 570 / 250; }
+    .stack-panel {
+      border-left: 0;
+      border-top: 1px solid var(--border);
+      padding: 7px 0 0;
+    }
+    .stack-title { font-size: 11px; }
+    .stack-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+      min-height: 25px;
+      margin-top: 4px;
+      gap: 4px;
+    }
+    .stack-item { padding: 3px 5px; font-size: 11px; }
+    .stack-empty { margin: 0; padding: 3px 0; text-align: left; }
+    .state-row { grid-template-columns: 46px minmax(0, 1fr); gap: 5px; }
+    .visit-grid { gap: 3px; }
+    .visit-cell span { font-size: 9px; }
+    .visit-cell strong { font-size: 10px; }
+    .sequence { gap: 3px; }
+    .sequence-item { width: 22px; height: 25px; font-size: 12px; }
+    .sequence-arrow { font-size: 10px; }
+    .explanation { min-height: 78px; font-size: 13px; }
+    .controls { gap: 5px; }
+    button { font-size: 12px; padding: 8px 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="heading">
+    <div>
+      <h1 id="title">从2号顶点出发的DFS递归与回溯</h1>
+      <p class="subtitle">6.3.2 图的深度优先遍历 · 按题述邻接关系展示</p>
+    </div>
+    <span class="badge" id="stepBadge">初始 · 0 / 7</span>
+  </header>
+
+  <div class="progress" id="progress" role="progressbar"
+       aria-label="演示进度" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+
+  <section class="stage" aria-label="DFS图与递归调用栈">
+    <div class="graph-panel">
+      <div class="panel-label">
+        <span>无向图</span>
+        <span class="legend"><i class="dot current"></i>当前顶点</span>
+        <span class="legend"><i class="dot"></i>已访问</span>
+      </div>
+      <svg class="graph" id="graph" viewBox="0 0 570 250"
+           role="img" aria-labelledby="graphTitle graphDescription">
+        <title id="graphTitle">从2号顶点开始深度优先遍历</title>
+        <desc id="graphDescription">展示边2到1、1到5、2到6、6到3、3到4、4到7、7到8。2先检查1，再检查6。</desc>
+        <defs>
+          <marker id="forwardArrow" viewBox="0 0 10 10" refX="8" refY="5"
+                  markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--warn)"></path>
+          </marker>
+          <marker id="returnArrow" viewBox="0 0 10 10" refX="8" refY="5"
+                  markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--blue)"></path>
+          </marker>
+        </defs>
+        <g id="edges"></g>
+        <line id="edgeArrow" class="edge-arrow" opacity="0"
+              marker-end="url(#forwardArrow)"></line>
+        <g id="vertices"></g>
+        <text x="16" y="239" class="graph-note">2 的检查顺序　1 → 6</text>
+      </svg>
+    </div>
+    <aside class="stack-panel" aria-label="递归调用栈">
+      <h2 class="stack-title">递归栈 · 高亮为栈顶</h2>
+      <ol class="stack-list" id="stack"></ol>
+      <div class="stack-empty" id="stackEmpty">空栈</div>
+    </aside>
+  </section>
+
+  <section aria-label="访问标记与遍历序列">
+    <div class="state-row">
+      <div class="state-label">visit</div>
+      <div class="visit-grid" id="visitGrid"></div>
+    </div>
+    <div class="state-row">
+      <div class="state-label">访问序列</div>
+      <div class="sequence" id="sequence"><span class="empty-text">空序列</span></div>
+    </div>
+  </section>
+
+  <div class="explanation" aria-live="polite" aria-atomic="true">
+    <span id="explanation">所有 <strong>visit 都为 false</strong>，访问序列为空，准备从2出发。</span>
+  </div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="previous" type="button" disabled>上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+  <div class="sr-only" id="accessibleState"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const coordinates = {
+    1: [176, 57],
+    2: [62, 124],
+    3: [288, 190],
+    4: [390, 190],
+    5: [288, 57],
+    6: [176, 190],
+    7: [494, 124],
+    8: [494, 40]
+  };
+  const edges = [[2, 1], [1, 5], [2, 6], [6, 3], [3, 4], [4, 7], [7, 8]];
+  const finalSequence = [2, 1, 5, 6, 3, 4, 7, 8];
+  const stageDuration = 1800;
+
+  /*
+   * 每个主步骤包含可重放的确定状态。
+   * 入栈后的待执行调用会暂时保持 visit=false，随后执行首次访问。
+   */
+  const steps = [
+    {
+      title: "初始",
+      frames: [
+        {
+          at: 0, count: 0, stack: [], current: null, changed: null,
+          text: '所有 <strong>visit 都为 false</strong>，访问序列为空，准备从2出发。'
+        }
+      ]
+    },
+    {
+      title: "访问2",
+      frames: [
+        {
+          at: 0, count: 1, stack: [2], current: 2, changed: 2,
+          text: '访问 <strong class="warm">2</strong>，把 <strong>visit[2] 设为 true</strong>，序列加入2。'
+        }
+      ]
+    },
+    {
+      title: "递归进入1",
+      frames: [
+        {
+          at: 0, count: 1, stack: [2], current: 2, changed: null,
+          edge: [2, 1],
+          text: '2先检查邻接点 <strong class="warm">1</strong>，发现 <strong>visit[1] = false</strong>。'
+        },
+        {
+          at: 650, count: 1, stack: [2, 1], current: 1, changed: null,
+          edge: [2, 1],
+          text: '调用 <strong class="warm">DFS(1)</strong> 并入栈，即将执行对1的首次访问。'
+        }
+      ]
+    },
+    {
+      title: "访问1，深入5",
+      frames: [
+        {
+          at: 0, count: 2, stack: [2, 1], current: 1, changed: 1,
+          text: '访问 <strong class="warm">1</strong>，标记 <strong>visit[1] = true</strong>，序列加入1。'
+        },
+        {
+          at: 500, count: 2, stack: [2, 1], current: 1, changed: null,
+          edge: [1, 2],
+          text: '1检查到2已经访问，<strong>跳过2</strong>，接着检查邻接点5。'
+        },
+        {
+          at: 1050, count: 2, stack: [2, 1, 5], current: 5, changed: null,
+          edge: [1, 5],
+          text: '5尚未访问，调用 <strong class="warm">DFS(5)</strong>，新的栈顶变成5。'
+        }
+      ]
+    },
+    {
+      title: "访问5，返回1",
+      frames: [
+        {
+          at: 0, count: 3, stack: [2, 1, 5], current: 5, changed: 5,
+          text: '访问 <strong class="warm">5</strong> 并标记，序列加入5，发现它的邻接点1已经访问。'
+        },
+        {
+          at: 850, count: 3, stack: [2, 1], current: 1, changed: null,
+          edge: [5, 1], returning: true,
+          text: '5没有未访问的邻接点，<strong class="back">DFS(5) 出栈并返回1</strong>，标记和序列保留。'
+        }
+      ]
+    },
+    {
+      title: "返回2，转向6",
+      frames: [
+        {
+          at: 0, count: 3, stack: [2], current: 2, changed: null,
+          edge: [1, 2], returning: true,
+          text: '1的邻接点检查完毕，<strong class="back">DFS(1) 出栈并返回2</strong>。'
+        },
+        {
+          at: 650, count: 3, stack: [2, 6], current: 6, changed: null,
+          edge: [2, 6],
+          text: '2继续检查6，发现 <strong>visit[6] = false</strong>，于是调用 <strong class="warm">DFS(6)</strong>。'
+        }
+      ]
+    },
+    {
+      title: "沿路径逐个深入",
+      frames: [
+        {
+          at: 0, count: 4, stack: [2, 6], current: 6, changed: 6,
+          edge: [2, 6],
+          text: '首次访问 <strong class="warm">6</strong>，标记并加入序列，接着递归进入3。'
+        },
+        {
+          at: 320, count: 5, stack: [2, 6, 3], current: 3, changed: 3,
+          edge: [6, 3],
+          text: '首次访问 <strong class="warm">3</strong>，标记并加入序列，接着递归进入4。'
+        },
+        {
+          at: 640, count: 6, stack: [2, 6, 3, 4], current: 4, changed: 4,
+          edge: [3, 4],
+          text: '首次访问 <strong class="warm">4</strong>，标记并加入序列，接着递归进入7。'
+        },
+        {
+          at: 960, count: 7, stack: [2, 6, 3, 4, 7], current: 7, changed: 7,
+          edge: [4, 7],
+          text: '首次访问 <strong class="warm">7</strong>，标记并加入序列，接着递归进入8。'
+        },
+        {
+          at: 1280, count: 8, stack: [2, 6, 3, 4, 7, 8], current: 8, changed: 8,
+          edge: [7, 8],
+          text: '首次访问 <strong class="warm">8</strong> 并标记，序列已齐，接下来沿调用路径回溯。'
+        }
+      ]
+    },
+    {
+      title: "逐层回溯，遍历完成",
+      frames: [
+        {
+          at: 0, count: 8, stack: [2, 6, 3, 4, 7, 8], current: 8, changed: null,
+          text: '8的邻接点7已经访问，准备从 <strong class="warm">栈顶8</strong> 开始逐层返回。'
+        },
+        {
+          at: 240, count: 8, stack: [2, 6, 3, 4, 7], current: 7, changed: null,
+          edge: [8, 7], returning: true,
+          text: '<strong class="back">8出栈，返回7</strong>，7的邻接点也已检查完毕。'
+        },
+        {
+          at: 480, count: 8, stack: [2, 6, 3, 4], current: 4, changed: null,
+          edge: [7, 4], returning: true,
+          text: '<strong class="back">7出栈，返回4</strong>，访问序列保持不变。'
+        },
+        {
+          at: 720, count: 8, stack: [2, 6, 3], current: 3, changed: null,
+          edge: [4, 3], returning: true,
+          text: '<strong class="back">4出栈，返回3</strong>，visit 标记继续保留。'
+        },
+        {
+          at: 960, count: 8, stack: [2, 6], current: 6, changed: null,
+          edge: [3, 6], returning: true,
+          text: '<strong class="back">3出栈，返回6</strong>，继续结束已经检查完邻接点的调用。'
+        },
+        {
+          at: 1200, count: 8, stack: [2], current: 2, changed: null,
+          edge: [6, 2], returning: true,
+          text: '<strong class="back">6出栈，返回2</strong>，2的两个分支都已遍历完成。'
+        },
+        {
+          at: 1480, count: 8, stack: [], current: null, changed: null,
+          text: '<strong>DFS(2) 返回，递归栈清空</strong>，最终访问序列为 <strong>2,1,5,6,3,4,7,8</strong>。'
+        }
+      ]
+    }
+  ];
+
+  const elements = {
+    badge: document.getElementById("stepBadge"),
+    progress: document.getElementById("progress"),
+    edges: document.getElementById("edges"),
+    vertices: document.getElementById("vertices"),
+    arrow: document.getElementById("edgeArrow"),
+    stack: document.getElementById("stack"),
+    stackEmpty: document.getElementById("stackEmpty"),
+    visitGrid: document.getElementById("visitGrid"),
+    sequence: document.getElementById("sequence"),
+    explanation: document.getElementById("explanation"),
+    previous: document.getElementById("previous"),
+    play: document.getElementById("play"),
+    next: document.getElementById("next"),
+    reset: document.getElementById("reset"),
+    accessibleState: document.getElementById("accessibleState")
+  };
+
+  const nodeElements = {};
+  const visitElements = {};
+  const edgeElements = [];
+
+  edges.forEach(function (pair) {
+    const line = document.createElementNS(svgNamespace, "line");
+    const start = coordinates[pair[0]];
+    const end = coordinates[pair[1]];
+    line.setAttribute("x1", start[0]);
+    line.setAttribute("y1", start[1]);
+    line.setAttribute("x2", end[0]);
+    line.setAttribute("y2", end[1]);
+    line.setAttribute("class", "edge");
+    elements.edges.appendChild(line);
+    edgeElements.push({ pair: pair, element: line });
+  });
+
+  for (let vertex = 1; vertex <= 8; vertex++) {
+    const point = coordinates[vertex];
+    const group = document.createElementNS(svgNamespace, "g");
+    group.setAttribute("class", "vertex");
+    group.setAttribute("transform", "translate(" + point[0] + "," + point[1] + ")");
+
+    const focusRing = document.createElementNS(svgNamespace, "circle");
+    focusRing.setAttribute("r", "29");
+    focusRing.setAttribute("class", "focus-ring");
+
+    const circle = document.createElementNS(svgNamespace, "circle");
+    circle.setAttribute("r", "23");
+
+    const label = document.createElementNS(svgNamespace, "text");
+    label.textContent = vertex;
+
+    group.append(focusRing, circle, label);
+    elements.vertices.appendChild(group);
+    nodeElements[vertex] = group;
+
+    const cell = document.createElement("div");
+    cell.className = "visit-cell";
+    const index = document.createElement("span");
+    index.textContent = "[" + vertex + "]";
+    const value = document.createElement("strong");
+    value.textContent = "false";
+    cell.append(index, value);
+    elements.visitGrid.appendChild(cell);
+    visitElements[vertex] = { cell: cell, value: value };
+  }
+
+  let currentStep = 0;
+  let currentFrame = 0;
+  let elapsed = 0;
+  let running = false;
+  let automatic = false;
+  let previousTime = null;
+  let animationRequest = null;
+
+  function syncControls() {
+    elements.previous.disabled = currentStep === 0;
+    elements.next.disabled = currentStep === 7;
+    elements.play.textContent = running ? "暂停" : "播放";
+    elements.play.setAttribute("aria-pressed", String(running));
+    elements.play.setAttribute("aria-label", running ? "暂停动画" : "播放动画");
+  }
+
+  function render() {
+    const step = steps[currentStep];
+    const frame = step.frames[currentFrame];
+    const sequence = finalSequence.slice(0, frame.count);
+    const visited = new Set(sequence);
+
+    elements.badge.textContent = currentStep === 0 ? "初始 · 0 / 7" : "步骤 " + currentStep + " / 7";
+    elements.progress.setAttribute("aria-valuenow", currentStep);
+    elements.progress.setAttribute("aria-valuetext", step.title);
+
+    Array.from(elements.progress.children).forEach(function (point, index) {
+      point.classList.toggle("done", index < currentStep - 1);
+      point.classList.toggle("active", index === currentStep - 1);
+    });
+
+    for (let vertex = 1; vertex <= 8; vertex++) {
+      nodeElements[vertex].classList.toggle("visited", visited.has(vertex));
+      nodeElements[vertex].classList.toggle("current", frame.current === vertex);
+      visitElements[vertex].cell.classList.toggle("visited", visited.has(vertex));
+      visitElements[vertex].cell.classList.toggle("changed", frame.changed === vertex);
+      visitElements[vertex].value.textContent = visited.has(vertex) ? "true" : "false";
+      visitElements[vertex].cell.setAttribute(
+        "aria-label", "visit[" + vertex + "] = " + (visited.has(vertex) ? "true" : "false")
+      );
+    }
+
+    edgeElements.forEach(function (edge) {
+      edge.element.classList.toggle(
+        "traversed",
+        visited.has(edge.pair[0]) && visited.has(edge.pair[1])
+      );
+    });
+
+    if (frame.edge) {
+      const start = coordinates[frame.edge[0]];
+      const end = coordinates[frame.edge[1]];
+      const dx = end[0] - start[0];
+      const dy = end[1] - start[1];
+      const distance = Math.hypot(dx, dy);
+      const inset = 31;
+      elements.arrow.setAttribute("x1", start[0] + dx * inset / distance);
+      elements.arrow.setAttribute("y1", start[1] + dy * inset / distance);
+      elements.arrow.setAttribute("x2", end[0] - dx * inset / distance);
+      elements.arrow.setAttribute("y2", end[1] - dy * inset / distance);
+      elements.arrow.setAttribute("opacity", "1");
+      elements.arrow.classList.toggle("returning", !!frame.returning);
+      elements.arrow.setAttribute(
+        "marker-end", frame.returning ? "url(#returnArrow)" : "url(#forwardArrow)"
+      );
+    } else {
+      elements.arrow.setAttribute("opacity", "0");
+    }
+
+    elements.stack.replaceChildren();
+    frame.stack.forEach(function (vertex, index) {
+      const item = document.createElement("li");
+      const isTop = index === frame.stack.length - 1;
+      item.className = "stack-item" + (isTop ? " top" : "");
+      item.textContent = "DFS(" + vertex + ")";
+      if (isTop) {
+        const label = document.createElement("span");
+        label.className = "top-label";
+        label.textContent = "顶";
+        item.appendChild(label);
+      }
+      elements.stack.appendChild(item);
+    });
+    elements.stackEmpty.hidden = frame.stack.length > 0;
+
+    elements.sequence.replaceChildren();
+    if (sequence.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "empty-text";
+      empty.textContent = "空序列";
+      elements.sequence.appendChild(empty);
+    } else {
+      sequence.forEach(function (vertex, index) {
+        if (index > 0) {
+          const arrow = document.createElement("span");
+          arrow.className = "sequence-arrow";
+          arrow.textContent = "→";
+          arrow.setAttribute("aria-hidden", "true");
+          elements.sequence.appendChild(arrow);
+        }
+        const item = document.createElement("span");
+        item.className = "sequence-item" + (frame.changed === vertex ? " new" : "");
+        item.textContent = vertex;
+        elements.sequence.appendChild(item);
+      });
+    }
+
+    elements.explanation.innerHTML = frame.text;
+    elements.accessibleState.textContent =
+      "步骤" + currentStep + "，" + step.title +
+      "。递归栈从栈底到栈顶为" + (frame.stack.join("、") || "空") +
+      "。访问序列为" + (sequence.join("、") || "空") + "。";
+    syncControls();
+    postHeight();
+  }
+
+  function cancelTick() {
+    if (animationRequest !== null) {
+      cancelAnimationFrame(animationRequest);
+      animationRequest = null;
+    }
+    previousTime = null;
+  }
+
+  function requestTick() {
+    if (animationRequest === null && running) {
+      animationRequest = requestAnimationFrame(tick);
+    }
+  }
+
+  function enterStep(index, continueAutomatically) {
+    cancelTick();
+    currentStep = Math.max(0, Math.min(7, index));
+    currentFrame = 0;
+    elapsed = 0;
+    automatic = continueAutomatically;
+    running = currentStep > 0;
+    render();
+    requestTick();
+  }
+
+  function tick(time) {
+    animationRequest = null;
+    if (!running) return;
+
+    if (previousTime !== null) elapsed += time - previousTime;
+    previousTime = time;
+
+    const frames = steps[currentStep].frames;
+    let nextFrame = currentFrame;
+    while (nextFrame + 1 < frames.length && elapsed >= frames[nextFrame + 1].at) {
+      nextFrame++;
+    }
+    if (nextFrame !== currentFrame) {
+      currentFrame = nextFrame;
+      render();
+    }
+
+    if (elapsed >= stageDuration) {
+      if (automatic && currentStep < 7) {
+        enterStep(currentStep + 1, true);
+        return;
+      }
+      running = false;
+      automatic = false;
+      previousTime = null;
+      syncControls();
+      postHeight();
+      return;
+    }
+
+    requestTick();
+  }
+
+  elements.previous.addEventListener("click", function () {
+    enterStep(currentStep - 1, false);
+  });
+
+  elements.next.addEventListener("click", function () {
+    enterStep(currentStep + 1, false);
+  });
+
+  elements.play.addEventListener("click", function () {
+    if (running) {
+      running = false;
+      automatic = false;
+      cancelTick();
+      syncControls();
+      return;
+    }
+
+    if (currentStep === 0 || (currentStep === 7 && elapsed >= stageDuration)) {
+      enterStep(1, true);
+      return;
+    }
+
+    if (elapsed >= stageDuration) {
+      enterStep(currentStep + 1, true);
+      return;
+    }
+
+    automatic = true;
+    running = true;
+    previousTime = null;
+    syncControls();
+    requestTick();
+  });
+
+  elements.reset.addEventListener("click", function () {
+    enterStep(0, false);
+  });
+
+  // 切回页面时继续当前画面，避免后台停留造成跨步骤跳跃。
+  document.addEventListener("visibilitychange", function () {
+    previousTime = null;
+    if (document.hidden) {
+      if (animationRequest !== null) {
+        cancelAnimationFrame(animationRequest);
+        animationRequest = null;
+      }
+    } else {
+      requestTick();
+    }
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

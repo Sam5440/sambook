@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第一段的选择与冻结交互演示</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #617169;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --border: #dfe6df;
+      --surface: #f6f8f6;
+      --green-soft: #edf6f0;
+      --blue-soft: #edf4fc;
+      --warning-soft: #fff6e7;
+      --freeze-stripe: #225fa30a;
+      --shadow: 0 8px 28px #163b2410;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #17211c;
+      --text: #edf3ef;
+      --muted: #abbdb1;
+      --accent: #77c9a5;
+      --blue: #91bfff;
+      --warning: #efb75d;
+      --border: #36473c;
+      --surface: #202c24;
+      --green-soft: #233e30;
+      --blue-soft: #24374d;
+      --warning-soft: #3b3020;
+      --freeze-stripe: #91bfff0c;
+      --shadow: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 3.4vw, 24px);
+      line-height: 1.35;
+      letter-spacing: -.03em;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      display: flex;
+      gap: 7px;
+      margin: 14px 0 18px;
+    }
+
+    .dot {
+      position: relative;
+      width: 30px;
+      height: 20px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .dot::before {
+      content: "";
+      position: absolute;
+      inset: 7px 0;
+      border-radius: 8px;
+      background: var(--border);
+      transition: background .25s, transform .25s;
+    }
+
+    .dot.done::before { background: var(--accent); }
+    .dot[aria-current="step"]::before {
+      background: var(--accent);
+      transform: scaleY(1.65);
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 4px;
+    }
+
+    .stage {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .action {
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+      margin-bottom: 14px;
+      padding: 7px 10px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      background: var(--green-soft);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 650;
+      transition: color .25s, background .25s, border-color .25s;
+    }
+
+    .action.warning {
+      color: var(--warning);
+      border-color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .action.jump {
+      color: var(--blue);
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .top-regions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 145px;
+      gap: 20px;
+    }
+
+    .region-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 9px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 91px;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      transition: background .3s, border-color .3s, box-shadow .3s, transform .3s;
+    }
+
+    .value {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-status {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .slot.frozen {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: repeating-linear-gradient(
+        135deg,
+        transparent,
+        transparent 7px,
+        var(--freeze-stripe) 7px,
+        var(--freeze-stripe) 14px
+      ), var(--blue-soft);
+    }
+
+    .slot.frozen .slot-status { color: var(--blue); }
+
+    .slot.focus {
+      box-shadow: 0 0 0 2px var(--blue);
+      transform: translateY(-2px);
+    }
+
+    .slot.empty {
+      border-style: dashed;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .slot.incoming {
+      border: 2px dashed var(--warning);
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .slot.incoming .value {
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .slot.incoming .slot-status { color: var(--warning); }
+
+    .minimax-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 91px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      transition: background .3s, border-color .3s;
+    }
+
+    .minimax-box.active {
+      border-color: var(--accent);
+      background: var(--green-soft);
+      color: var(--accent);
+    }
+
+    .minimax-box .value { font-size: 34px; }
+
+    .minimax-note {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .run-region {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .run-state {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+      text-align: right;
+    }
+
+    .run-state.closed {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .run {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .record {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 39px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      transition: opacity .3s, transform .3s, background .3s, border-color .3s;
+    }
+
+    .record.absent {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(5px);
+    }
+
+    .record.latest {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--green-soft);
+      box-shadow: inset 0 -3px 0 var(--accent);
+    }
+
+    .explanation {
+      display: flex;
+      align-items: center;
+      min-height: 76px;
+      margin: 12px 0 16px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--green-soft);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .explanation p { margin: 0; }
+    .explanation strong { color: var(--accent); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr .8fr;
+      gap: 9px;
+    }
+
+    .control {
+      min-height: 43px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--bg);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, opacity .2s, transform .2s;
+      touch-action: manipulation;
+    }
+
+    .control:hover:not(:disabled) {
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
+
+    .control.primary {
+      color: var(--bg);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .control.primary:hover { background: var(--accent); }
+    .control:disabled { opacity: .4; cursor: default; }
+
+    @media (max-width: 520px) {
+      body { padding: 8px; }
+      .card { padding: 15px; border-radius: 13px; }
+      .heading { align-items: flex-start; gap: 8px; }
+      h1 { max-width: 205px; }
+      .badge { padding: 4px 7px; font-size: 11px; }
+      .stage { padding: 12px; }
+      .top-regions { grid-template-columns: minmax(0, 1fr) 88px; gap: 12px; }
+      .slots { gap: 6px; }
+      .slot, .minimax-box { height: 85px; }
+      .value { font-size: 26px; }
+      .slot.incoming .value { max-width: 50px; font-size: 14px; }
+      .slot-status { font-size: 10px; }
+      .region-label { font-size: 12px; }
+      .meta { font-size: 10px; }
+      .run { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .record { height: 33px; font-size: 15px; }
+      .action { min-height: 46px; font-size: 12px; }
+      .explanation { min-height: 93px; font-size: 14px; }
+      .controls { gap: 6px; }
+      .control { padding: 8px 4px; font-size: 12px; }
+      .run-state { font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="置换-选择排序交互动画">
+    <header>
+      <p class="eyebrow">王道计算机考研 · 数据结构 / 8.7.4 置换-选择排序</p>
+      <div class="heading">
+        <h1>第一段的选择与冻结交互演示</h1>
+        <span class="badge" id="stepBadge">初始状态 · 0 / 5</span>
+      </div>
+      <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+    </header>
+
+    <section class="stage" aria-label="当前算法状态">
+      <div class="action" id="action">已知中间状态 · 第一段已输出到 13</div>
+
+      <div class="top-regions">
+        <section aria-labelledby="workspaceTitle">
+          <h2 class="region-label" id="workspaceTitle">
+            工作区 <span class="meta">容量 3</span>
+          </h2>
+          <div class="slots" id="workspace">
+            <div class="slot">
+              <span class="value">10</span>
+              <span class="slot-status">待判断</span>
+            </div>
+            <div class="slot">
+              <span class="value">14</span>
+              <span class="slot-status">待判断</span>
+            </div>
+            <div class="slot">
+              <span class="value">16</span>
+              <span class="slot-status">待判断</span>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="minimaxTitle">
+          <h2 class="region-label" id="minimaxTitle">MINIMAX</h2>
+          <div class="minimax-box active" id="minimaxBox">
+            <span class="value" id="minimax">13</span>
+            <span class="minimax-note">本段最后输出值</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="run-region" aria-labelledby="runTitle">
+        <h2 class="region-label" id="runTitle">
+          当前段 · 第一段
+          <span class="run-state" id="runState">6 条 · 生成中</span>
+        </h2>
+        <div class="run" id="run" aria-label="第一段已输出记录"></div>
+      </section>
+    </section>
+
+    <section class="explanation" aria-label="当前步骤解说" aria-live="polite" aria-atomic="true">
+      <p id="explanation">从讲中的<strong>已知中间状态</strong>开始，MINIMAX 为 13，接着检查工作区。</p>
+    </section>
+
+    <footer class="controls" aria-label="动画控制">
+      <button class="control" id="previous" type="button" disabled>← 上一步</button>
+      <button class="control primary" id="play" type="button" aria-pressed="false">▶ 播放</button>
+      <button class="control" id="next" type="button">下一步 →</button>
+      <button class="control" id="reset" type="button">↺ 重置</button>
+    </footer>
+  </main>
+
+  <script>
+    const states = [
+      {
+        title: '已知中间状态',
+        action: '已知中间状态 · 第一段已输出到 13',
+        tone: '',
+        slots: [
+          { value: '10', status: '待判断', style: '' },
+          { value: '14', status: '待判断', style: '' },
+          { value: '16', status: '待判断', style: '' }
+        ],
+        minimax: 13,
+        count: 6,
+        explanation: '从讲中的<strong>已知中间状态</strong>开始，MINIMAX 为 13，接着检查工作区。'
+      },
+      {
+        title: '冻结 10',
+        action: '10 < 13 → 冻结 10，保留原位',
+        tone: 'warning',
+        slots: [
+          { value: '10', status: '已冻结', style: 'frozen focus' },
+          { value: '14', status: '可选', style: '' },
+          { value: '16', status: '可选', style: '' }
+        ],
+        minimax: 13,
+        count: 6,
+        explanation: '<strong>10 小于 MINIMAX 13</strong>，接不上当前递增段，先冻结并留在原位。'
+      },
+      {
+        title: '选择并输出 14',
+        action: '可选记录 14、16 → 选择最小的 14',
+        tone: '',
+        slots: [
+          { value: '10', status: '已冻结', style: 'frozen' },
+          { value: '—', status: '空位', style: 'empty' },
+          { value: '16', status: '可选', style: '' }
+        ],
+        minimax: 14,
+        count: 7,
+        explanation: '把<strong>14 追加到当前段</strong>，MINIMAX 更新为 14，原来的位置腾空。'
+      },
+      {
+        title: '抽象补入',
+        action: '抽象补入 · 用“下一条输入”占位',
+        tone: 'warning',
+        slots: [
+          { value: '10', status: '已冻结', style: 'frozen' },
+          { value: '下一条输入', status: '关键字未给出', style: 'incoming' },
+          { value: '16', status: '可选', style: '' }
+        ],
+        minimax: 14,
+        count: 7,
+        explanation: '向空位补入<strong>下一条输入</strong>；这里仅展示补入动作，关键字用占位卡表示。'
+      },
+      {
+        title: '跳至已知段末',
+        action: '跳至讲中已知段末 · 省略中间选择与补入过程',
+        tone: 'jump',
+        slots: [
+          { value: '10', status: '已冻结', style: 'frozen' },
+          { value: '2', status: '待比较', style: '' },
+          { value: '3', status: '待比较', style: '' }
+        ],
+        minimax: 30,
+        count: 10,
+        explanation: '<strong>跳至已知段末</strong>，当前段已输出到 30，工作区为 10、2、3。'
+      },
+      {
+        title: '全部冻结，关闭第一段',
+        action: '10 < 30，2 < 30，3 < 30 → 全部冻结',
+        tone: 'warning',
+        slots: [
+          { value: '10', status: '已冻结', style: 'frozen focus' },
+          { value: '2', status: '已冻结', style: 'frozen focus' },
+          { value: '3', status: '已冻结', style: 'frozen focus' }
+        ],
+        minimax: 30,
+        count: 10,
+        explanation: '三个记录都小于 30，全部冻结并<strong>关闭第一段</strong>；段长 <strong>10 &gt; 工作区容量 3</strong>。'
+      }
+    ];
+
+    const outputValues = [4, 6, 7, 9, 11, 13, 14, 16, 22, 30];
+    const stepBadge = document.getElementById('stepBadge');
+    const progress = document.getElementById('progress');
+    const action = document.getElementById('action');
+    const slots = Array.from(document.querySelectorAll('.slot'));
+    const minimax = document.getElementById('minimax');
+    const minimaxBox = document.getElementById('minimaxBox');
+    const run = document.getElementById('run');
+    const runState = document.getElementById('runState');
+    const explanation = document.getElementById('explanation');
+    const previousButton = document.getElementById('previous');
+    const playButton = document.getElementById('play');
+    const nextButton = document.getElementById('next');
+    const resetButton = document.getElementById('reset');
+
+    let currentStep = 0;
+    let timer = null;
+
+    const progressButtons = states.map((state, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'dot';
+      button.title = index === 0 ? state.title : `步骤 ${index} · ${state.title}`;
+      button.setAttribute('aria-label', button.title);
+      button.addEventListener('click', () => {
+        pause();
+        render(index);
+      });
+      progress.appendChild(button);
+      return button;
+    });
+
+    const outputCards = outputValues.map(value => {
+      const element = document.createElement('span');
+      element.className = 'record';
+      element.textContent = value;
+      run.appendChild(element);
+      return element;
+    });
+
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    function render(index) {
+      currentStep = Math.max(0, Math.min(states.length - 1, index));
+      const state = states[currentStep];
+      const isLast = currentStep === states.length - 1;
+
+      stepBadge.textContent = currentStep === 0
+        ? '初始状态 · 0 / 5'
+        : `步骤 ${currentStep} / 5`;
+
+      progressButtons.forEach((button, index) => {
+        button.classList.toggle('done', index < currentStep);
+        if (index === currentStep) {
+          button.setAttribute('aria-current', 'step');
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      });
+
+      action.className = `action ${state.tone}`;
+      action.textContent = state.action;
+
+      slots.forEach((slot, index) => {
+        const record = state.slots[index];
+        slot.className = `slot ${record.style}`;
+        slot.querySelector('.value').textContent = record.value;
+        slot.querySelector('.slot-status').textContent = record.status;
+        slot.setAttribute('aria-label', `工作区位置 ${index + 1}，${record.value}，${record.status}`);
+      });
+
+      minimax.textContent = state.minimax;
+      minimaxBox.classList.toggle('active', currentStep !== 3);
+
+      outputCards.forEach((card, index) => {
+        const visible = index < state.count;
+        card.classList.toggle('absent', !visible);
+        card.classList.toggle('latest', visible && index === state.count - 1);
+        card.setAttribute('aria-hidden', String(!visible));
+      });
+
+      runState.textContent = isLast
+        ? '已关闭 · 段长 10 > 容量 3'
+        : `${state.count} 条 · 生成中`;
+      runState.classList.toggle('closed', isLast);
+      explanation.innerHTML = state.explanation;
+      previousButton.disabled = currentStep === 0;
+      nextButton.disabled = isLast;
+
+      if (isLast) pause();
+      playButton.textContent = timer !== null
+        ? 'Ⅱ 暂停'
+        : isLast ? '↻ 重播' : '▶ 播放';
+
+      postHeight();
+    }
+
+    function pause() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      playButton.setAttribute('aria-pressed', 'false');
+      playButton.textContent = currentStep === states.length - 1 ? '↻ 重播' : '▶ 播放';
+    }
+
+    function play() {
+      if (timer !== null) {
+        pause();
+        return;
+      }
+
+      if (currentStep === states.length - 1) render(0);
+
+      timer = window.setInterval(() => {
+        render(currentStep + 1);
+      }, 1800);
+
+      playButton.textContent = 'Ⅱ 暂停';
+      playButton.setAttribute('aria-pressed', 'true');
+    }
+
+    previousButton.addEventListener('click', () => {
+      pause();
+      render(currentStep - 1);
+    });
+
+    nextButton.addEventListener('click', () => {
+      pause();
+      render(currentStep + 1);
+    });
+
+    resetButton.addEventListener('click', () => {
+      pause();
+      render(0);
+    });
+
+    playButton.addEventListener('click', play);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause();
+    });
+
+    render(0);
+  </script>
+</body>
+</html>

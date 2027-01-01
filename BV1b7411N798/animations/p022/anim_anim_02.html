@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：两种链栈的栈空判断切换</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #62736b;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --border: #dfe6df;
+  --surface: #f7f9f7;
+  --green-soft: #e7f4ed;
+  --blue-soft: #e8f1fc;
+  --amber-soft: #fff3d5;
+  --amber-ink: #925600;
+  --line: #75877e;
+  --dot: #dce6df;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #18211e;
+  --ink: #e8f1eb;
+  --muted: #a1b5aa;
+  --accent: #78d6ab;
+  --blue: #8dbfff;
+  --amber: #efb75e;
+  --border: #364940;
+  --surface: #1e2b25;
+  --green-soft: #203e32;
+  --blue-soft: #203751;
+  --amber-soft: #44351d;
+  --amber-ink: #ffd081;
+  --line: #9aaea3;
+  --dot: #34493e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.card {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg);
+}
+.heading, .stage-head, .controls, .progress, .mode, .result, .explanation {
+  display: flex;
+  align-items: center;
+}
+.heading { justify-content: space-between; gap: 12px; }
+h1 { font-size: clamp(17px, 2.5vw, 22px); margin: 0; line-height: 1.45; letter-spacing: -.3px; }
+.badge {
+  flex: none;
+  border-radius: 20px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--green-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.progress { gap: 7px; margin: 13px 0 17px; }
+.progress button {
+  position: relative;
+  flex: 1;
+  height: 20px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 6px;
+}
+.progress button::before {
+  content: '';
+  display: block;
+  height: 5px;
+  border-radius: 8px;
+  background: var(--border);
+  transition: background .25s, transform .25s;
+}
+.progress button:nth-child(4) { margin-left: 11px; }
+.progress button.done::before { background: var(--accent); opacity: .42; }
+.progress button[aria-current='step']::before { background: var(--accent); transform: scaleY(1.5); }
+.progress button:hover::before { background: var(--accent); }
+.stage {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.stage-head {
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.mode { gap: 9px; font-size: 15px; font-weight: 700; }
+.mode-icon {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--amber);
+  background: var(--amber-soft);
+  border-radius: 3px;
+  transition: background .3s, border-color .3s;
+}
+.no-head .mode-icon { background: var(--blue-soft); border-color: var(--blue); }
+.operation { font-size: 13px; font-weight: 650; color: var(--accent); }
+.popping .operation { color: var(--amber-ink); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(212px, 30%); min-height: 225px; }
+.diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  position: relative;
+  background-image: radial-gradient(var(--dot) .85px, transparent .85px);
+  background-size: 17px 17px;
+  background-position: center;
+  padding: 4px 7px;
+}
+svg { display: block; width: 100%; overflow: visible; }
+.diagram svg { max-height: 245px; }
+svg text { fill: var(--ink); text-anchor: middle; }
+svg .code { font-family: var(--mono); font-weight: 700; font-size: 19px; }
+svg .label { font-size: 15px; fill: var(--muted); }
+svg .node-name { font-size: 23px; font-weight: 750; }
+svg .green { fill: var(--accent); }
+svg .gold { fill: var(--amber-ink); }
+svg .blue { fill: var(--blue); }
+svg .wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+svg .active-wire { stroke: var(--accent); marker-end: url(#activeArrow); }
+svg .plain-wire { stroke: var(--line); marker-end: url(#plainArrow); }
+#headNode, #dataNode, #nullNode, #topGroup, #fromHead, #fromData, #fromTop, #fixedTop {
+  transition: transform .48s cubic-bezier(.22,.75,.25,1), opacity .26s ease;
+}
+#dataNode, #fromData { opacity: 0; transform: translateY(-40px); }
+#nullNode { transform: translateX(-150px); }
+.filled #dataNode, .filled #fromData { opacity: 1; transform: translateY(0); }
+.filled #nullNode { transform: translateX(0); }
+#declaredTop, #fromTop { opacity: 0; transition: opacity .28s; }
+.no-head #headNode, .no-head #fromHead, .no-head #fixedTop { opacity: 0; transform: translateX(-45px); }
+.no-head #declaredTop, .no-head #fromTop { opacity: 1; }
+.no-head #topGroup { transform: translateX(75px); }
+.no-head #nullNode { transform: translateX(-225px); }
+.no-head.filled #nullNode { transform: translateX(-75px); }
+.no-head.filled #dataNode, .no-head.filled #fromData { transform: translateX(-75px); }
+.no-head:not(.filled) #dataNode, .no-head:not(.filled) #fromData { transform: translate(-75px,-40px); }
+#nullBox { transition: fill .3s, stroke .3s; fill: var(--green-soft); stroke: var(--accent); }
+#nullText { fill: var(--accent); transition: fill .3s; }
+.filled #nullBox { fill: var(--bg); stroke: var(--line); }
+.filled #nullText { fill: var(--muted); }
+.check-panel {
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 17px;
+  gap: 13px;
+}
+.check-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.expression {
+  background: var(--green-soft);
+  color: var(--accent);
+  padding: 13px 7px;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  text-align: center;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: clamp(13px, 1.65vw, 17px);
+  white-space: nowrap;
+  transition: background .3s, color .3s, border-color .3s;
+}
+.filled .expression { background: var(--amber-soft); color: var(--amber-ink); border-color: var(--amber); }
+.value { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.value code { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+.result { gap: 9px; font-size: 18px; font-weight: 750; color: var(--accent); }
+.result-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  background: var(--green-soft);
+  border-radius: 50%;
+  font-size: 17px;
+}
+.filled .result { color: var(--amber-ink); }
+.filled .result-icon { background: var(--amber-soft); }
+.boolean { font-family: var(--mono); font-size: 12px; font-weight: 600; margin-left: auto; }
+.explanation {
+  margin-top: 14px;
+  min-height: 68px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: var(--green-soft);
+  gap: 12px;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.explanation strong { color: var(--accent); font-weight: 750; }
+.explanation code { font-family: var(--mono); font-size: .96em; }
+.hint-icon { flex: none; width: 22px; height: 22px; color: var(--accent); }
+.controls { gap: 10px; margin-top: 18px; }
+.controls button {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 17px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform .15s, background .2s, border-color .2s;
+  white-space: nowrap;
+}
+.controls button:hover:not(:disabled) { border-color: var(--accent); background: var(--green-soft); }
+.controls button:active:not(:disabled) { transform: translateY(1px); }
+.controls button:disabled { opacity: .38; cursor: default; }
+.controls button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.controls #play { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 112px; }
+.controls #play:hover { background: var(--accent); filter: brightness(1.08); }
+.dark .controls #play { color: #10251c; }
+#reset { margin-left: auto; color: var(--muted); }
+#pauseIcon { display: none; }
+.playing #pauseIcon { display: block; }
+.playing #playIcon { display: none; }
+.refresh { animation: refresh .32s ease-out; }
+@keyframes refresh { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 690px) {
+  .card { padding: 16px 13px; border-radius: 13px; }
+  .workspace { grid-template-columns: minmax(0,1fr) 191px; min-height: 200px; }
+  .check-panel { padding: 14px 11px; gap: 11px; }
+  .expression { font-size: 13px; padding: 12px 3px; }
+  .result { font-size: 16px; gap: 6px; }
+  .diagram { padding: 0 2px; }
+  .stage-head { padding: 12px 13px; }
+  .controls { gap: 7px; }
+  .controls button { padding: 0 12px; }
+}
+@media (max-width: 540px) {
+  .heading { align-items: flex-start; gap: 8px; }
+  .badge { padding: 5px 9px; font-size: 12px; }
+  .progress { margin: 8px 0 12px; }
+  .workspace { grid-template-columns: 1fr; }
+  .diagram { min-height: 145px; }
+  .diagram svg { max-height: 180px; }
+  .check-panel {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding: 12px;
+    gap: 8px 12px;
+  }
+  .check-title { grid-area: 1 / 1; font-size: 12px; }
+  .expression { grid-area: 2 / 1; padding: 9px 3px; font-size: clamp(12px,3.6vw,15px); }
+  .result { grid-area: 2 / 2; font-size: 15px; }
+  .value { grid-area: 1 / 2; text-align: right; font-size: 12px; }
+  .boolean { display: none; }
+  .result-icon { width: 22px; height: 22px; }
+  .explanation { padding: 11px 12px; gap: 9px; font-size: 14px; margin-top: 12px; }
+  .controls { display: grid; grid-template-columns: 1fr 1.15fr 1fr .85fr; margin-top: 13px; gap: 6px; }
+  .controls button, .controls #play { min-width: 0; padding: 0 5px; gap: 4px; font-size: 13px; }
+  .controls button svg { width: 15px; height: 15px; }
+  #reset { margin: 0; }
+}
+@media (max-width: 360px) {
+  .card { padding: 13px 9px; }
+  .controls button:not(#play) svg { display: none; }
+  .check-panel { gap: 8px; padding: 10px 8px; }
+  .result { gap: 4px; font-size: 14px; }
+  .result-icon { width: 19px; height: 19px; font-size: 14px; }
+  .mode { font-size: 14px; }
+  .operation { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <header class="heading">
+    <h1>动态演示：两种链栈的栈空判断切换</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+
+  <section class="stage" aria-label="链栈结构与栈空判断">
+    <div class="stage-head">
+      <div class="mode"><span class="mode-icon" aria-hidden="true"></span><span id="mode">带头结点</span></div>
+      <div class="operation" id="operation">初始空栈</div>
+    </div>
+    <div class="workspace">
+      <div class="diagram">
+        <svg viewBox="0 0 520 220" role="img" aria-labelledby="diagramTitle diagramDesc">
+          <title id="diagramTitle">链栈指针关系</title>
+          <desc id="diagramDesc">top 指向头结点 H，H 的 next 为 NULL。</desc>
+          <defs>
+            <marker id="activeArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 Z" fill="var(--accent)"/>
+            </marker>
+            <marker id="plainArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 Z" fill="var(--line)"/>
+            </marker>
+          </defs>
+
+          <g id="topGroup">
+            <rect x="13" y="83" width="68" height="48" rx="10" fill="var(--green-soft)" stroke="var(--accent)" stroke-width="2"/>
+            <text x="47" y="113" class="code green">top</text>
+            <g id="fixedTop">
+              <path d="M81 107 H118" class="wire plain-wire"/>
+              <text x="47" y="157" class="label">指向 H</text>
+            </g>
+            <g id="declaredTop">
+              <text x="47" y="157" class="label green">检查 top</text>
+            </g>
+          </g>
+
+          <g id="headNode">
+            <text x="169" y="49" class="label gold" style="font-weight:700">头结点</text>
+            <rect x="122" y="74" width="94" height="66" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+            <path d="M173 74 V140" stroke="var(--amber)" stroke-width="1.5" opacity=".65"/>
+            <text x="147" y="115" class="node-name gold">H</text>
+            <rect x="178" y="80" width="33" height="54" rx="6" fill="var(--green-soft)" stroke="var(--accent)" stroke-width="1.7"/>
+            <circle cx="194" cy="107" r="4.5" fill="var(--accent)"/>
+            <text x="194" y="96" class="green" style="font: 12px var(--mono)">next</text>
+            <text x="169" y="168" class="label green" style="font-weight:650">检查 H.next</text>
+          </g>
+          <g id="fromHead">
+            <path d="M194 107 H268" class="wire active-wire"/>
+          </g>
+          <g id="fromTop">
+            <path d="M156 107 H193" class="wire active-wire"/>
+          </g>
+
+          <g id="dataNode">
+            <text x="319" y="49" class="label blue" style="font-weight:700">栈顶元素</text>
+            <rect x="272" y="74" width="94" height="66" rx="10" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>
+            <path d="M325 74 V140" stroke="var(--blue)" stroke-width="1.5" opacity=".6"/>
+            <text x="299" y="115" class="node-name blue">a₁</text>
+            <text x="345" y="96" class="blue" style="font: 12px var(--mono)">next</text>
+            <circle cx="345" cy="107" r="4.5" fill="var(--line)"/>
+          </g>
+          <g id="fromData">
+            <path d="M345 107 H418" class="wire plain-wire"/>
+          </g>
+          <g id="nullNode">
+            <rect id="nullBox" x="422" y="84" width="83" height="46" rx="9" stroke-width="2" stroke-dasharray="5 4"/>
+            <text id="nullText" x="463.5" y="113" class="code">NULL</text>
+          </g>
+          <text id="pointerSummary" x="260" y="204" class="code green" style="font-size:16px">top → H，H.next = NULL</text>
+        </svg>
+      </div>
+      <aside class="check-panel" aria-label="当前栈空条件与判断结果" aria-live="polite" aria-atomic="true">
+        <div class="check-title">栈空判断</div>
+        <div class="expression" id="expression">top-&gt;next == NULL</div>
+        <div class="value" id="value">当前 <code>H.next = NULL</code></div>
+        <div class="result" id="result">
+          <span class="result-icon" id="resultIcon" aria-hidden="true">✓</span>
+          <span id="resultText">真 · 栈空</span>
+          <span class="boolean" id="boolean">true</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="explanation" role="status" aria-live="polite" aria-atomic="true">
+    <svg class="hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.2"/>
+      <path d="M12 11v5M12 7.5v.2"/>
+    </svg>
+    <div id="explanation"></div>
+  </div>
+
+  <div class="controls" role="group" aria-label="动画播放控制">
+    <button id="prev" type="button" aria-label="上一步" title="上一步（←）">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      上一步
+    </button>
+    <button id="play" type="button" aria-label="播放" title="播放或暂停（空格键）">
+      <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8Z" fill="currentColor" stroke="none"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button id="next" type="button" aria-label="下一步" title="下一步（→）">
+      下一步
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button id="reset" type="button" aria-label="重置" title="回到第 1 步">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.6 10a8.5 8.5 0 1 1 .9 6"/></svg>
+      重置
+    </button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const steps = [
+    {
+      head: true, filled: false, action: '初始空栈',
+      summary: 'top → H，H.next = NULL',
+      description: 'top 指向头结点 H，H 的 next 为 NULL，栈空。',
+      explanation: '头结点 H 不存放栈元素，<strong><code>H.next = NULL</code></strong>，所以栈空。'
+    },
+    {
+      head: true, filled: true, action: '进栈 a₁',
+      summary: 'top → H，H.next → a₁',
+      description: 'top 仍指向头结点 H，H 的 next 指向 a1，a1 的 next 为 NULL，栈非空。',
+      explanation: '进栈 a₁ 后，<code>top</code> 仍指向 H，<strong><code>H.next</code> 指向 a₁</strong>，栈非空。'
+    },
+    {
+      head: true, filled: false, action: '出栈 a₁',
+      summary: 'top → H，H.next = NULL',
+      description: 'a1 出栈，头结点 H 保留，H 的 next 恢复为 NULL，栈空。',
+      explanation: '取出唯一的元素 a₁ 后，H 还在，<strong><code>H.next</code> 重新变为 <code>NULL</code></strong>，栈空。'
+    },
+    {
+      head: false, filled: false, action: '切换结构 · 初始空栈',
+      summary: 'top = NULL',
+      description: '切换到不带头结点的链栈，top 为 NULL，栈空。',
+      explanation: '去掉头结点后，直接检查 <code>top</code>，<strong><code>top = NULL</code></strong> 就表示栈空。'
+    },
+    {
+      head: false, filled: true, action: '进栈 a₁',
+      summary: 'top → a₁，a₁.next = NULL',
+      description: 'top 直接指向数据结点 a1，a1 的 next 为 NULL，栈非空。',
+      explanation: '进栈 a₁ 后，<strong><code>top</code> 直接指向 a₁</strong>，即使 a₁ 的 <code>next</code> 为空，栈里仍有一个元素。'
+    },
+    {
+      head: false, filled: false, action: '出栈 a₁',
+      summary: 'top = NULL',
+      description: 'a1 出栈，top 移到 a1 的下一个位置，值为 NULL，恢复栈空。',
+      explanation: '取出 a₁ 时，<code>top</code> 移到它的下一个位置，<strong><code>top = NULL</code></strong>，恢复栈空。'
+    }
+  ];
+  let index = 0;
+  let timer = null;
+  const interval = 1800;
+  const card = $('card');
+  const dots = steps.map((step, i) => {
+    const button = document.createElement('button');
+    const label = '步骤 ' + (i + 1) + '，' + (step.head ? '带头结点' : '不带头结点') + '，' + step.action;
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', () => goTo(i));
+    $('progress').appendChild(button);
+    return button;
+  });
+
+  function refresh(element) {
+    element.classList.remove('refresh');
+    void element.offsetWidth;
+    element.classList.add('refresh');
+  }
+
+  function render() {
+    const s = steps[index];
+    const empty = !s.filled;
+    const field = s.head ? 'H.next' : 'top';
+    card.classList.toggle('no-head', !s.head);
+    card.classList.toggle('filled', s.filled);
+    card.classList.toggle('popping', index === 2 || index === 5);
+    $('badge').textContent = '步骤 ' + (index + 1) + ' / ' + steps.length;
+    $('mode').textContent = s.head ? '带头结点' : '不带头结点';
+    $('operation').textContent = s.action;
+    $('pointerSummary').textContent = s.summary;
+    $('diagramDesc').textContent = s.description;
+    $('expression').textContent = s.head ? 'top->next == NULL' : 'top == NULL';
+    $('value').innerHTML = '当前 <code>' + field + (empty ? ' = NULL' : ' → a₁') + '</code>';
+    $('resultIcon').textContent = empty ? '✓' : '×';
+    $('resultText').textContent = empty ? '真 · 栈空' : '假 · 非空';
+    $('boolean').textContent = String(empty);
+    $('explanation').innerHTML = s.explanation;
+    $('prev').disabled = index === 0;
+    $('next').disabled = index === steps.length - 1;
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('done', i < index);
+      if (i === index) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+    refresh($('result'));
+    refresh($('explanation'));
+    refresh($('operation'));
+    postHeight();
+  }
+
+  function syncPlayButton() {
+    const playing = timer !== null;
+    $('play').classList.toggle('playing', playing);
+    $('playText').textContent = playing ? '暂停' : '播放';
+    $('play').setAttribute('aria-label', playing ? '暂停' : (index === steps.length - 1 ? '从头播放' : '播放'));
+    $('play').title = playing ? '暂停（空格键）' : (index === steps.length - 1 ? '从头播放（空格键）' : '播放（空格键）');
+  }
+
+  function pause() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    syncPlayButton();
+  }
+
+  function goTo(target) {
+    pause();
+    index = Math.max(0, Math.min(steps.length - 1, target));
+    render();
+    syncPlayButton();
+  }
+
+  function togglePlayback() {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (index === steps.length - 1) {
+      index = 0;
+      render();
+    }
+    timer = window.setInterval(() => {
+      if (index < steps.length - 1) {
+        index += 1;
+        render();
+      }
+      if (index === steps.length - 1) pause();
+    }, interval);
+    syncPlayButton();
+  }
+
+  $('prev').addEventListener('click', () => goTo(index - 1));
+  $('next').addEventListener('click', () => goTo(index + 1));
+  $('reset').addEventListener('click', () => goTo(0));
+  $('play').addEventListener('click', togglePlayback);
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(index + (e.key === 'ArrowRight' ? 1 : -1));
+    } else if (e.code === 'Space' && !e.target.closest('button, input, textarea, select, [contenteditable]')) {
+      e.preventDefault();
+      if (!e.repeat) togglePlayback();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+  render();
+  syncPlayButton();
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+})();
+</script>
+</body>
+</html>

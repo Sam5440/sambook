@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="中序线索化完整代码：结点定义、全局前驱指针 pre、递归遍历、建立前驱与后继线索，以及最后一个结点 C 的收尾处理">
+  <title>中序线索化：建立线索与处理最后一个结点</title>
+  <desc>板书使用全局指针 pre。访问 q 时，若 q 的左孩子为空，则建立 q 的前驱线索；若 pre 非空且其右孩子为空，则建立 pre 的后继线索。随后令 pre 等于 q。非空树遍历结束后，pre 指向最后一个结点 C，将其空右指针标记为线索。</desc>
+  <defs>
+    <style>
+      .heading{font-size:16px;font-weight:700;fill:#1f6f54}
+      .code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;fill:#1c2622}
+      .note{font-size:13px;fill:#53615b}
+      .card{fill:#fff;stroke:#d2ddd5}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="26" y="35" font-size="22" font-weight="700">中序线索化：建立线索与处理最后一个结点</text>
+    <text x="27" y="59" class="note">板书使用全局指针 pre。进入 visit(q) 时，q 是当前结点，pre 指向上一个访问的结点；首次访问时 pre 为空。</text>
+
+    <rect x="24" y="76" width="442" height="159" rx="12" class="card"/>
+    <text x="42" y="102" class="heading">结点定义</text>
+    <text x="147" y="102" class="note">建树时 ltag、rtag 均初始化为 0</text>
+    <text class="code" xml:space="preserve"><tspan x="42" y="126">typedef struct ThreadNode {</tspan><tspan x="42" dy="19">    ElemType data;</tspan><tspan x="42" dy="19">    struct ThreadNode *lchild, *rchild;</tspan><tspan x="42" dy="19">    int ltag, rtag;</tspan><tspan x="42" dy="19">} ThreadNode, *ThreadTree;</tspan></text>
+    <text x="42" y="222" class="note">标志为 0 表示孩子指针，为 1 表示线索。</text>
+
+    <rect x="24" y="246" width="442" height="216" rx="12" class="card"/>
+    <text x="42" y="272" class="heading">线索化入口</text>
+    <rect x="36" y="381" width="416" height="39" rx="5" fill="#fef3c7"/>
+    <text class="code" xml:space="preserve"><tspan x="42" y="296" fill="#225fa3">ThreadNode *pre = NULL;</tspan><tspan x="42" y="318">void CreateInThread(ThreadTree T) {</tspan><tspan x="42" dy="19">    pre = NULL;</tspan><tspan x="42" dy="19">    if (T != NULL) {</tspan><tspan x="42" dy="19">        InThread(T);</tspan><tspan x="42" dy="19" fill="#894007">        if (pre-&gt;rchild == NULL)</tspan><tspan x="42" dy="19" fill="#894007">            pre-&gt;rtag = 1;</tspan><tspan x="42" dy="19">    }</tspan><tspan x="42" dy="19">}</tspan></text>
+
+    <rect x="478" y="76" width="458" height="159" rx="12" class="card"/>
+    <text x="496" y="102" class="heading">中序遍历</text>
+    <text x="603" y="102" class="note">左子树 → 根结点 → 右子树</text>
+    <rect x="490" y="159" width="432" height="18" rx="4" fill="#e4f1ea"/>
+    <text class="code" xml:space="preserve"><tspan x="496" y="121">void InThread(ThreadTree T) {</tspan><tspan x="496" dy="17">    if (T != NULL) {</tspan><tspan x="496" dy="17">        InThread(T-&gt;lchild);</tspan><tspan x="496" dy="17" fill="#1f6f54" font-weight="700">        visit(T);</tspan><tspan x="496" dy="17">        InThread(T-&gt;rchild);</tspan><tspan x="496" dy="17">    }</tspan><tspan x="496" dy="17">}</tspan></text>
+
+    <rect x="478" y="246" width="458" height="216" rx="12" class="card"/>
+    <text x="496" y="272" class="heading">访问当前结点 q</text>
+    <rect x="490" y="297" width="432" height="59" rx="5" fill="#e3eefb"/>
+    <rect x="490" y="359" width="432" height="59" rx="5" fill="#e4f1ea"/>
+    <text class="code" xml:space="preserve"><tspan x="496" y="292">void visit(ThreadNode *q) {</tspan><tspan x="496" y="310">    if (q-&gt;lchild == NULL) {</tspan><tspan x="496" dy="15">        q-&gt;lchild = pre;</tspan><tspan x="496" dy="15">        q-&gt;ltag = 1;</tspan><tspan x="496" dy="15">    }</tspan><tspan x="496" y="371">    if (pre != NULL &amp;&amp; pre-&gt;rchild == NULL) {</tspan><tspan x="496" dy="15">        pre-&gt;rchild = q;</tspan><tspan x="496" dy="15">        pre-&gt;rtag = 1;</tspan><tspan x="496" dy="15">    }</tspan><tspan x="496" y="435">    pre = q;</tspan><tspan x="496" dy="17">}</tspan></text>
+    <text x="757" y="333" font-size="13" fill="#225fa3">q 的前驱是 pre</text>
+    <text x="757" y="395" font-size="13" fill="#1f6f54">pre 的后继是 q</text>
+    <text x="649" y="435" class="note">下次访问时，q 就是前驱</text>
+
+    <rect x="24" y="473" width="912" height="54" rx="12" fill="#fef3c7"/>
+    <text x="42" y="496" font-size="15" font-weight="700" fill="#894007">最后一个结点 C</text>
+    <text x="182" y="496" font-size="14">访问 C 后，pre 指向 C。由于没有下一次 visit，C 的后继线索需在遍历结束后补标。</text>
+    <text x="182" y="517" class="code" fill="#894007">C.rchild == NULL</text>
+    <text x="340" y="517" font-size="13" fill="#894007">表示没有后继，此时只需将 C.rtag 置为 1。</text>
+  </g>
+</svg>

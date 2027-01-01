@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b058",
+  "order": 58,
+  "type": "code",
+  "section_id": "sec_04",
+  "timestamp": "00:07:44",
+  "level": 0,
+  "callout_kind": "",
+  "text": "bool bracketCheck(char str[], int length) {\n    SqStack S;\n    InitStack(S);                 // 初始化顺序栈\n    for (int i = 0; i < length; i++) {\n        if (str[i] == '(' || str[i] == '[' || str[i] == '{') {\n            Push(S, str[i]);      // 左括号入栈\n        } else {\n            if (StackEmpty(S))    // 右括号到来但栈空\n                return false;     // 右括号单身\n            char topElem;\n            Pop(S, topElem);      // 弹出栈顶左括号\n            if (str[i] == ')' && topElem != '(')\n                return false;\n            if (str[i] == ']' && topElem != '[')\n                return false;\n            if (str[i] == '}' && topElem != '{')\n                return false;\n        }\n    }\n    return StackEmpty(S);         // 扫描结束，栈空才成功\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\nbool bracketCheck(char str[], int length) {\n    SqStack S;\n    InitStack(S);                 // 初始化顺序栈\n    for (int i = 0; i < length; i++) {\n        if (str[i] == '(' || str[i] == '[' || str[i] == '{') {\n            Push(S, str[i]);      // 左括号入栈\n        } else {\n            if (StackEmpty(S))    // 右括号到来但栈空\n                return false;     // 右括号单身\n            char topElem;\n            Pop(S, topElem);      // 弹出栈顶左括号\n            if (str[i] == ')' && topElem != '(')\n                return false;\n            if (str[i] == ']' && topElem != '[')\n                return false;\n            if (str[i] == '}' && topElem != '{')\n                return false;\n        }\n    }\n    return StackEmpty(S);         // 扫描结束，栈空才成功\n}\n```"
+}

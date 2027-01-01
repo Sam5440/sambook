@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Floyd 算法动态规划阶段递进示意图。从不允许中转的初始状态出发，每轮新增一个可用中转顶点，更新距离矩阵 A 与路径矩阵 path。经过 n 轮，允许全部顶点中转。">
+  <title>Floyd 算法动态规划阶段递进示意图</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#53615b" stroke-width="1.7" stroke-linejoin="round"/>
+    </marker>
+    <g id="matrix" stroke="currentColor" fill="none">
+      <rect x="0" y="0" width="42" height="36" rx="3" stroke-width="1.6"/>
+      <path d="M14 0v36 M28 0v36 M0 12h42 M0 24h42" stroke-width="1" opacity=".65"/>
+    </g>
+    <g id="matrix-card">
+      <rect width="186" height="108" rx="12" fill="#fff" stroke="#d2ddd5"/>
+      <path d="M93 17v74" stroke="#d2ddd5"/>
+      <use href="#matrix" x="25" y="18"/>
+      <use href="#matrix" x="118" y="18"/>
+    </g>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .stage { font-size:20px; font-weight:700 }
+      .note { fill:#53615b; font-size:13px }
+      .formula { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:17px }
+      .sup { font-size:11px; baseline-shift:super }
+      .green { fill:#1f6f54 }
+      .blue { fill:#225fa3 }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="48" font-size="22" font-weight="700">Floyd 算法动态规划阶段递进示意图</text>
+  <text x="32" y="76" class="note">对每一对起点和终点，比较原有最短距离与经过新中转点的距离，取较小值。</text>
+  <path d="M32 96H928" stroke="#d2ddd5"/>
+
+  <g text-anchor="middle">
+    <path d="M125 125H341 M619 125H835" stroke="#9aaea2" stroke-width="1.5" stroke-dasharray="4 5"/>
+    <text x="480" y="130" font-size="15" fill="#53615b">基于上一轮最优，新增一个中转点</text>
+  </g>
+
+  <g fill="none" stroke="#53615b" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M218 212h32"/>
+    <path d="M438 212h32"/>
+    <path d="M658 212h22"/>
+    <path d="M718 212h22"/>
+  </g>
+  <g fill="#53615b">
+    <circle cx="691" cy="212" r="2.5"/>
+    <circle cx="700" cy="212" r="2.5"/>
+    <circle cx="709" cy="212" r="2.5"/>
+  </g>
+
+  <g text-anchor="middle">
+    <g transform="translate(32 152)">
+      <rect width="186" height="118" rx="12" fill="#edf0ee" stroke="#cbd2ce"/>
+      <text x="93" y="39" class="stage" fill="#53615b">初始阶段</text>
+      <text x="93" y="85" font-size="18">不允许中转</text>
+    </g>
+    <g transform="translate(252 152)">
+      <rect width="186" height="118" rx="12" fill="#fff" stroke="#aac5b7"/>
+      <text x="93" y="39" class="mono stage">k = 0</text>
+      <text x="69" y="85" font-size="18">允许</text>
+      <rect x="94" y="59" width="45" height="37" rx="9" fill="#e4f1ea"/>
+      <text x="116.5" y="84" class="mono green" font-size="20" font-weight="700">v₀</text>
+    </g>
+    <g transform="translate(472 152)">
+      <rect width="186" height="118" rx="12" fill="#fff" stroke="#aac5b7"/>
+      <text x="93" y="39" class="mono stage">k = 1</text>
+      <text x="50" y="85" font-size="18">允许</text>
+      <text x="91" y="84" class="mono" font-size="19">v₀,</text>
+      <rect x="115" y="59" width="45" height="37" rx="9" fill="#e4f1ea"/>
+      <text x="137.5" y="84" class="mono green" font-size="20" font-weight="700">v₁</text>
+    </g>
+    <g transform="translate(742 152)">
+      <rect width="186" height="118" rx="12" fill="#e3eefb" stroke="#a2bddc"/>
+      <text x="93" y="39" class="mono stage blue">k = n−1</text>
+      <text x="93" y="73" font-size="18" font-weight="700" class="blue">允许全部顶点</text>
+      <text x="93" y="101" font-size="14" class="green">新增 <tspan class="mono" font-weight="700">v<tspan baseline-shift="sub" font-size="10">n−1</tspan></tspan></text>
+    </g>
+  </g>
+
+  <path d="M125 270v20 M345 270v20 M565 270v20 M835 270v20" fill="none" stroke="#9aaea2" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <g text-anchor="middle">
+    <g transform="translate(32 290)" color="#53615b">
+      <use href="#matrix-card"/>
+      <text x="46" y="84" class="formula">A<tspan class="sup">(−1)</tspan></text>
+      <text x="139" y="84" class="formula">path<tspan class="sup">(−1)</tspan></text>
+    </g>
+    <g transform="translate(252 290)" color="#1f6f54">
+      <use href="#matrix-card"/>
+      <text x="46" y="84" class="formula">A<tspan class="sup">(0)</tspan></text>
+      <text x="139" y="84" class="formula">path<tspan class="sup">(0)</tspan></text>
+    </g>
+    <g transform="translate(472 290)" color="#1f6f54">
+      <use href="#matrix-card"/>
+      <text x="46" y="84" class="formula">A<tspan class="sup">(1)</tspan></text>
+      <text x="139" y="84" class="formula">path<tspan class="sup">(1)</tspan></text>
+    </g>
+    <g transform="translate(742 290)" color="#225fa3">
+      <use href="#matrix-card"/>
+      <text x="46" y="84" class="formula blue">A<tspan class="sup">(n−1)</tspan></text>
+      <text x="139" y="84" class="formula blue">path<tspan class="sup">(n−1)</tspan></text>
+    </g>
+    <text x="480" y="429" class="note"><tspan class="mono">A</tspan> 记录各顶点对的最短距离　·　<tspan class="mono">path</tspan> 记录还原最短路径所需的信息</text>
+  </g>
+
+  <rect x="32" y="456" width="896" height="58" rx="12" fill="#e3eefb"/>
+  <text x="480" y="493" text-anchor="middle" font-size="22" font-weight="700" class="blue">n 个顶点对应 n 轮递推</text>
+</svg>

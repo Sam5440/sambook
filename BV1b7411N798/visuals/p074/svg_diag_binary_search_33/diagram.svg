@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="折半查找区间折半与指针移动示意。查找33时，依次比较下标5、8、6、7的值29、37、32、33，第4次比较成功。">
+  <title>折半查找区间折半与指针移动示意</title>
+  <desc>每行沿用相同的数组下标。蓝框表示当前闭区间，实心格表示正在比较的元素。候选区间依次为[0,10]、[6,10]、[6,7]和[7,7]。</desc>
+  <defs>
+    <style>
+      text { font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill:#1c2622 }
+      .mono,.values,.index,.pointer { font-family:'JetBrains Mono',ui-monospace,monospace }
+      .values { font-size:18px; text-anchor:middle }
+      .index { font-size:14px; fill:#53615b; text-anchor:middle }
+      .pointer { font-size:13px; fill:#155f59; text-anchor:middle }
+      .stage { font-size:17px; font-weight:700 }
+      .note { font-size:14px; fill:#53615b }
+      .update { font-size:14px; font-weight:600 }
+      .range { fill:#e3eefb; stroke:#225fa3; stroke-width:2 }
+      .pin { fill:#e0f7f5; stroke:#aacfc9 }
+      .stem { fill:none; stroke:#20766c; stroke-width:1.6; marker-end:url(#arrow) }
+    </style>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#20766c"/>
+    </marker>
+    <marker id="greenArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="amberArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#b45309"/>
+    </marker>
+    <g id="track">
+      <rect x="300" width="616" height="36" rx="6" fill="#f1f4f2" stroke="#d2ddd5"/>
+    </g>
+    <path id="dividers" d="M356 1v34 M412 1v34 M468 1v34 M524 1v34 M580 1v34 M636 1v34 M692 1v34 M748 1v34 M804 1v34 M860 1v34" fill="none" stroke="#b5c5be"/>
+    <g id="numbers" class="values">
+      <text x="328" y="24">7</text><text x="384" y="24">10</text>
+      <text x="440" y="24">13</text><text x="496" y="24">16</text>
+      <text x="552" y="24">19</text><text x="608" y="24">29</text>
+      <text x="664" y="24">32</text><text x="720" y="24">33</text>
+      <text x="776" y="24">37</text><text x="832" y="24">41</text>
+      <text x="888" y="24">43</text>
+    </g>
+    <g id="pinBase">
+      <rect class="pin" x="-22" y="53" width="44" height="21" rx="10.5"/>
+      <path class="stem" d="M0 53Q0 46 0 38"/>
+    </g>
+    <g id="low"><use href="#pinBase"/><text class="pointer" y="68">low</text></g>
+    <g id="high"><use href="#pinBase"/><text class="pointer" y="68">high</text></g>
+    <g id="mid"><use href="#pinBase"/><text class="pointer" y="68">mid</text></g>
+    <g id="probe">
+      <rect width="52" height="32" x="-26" y="2" rx="4" fill="#225fa3"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="38" font-size="22" font-weight="700">折半查找区间折半与指针移动示意</text>
+  <text x="32" y="63" font-size="13" fill="#53615b">在升序数组中查找 33。蓝框圈出候选区间，实心格标出本次比较的值。</text>
+  <text x="916" y="39" text-anchor="end" class="mono" font-size="15" fill="#225fa3">mid = ⌊(low + high) / 2⌋</text>
+  <path d="M32 78H928 M32 203H928 M32 311H928 M32 419H928" fill="none" stroke="#d2ddd5"/>
+
+  <text x="286" y="102" text-anchor="end" class="note">下标</text>
+  <g class="index">
+    <text x="328" y="102">0</text><text x="384" y="102">1</text>
+    <text x="440" y="102">2</text><text x="496" y="102">3</text>
+    <text x="552" y="102">4</text><text x="608" y="102">5</text>
+    <text x="664" y="102">6</text><text x="720" y="102">7</text>
+    <text x="776" y="102">8</text><text x="832" y="102">9</text>
+    <text x="888" y="102">10</text>
+  </g>
+
+  <g transform="translate(0 112)">
+    <text x="32" y="23" class="stage">第 1 次比较</text>
+    <text x="146" y="23" class="mono" font-size="16" fill="#225fa3">[0,10]</text>
+    <path d="M34 36v10q0 5 5 5h12" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#greenArrow)"/>
+    <text x="60" y="56" class="update" fill="#1f6f54">33 &gt; 29，排除左半 [0,4]</text>
+    <text x="60" y="77" class="note">跳过中点 5，low 移到 6</text>
+    <rect x="300" width="616" height="36" rx="6" class="range"/>
+    <use href="#dividers"/><use href="#numbers"/>
+    <use href="#probe" x="608"/><text class="values" x="608" y="24" fill="white" style="fill:white">29</text>
+    <use href="#low" x="328"/><use href="#mid" x="608"/><use href="#high" x="888"/>
+  </g>
+
+  <g transform="translate(0 220)">
+    <text x="32" y="23" class="stage">第 2 次比较</text>
+    <text x="146" y="23" class="mono" font-size="16" fill="#225fa3">[6,10]</text>
+    <path d="M34 36v10q0 5 5 5h12" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#amberArrow)"/>
+    <text x="60" y="56" class="update" style="fill:#b45309">33 &lt; 37，排除右半 [9,10]</text>
+    <text x="60" y="77" class="note">跳过中点 8，high 移到 7</text>
+    <use href="#track"/>
+    <rect x="636" width="280" height="36" rx="6" class="range"/>
+    <use href="#dividers"/><use href="#numbers"/>
+    <use href="#probe" x="776"/><text class="values" x="776" y="24" style="fill:white">37</text>
+    <use href="#low" x="664"/><use href="#mid" x="776"/><use href="#high" x="888"/>
+  </g>
+
+  <g transform="translate(0 328)">
+    <text x="32" y="23" class="stage">第 3 次比较</text>
+    <text x="146" y="23" class="mono" font-size="16" fill="#225fa3">[6,7]</text>
+    <path d="M34 36v10q0 5 5 5h12" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#greenArrow)"/>
+    <text x="60" y="56" class="update" style="fill:#1f6f54">33 &gt; 32，排除下标 6</text>
+    <text x="60" y="77" class="note">low 移到 7，与 high 重合</text>
+    <use href="#track"/>
+    <rect x="636" width="112" height="36" rx="6" class="range"/>
+    <use href="#dividers"/><use href="#numbers"/>
+    <use href="#probe" x="664"/><text class="values" x="664" y="24" style="fill:white">32</text>
+    <rect x="604" y="53" width="84" height="21" rx="10.5" class="pin"/>
+    <text x="646" y="68" class="pointer">low = mid</text>
+    <path class="stem" d="M646 53Q647 46 663 38"/>
+    <use href="#high" x="720"/>
+  </g>
+
+  <g transform="translate(0 436)">
+    <rect x="20" y="-7" width="920" height="94" rx="12" fill="#e4f1ea"/>
+    <text x="32" y="23" class="stage" style="fill:#1f6f54">第4次比较，查找成功</text>
+    <text x="32" y="51" class="mono" font-size="16">A[7] = 33</text>
+    <text x="32" y="73" class="note">返回下标 7</text>
+    <use href="#track"/><use href="#dividers"/><use href="#numbers"/>
+    <rect x="692" width="56" height="36" rx="6" fill="#1f6f54"/>
+    <text x="720" y="25" class="values" font-weight="700" style="fill:white">33</text>
+    <rect x="649" y="53" width="142" height="21" rx="10.5" class="pin"/>
+    <text x="720" y="68" class="pointer">low = mid = high</text>
+    <path class="stem" d="M720 53Q720 46 720 38"/>
+  </g>
+</svg>

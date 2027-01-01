@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f9fbf8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="VideoBook" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>VideoBook · 视频电子书库</title>
+    <script>
+      try {
+        var mode = localStorage.getItem("vb-theme") || "system";
+        var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themeMode = mode;
+        var palette = localStorage.getItem("vb-palette");
+        if (["forest", "ocean", "amber", "rose", "violet"].indexOf(palette) !== -1) {
+          document.documentElement.dataset.palette = palette;
+        }
+        var locale = localStorage.getItem("vb-locale");
+        if (locale === "en" || locale === "zh") {
+          document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+        }
+      } catch {}
+    </script>
+    <script type="module" crossorigin src="./app.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

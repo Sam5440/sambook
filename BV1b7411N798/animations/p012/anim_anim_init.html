@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：两种初始化方式的内存状态变化</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--muted:#62736b;--accent:#1f6f54;
+  --blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--stage:#f7faf8;
+  --green-bg:#e8f5ee;--blue-bg:#eaf2fc;--warn-bg:#fff3db;
+  --gray:#edf0ef;--grid:#e3ebe5;--on-accent:#fff;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17201d;--ink:#e7efe9;--muted:#a3b5ac;--accent:#73d3ab;
+  --blue:#8abdf5;--warn:#f3bc62;--line:#35483e;--stage:#111a17;
+  --green-bg:#1b392e;--blue-bg:#1c3046;--warn-bg:#3b2d17;
+  --gray:#29332f;--grid:#26372f;--on-accent:#10261c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{width:100%;max-width:1000px;margin:auto;padding:20px 22px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+header,.stepbar,.controls,.codebar,.status,.caption{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px}
+h1{font-size:clamp(16px,2.6vw,21px);line-height:1.45;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{flex:none;font-size:13px;font-weight:700;color:var(--accent);background:var(--green-bg);padding:6px 11px;border-radius:20px;font-variant-numeric:tabular-nums}
+.stepbar{margin:15px 0 16px;position:relative;justify-content:space-between;gap:4px}
+.stepbar:before{content:'';position:absolute;top:11px;left:10%;right:10%;height:2px;background:var(--line)}
+.step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:20%;padding:0;border:0;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.dot{border-radius:50%;width:24px;height:24px;display:grid;place-items:center;border:2px solid var(--line);background:var(--bg);font:600 12px ui-monospace,monospace;transition:background .25s,border-color .25s,transform .25s}
+.step.done .dot{background:var(--green-bg);color:var(--accent);border-color:var(--accent)}
+.step.active{color:var(--accent);font-weight:700}
+.step.active .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.1);box-shadow:0 0 0 4px var(--green-bg)}
+.stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--stage)}
+.codebar{min-height:50px;gap:12px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.branch{font-size:12px;padding:5px 9px;border-radius:6px;background:var(--blue-bg);color:var(--blue);font-weight:700;white-space:nowrap}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+#code{color:var(--ink);font-size:clamp(13px,2vw,16px);font-weight:600;overflow-wrap:anywhere}
+#code b{color:var(--accent)}
+.canvas{position:relative;background-image:radial-gradient(var(--grid) .9px,transparent .9px);background-size:16px 16px;padding:2px 0}
+svg.diagram{display:block;width:100%;height:clamp(204px,29vw,255px);overflow:visible}
+svg text{font-family:inherit;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+svg .mono{font-weight:650}
+svg .sub{fill:var(--muted);font-size:15px}
+svg .label{font-weight:650;font-size:17px}
+svg .green{fill:var(--accent)}svg .blue{fill:var(--blue)}svg .amber{fill:var(--warn)}
+svg .box{fill:var(--bg);stroke:var(--line);stroke-width:2}
+svg .focus{fill:var(--green-bg);stroke:var(--accent);stroke-width:2.5}
+svg .unknown{fill:var(--warn-bg);stroke:var(--warn);stroke-width:2;stroke-dasharray:6 4}
+svg .address{fill:var(--blue-bg);stroke:var(--blue);stroke-width:2}
+svg .unused{fill:var(--gray);stroke:var(--line);stroke-width:2}
+svg .wire{stroke:var(--blue);stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .46s ease-out .12s forwards}
+svg .appear{animation:appear .36s ease-out both;transform-box:fill-box;transform-origin:center}
+svg .pop{animation:pop .42s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{opacity:.3;transform:scale(.91)}65%{transform:scale(1.035)}100%{opacity:1;transform:scale(1)}}
+.status{min-height:46px;justify-content:center;gap:9px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--muted);text-align:center}
+.status code{font-size:15px;color:var(--ink);font-weight:600}
+.result{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;color:var(--accent);background:var(--green-bg);font-weight:750}
+.result.warn{color:var(--warn);background:var(--warn-bg)}
+.caption{gap:11px;margin:12px 0 16px;padding:12px 14px;min-height:65px;background:var(--green-bg);border-radius:9px;line-height:1.7;font-size:15px}
+.caption strong{color:var(--accent)}
+.caption .index{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:750}
+.caption p{margin:0}
+.controls{gap:10px}
+.control{display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:9px 16px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:14px;font-weight:600;transition:background .2s,transform .2s,border-color .2s;flex:1}
+.control svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.control:hover:not(:disabled){border-color:var(--accent);background:var(--green-bg)}
+.control:active:not(:disabled){transform:scale(.97)}
+.control:disabled{opacity:.35;cursor:default}
+.control.primary{flex:1.3;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.control.primary:hover:not(:disabled){background:var(--accent);filter:brightness(1.08)}
+#reset{flex:.7;color:var(--muted)}
+@media(max-width:560px){
+  .card{padding:15px 12px 13px;border-radius:12px}
+  header{gap:7px;align-items:flex-start}h1{font-size:16px}.badge{font-size:11px;padding:5px 8px}
+  .stepbar{margin:14px 0}.step{font-size:11px;gap:5px}
+  .codebar{gap:7px;padding:9px 10px;min-height:48px}.branch{font-size:11px;padding:4px 6px}
+  #code{font-size:13px}.controls{gap:6px}.control{font-size:13px;gap:3px;padding:9px 4px;white-space:nowrap}.control svg{width:15px;height:15px}
+  .caption{font-size:14px;padding:10px;gap:8px;margin:10px 0 13px}.caption .index{width:23px;height:23px}
+  .status{gap:6px;font-size:12px}.status code{font-size:13px}
+  svg.diagram{height:210px}
+}
+@media(max-width:350px){.control svg{display:none}.step{font-size:10px}.card{padding:12px 9px}.badge{padding:5px 6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}svg .draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="单链表初始化交互演示">
+  <header>
+    <h1>动态演示：两种初始化方式的内存状态变化</h1>
+    <span class="badge" id="badge">步骤 1 / 5</span>
+  </header>
+  <nav class="stepbar" aria-label="选择演示步骤" id="steps"></nav>
+  <section class="stage" aria-label="内存状态">
+    <div class="codebar"><span class="branch" id="branch"></span><code id="code"></code></div>
+    <div class="canvas" id="canvas">
+      <svg class="diagram" id="diagram" viewBox="0 0 760 240" role="img" aria-label="头指针与链表结点的内存示意图"></svg>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+  <div class="caption" aria-live="polite" aria-atomic="true"><span class="index" id="index">1</span><p id="explain"></p></div>
+  <div class="controls" role="group" aria-label="播放控制">
+    <button class="control" id="prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+    <button class="control primary" id="play" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"></svg><span id="playText">播放</span></button>
+    <button class="control" id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="control" id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>重置</button>
+  </div>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const data=[
+  {
+    name:'声明 L',branch:'共同起点',code:'LinkList <b>L</b>;',
+    status:'<span class="result warn">尚未初始化</span><span>指针值不确定，不能读取或解引用</span>',
+    explain:'声明局部头指针 <strong>L</strong> 后，内存里只有一个指针格，里面的“脏数据”还没有被清掉。',
+    alt:'局部头指针 L 已分配空间，指针值未初始化，尚未申请链表结点。'
+  },
+  {
+    name:'A · 置空',branch:'A　不带头结点',code:'L = <b>NULL</b>;',
+    status:'<span>判空</span><code>L == NULL</code><span>→</span><span class="result">✓ true</span><span>空表</span>',
+    explain:'不带头结点时，把 <strong>L 设为 NULL</strong>，就得到一条空链表。',
+    alt:'不带头结点的空表，头指针 L 存放 NULL，没有任何结点，判空结果为 true。'
+  },
+  {
+    name:'B · 申请',branch:'B　带头结点',code:'L = <b>malloc</b>(sizeof *L);',
+    status:'<span class="result warn">next 尚未初始化</span><span>假设 malloc 成功，地址仅为示意</span>',
+    explain:'从声明处另选分支 B，申请一个<strong>头结点</strong>并让 L 指向它，头结点的 data 不存表中元素。',
+    alt:'malloc 成功后，L 保存头结点的示例地址 0x1000，头结点的 data 不存数据，next 仍未初始化。'
+  },
+  {
+    name:'B · 置空',branch:'B　带头结点',code:'L-&gt;next = <b>NULL</b>;',
+    status:'<span>判空</span><code>L-&gt;next == NULL</code><span>→</span><span class="result">✓ true</span><span>空表</span>',
+    explain:'把头结点的 <strong>next 设为 NULL</strong>，就表示后面没有数据结点，此时 L 仍指向头结点。',
+    alt:'头指针 L 仍指向头结点，头结点的 next 为 NULL，判空结果为 true。'
+  },
+  {
+    name:'对比总结',branch:'对比总结',code:'两种结构各放入一个元素 <b>7</b>',
+    status:'<span>空表判定</span><code>A: L == NULL</code><span>·</span><code>B: L-&gt;next == NULL</code>',
+    explain:'非空时，不带头结点的 <strong>L 直接指向首元结点</strong>，带头结点的 <strong>L 指向头结点</strong>，再由它指向首元结点。',
+    alt:'两条非空链表分别存放元素 7。A 的 L 直接指向首元结点，B 的 L 先指向头结点，头结点再指向首元结点。'
+  }
+];
+let current=0,timer=null,compact=false;
+const steps=$('steps');
+data.forEach((item,i)=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='step';
+  b.innerHTML=`<span class="dot">${i+1}</span><span>${item.name}</span>`;
+  b.setAttribute('aria-label',`步骤 ${i+1}，${item.name}`);
+  b.addEventListener('click',()=>go(i));steps.appendChild(b);
+});
+function rect(x,y,w,h,cls='box',r=9){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${cls}"/>`;
+}
+function text(x,y,s,cls='',size=16){
+  return `<text x="${x}" y="${y}" class="${cls}" style="font-size:${size}px">${s}</text>`;
+}
+function arrow(x1,y,x2,animate=true){
+  const d=x2-9;
+  return `<g><path pathLength="1" class="wire ${animate?'draw':''}" d="M${x1} ${y}H${d}"/><path class="wire" d="M${d-1} ${y-6}L${x2} ${y}L${d-1} ${y+6}"/></g>`;
+}
+function pointer(x,y,w,h,value,kind,dirty=false){
+  const cx=x+w/2;
+  return `<g>${text(cx,y-23,'头指针 L','label',compact?15:18)}${rect(x,y,w,h,kind)}<g class="pop">${dirty?text(cx,y+h*.36,'? # % ×','mono amber',compact?17:23)+text(cx,y+h*.72,'脏数据','amber',compact?13:16):text(cx,y+h/2,value,'mono '+(kind==='focus'?'green':'blue'),compact?17:23)}</g></g>`;
+}
+function initial(){
+  const dirty=current===0;
+  const w=compact?360:760;
+  const cx=w/2;
+  const pw=compact?134:174;
+  const y=compact?66:73,h=compact?70:80;
+  return `<g class="appear">${pointer(cx-pw/2,y,pw,h,'NULL',dirty?'unknown':'focus',dirty)}${text(cx,y+h+28,dirty?'局部指针变量 · 值未确定':'没有指向任何结点',dirty?'amber':'green',compact?14:17)}${text(cx,y+h+55,dirty?'尚未申请结点空间':'结点数 = 0','sub',compact?13:15)}</g>`;
+}
+function withHead(){
+  const ready=current===3;
+  const px=compact?12:73,py=compact?84:86,pw=compact?91:146,ph=compact?58:72;
+  const hx=compact?158:383,hy=py,hw=compact?190:292,half=hw/2;
+  const mid=py+ph/2,ax=hx+half/2,bx=hx+half*1.5;
+  let s=pointer(px,py,pw,ph,'0x1000','address');
+  s+=arrow(px+pw+2,mid,hx-5,!ready);
+  if(!compact)s+=text((px+pw+hx)/2,mid-20,'指向','blue',15);
+  s+=`<g class="${ready?'':'appear'}">`;
+  s+=text(hx+half,hy-49,'头结点','label blue',compact?16:19);
+  s+=text(ax,hy-18,'data','mono sub',compact?14:16);
+  s+=text(bx,hy-18,'next','mono '+(ready?'green':'amber'),compact?14:16);
+  s+=rect(hx,hy,hw,ph,'unused',8);
+  s+=rect(hx+half,hy,half,ph,ready?'focus':'unknown',7);
+  s+=text(ax,mid,'不存数据','sub',compact?13:17);
+  s+=`<g class="pop">${text(bx,mid,ready?'NULL':'? # %','mono '+(ready?'green':'amber'),compact?18:23)}</g>`;
+  s+=text(hx+half,hy+ph+24,'地址 0x1000','mono blue',compact?13:15);
+  s+='</g>';
+  s+=text(compact?180:380,compact?196:216,ready?'头结点仍在，数据结点数 = 0':'先申请空间，再初始化 next',ready?'green':'sub',compact?14:16);
+  return s;
+}
+function summaryNode(x,y,w,h,head){
+  const half=w/2;
+  let s=rect(x,y,w,h,head?'unused':'focus',7);
+  s+=`<path d="M${x+half} ${y}v${h}" stroke="${head?'var(--line)':'var(--accent)'}" stroke-width="1.5"/>`;
+  s+=text(x+half/2,y+h/2,head?'—':'7',head?'sub':'mono green',compact?17:21);
+  s+=text(x+half*1.5,y+h/2,head?'●':'NULL','mono '+(head?'blue':'green'),compact?13:16);
+  s+=text(x+half,y-14,head?'头结点':'首元结点',head?'sub':'green',compact?13:16);
+  return s;
+}
+function summary(){
+  const w=compact?360:760;
+  const px=compact?13:125,pw=compact?39:62,hw=compact?94:146;
+  const headX=compact?91:306,firstX=compact?241:536;
+  const h=compact?38:44;
+  let s=`<path d="M14 119H${w-14}" stroke="var(--line)" stroke-dasharray="5 5" stroke-width="1.5"/>`;
+  [0,1].forEach(i=>{
+    const y=i*116+52,mid=y+h/2;
+    s+=`<g class="appear" style="animation-delay:${i*.12}s">`;
+    s+=text(compact?64:96,i*116+17,i?'B · 带头结点':'A · 不带头结点','label '+(i?'blue':'green'),compact?14:16);
+    s+=rect(px,y,pw,h,'address',7)+text(px+pw/2,mid,'L','mono blue',compact?17:20);
+    if(i){
+      s+=arrow(px+pw+3,mid,headX-5);
+      s+=summaryNode(headX,y,hw,h,true);
+      s+=arrow(headX+hw*.75+6,mid,firstX-5);
+    }else{
+      s+=arrow(px+pw+3,mid,firstX-5);
+      s+=text((px+pw+firstX)/2,mid-15,'直接指向','blue',compact?13:16);
+    }
+    s+=summaryNode(firstX,y,hw,h,false);
+    s+='</g>';
+  });
+  return s;
+}
+function draw(){
+  compact=$('canvas').clientWidth<550;
+  const svg=$('diagram');
+  const height=compact&&current!==4?220:240;
+  svg.setAttribute('viewBox',`0 0 ${compact?360:760} ${height}`);
+  svg.setAttribute('aria-label',data[current].alt);
+  svg.innerHTML=current<2?initial():current<4?withHead():summary();
+}
+function updatePlay(){
+  const playing=timer!==null;
+  $('playText').textContent=playing?'暂停':current===4?'重播':'播放';
+  $('play').setAttribute('aria-pressed',String(playing));
+  $('play').setAttribute('aria-label',playing?'暂停自动播放':current===4?'从头播放':'自动播放');
+  $('playIcon').innerHTML=playing?'<path d="M8 5v14M16 5v14" stroke-width="3.4"/>':'<path d="M6 4l13 8-13 8z" fill="currentColor" stroke="none"/>';
+}
+function render(){
+  const d=data[current];
+  $('badge').textContent=`步骤 ${current+1} / 5`;
+  $('branch').textContent=d.branch;
+  $('code').innerHTML=d.code;
+  $('status').innerHTML=d.status;
+  $('index').textContent=current+1;
+  $('explain').innerHTML=d.explain;
+  [...steps.children].forEach((b,i)=>{
+    b.classList.toggle('active',i===current);
+    b.classList.toggle('done',i<current);
+    if(i===current)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  });
+  $('prev').disabled=current===0;
+  $('next').disabled=current===4;
+  draw();updatePlay();postHeight();
+}
+function stop(){
+  if(timer!==null)clearInterval(timer);
+  timer=null;updatePlay();
+}
+function go(n){stop();current=Math.max(0,Math.min(4,n));render()}
+function togglePlay(){
+  if(timer!==null){stop();return}
+  if(current===4){current=0;render()}
+  timer=setInterval(()=>{
+    current++;
+    if(current>=4){current=4;stop()}
+    render();
+  },1800);
+  updatePlay();
+}
+$('prev').addEventListener('click',()=>go(current-1));
+$('next').addEventListener('click',()=>go(current+1));
+$('reset').addEventListener('click',()=>go(0));
+$('play').addEventListener('click',togglePlay);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();go(current-1)}
+  if(e.key==='ArrowRight'){e.preventDefault();go(current+1)}
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+window.addEventListener('resize',()=>{
+  if(compact!==($('canvas').clientWidth<550))draw();
+  requestAnimationFrame(postHeight);
+});
+render();
+})();
+</script>
+</body>
+</html>

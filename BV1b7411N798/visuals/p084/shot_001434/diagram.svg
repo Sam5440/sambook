@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="B+ 树节点与磁盘块。按板书中的子树最大关键字查找 42，依次读取根节点、右侧分支节点和含 42 的叶节点。">
+  <title>B+ 树节点如何从磁盘读入内存</title>
+  <desc>蓝色非叶节点的每个关键字是对应子树的最大值。琥珀色路径经过根节点 15、56，分支节点 35、42、56，以及叶节点 40、42。绿色叶节点依次相连，每个叶项通过记录地址指向一条记录。三个节点均未缓存时，定位记录地址需要三次磁盘读取。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#53615b"/>
+    </marker>
+    <marker id="route" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#b45309"/>
+    </marker>
+    <g id="record">
+      <path d="M0 0v19" stroke="#53615b" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <rect x="-12" y="21" width="24" height="39" rx="5" fill="#edf1ee" stroke="#c7d3cb"/>
+      <text text-anchor="middle" font-size="12" fill="#53615b"><tspan x="0" y="37">记</tspan><tspan x="0" y="52">录</tspan></text>
+    </g>
+    <style>
+      .num{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:15px;font-weight:600;text-anchor:middle}
+      .edge{fill:none;stroke:#53615b;stroke-width:1.45;marker-end:url(#arrow)}
+      .chosen{fill:none;stroke:#b45309;stroke-width:3;marker-end:url(#route)}
+      .index{fill:#e3eefb;stroke:#7699bd}
+      .leaf{fill:#e4f1ea;stroke:#75a28d}
+      .selected{stroke:#b45309;stroke-width:2.5}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="28" y="39" font-size="22" font-weight="700">B+ 树节点如何从磁盘读入内存</text>
+    <text x="28" y="65" font-size="13" fill="#53615b">一个节点通常占一个磁盘块。沿树向下查找时，将尚未缓存的节点读入内存，再比较关键字。</text>
+    <text x="930" y="38" text-anchor="end" font-size="14" fill="#1f6f54">7.4.2　B+ 树</text>
+
+    <rect x="26" y="84" width="908" height="245" rx="12" fill="white" stroke="#d2ddd5"/>
+    <text x="44" y="112" font-size="16" font-weight="700">磁盘中的 B+ 树</text>
+    <text x="44" y="136" font-size="13" fill="#53615b">每个节点框代表一个块</text>
+    <path d="M734 107h29" class="chosen"/>
+    <text x="774" y="112" font-size="13" fill="#874005">查找 42 的路径</text>
+
+    <path d="M452 135 261 160" class="edge"/>
+    <path d="M488 135 690 160" class="chosen"/>
+    <path d="M225 191 102 224" class="edge"/>
+    <path d="M261 191 248 224" class="edge"/>
+    <path d="M297 191 387 224" class="edge"/>
+    <path d="M654 191 528 224" class="edge"/>
+    <path d="M690 191 671 224" class="chosen"/>
+    <path d="M726 191 838 224" class="edge"/>
+
+    <rect x="434" y="103" width="72" height="32" rx="6" class="index selected"/>
+    <rect x="207" y="160" width="108" height="31" rx="6" class="index"/>
+    <rect x="636" y="160" width="108" height="31" rx="6" class="index selected"/>
+    <path d="M470 104v30 M243 161v29 M279 161v29 M672 161v29 M708 161v29" stroke="#91aec8"/>
+    <g class="num" fill="#194c83">
+      <text y="125"><tspan x="452">15</tspan><tspan x="488">56</tspan></text>
+      <text y="181"><tspan x="225">3</tspan><tspan x="261">9</tspan><tspan x="297">15</tspan></text>
+      <text y="181"><tspan x="654">35</tspan><tspan x="690">42</tspan><tspan x="726">56</tspan></text>
+    </g>
+
+    <text x="41" y="244" font-size="15" font-style="italic">p</text>
+    <path d="M53 239h17" class="edge"/>
+    <path d="M134 239h65" class="edge"/>
+    <path d="M296 239h58" class="edge"/>
+    <path d="M419 239h76" class="edge"/>
+    <path d="M560 239h78" class="edge"/>
+    <path d="M703 239h70" class="edge"/>
+    <g>
+      <rect x="70" y="224" width="64" height="30" rx="5" class="leaf"/>
+      <rect x="200" y="224" width="96" height="30" rx="5" class="leaf"/>
+      <rect x="355" y="224" width="64" height="30" rx="5" class="leaf"/>
+      <rect x="496" y="224" width="64" height="30" rx="5" class="leaf"/>
+      <rect x="639" y="224" width="64" height="30" rx="5" class="leaf selected"/>
+      <rect x="774" y="224" width="128" height="30" rx="5" class="leaf"/>
+      <path d="M102 225v28 M232 225v28 M264 225v28 M387 225v28 M528 225v28 M671 225v28 M806 225v28 M838 225v28 M870 225v28" stroke="#8eb19e"/>
+      <g class="num" fill="#18523d">
+        <text y="245"><tspan x="86">1</tspan><tspan x="118">3</tspan></text>
+        <text y="245"><tspan x="216">6</tspan><tspan x="248">8</tspan><tspan x="280">9</tspan></text>
+        <text y="245"><tspan x="371">13</tspan><tspan x="403">15</tspan></text>
+        <text y="245"><tspan x="512">30</tspan><tspan x="544">35</tspan></text>
+        <text y="245"><tspan x="655">40</tspan><tspan x="687" fill="#934305">42</tspan></text>
+        <text y="245"><tspan x="790">47</tspan><tspan x="822">48</tspan><tspan x="854">50</tspan><tspan x="886">56</tspan></text>
+      </g>
+    </g>
+    <g transform="translate(0 254)">
+      <use href="#record" x="86"/><use href="#record" x="118"/>
+      <use href="#record" x="216"/><use href="#record" x="248"/><use href="#record" x="280"/>
+      <use href="#record" x="371"/><use href="#record" x="403"/>
+      <use href="#record" x="512"/><use href="#record" x="544"/>
+      <use href="#record" x="655"/><use href="#record" x="687"/>
+      <use href="#record" x="790"/><use href="#record" x="822"/><use href="#record" x="854"/><use href="#record" x="886"/>
+    </g>
+
+    <text x="30" y="357" font-size="17" font-weight="700">读入内存的顺序</text>
+    <text x="930" y="356" text-anchor="end" font-size="13" fill="#53615b">本例以子树最大关键字作索引，选择第一个 ≥ 42 的项。</text>
+    <g>
+      <rect x="26" y="370" width="276" height="70" rx="12" fill="#e3eefb"/>
+      <rect x="342" y="370" width="276" height="70" rx="12" fill="#e3eefb"/>
+      <rect x="658" y="370" width="276" height="70" rx="12" fill="#e4f1ea"/>
+      <path d="M304 405h34" class="edge"/>
+      <path d="M620 405h34" class="edge"/>
+      <g font-size="16" font-weight="700">
+        <text x="44" y="397" fill="#225fa3">① 读根节点</text>
+        <text x="360" y="397" fill="#225fa3">② 读分支节点</text>
+        <text x="676" y="397" fill="#1f6f54">③ 读叶节点</text>
+      </g>
+      <g font-size="14">
+        <text x="44" y="423">15 &lt; 42 ≤ 56，沿 56 的指针向下。</text>
+        <text x="360" y="423">35 &lt; 42，沿 42 的指针向下。</text>
+        <text x="676" y="423">命中 42，取得对应记录的地址。</text>
+      </g>
+    </g>
+
+    <rect x="26" y="454" width="908" height="70" rx="12" fill="#f0f4f1" stroke="#d2ddd5"/>
+    <path d="M437 468v42" stroke="#c5d2ca"/>
+    <text x="44" y="480" font-size="15" font-weight="700" fill="#1f6f54">三个节点均未缓存时，共读 3 个索引块</text>
+    <text x="44" y="505" font-size="13" fill="#53615b">计数到取得记录地址为止，读取记录本身另计。</text>
+    <text x="457" y="480" font-size="15" font-weight="700">与 B 树相比，B+ 树的非叶节点只存键和子块指针</text>
+    <text x="457" y="505" font-size="13" fill="#53615b">同样的 1 KB 块可容纳更多索引项，树通常更矮，查找读盘更少。</text>
+  </g>
+</svg>

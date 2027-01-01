@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：先序线索化转圈与 ltag 判断修复</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#64736b;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--red:#c33838;--border:#dfe6df;--surface:#f6f9f7;--green-bg:#e8f5ee;--blue-bg:#edf4fd;--amber-bg:#fff4df;--red-bg:#fff0ef;--edge:#a7b6ae;--on:#fff}
+:root.dark{color-scheme:dark;--bg:#17211d;--ink:#e5eee9;--muted:#a4b9ae;--accent:#71d5a8;--blue:#91bfff;--amber:#f4bd64;--red:#ff8585;--border:#35493f;--surface:#1e2c26;--green-bg:#203f32;--blue-bg:#223851;--amber-bg:#40341f;--red-bg:#442a2c;--edge:#627a6e;--on:#10271d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:1000px;margin:auto;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg)}
+header{padding:17px 21px 12px}
+.heading,.progress,.sequence,.legend,.controls,.panel-head,.state{display:flex;align-items:center}
+.heading,.panel-head,.state{justify-content:space-between;gap:10px}
+h1{font-size:clamp(16px,2.5vw,21px);line-height:1.4;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{flex:none;font-size:13px;font-weight:700;padding:5px 12px;border-radius:20px;color:var(--accent);background:var(--green-bg);font-variant-numeric:tabular-nums}
+.progress{gap:5px;margin-top:9px}
+.dot{position:relative;flex:1;height:18px;background:transparent;border:0;padding:0;display:flex;align-items:center}
+.dot:before{content:'';width:100%;height:5px;background:var(--border);border-radius:6px;transition:background .3s,height .3s}
+.dot.done:before{background:var(--accent);opacity:.42}
+.dot.current:before{height:7px;background:var(--accent)}
+.dot.current.error:before{background:var(--red)}
+.dot:hover:before{background:var(--blue)}
+.sequence{padding:10px 20px;gap:12px;background:var(--surface);border-block:1px solid var(--border);flex-wrap:wrap}
+.seq-label{font-size:13px;font-weight:600;color:var(--muted)}
+#order{display:flex;align-items:center;gap:5px;flex:1}
+.letter{display:grid;place-items:center;border-radius:7px;width:29px;height:29px;color:var(--muted);background:var(--bg);border:1px solid var(--border);font:600 15px ui-monospace,Consolas,monospace;transition:all .3s}
+.letter.visited{background:var(--green-bg);color:var(--accent);border-color:transparent}
+.letter.active{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.letter.loop{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.sep{color:var(--edge);font-size:13px}
+.pre{font:600 14px ui-monospace,Consolas,monospace;color:var(--blue);background:var(--blue-bg);border-radius:7px;padding:7px 10px;white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(245px,1fr);gap:14px;padding:12px 20px 10px;align-items:center}
+.tree{min-width:0}
+svg{display:block;width:100%;height:auto;max-height:288px;overflow:visible}
+svg text{font-family:inherit;user-select:none}
+.edge,.thread{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s,opacity .3s,stroke-width .3s}
+.edge{stroke:var(--edge);marker-end:url(#arrow)}
+.edge.walk{stroke:var(--accent);stroke-width:3.5;marker-end:url(#greenArrow)}
+.thread{stroke:var(--amber);stroke-dasharray:6 5;marker-end:url(#amberArrow)}
+.edge.bad,.thread.bad{stroke:var(--red);stroke-width:3.7;marker-end:url(#redArrow)}
+.thread.bad{animation:dash .8s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.node circle{fill:var(--bg);stroke:var(--edge);stroke-width:2;transition:fill .3s,stroke .3s}
+.node text{font-size:19px;font-weight:700;fill:var(--ink);dominant-baseline:central;text-anchor:middle;transition:fill .3s}
+.node.seen circle{fill:var(--green-bg);stroke:var(--accent)}
+.node.seen text{fill:var(--accent)}
+.node.focus circle{fill:var(--accent);stroke:var(--accent);stroke-width:3}
+.node.focus text{fill:var(--on)}
+.node.bad circle{fill:var(--red-bg);stroke:var(--red);stroke-width:3}
+.node.bad text{fill:var(--red)}
+#halo{fill:none;stroke:var(--accent);stroke-width:6;opacity:.17;transition:cx .45s,cy .45s}
+.thread-group{opacity:0;transition:opacity .32s}
+.thread-group.show{opacity:1}
+.tag{font:600 13px ui-monospace,Consolas,monospace;fill:var(--amber);text-anchor:middle}
+.tag-bg{fill:var(--amber-bg)}
+#loopLabel text{fill:var(--red);font-size:15px;font-weight:750;text-anchor:middle}
+#loopLabel rect{fill:var(--red-bg)}
+#blocked{fill:var(--bg);stroke:var(--accent);stroke-width:2.8;stroke-linecap:round}
+.legend{justify-content:center;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;min-height:22px}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sample{display:inline-block;width:19px;border-top:3px solid var(--accent);border-radius:2px}
+.sample.thread-line{border-top:2px dashed var(--amber)}
+.sample.error-line{border-color:var(--red)}
+.panel{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface);min-width:0}
+.panel-head{margin-bottom:12px}
+.panel-head strong{font-size:16px}
+.status{font-size:12px;font-weight:700;color:var(--accent);background:var(--green-bg);padding:4px 9px;border-radius:6px;white-space:nowrap}
+.state{font-size:13px;color:var(--muted);margin:8px 0}
+.state code{font-size:14px;font-weight:650;color:var(--ink)}
+code,.code{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+.code{margin:12px 0 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 5px;font-size:clamp(11px,1.6vw,14px);line-height:1.8;white-space:nowrap;overflow:auto}
+.line{display:block;border-left:3px solid transparent;padding:2px 5px;color:var(--muted);border-radius:3px}
+.line.on{color:var(--accent);background:var(--green-bg);border-color:var(--accent);font-weight:700}
+.line.skip{text-decoration:line-through;opacity:.65}
+.line.wrong{color:var(--red);background:var(--red-bg);border-color:var(--red);font-weight:700}
+.result{font-size:13px;color:var(--accent);font-weight:650;min-height:40px;display:flex;align-items:center;line-height:1.55}
+.error-mode .status,.error-mode .badge{color:var(--red);background:var(--red-bg)}
+.error-mode .result{color:var(--red)}
+.explain{margin:0 20px 14px;border-radius:9px;background:var(--green-bg);border-left:4px solid var(--accent);padding:12px 15px;display:flex;gap:10px;align-items:center;min-height:65px;font-size:15px;line-height:1.65}
+.explain strong{color:var(--accent);font-weight:750}
+.error-mode .explain{background:var(--red-bg);border-color:var(--red)}
+.error-mode .explain strong{color:var(--red)}
+.explain .icon{font-size:19px;font-weight:800;color:var(--accent);flex:none}
+.error-mode .icon{color:var(--red)}
+.controls{justify-content:center;gap:10px;padding:0 20px 17px}
+.controls button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 18px;min-height:43px;font-weight:600;transition:background .2s,transform .2s;white-space:nowrap}
+.controls button:not(:disabled):hover{background:var(--surface);transform:translateY(-1px)}
+.controls button:disabled{opacity:.38;cursor:default}
+.controls #play{background:var(--accent);color:var(--on);border-color:var(--accent);min-width:110px}
+.controls #play:hover{background:var(--accent);filter:brightness(1.08)}
+.controls #reset{color:var(--muted)}
+.controls .symbol{font-size:16px;line-height:1}
+[hidden]{display:none!important}
+@media(max-width:650px){header{padding:14px 13px 8px}.heading{align-items:flex-start}.badge{padding:4px 8px;font-size:12px}.sequence{gap:7px;padding:9px 12px}.seq-label{font-size:12px}#order{gap:3px}.letter{width:24px;height:26px;font-size:14px}.sep{font-size:11px}.pre{font-size:12px;padding:6px 7px}.stage{grid-template-columns:1fr;gap:9px;padding:8px 12px 12px}.tree svg{max-height:248px}.panel{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}.panel-head,.result,.code{grid-column:1/-1}.panel-head{margin:0}.panel-head strong{font-size:15px}.state{margin:1px 0;gap:5px;flex-wrap:wrap}.state code{font-size:13px}.code{margin:3px 0;font-size:12px;line-height:1.5;padding:5px}.result{min-height:20px}.explain{margin:0 12px 12px;padding:10px 11px;font-size:14px;gap:7px}.controls{padding:0 12px 14px;gap:6px}.controls button{padding:9px 10px;font-size:13px;flex:1;gap:3px}.controls #play{min-width:80px}.legend{gap:11px}}
+@media(max-width:390px){.seq-label{width:100%}.controls .symbol{display:none}.controls button{padding-inline:6px}.controls #play{min-width:68px}.heading h1{font-size:15px}.panel{gap:5px}.state{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}#runner{display:none}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+<header>
+<div class="heading"><h1>动态演示：先序线索化转圈与 ltag 判断修复</h1><span class="badge" id="badge">步骤 0 / 6</span></div>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+</header>
+<div class="sequence"><span class="seq-label">先序序列</span><div id="order" aria-label="A、B、D、G、E、C、F"></div><span class="pre" id="pre">pre = NULL</span></div>
+<section class="stage" aria-label="二叉树先序线索化演示舞台">
+<div class="tree">
+<svg viewBox="0 0 410 292" role="img" aria-labelledby="treeTitle treeDesc">
+<title id="treeTitle">先序线索二叉树</title>
+<desc id="treeDesc">A 的左右孩子是 B 和 C，B 的左右孩子是 D 和 E，D 的右孩子是 G，C 的右孩子是 F。</desc>
+<defs>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5 0 7Z" fill="var(--edge)"/></marker>
+<marker id="greenArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5 0 10Z" fill="var(--accent)"/></marker>
+<marker id="amberArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5 0 10Z" fill="var(--amber)"/></marker>
+<marker id="redArrow" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5 0 11Z" fill="var(--red)"/></marker>
+</defs>
+<g>
+<path class="edge" id="AB" d="M189 44L134 86"/>
+<path class="edge" id="AC" d="M223 43L292 87"/>
+<path class="edge" id="BD" d="M105 116L76 157"/>
+<path class="edge" id="BE" d="M132 114L184 159"/>
+<path class="edge" id="CF" d="M322 117L351 157"/>
+<path class="edge" id="DG" d="M79 190L129 236"/>
+</g>
+<g id="dThread" class="thread-group">
+<path class="thread" id="DB" d="M44 166C4 116 40 62 95 94"/>
+<g id="dTag"><rect class="tag-bg" x="5" y="46" width="75" height="24" rx="6"/><text class="tag" x="42.5" y="62">ltag=1</text></g>
+</g>
+<g id="gThread" class="thread-group">
+<path class="thread" d="M125 259C66 288 6 244 49 195"/>
+<rect class="tag-bg" x="6" y="263" width="75" height="24" rx="6"/><text class="tag" x="43.5" y="279">ltag=1</text>
+</g>
+<g id="loopLabel" hidden><rect x="119" y="141" width="50" height="26" rx="7"/><text x="144" y="159">转圈</text></g>
+<g id="blocked" hidden><circle cx="29" cy="133" r="11"/><path d="M22 140L36 126"/></g>
+<circle id="halo" cx="205" cy="31" r="25" hidden/>
+<g id="nodes"></g>
+<g id="runner" hidden><circle r="5.2" fill="var(--red)" stroke="var(--bg)" stroke-width="2"><animateMotion id="motion" dur="1.55s" repeatCount="indefinite" begin="indefinite" path="M44 166C4 116 40 62 95 94Q118 101 105 116L76 157Q63 175 44 166"/></circle></g>
+</svg>
+<div class="legend"><span><i class="sample"></i>正确路径</span><span><i class="sample thread-line"></i>左线索</span><span><i class="sample error-line"></i>转圈路径</span></div>
+</div>
+<aside class="panel" aria-label="当前指针与递归判断">
+<div class="panel-head"><strong id="action">准备访问根结点</strong><span class="status" id="status">初始状态</span></div>
+<div class="state"><span id="leftLabel">左指针</span><code id="leftValue">A.lchild = B</code></div>
+<div class="state"><span id="rightLabel">右指针</span><code id="rightValue">A.rchild = C</code></div>
+<div class="code" aria-label="算法关键语句"><span class="line" id="line0"></span><span class="line" id="line1"></span><span class="line" id="line2"></span></div>
+<div class="result" id="result"></div>
+</aside>
+</section>
+<div class="explain" aria-live="polite" aria-atomic="true"><span class="icon" id="icon" aria-hidden="true">→</span><div id="explanation"></div></div>
+<div class="controls" role="group" aria-label="动画控制">
+<button id="prev" type="button"><span class="symbol" aria-hidden="true">‹</span>上一步</button>
+<button id="play" type="button"><span class="symbol" id="playIcon" aria-hidden="true">▶</span><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<span class="symbol" aria-hidden="true">›</span></button>
+<button id="reset" type="button"><span class="symbol" aria-hidden="true">↺</span>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const ns = 'http://www.w3.org/2000/svg';
+const order = ['A','B','D','G','E','C','F'];
+const positions = {A:[205,31],B:[117,100],C:[310,100],D:[63,175],E:[200,175],F:[364,175],G:[145,251]};
+const steps = [
+ {title:'准备访问根结点',status:'初始状态',pre:'NULL',count:0,node:null,left:'A.lchild = B',right:'A.rchild = C',lines:['pre = NULL;','PreThread(root);','// 根 → 左 → 右'],styles:['on','',''],result:'pre 保存刚刚访问过的结点。',text:'从根结点 A 开始，按<strong>根 → 左 → 右</strong>的顺序访问，此时 <strong>pre = NULL</strong>。'},
+ {title:'访问 A',status:'正常访问',pre:'A',count:1,node:'A',left:'A.lchild = B',right:'A.rchild = C',lines:['visit(A);','pre = A;','PreThread(A->lchild);'],styles:['','on',''],result:'A 的左右孩子都存在，下一站是 B。',text:'A 的左右指针都指向真孩子，无需建立线索，更新 <strong>pre = A</strong>。'},
+ {title:'访问 B',status:'正常访问',pre:'B',count:2,node:'B',left:'B.lchild = D',right:'B.rchild = E',lines:['visit(B);','pre = B;','PreThread(B->lchild);'],styles:['','on',''],result:'B.ltag = 0，沿左孩子指针访问 D。',text:'沿绿色路径来到 B，它的左右孩子也都存在，更新 <strong>pre = B</strong>。'},
+ {title:'访问 D',status:'建立左线索',pre:'D',count:3,node:'D',left:'D.lchild = B',right:'D.rchild = G',lines:['D->lchild = pre;','D->ltag = 1;','pre = D;'],styles:['on','on',''],result:'D.ltag = 1，左指针现在指向前驱 B。',text:'D 的左指针原本为空，把它指向前驱 B，置 <strong>D.ltag = 1</strong>，再更新 <strong>pre = D</strong>。'},
+ {title:'误把线索当孩子',status:'错误示范',pre:'D',count:3,node:'D',left:'D.lchild = B',right:'B.lchild = D',lines:['// 没有判断 ltag','PreThread(D->lchild);','PreThread(B->lchild);'],styles:['','wrong','wrong'],result:'D → B → D → B … 递归无法结束。',text:'不判断 ltag 就递归，D 沿左线索回到 B，B 又沿左孩子回到 D，形成<strong>无限循环</strong>。'},
+ {title:'在 D 处判断 ltag',status:'修复转圈',pre:'D',count:3,node:'D',left:'D.lchild = B',right:'D.ltag = 1',lines:['if (T->ltag == 0)','  PreThread(T->lchild);','PreThread(T->rchild);'],styles:['on','skip',''],result:'1 == 0 为假，跳过左递归，转向右孩子 G。',text:'回到 D，先检查 <strong>T->ltag == 0</strong>，因为 D.ltag 为 1，所以跳过左线索，继续访问右子树。'},
+ {title:'访问右孩子 G',status:'继续线索化',pre:'G',count:4,node:'G',left:'G.lchild = D',right:'G.ltag = 1',lines:['G->lchild = pre;','G->ltag = 1;','pre = G;'],styles:['on','on',''],result:'G 的前驱是 D，后续先序顺序为 E → C → F。',text:'沿 D 的右孩子指针来到 G，将 G 的空左指针指向前驱 D，置 <strong>G.ltag = 1</strong>，更新 <strong>pre = G</strong>。'}
+];
+let index = 0;
+let timer = null;
+const letters = [];
+const dots = [];
+const nodes = {};
+for (const [name,xy] of Object.entries(positions)) {
+  const g = document.createElementNS(ns,'g');
+  const c = document.createElementNS(ns,'circle');
+  const t = document.createElementNS(ns,'text');
+  g.setAttribute('transform',`translate(${xy[0]} ${xy[1]})`);
+  g.setAttribute('class','node');
+  c.setAttribute('r','20');
+  t.textContent = name;
+  g.append(c,t);
+  $('nodes').append(g);
+  nodes[name] = g;
+}
+order.forEach((name,i) => {
+  if(i){const sep=document.createElement('span');sep.className='sep';sep.textContent='–';sep.setAttribute('aria-hidden','true');$('order').append(sep)}
+  const el=document.createElement('span');el.className='letter';el.textContent=name;$('order').append(el);letters.push(el);
+});
+steps.forEach((s,i) => {
+  const el=document.createElement('button');
+  el.type='button';el.className='dot';el.title=(i?'步骤 '+i:'初始状态')+' · '+s.title;
+  el.setAttribute('aria-label',el.title);
+  el.addEventListener('click',()=>go(i));
+  $('progress').append(el);dots.push(el);
+});
+function visible(id,show){$(id).toggleAttribute('hidden',!show)}
+function render(){
+  const s=steps[index];
+  const error=index===4;
+  $('card').classList.toggle('error-mode',error);
+  $('badge').textContent=`步骤 ${index} / 6`;
+  $('pre').textContent='pre = '+s.pre;
+  $('pre').title=error?'进入错误递归前的 pre 快照':'上一个已访问结点';
+  if(error) $('pre').textContent='出错前 pre = D';
+  dots.forEach((el,i)=>{
+    el.className='dot'+(i<index?' done':'')+(i===index?' current':'')+(i===4?' error':'');
+    if(i===index)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+  });
+  order.forEach((name,i)=>{
+    const bad=error&&(name==='D'||name==='B');
+    const active=name===s.node&&!error;
+    letters[i].className='letter'+(i<s.count?' visited':'')+(active?' active':'')+(bad?' loop':'');
+    nodes[name].setAttribute('class','node'+(i<s.count?' seen':'')+(active?' focus':'')+(bad?' bad':''));
+  });
+  $('AB').setAttribute('class','edge'+(index>=2?' walk':''));
+  $('BD').setAttribute('class','edge'+(error?' bad':index>=3?' walk':''));
+  $('DG').setAttribute('class','edge'+(index===6?' walk':''));
+  $('DB').setAttribute('class','thread'+(error?' bad':''));
+  $('dThread').classList.toggle('show',index>=3);
+  $('gThread').classList.toggle('show',index===6);
+  visible('loopLabel',error);visible('runner',error);visible('blocked',index===5);
+  visible('halo',!!s.node&&!error);
+  if(s.node){$('halo').setAttribute('cx',positions[s.node][0]);$('halo').setAttribute('cy',positions[s.node][1])}
+  const motion=$('motion');
+  if(error&&typeof motion.beginElement==='function')motion.beginElement();
+  if(!error&&typeof motion.endElement==='function'){try{motion.endElement()}catch(e){}}
+  $('action').textContent=s.title;
+  $('status').textContent=s.status;
+  $('leftLabel').textContent=error?'沿线索':'左指针';
+  $('rightLabel').textContent=error?'沿孩子':index>=5?'左标志':'右指针';
+  $('leftValue').textContent=s.left;
+  $('rightValue').textContent=s.right;
+  s.lines.forEach((line,i)=>{const el=$('line'+i);el.textContent=line;el.className='line '+s.styles[i]});
+  $('result').textContent=s.result;
+  $('icon').textContent=error?'!':index>=5?'✓':'→';
+  $('explanation').innerHTML=s.text;
+  $('treeDesc').textContent='A 的左右孩子是 B 和 C，B 的左右孩子是 D 和 E，D 的右孩子是 G，C 的右孩子是 F。'+(index>=3?'D 的左线索指向 B。':'')+(error?'错误递归在 B 和 D 之间循环。':'')+(index===6?'G 的左线索指向 D。':'');
+  $('prev').disabled=index===0;
+  $('next').disabled=index===6;
+  updatePlay();
+  postHeight();
+}
+function updatePlay(){
+  const playing=timer!==null;
+  $('playIcon').textContent=playing?'Ⅱ':'▶';
+  $('playText').textContent=playing?'暂停':index===6?'重播':'播放';
+  $('play').setAttribute('aria-pressed',String(playing));
+  $('play').setAttribute('aria-label',playing?'暂停自动播放':index===6?'从头重播':'自动播放');
+}
+function pause(){if(timer!==null){clearInterval(timer);timer=null}updatePlay()}
+function go(i){pause();index=Math.max(0,Math.min(6,i));render()}
+function play(){
+  if(timer!==null){pause();return}
+  if(index===6){index=0;render()}
+  timer=setInterval(()=>{
+    index++;
+    if(index>=6){index=6;pause()}
+    render();
+  },1800);
+  updatePlay();
+}
+$('prev').addEventListener('click',()=>go(index-1));
+$('next').addEventListener('click',()=>go(index+1));
+$('reset').addEventListener('click',()=>go(0));
+$('play').addEventListener('click',play);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();go(index-1)}
+  if(e.key==='ArrowRight'){e.preventDefault();go(index+1)}
+  if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+if(typeof ResizeObserver!=='undefined'){new ResizeObserver(postHeight).observe(document.body)}
+render();
+</script>
+</body>
+</html>

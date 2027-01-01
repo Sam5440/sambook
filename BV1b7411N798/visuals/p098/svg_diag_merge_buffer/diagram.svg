@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="归并排序中的辅助数组。先将 a 的下标 3 到 9 逐格复制到 b，再从 b 的两个有序段读取元素，按顺序写回 a。">
+  <title>辅助数组保护尚未读取的数据</title>
+  <desc>蓝色向下箭头表示同下标复制。绿色向上箭头表示第一次写回。初始时 i 和 k 等于 3，j 等于 7。比较 b[3] 的 12 和 b[7] 的 16，先把 12 写入 a[3]。下一次写入 16 时会覆盖 a[4]，但原来的左段元素 24 仍保存在 b[4]。</desc>
+  <defs>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#225fa3"/>
+    </marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="pointerArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#116e66"/>
+    </marker>
+    <rect id="cell" x="-28" width="56" height="48" rx="6"/>
+    <g id="inactive" fill="#edefed" stroke="#d2ddd5">
+      <use href="#cell" x="144"/><use href="#cell" x="204"/>
+      <use href="#cell" x="264"/><use href="#cell" x="744"/>
+    </g>
+    <g id="leftCells">
+      <use href="#cell" x="324"/><use href="#cell" x="384"/>
+      <use href="#cell" x="444"/><use href="#cell" x="504"/>
+    </g>
+    <g id="rightCells">
+      <use href="#cell" x="564"/><use href="#cell" x="624"/><use href="#cell" x="684"/>
+    </g>
+    <g id="values" text-anchor="middle" font-size="20" font-weight="600" class="mono" fill="#1c2622">
+      <text x="324" y="31">12</text>
+      <text x="384" y="31">24<tspan class="cn" font-size="12">左</tspan></text>
+      <text x="444" y="31">37</text><text x="504" y="31">45</text>
+      <text x="564" y="31">16</text>
+      <text x="624" y="31">24<tspan class="cn" font-size="12">右</tspan></text>
+      <text x="684" y="31">33</text>
+      <g fill="#65716b" font-size="15">
+        <text x="144" y="29">…</text><text x="204" y="29">…</text>
+        <text x="264" y="29">…</text><text x="744" y="29">…</text>
+      </g>
+    </g>
+    <path id="copy" d="M0 239V320" stroke="#225fa3" stroke-width="2.3" marker-end="url(#blueArrow)"/>
+    <style>
+      .cn {font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif}
+      .mono {font-family:'JetBrains Mono',ui-monospace,monospace}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g class="cn" fill="#1c2622">
+    <text x="32" y="41" font-size="22" font-weight="700">辅助数组保护尚未读取的数据</text>
+    <text x="32" y="65" font-size="13" fill="#53615b">8.5.1　归并排序　｜　先复制整个归并区间，再比较两段当前元素，将较小者写回。</text>
+
+    <rect x="24" y="84" width="912" height="350" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <g font-size="14" font-weight="600">
+      <path d="M49 100v16" stroke="#225fa3" stroke-width="2.3" marker-end="url(#blueArrow)"/>
+      <text x="65" y="114" fill="#225fa3">① 同下标复制</text>
+      <path d="M214 116v-16" stroke="#1f6f54" stroke-width="2.8" marker-end="url(#greenArrow)"/>
+      <text x="230" y="114" fill="#1f6f54">② 取较小值写回（图示第一次）</text>
+      <rect x="700" y="101" width="14" height="14" rx="3" fill="#edefed" stroke="#bcc8c0"/>
+      <text x="725" y="114" fill="#53615b">灰色区间本次不处理</text>
+    </g>
+    <path d="M42 129H918" stroke="#d2ddd5"/>
+
+    <g class="mono" font-size="14" font-weight="600" text-anchor="middle" fill="#1f6f54">
+      <text x="324" y="152">low</text><text x="504" y="152">mid</text><text x="684" y="152">high</text>
+    </g>
+    <text x="54" y="178" font-size="13" fill="#53615b">下标</text>
+    <g class="mono" text-anchor="middle" font-size="15" fill="#53615b">
+      <text x="144" y="178">0</text><text x="204" y="178">1</text><text x="264" y="178">2</text>
+      <text x="324" y="178">3</text><text x="384" y="178">4</text><text x="444" y="178">5</text>
+      <text x="504" y="178">6</text><text x="564" y="178">7</text><text x="624" y="178">8</text>
+      <text x="684" y="178">9</text><text x="744" y="178">10</text>
+    </g>
+
+    <text x="60" y="220" class="mono" font-size="26" font-weight="700">a</text>
+    <g transform="translate(0 190)">
+      <use href="#inactive"/>
+      <g fill="#e4f1ea" stroke="#99baa9"><use href="#leftCells"/><use href="#rightCells"/></g>
+      <use href="#values"/>
+    </g>
+    <text x="792" y="219" font-size="15" font-weight="600" fill="#1f6f54">a 可覆盖</text>
+
+    <g>
+      <use href="#copy" x="340"/><use href="#copy" x="384"/><use href="#copy" x="444"/>
+      <use href="#copy" x="504"/><use href="#copy" x="564"/><use href="#copy" x="624"/><use href="#copy" x="684"/>
+    </g>
+    <path d="M311 322C311 296 311 263 311 240" fill="none" stroke="#1f6f54" stroke-width="3" marker-end="url(#greenArrow)"/>
+    <rect x="215" y="252" width="54" height="24" rx="12" fill="#e0f7f5"/>
+    <text x="242" y="269" class="mono" text-anchor="middle" font-size="15" fill="#116e66">k</text>
+    <path d="M269 264C287 264 288 244 300 239" fill="none" stroke="#116e66" stroke-width="2" marker-end="url(#pointerArrow)"/>
+
+    <text x="60" y="354" class="mono" font-size="26" font-weight="700">b</text>
+    <g transform="translate(0 322)">
+      <use href="#inactive"/>
+      <use href="#leftCells" fill="#e3eefb" stroke="#98b6d8"/>
+      <use href="#rightCells" fill="#fff0dd" stroke="#d8b38c"/>
+      <use href="#values"/>
+    </g>
+    <g x="792" font-size="15" font-weight="600" fill="#53615b">
+      <text x="792" y="344">b 保留本次</text><text x="792" y="365">原始数据</text>
+    </g>
+    <g fill="none" stroke="#116e66" stroke-width="2" marker-end="url(#pointerArrow)">
+      <path d="M324 392C324 384 324 380 324 372"/>
+      <path d="M564 392C564 384 564 380 564 372"/>
+    </g>
+    <g fill="#e0f7f5">
+      <rect x="304" y="392" width="40" height="25" rx="12"/>
+      <rect x="544" y="392" width="40" height="25" rx="12"/>
+    </g>
+    <g class="mono" font-size="16" text-anchor="middle" fill="#116e66">
+      <text x="324" y="410">i</text><text x="564" y="410">j</text>
+    </g>
+    <text x="354" y="409" font-size="14" fill="#225fa3">左段读取</text>
+    <text x="594" y="409" font-size="14" fill="#984707">右段读取</text>
+
+    <rect x="24" y="448" width="912" height="72" rx="12" fill="#e4f1ea"/>
+    <text x="44" y="477" font-size="17" font-weight="700" fill="#1f6f54">第一次比较：12 &lt; 16，先把 12 写入 a[3]。</text>
+    <text x="44" y="502" font-size="15">接着比较 24左 和 16。把 16 写入 a[4] 时，原来的 24左 仍保存在 b[4]，可供下一次比较。</text>
+  </g>
+</svg>

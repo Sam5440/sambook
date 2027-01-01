@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：单链补 m-1 个孩子</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#62736b;--accent:#1f6f54;--blue:#225fa3;--orange:#b36b00;--line:#dfe6df;--stage:#f7faf8;--soft:#eaf4ee;--blueSoft:#e8f0fb;--orangeSoft:#fff1d9;--node:#286bb5;--added:#dc830e;--red:#b33e32;--shadow:0 3px 12px #1c262207}
+:root.dark{color-scheme:dark;--bg:#18221e;--ink:#edf5f0;--muted:#aec0b6;--accent:#70d4aa;--blue:#8cbfff;--orange:#ffc16b;--line:#364a40;--stage:#131d19;--soft:#213c30;--blueSoft:#20364e;--orangeSoft:#44321b;--node:#347ac7;--added:#d98212;--red:#ff9c91;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.card{max-width:960px;margin:auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);box-shadow:var(--shadow)}
+header{padding:18px 22px 15px}
+.heading,.progress,.controls,.legend,.row,.params{display:flex;align-items:center}
+.heading{justify-content:space-between;gap:10px}
+h1{font-size:clamp(17px,2.7vw,22px);line-height:1.4;margin:0;font-weight:750;letter-spacing:.1px}
+.badge{font-size:13px;color:var(--accent);background:var(--soft);border-radius:20px;padding:5px 12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.progress{margin-top:14px;gap:6px}
+.dot{height:6px;width:19px;border-radius:8px;background:var(--line);transition:width .3s,background .3s}
+.dot.done{background:var(--accent);opacity:.45}
+.dot.current{width:36px;background:var(--accent)}
+#stepName{font-size:13px;font-weight:650;color:var(--accent);margin-left:6px}
+.stage{margin:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--stage);overflow:hidden}
+.stageTop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 17px 0;flex-wrap:wrap}
+.params{font-size:13px;font-weight:600;gap:12px;color:var(--muted)}
+.params b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.legend{gap:14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:block;width:10px;height:10px;border-radius:50%;background:var(--node)}
+.legend .new{background:var(--added)}
+.scene{display:grid;grid-template-columns:1.14fr 1fr;align-items:center;gap:4px;padding:0 18px 8px 8px}
+.tree{display:block;width:100%;height:288px;overflow:visible}
+.tree text{font-family:inherit;font-size:13px;fill:var(--muted)}
+.tree .level{font-size:12px;fill:var(--muted)}
+.tree .guide{stroke:var(--line);stroke-width:1;stroke-dasharray:4 5}
+.tree .edge{stroke:var(--blue);stroke-width:2.7;stroke-linecap:round;fill:none}
+.tree .original{fill:var(--node);stroke:var(--bg);stroke-width:2.5}
+.tree .extra{fill:var(--added);stroke:var(--bg);stroke-width:2.5}
+.tree .num{fill:#fff;font-size:13px;font-weight:750;text-anchor:middle;dominant-baseline:central}
+.tree .label{font-size:14px;font-weight:700;fill:var(--accent)}
+.tree .blueText{fill:var(--blue);font-size:13px;font-weight:700}
+.tree .orangeText{fill:var(--orange);font-size:13px;font-weight:700}
+.tree .focus{fill:none;stroke:var(--accent);stroke-width:2.5}
+.tree .branch{stroke:var(--added);stroke-width:2.4;fill:none;stroke-linecap:round}
+.hiddenPart{opacity:0;transition:opacity .25s ease}
+.hiddenPart.show{opacity:1}
+.child .branch{stroke-dasharray:250;stroke-dashoffset:250;transition:stroke-dashoffset .36s ease}
+.child .bud{transform-box:fill-box;transform-origin:center;transform:scale(.1);opacity:0;transition:transform .27s cubic-bezier(.2,.9,.35,1.4) .12s,opacity .18s .12s}
+.child.show .branch{stroke-dashoffset:0}
+.child.show .bud{transform:scale(1);opacity:1}
+.child.instant *{transition:none!important}
+#chain{transition:transform .45s ease}
+#chain.centered{transform:translateX(69px)}
+.summary{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:17px 18px;box-shadow:var(--shadow);min-width:0}
+.eyebrow{font-size:13px;font-weight:650;color:var(--muted);margin-bottom:7px}
+#formula{font-size:clamp(20px,3vw,27px);line-height:1.45;letter-spacing:-.5px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+#example{font-size:14px;color:var(--muted);margin:5px 0 13px;min-height:21px}
+.rows{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:7px}
+.row{justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.row b{font-size:15px;font-variant-numeric:tabular-nums}
+.blue{color:var(--blue)}.orange{color:var(--orange)}
+.total{border-radius:7px;background:var(--soft);padding:6px 9px;margin:2px -5px -4px;color:var(--accent);font-weight:700}
+.total b{font-size:17px}
+#warning{display:none;font-size:12px;font-weight:600;color:var(--red);margin:10px 0 0}
+#warning.visible{display:block}
+.caption{margin:13px 18px 0;display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:11px;padding:12px 15px;min-height:64px;font-size:15px;line-height:1.65}
+.caption strong{color:var(--accent);font-weight:750}
+.capIcon{width:26px;height:26px;flex:none;display:grid;place-items:center;border:1.5px solid var(--accent);border-radius:50%;font-size:14px;color:var(--accent);font-weight:750}
+.controls{padding:16px 18px 18px;gap:10px;justify-content:center}
+button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:650;height:43px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background .2s,transform .15s,border-color .2s;touch-action:manipulation;white-space:nowrap;flex:1;max-width:160px;padding:0 10px}
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button:hover:not(:disabled){background:var(--stage);border-color:var(--accent)}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+#play{background:var(--accent);color:var(--bg);border-color:var(--accent);flex:1.15}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{color:var(--muted);max-width:110px}
+@media(max-width:630px){header{padding:15px 14px 12px}.stage{margin:0 10px}.stageTop{padding:10px 12px 0}.scene{grid-template-columns:1fr;padding:0 10px 10px;gap:0}.tree{height:247px}.summary{padding:11px 13px;display:grid;grid-template-columns:1.15fr 1fr;gap:0 10px;align-items:center}.eyebrow{margin:0;font-size:12px}#formula{font-size:19px;letter-spacing:-.4px}#example{margin:3px 0 0;font-size:12px;min-height:0}.rows{border-top:0;border-left:1px solid var(--line);padding:0 0 0 10px;gap:3px}.row{font-size:12px;gap:3px}.row b{font-size:13px}.total{margin:1px -3px 0;padding:3px 5px}.caption{margin:10px 10px 0;padding:10px 12px;font-size:14px;gap:9px;min-height:64px}.controls{gap:6px;padding:12px 10px 14px}button{font-size:13px;padding:0 5px;gap:3px;height:41px}button svg{width:15px;height:15px}#warning{grid-column:1/-1;margin-top:6px}.badge{padding:4px 9px;font-size:12px}.legend{gap:9px}.params{gap:8px}}
+@media(max-width:370px){.heading{align-items:flex-start}h1{font-size:16px}.stageTop{gap:4px}.legend{font-size:11px}.params{font-size:12px}.params b{font-size:13px}.tree{height:225px}.summary{padding:10px;gap:6px}#formula{font-size:17px}.controls button svg{display:none}.caption{font-size:13px}.row{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="树的最少节点数交互演示">
+<header>
+<div class="heading"><h1>动态演示：单链补 m−1 个孩子</h1><span class="badge" id="badge">步骤 1 / 4</span></div>
+<div class="progress" aria-label="演示进度"><span class="dot current"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span id="stepName">构造单链</span></div>
+</header>
+<section class="stage" aria-label="树的结构变化">
+<div class="stageTop">
+<div class="params"><span>示例</span><span>高度 <b>h = 5</b></span><span><b>m = 4</b></span></div>
+<div class="legend"><span><i></i>原有节点</span><span><i class="new"></i>新增节点</span></div>
+</div>
+<div class="scene">
+<svg class="tree" viewBox="0 0 360 288" role="img" aria-labelledby="treeTitle treeDesc">
+<title id="treeTitle">高度为 5 的树</title>
+<desc id="treeDesc">单链有五层，每层一个蓝色节点。</desc>
+<g aria-hidden="true">
+<path class="guide" d="M53 30H340 M53 87H340 M53 144H340 M53 201H340 M53 258H340"/>
+<g text-anchor="end"><text class="level" x="44" y="34">第 1 层</text><text class="level" x="44" y="91">第 2 层</text><text class="level" x="44" y="148">第 3 层</text><text class="level" x="44" y="205">第 4 层</text><text class="level" x="44" y="262">第 5 层</text></g>
+</g>
+<g id="chain" class="centered">
+<path class="edge" d="M108 30V258"/>
+<g id="children">
+<g class="child"><path class="branch" d="M108 87L172 144"/><g class="bud"><circle class="extra" cx="172" cy="144" r="16"/><text class="num" x="172" y="144">+1</text></g></g>
+<g class="child"><path class="branch" d="M108 87L236 144"/><g class="bud"><circle class="extra" cx="236" cy="144" r="16"/><text class="num" x="236" y="144">+2</text></g></g>
+<g class="child"><path class="branch" d="M108 87L300 144"/><g class="bud"><circle class="extra" cx="300" cy="144" r="16"/><text class="num" x="300" y="144">+3</text></g></g>
+</g>
+<g id="parentFocus" class="hiddenPart"><circle cx="108" cy="87" r="23" fill="var(--soft)"/><circle class="focus" cx="108" cy="87" r="22"/></g>
+<g>
+<circle class="original" cx="108" cy="30" r="16"/><circle class="original" cx="108" cy="87" r="16"/><circle class="original" cx="108" cy="144" r="16"/><circle class="original" cx="108" cy="201" r="16"/><circle class="original" cx="108" cy="258" r="16"/>
+<text class="num" x="108" y="30">1</text><text class="num" x="108" y="87">2</text><text class="num" x="108" y="144">3</text><text class="num" x="108" y="201">4</text><text class="num" x="108" y="258">5</text>
+</g>
+</g>
+<g id="heightLabel" class="hiddenPart show"><path d="M218 30H228V258H218" stroke="var(--accent)" stroke-width="1.5" fill="none"/><rect x="212" y="128" width="102" height="32" rx="8" fill="var(--soft)"/><text class="label" x="263" y="149" text-anchor="middle">高度 h = 5</text></g>
+<g id="parentLabel" class="hiddenPart"><path d="M129 76L157 57H175" stroke="var(--accent)" stroke-width="1.5" fill="none"/><rect x="174" y="42" width="153" height="30" rx="8" fill="var(--soft)"/><text class="label" id="degreeLabel" x="250" y="62" text-anchor="middle">已有 1 个孩子</text></g>
+<g id="oldLabel" class="hiddenPart"><path d="M129 144H162" stroke="var(--blue)" stroke-width="1.5"/><text class="blueText" x="170" y="149">原有的 1 个孩子</text><text x="170" y="170">已计入单链</text></g>
+<g id="newLabel" class="hiddenPart"><path d="M155 168V175H317V168" stroke="var(--orange)" stroke-width="1.5" fill="none"/><text class="orangeText" x="236" y="196" text-anchor="middle" id="addedLabel">新增 3 个孩子</text></g>
+<g id="sameHeight" class="hiddenPart"><rect x="160" y="230" width="155" height="32" rx="8" fill="var(--soft)"/><text class="label" x="237" y="251" text-anchor="middle">高度仍为 5 层</text></g>
+</svg>
+<aside class="summary" aria-label="节点计数">
+<div><div class="eyebrow" id="summaryTitle">m 叉树最少节点数</div><div id="formula">h 个节点</div><div id="example">每层 1 个，共 5 个</div></div>
+<div class="rows">
+<div class="row"><span>单链节点</span><b class="blue">5 个</b></div>
+<div class="row"><span>新增节点</span><b class="orange" id="addedCount">0 个</b></div>
+<div class="row total"><span>节点总数</span><b id="totalCount">5 个</b></div>
+</div>
+<p id="warning">原有的孩子已计入 h，别重复加 1。</p>
+</aside>
+</div>
+</section>
+<div class="caption" aria-live="polite" aria-atomic="true"><span class="capIcon" id="capNumber" aria-hidden="true">1</span><div id="caption">高度为 h 的非空 m 叉树，每层至少有 1 个节点，排成单链就能达到<strong>最少 h 个节点</strong>。</div></div>
+<nav class="controls" aria-label="动画控制">
+<button id="prev" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>上一步</button>
+<button id="play" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4L20 12 7 20Z" fill="currentColor" stroke="none"/></svg><span id="playText">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19M12 5l7 7-7 7"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7"/></svg>重置</button>
+</nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+ const $=id=>document.getElementById(id);
+ const dots=[...document.querySelectorAll('.dot')];
+ const children=[...document.querySelectorAll('.child')];
+ const names=['构造单链','找出已有的孩子','逐个补足孩子','计算最少节点数'];
+ const captions=[
+ '高度为 h 的非空 m 叉树，每层至少有 1 个节点，排成单链就能达到<strong>最少 h 个节点</strong>。',
+ '选中第 2 层的非叶节点，它已经有<strong>1 个孩子</strong>，这个孩子也算在原来的 h 个节点里。',
+ '要让这个节点有 4 个孩子，只需再补<strong>m−1 = 3 个孩子</strong>，树的高度不变。',
+ '度为 m 的树必须<strong>至少有一个节点有 m 个孩子</strong>，所以最少需要 <strong>h+m−1 个节点</strong>。'
+ ];
+ const titles=['m 叉树最少：h 个','选中节点的孩子数','还需补 m−1 个孩子','度为 m 的树最少节点数'];
+ let step=0,added=0,playing=false,timer=null,remaining=1800,started=0,paused=false;
+ const duration=1800;
+ const thresholds=[220,680,1140];
+ function show(id,yes){$(id).classList.toggle('show',yes)}
+ function updateCounts(n,instant=false){
+  added=n;
+  children.forEach((g,i)=>{
+   g.classList.toggle('instant',instant);
+   g.classList.toggle('show',i<n);
+  });
+  $('addedCount').textContent=n+' 个';
+  $('totalCount').textContent=(5+n)+' 个';
+  $('degreeLabel').textContent=step===1?'已有 1 个孩子':'现有 '+(1+n)+' 个孩子';
+  $('addedLabel').textContent='新增 '+n+' 个孩子';
+  show('newLabel',step>=2&&n>0);
+  show('sameHeight',step===3);
+  if(step===2){
+   $('formula').innerHTML='<span class="blue">1</span> + <span class="orange">'+n+'</span> = '+(1+n)+' 个';
+   $('example').textContent=n===3?'已补齐，节点的度为 4':'已补 '+n+' / 3 个孩子';
+  }
+  $('treeDesc').textContent=step===0?'高度为 5 的单链，每层有一个蓝色节点。':'第 2 层的节点原有 1 个孩子，新增 '+n+' 个橙色孩子，现有 '+(n+1)+' 个孩子。树高仍为 5，共有 '+(5+n)+' 个节点。';
+ }
+ function updatePlay(){
+  $('playText').textContent=playing?'暂停':'播放';
+  $('play').setAttribute('aria-pressed',String(playing));
+  $('play').setAttribute('aria-label',playing?'暂停动画':step===3?'重新播放动画':'播放动画');
+  $('playIcon').setAttribute('d',playing?'M6 4H10V20H6ZM14 4H18V20H14Z':'M7 4L20 12 7 20Z');
+ }
+ function render(){
+  $('badge').textContent='步骤 '+(step+1)+' / 4';
+  $('stepName').textContent=names[step];
+  $('capNumber').textContent=step+1;
+  $('caption').innerHTML=captions[step];
+  $('summaryTitle').textContent=titles[step];
+  dots.forEach((d,i)=>{d.classList.toggle('current',i===step);d.classList.toggle('done',i<step)});
+  $('chain').classList.toggle('centered',step===0);
+  show('heightLabel',step===0);
+  show('parentFocus',step>0);
+  show('parentLabel',step>0);
+  show('oldLabel',step===1);
+  $('warning').classList.toggle('visible',step===3);
+  $('prev').disabled=step===0;
+  $('next').disabled=step===3;
+  if(step===0){$('formula').innerHTML='<span class="blue">h = 5</span> 个节点';$('example').textContent='每层 1 个，共 5 层'}
+  if(step===1){$('formula').innerHTML='<span class="blue">已有 1 个</span>';$('example').textContent='目标 4 个，还差 3 个'}
+  if(step===3){$('formula').innerHTML='<span class="blue">h</span> + <span class="orange">(m−1)</span><br>= h+m−1';$('example').textContent='5 + (4−1) = 8 个节点'}
+  updateCounts(step===3?3:0,true);
+  if(step===2){void $('children').getBoundingClientRect();children.forEach(g=>g.classList.remove('instant'))}
+  updatePlay();
+  postHeight();
+ }
+ function stopTimer(){if(timer!==null){clearTimeout(timer);timer=null}}
+ function schedule(){
+  stopTimer();
+  if(paused||step===3)return;
+  let elapsed=duration-remaining;
+  if(step===2){
+   const count=thresholds.filter(t=>t<=elapsed+1).length;
+   if(count!==added)updateCounts(count);
+  }
+  let wait=remaining;
+  if(step===2&&added<3)wait=Math.min(wait,thresholds[added]-elapsed);
+  else if(!playing)return;
+  started=performance.now();
+  timer=setTimeout(()=>{
+   timer=null;
+   remaining=Math.max(0,remaining-Math.max(performance.now()-started,wait));
+   if(remaining<=1){
+    if(step===2&&added<3)updateCounts(3);
+    if(playing)go(step+1,true);
+   }else schedule();
+  },Math.max(0,wait));
+ }
+ function go(index,auto=false){
+  stopTimer();
+  step=Math.max(0,Math.min(3,index));
+  playing=auto&&step<3;
+  paused=false;
+  remaining=duration;
+  render();
+  schedule();
+ }
+ function togglePlay(){
+  if(playing){
+   if(timer!==null)remaining=Math.max(0,remaining-(performance.now()-started));
+   stopTimer();playing=false;paused=true;updatePlay();return;
+  }
+  if(step===3){go(0,true);return}
+  if(timer!==null){remaining=Math.max(0,remaining-(performance.now()-started));stopTimer()}
+  if(!paused&&step===2&&added===3)remaining=duration;
+  if(step===2&&added===3&&remaining===duration)remaining=660;
+  paused=false;playing=true;updatePlay();schedule();
+ }
+ $('prev').addEventListener('click',()=>go(step-1));
+ $('next').addEventListener('click',()=>go(step+1));
+ $('reset').addEventListener('click',()=>go(0));
+ $('play').addEventListener('click',togglePlay);
+ document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  if(e.key==='ArrowLeft'&&step>0){e.preventDefault();go(step-1)}
+  else if(e.key==='ArrowRight'&&step<3){e.preventDefault();go(step+1)}
+  else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
+ });
+ if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.querySelector('.card'));
+ go(0);
+})();
+</script>
+</body>
+</html>

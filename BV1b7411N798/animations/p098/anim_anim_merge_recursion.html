@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>递归调用与归并返回同步演示</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #647169;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --green-soft: #edf6f0;
+    --blue-soft: #edf4fc;
+    --warning-soft: #fff6e6;
+    --edge: #cbd5ce;
+    --shadow: 0 8px 28px rgb(28 38 34 / 5%);
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #edf3ee;
+    --muted: #a5b6aa;
+    --accent: #79cba7;
+    --blue: #87baff;
+    --warning: #efbb66;
+    --border: #35473c;
+    --surface: #1e2a23;
+    --green-soft: #233c2e;
+    --blue-soft: #22354b;
+    --warning-soft: #3b3020;
+    --edge: #486052;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+  }
+
+  button { font: inherit; }
+
+  button:focus-visible, .stage-scroll:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+  }
+
+  .card {
+    max-width: 1080px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+
+  .header { padding: 20px 24px 15px; }
+
+  .heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .eyebrow {
+    margin: 0 0 5px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.5vw, 23px);
+    font-weight: 750;
+    letter-spacing: -.03em;
+  }
+
+  .step-badge {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress {
+    display: flex;
+    gap: 7px;
+    margin-top: 16px;
+  }
+
+  .step {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 5px 7px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: var(--muted);
+    background: var(--surface);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .step .dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .step.past .dot { background: currentColor; }
+
+  .step.current {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--green-soft);
+    font-weight: 700;
+  }
+
+  .step.current .dot { background: var(--accent); }
+
+  .stage-scroll { overflow-x: auto; }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(175px, .85fr) minmax(300px, 1.45fr) minmax(225px, 1fr);
+    min-width: 760px;
+    padding: 0 24px;
+  }
+
+  .panel {
+    min-width: 0;
+    padding: 12px 16px 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .panel:first-child { padding-left: 0; }
+  .panel:last-child { padding-right: 0; }
+  .panel + .panel { border-left: 1px solid var(--border); }
+
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 28px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .small {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .stack-area {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    gap: 8px;
+    height: 226px;
+    margin-top: 8px;
+    padding: 10px 8px;
+    border: 1px dashed var(--border);
+    border-top-color: transparent;
+    border-radius: 0 0 8px 8px;
+    background: var(--surface);
+  }
+
+  .stack-frame {
+    min-height: 56px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    transition: border-color .3s, background .3s;
+  }
+
+  .stack-frame strong {
+    display: block;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .stack-frame span {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .stack-frame.current {
+    border: 2px solid var(--blue);
+    padding: 7px 9px;
+    background: var(--blue-soft);
+  }
+
+  .stack-frame.current.return,
+  .stack-frame.current.merge,
+  .stack-frame.current.done {
+    border-color: var(--accent);
+    background: var(--green-soft);
+  }
+
+  .empty-stack {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 5px;
+    color: var(--accent);
+    font-size: 13px;
+  }
+
+  .empty-stack strong { font-size: 22px; }
+
+  .tree {
+    display: block;
+    width: 100%;
+    height: 250px;
+    overflow: visible;
+  }
+
+  .tree .edge {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 1.7;
+    transition: stroke .3s, stroke-width .3s;
+  }
+
+  .tree .edge.active-down {
+    stroke: var(--blue);
+    stroke-width: 3;
+  }
+
+  .tree .edge.active-up {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+
+  .node rect {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    transition: fill .3s, stroke .3s, opacity .3s;
+  }
+
+  .node text {
+    fill: var(--text);
+    text-anchor: middle;
+    font-size: 17px;
+    font-weight: 650;
+  }
+
+  .node .node-status {
+    fill: var(--muted);
+    font-size: 10px;
+    font-weight: 400;
+  }
+
+  .node.unvisited { opacity: .58; }
+
+  .node.sorted rect {
+    fill: var(--green-soft);
+    stroke: var(--accent);
+  }
+
+  .node.sorted .node-status { fill: var(--accent); }
+
+  .node.active rect {
+    fill: var(--blue-soft);
+    stroke: var(--blue);
+    stroke-width: 3;
+  }
+
+  .node.active.up rect {
+    fill: var(--green-soft);
+    stroke: var(--accent);
+  }
+
+  .node.source rect {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+
+  .array-content { padding-top: 14px; }
+
+  .range-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  #range-label {
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  #range-label.up { color: var(--accent); }
+
+  .array {
+    position: relative;
+    height: 85px;
+    margin-top: 12px;
+  }
+
+  .index {
+    position: absolute;
+    top: 0;
+    width: 25%;
+    color: var(--muted);
+    text-align: center;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  .cell {
+    position: absolute;
+    top: 23px;
+    display: grid;
+    place-items: center;
+    width: calc(25% - 6px);
+    height: 49px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: left .55s cubic-bezier(.2, .75, .25, 1),
+      background .3s, border-color .3s, color .3s;
+  }
+
+  .cell.sorted {
+    color: var(--accent);
+    background: var(--green-soft);
+  }
+
+  .cell.active {
+    border: 2px solid var(--blue);
+    background: var(--blue-soft);
+  }
+
+  .cell.active.up {
+    border-color: var(--accent);
+    background: var(--green-soft);
+  }
+
+  .segment-status {
+    display: grid;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .segment {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 9px;
+    border-left: 3px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11px;
+    transition: border-color .3s, color .3s, background .3s;
+  }
+
+  .segment.ready {
+    border-color: var(--accent);
+    background: var(--green-soft);
+    color: var(--accent);
+  }
+
+  .segment strong {
+    font-family: ui-monospace, Consolas, monospace;
+    font-weight: 600;
+  }
+
+  .merge-status {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .merge-status.ready { color: var(--accent); }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 24px 13px;
+    font-size: 11px;
+  }
+
+  .legend-items { display: flex; gap: 15px; }
+  .blue { color: var(--blue); }
+  .green { color: var(--accent); }
+  .mobile-hint { display: none; color: var(--muted); }
+
+  .explanation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 77px;
+    margin: 0 24px;
+    padding: 15px 16px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 9px;
+    background: var(--blue-soft);
+  }
+
+  .explanation.up {
+    border-left-color: var(--accent);
+    background: var(--green-soft);
+  }
+
+  .direction {
+    flex-shrink: 0;
+    color: var(--blue);
+    font-size: 25px;
+    font-weight: 750;
+    line-height: 1;
+  }
+
+  .explanation.up .direction { color: var(--accent); }
+
+  #explanation-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  #explanation-text strong { color: var(--blue); }
+  .explanation.up #explanation-text strong { color: var(--accent); }
+
+  .footer { padding: 15px 24px 17px; }
+
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .controls { display: flex; gap: 8px; }
+
+  .control {
+    min-width: 78px;
+    min-height: 39px;
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+  }
+
+  .control:hover:not(:disabled) { background: var(--surface); }
+
+  .control.primary {
+    border-color: var(--accent);
+    color: var(--bg);
+    background: var(--accent);
+  }
+
+  .control.primary:hover { filter: brightness(.95); background: var(--accent); }
+  .control:disabled { opacity: .35; cursor: default; }
+
+  .action-count {
+    color: var(--muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .footnote {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 11px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .rule { color: var(--warning); }
+
+  @media (max-width: 650px) {
+    body { padding: 6px; }
+    .card { border-radius: 12px; }
+    .header { padding: 16px 14px 12px; }
+    .heading-row { gap: 8px; align-items: flex-start; }
+    .step-badge { padding: 5px 7px; font-size: 11px; }
+    .progress { gap: 4px; }
+    .step { gap: 4px; padding: 5px 3px; font-size: 10px; }
+    .step .dot { width: 5px; height: 5px; }
+    .stage { padding: 0 14px; }
+    .legend { padding: 0 14px 12px; }
+    .mobile-hint { display: inline; font-size: 10px; }
+    .explanation { margin: 0 14px; padding: 12px; min-height: 90px; }
+    #explanation-text { font-size: 13px; }
+    .footer { padding: 13px 14px 15px; }
+    .control-row { flex-wrap: wrap; gap: 8px; }
+    .controls { flex: 1; gap: 6px; }
+    .control { flex: 1; min-width: 0; padding: 8px 9px; font-size: 12px; }
+    .footnote { flex-wrap: wrap; gap: 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="header">
+    <div class="heading-row">
+      <div>
+        <p class="eyebrow">王道计算机考研 · 数据结构 · 8.5.1 归并排序</p>
+        <h1 id="title">递归调用与归并返回同步演示</h1>
+      </div>
+      <span class="step-badge" id="step-badge">步骤 1 / 5</span>
+    </div>
+    <nav class="progress" aria-label="选择教学步骤">
+      <button class="step" data-stage="1" type="button"><span class="dot"></span>调用入口</button>
+      <button class="step" data-stage="2" type="button"><span class="dot"></span>左侧递归</button>
+      <button class="step" data-stage="3" type="button"><span class="dot"></span>左侧归并</button>
+      <button class="step" data-stage="4" type="button"><span class="dot"></span>右侧处理</button>
+      <button class="step" data-stage="5" type="button"><span class="dot"></span>整体归并</button>
+    </nav>
+  </header>
+
+  <div class="stage-scroll" tabindex="0" role="region" aria-label="调用栈、区间树和数组同步舞台，小屏可左右滑动">
+    <div class="stage">
+      <section class="panel" aria-labelledby="stack-heading">
+        <div class="panel-heading">
+          <h2 id="stack-heading">调用栈</h2>
+          <span class="small">栈顶 ↑</span>
+        </div>
+        <div class="stack-area" id="stack"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="tree-heading">
+        <div class="panel-heading">
+          <h2 id="tree-heading">区间树</h2>
+          <span class="small">闭区间 [low, high]</span>
+        </div>
+        <svg class="tree" viewBox="0 0 380 270" role="img" aria-labelledby="tree-title tree-description">
+          <title id="tree-title">归并排序递归区间树</title>
+          <desc id="tree-description">区间零到三向下拆分为左右两段，再拆分为四个单元素区间，随后逐层向上归并。</desc>
+          <defs>
+            <marker id="arrow-neutral" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--edge)"></path>
+            </marker>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--blue)"></path>
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--accent)"></path>
+            </marker>
+          </defs>
+          <g id="tree-edges"></g>
+          <g id="tree-nodes"></g>
+        </svg>
+      </section>
+
+      <section class="panel" aria-labelledby="array-heading">
+        <div class="panel-heading">
+          <h2 id="array-heading">数组 A</h2>
+          <span class="small">原地展示写回结果</span>
+        </div>
+        <div class="array-content">
+          <div class="range-caption">
+            <span id="range-label">当前 [0, 3]</span>
+            <span class="small">下标从 0 开始</span>
+          </div>
+          <div class="array" id="array" role="img" aria-label="数组 49、38、65、27">
+            <span class="index" style="left:0%">0</span>
+            <span class="index" style="left:25%">1</span>
+            <span class="index" style="left:50%">2</span>
+            <span class="index" style="left:75%">3</span>
+            <div class="cell" data-value="49">49</div>
+            <div class="cell" data-value="38">38</div>
+            <div class="cell" data-value="65">65</div>
+            <div class="cell" data-value="27">27</div>
+          </div>
+          <div class="segment-status">
+            <div class="segment" id="left-segment">
+              <span>左段 [0, 1]</span><strong id="left-result">待处理</strong>
+            </div>
+            <div class="segment" id="right-segment">
+              <span>右段 [2, 3]</span><strong id="right-result">待处理</strong>
+            </div>
+          </div>
+          <p class="merge-status" id="merge-status">外层归并等待左右两段就绪</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-items">
+      <span class="blue">↓ 递归调用</span>
+      <span class="green">↑ 归并 / 返回</span>
+    </div>
+    <span class="mobile-hint">← 左右滑动查看三栏 →</span>
+  </div>
+
+  <section class="explanation" id="explanation" aria-label="当前动作解说">
+    <span class="direction" id="direction" aria-hidden="true">↓</span>
+    <p id="explanation-text" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <footer class="footer">
+    <div class="control-row">
+      <div class="controls" role="group" aria-label="动画控制">
+        <button class="control" id="previous" type="button">上一步</button>
+        <button class="control primary" id="play" type="button" aria-pressed="false">播放</button>
+        <button class="control" id="next" type="button">下一步</button>
+        <button class="control" id="reset" type="button">重置</button>
+      </div>
+      <span class="action-count" id="action-count"></span>
+    </div>
+    <div class="footnote">
+      <span class="rule">先完成左右递归，再归并当前区间。</span>
+      <span>单步逐个查看调用与返回 · 播放间隔 1.8 秒</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+  const original = [49, 38, 65, 27];
+  const leftSorted = [38, 49, 65, 27];
+  const bothSorted = [38, 49, 27, 65];
+  const fullySorted = [27, 38, 49, 65];
+
+  const nodes = {
+    root:  { low: 0, high: 3, x: 140, y: 14, width: 100, height: 52, mid: 1 },
+    left:  { low: 0, high: 1, x: 50,  y: 108, width: 100, height: 52, mid: 0 },
+    right: { low: 2, high: 3, x: 230, y: 108, width: 100, height: 52, mid: 2 },
+    leaf0: { low: 0, high: 0, x: 24,  y: 207, width: 62, height: 48 },
+    leaf1: { low: 1, high: 1, x: 114, y: 207, width: 62, height: 48 },
+    leaf2: { low: 2, high: 2, x: 204, y: 207, width: 62, height: 48 },
+    leaf3: { low: 3, high: 3, x: 294, y: 207, width: 62, height: 48 }
+  };
+
+  const edges = [
+    { id: "root-left", from: "root", to: "left", start: [177, 69], end: [111, 102] },
+    { id: "root-right", from: "root", to: "right", start: [203, 69], end: [269, 102] },
+    { id: "left-leaf0", from: "left", to: "leaf0", start: [88, 164], end: [58, 201] },
+    { id: "left-leaf1", from: "left", to: "leaf1", start: [112, 164], end: [142, 201] },
+    { id: "right-leaf2", from: "right", to: "leaf2", start: [268, 164], end: [238, 201] },
+    { id: "right-leaf3", from: "right", to: "leaf3", start: [292, 164], end: [322, 201] }
+  ];
+
+  const leftLeaves = ["leaf0", "leaf1"];
+  const leftComplete = [...leftLeaves, "left"];
+  const allLeavesAndLeft = [...leftComplete, "leaf2", "leaf3"];
+  const childrenComplete = [...allLeavesAndLeft, "right"];
+
+  const frames = [
+    {
+      stage: 1, kind: "call", stack: ["root"], focus: "root",
+      done: [], edges: [], values: original,
+      text: "调用 <strong>sort(0, 3)</strong>，算出 mid = 1，接下来先递归处理左段 [0, 1]。"
+    },
+    {
+      stage: 2, kind: "call", stack: ["root", "left"], focus: "left",
+      done: [], edges: ["root-left"], values: original,
+      text: "进入 <strong>sort(0, 1)</strong>，mid = 0；外层调用留在栈底，等待左段处理完成。"
+    },
+    {
+      stage: 2, kind: "call", stack: ["root", "left", "leaf0"], focus: "leaf0",
+      done: ["leaf0"], edges: ["left-leaf0"], values: original,
+      text: "进入 <strong>sort(0, 0)</strong>，只有元素 49，单元素天然有序，直接到达递归出口。"
+    },
+    {
+      stage: 2, kind: "return", stack: ["root", "left"], focus: "left",
+      done: ["leaf0"], edges: ["left-leaf0"], values: original,
+      text: "<strong>sort(0, 0) 返回</strong>并出栈，回到 [0, 1]，接着处理它的右半段。"
+    },
+    {
+      stage: 2, kind: "call", stack: ["root", "left", "leaf1"], focus: "leaf1",
+      done: leftLeaves, edges: ["left-leaf1"], values: original,
+      text: "进入 <strong>sort(1, 1)</strong>，元素 38 也天然有序，准备返回。"
+    },
+    {
+      stage: 2, kind: "return", stack: ["root", "left"], focus: "left",
+      done: leftLeaves, edges: ["left-leaf1"], values: original,
+      text: "<strong>sort(1, 1) 返回</strong>，两个单元素区间都已就绪，现在可以归并 [0, 1]。"
+    },
+    {
+      stage: 3, kind: "merge", stack: ["root", "left", "merge-left"], focus: "left",
+      done: leftComplete, edges: ["left-leaf0", "left-leaf1"], values: leftSorted,
+      text: "执行 <strong>merge(0, 0, 1)</strong>，将 49 和 38 归并并写回，数组变为 38、49、65、27。"
+    },
+    {
+      stage: 3, kind: "return", stack: ["root"], focus: "root",
+      done: leftComplete, edges: ["root-left"], values: leftSorted,
+      text: "<strong>sort(0, 1) 返回</strong>，左段 38、49 已有序；回到最外层，接着递归右段。"
+    },
+    {
+      stage: 4, kind: "call", stack: ["root", "right"], focus: "right",
+      done: leftComplete, edges: ["root-right"], values: leftSorted,
+      text: "进入 <strong>sort(2, 3)</strong>，mid = 2，先处理单元素区间 [2, 2]。"
+    },
+    {
+      stage: 4, kind: "call", stack: ["root", "right", "leaf2"], focus: "leaf2",
+      done: [...leftComplete, "leaf2"], edges: ["right-leaf2"], values: leftSorted,
+      text: "进入 <strong>sort(2, 2)</strong>，元素 65 天然有序，准备返回。"
+    },
+    {
+      stage: 4, kind: "return", stack: ["root", "right"], focus: "right",
+      done: [...leftComplete, "leaf2"], edges: ["right-leaf2"], values: leftSorted,
+      text: "<strong>sort(2, 2) 返回</strong>并出栈，回到 [2, 3]，接着处理 [3, 3]。"
+    },
+    {
+      stage: 4, kind: "call", stack: ["root", "right", "leaf3"], focus: "leaf3",
+      done: allLeavesAndLeft, edges: ["right-leaf3"], values: leftSorted,
+      text: "进入 <strong>sort(3, 3)</strong>，元素 27 天然有序，准备返回。"
+    },
+    {
+      stage: 4, kind: "return", stack: ["root", "right"], focus: "right",
+      done: allLeavesAndLeft, edges: ["right-leaf3"], values: leftSorted,
+      text: "<strong>sort(3, 3) 返回</strong>，65 和 27 所在的两个单元素区间都已就绪。"
+    },
+    {
+      stage: 4, kind: "merge", stack: ["root", "right", "merge-right"], focus: "right",
+      done: childrenComplete, edges: ["right-leaf2", "right-leaf3"], values: bothSorted,
+      text: "执行 <strong>merge(2, 2, 3)</strong>，将右段归并为 27、65，数组变为 38、49、27、65。"
+    },
+    {
+      stage: 4, kind: "return", stack: ["root"], focus: "root",
+      done: childrenComplete, edges: ["root-right"], values: bothSorted,
+      text: "<strong>sort(2, 3) 返回</strong>，右段也已有序，执行位置回到最外层 [0, 3]。"
+    },
+    {
+      stage: 5, kind: "ready", stack: ["root"], focus: "root",
+      done: childrenComplete, edges: [], values: bothSorted,
+      text: "最外层确认<strong>左段 38、49 和右段 27、65 都有序</strong>，满足最后一次归并的输入条件。"
+    },
+    {
+      stage: 5, kind: "merge", stack: ["root", "merge-root"], focus: "root",
+      done: [...childrenComplete, "root"], edges: ["root-left", "root-right"], values: fullySorted,
+      text: "执行 <strong>merge(0, 1, 3)</strong>，依次取两段较小的元素并写回，得到 27、38、49、65。"
+    },
+    {
+      stage: 5, kind: "done", stack: [], focus: "root",
+      done: [...childrenComplete, "root"], edges: [], values: fullySorted,
+      text: "<strong>sort(0, 3) 返回，调用栈清空</strong>，整个区间有序，本次归并排序完成。"
+    }
+  ];
+
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const stackElement = document.getElementById("stack");
+  const edgeContainer = document.getElementById("tree-edges");
+  const nodeContainer = document.getElementById("tree-nodes");
+  const previousButton = document.getElementById("previous");
+  const nextButton = document.getElementById("next");
+  const playButton = document.getElementById("play");
+  const stepButtons = [...document.querySelectorAll(".step")];
+  const valueCells = [...document.querySelectorAll(".cell")];
+  const nodeElements = {};
+  const edgeElements = {};
+
+  let currentIndex = 0;
+  let playbackTimer = null;
+
+  function createSvgElement(name, attributes) {
+    const element = document.createElementNS(svgNamespace, name);
+    Object.entries(attributes).forEach(([key, value]) => {
+      element.setAttribute(key, value);
+    });
+    return element;
+  }
+
+  edges.forEach(edge => {
+    const path = createSvgElement("path", { class: "edge" });
+    edgeContainer.appendChild(path);
+    edgeElements[edge.id] = path;
+  });
+
+  Object.entries(nodes).forEach(([id, node]) => {
+    const group = createSvgElement("g", { class: "node" });
+    const rectangle = createSvgElement("rect", {
+      x: node.x, y: node.y, width: node.width, height: node.height, rx: 9
+    });
+    const label = createSvgElement("text", {
+      x: node.x + node.width / 2, y: node.y + 23
+    });
+    label.textContent = `[${node.low}, ${node.high}]`;
+    const status = createSvgElement("text", {
+      class: "node-status",
+      x: node.x + node.width / 2,
+      y: node.y + 40
+    });
+    group.append(rectangle, label, status);
+    nodeContainer.appendChild(group);
+    nodeElements[id] = { group, status };
+  });
+
+  function isUpward(frame) {
+    return frame.kind !== "call";
+  }
+
+  function renderStack(frame) {
+    stackElement.replaceChildren();
+
+    if (frame.stack.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-stack";
+      empty.innerHTML = "<strong>✓</strong><span>调用全部返回</span>";
+      stackElement.appendChild(empty);
+      return;
+    }
+
+    frame.stack.forEach((key, index) => {
+      const isMerge = key.startsWith("merge-");
+      const nodeId = isMerge ? key.slice(6) : key;
+      const node = nodes[nodeId];
+      const isTop = index === frame.stack.length - 1;
+      const element = document.createElement("div");
+      element.className = "stack-frame";
+      if (isTop) element.classList.add("current", frame.kind);
+
+      const name = document.createElement("strong");
+      name.textContent = isMerge
+        ? `merge(${node.low}, ${node.mid}, ${node.high})`
+        : `sort(${node.low}, ${node.high})`;
+
+      const status = document.createElement("span");
+      if (isMerge) {
+        status.textContent = "栈顶 · 归并写回完成";
+      } else if (!isTop) {
+        status.textContent = "等待子调用返回";
+      } else if (node.low === node.high) {
+        status.textContent = "栈顶 · 单元素天然有序";
+      } else if (frame.kind === "return") {
+        status.textContent = "栈顶 · 恢复执行";
+      } else if (frame.kind === "ready") {
+        status.textContent = "栈顶 · 左右两段已就绪";
+      } else {
+        status.textContent = `栈顶 · mid = ${node.mid}`;
+      }
+
+      element.append(name, status);
+      stackElement.appendChild(element);
+    });
+  }
+
+  function renderTree(frame) {
+    const upward = isUpward(frame);
+    const visited = new Set();
+
+    frames.slice(0, currentIndex + 1).forEach(previousFrame => {
+      previousFrame.stack.forEach(id => {
+        if (!id.startsWith("merge-")) visited.add(id);
+      });
+    });
+
+    const sourceNodes = new Set();
+
+    edges.forEach(edge => {
+      const path = edgeElements[edge.id];
+      const active = frame.edges.includes(edge.id);
+      const reverse = active && upward;
+      const start = reverse ? edge.end : edge.start;
+      const end = reverse ? edge.start : edge.end;
+
+      path.setAttribute("d", `M ${start[0]} ${start[1]} L ${end[0]} ${end[1]}`);
+      path.setAttribute("class", "edge");
+      path.setAttribute("marker-end", "url(#arrow-neutral)");
+
+      if (active) {
+        path.classList.add(upward ? "active-up" : "active-down");
+        path.setAttribute("marker-end", upward ? "url(#arrow-green)" : "url(#arrow-blue)");
+        if (upward) sourceNodes.add(edge.to);
+      }
+    });
+
+    Object.entries(nodes).forEach(([id, node]) => {
+      const { group, status } = nodeElements[id];
+      const sorted = frame.done.includes(id);
+      const active = frame.focus === id;
+
+      group.setAttribute("class", "node");
+      if (!visited.has(id)) group.classList.add("unvisited");
+      if (sorted) group.classList.add("sorted");
+      if (sourceNodes.has(id)) group.classList.add("source");
+      if (active) {
+        group.classList.add("active");
+        if (upward) group.classList.add("up");
+      }
+
+      let label = "待调用";
+      if (visited.has(id)) label = node.low === node.high ? "单元素" : `mid = ${node.mid}`;
+      if (sorted) label = node.low === node.high ? "天然有序" : "已有序";
+      if (active && frame.kind === "return") label = "恢复执行";
+      if (active && frame.kind === "ready") label = "两段均就绪";
+      if (active && frame.kind === "merge") label = "归并完成";
+      if (active && frame.kind === "done") label = "整体有序";
+      status.textContent = label;
+    });
+  }
+
+  function renderArray(frame) {
+    const upward = isUpward(frame);
+    const focus = nodes[frame.focus];
+    const sortedPositions = new Set();
+
+    frame.done.forEach(id => {
+      const node = nodes[id];
+      for (let index = node.low; index <= node.high; index++) {
+        sortedPositions.add(index);
+      }
+    });
+
+    valueCells.forEach(cell => {
+      const value = Number(cell.dataset.value);
+      const position = frame.values.indexOf(value);
+      cell.style.left = `calc(${position * 25}% + 3px)`;
+      cell.classList.toggle("sorted", sortedPositions.has(position));
+      cell.classList.toggle("active", position >= focus.low && position <= focus.high);
+      cell.classList.toggle("up", upward);
+    });
+
+    document.getElementById("array").setAttribute(
+      "aria-label", `当前数组 ${frame.values.join("、")}，当前区间 ${focus.low} 到 ${focus.high}`
+    );
+
+    const rangeLabel = document.getElementById("range-label");
+    rangeLabel.textContent = `当前 [${focus.low}, ${focus.high}]`;
+    rangeLabel.classList.toggle("up", upward);
+
+    const leftReady = frame.done.includes("left");
+    const rightReady = frame.done.includes("right");
+    const allReady = frame.done.includes("root");
+
+    document.getElementById("left-segment").classList.toggle("ready", leftReady);
+    document.getElementById("right-segment").classList.toggle("ready", rightReady);
+    document.getElementById("left-result").textContent = leftReady ? "38, 49 ✓" : "待完成";
+    document.getElementById("right-result").textContent = rightReady ? "27, 65 ✓" : "待完成";
+
+    const mergeStatus = document.getElementById("merge-status");
+    mergeStatus.classList.toggle("ready", leftReady && rightReady);
+    if (allReady) {
+      mergeStatus.textContent = "最终有序段 [0, 3] · 27, 38, 49, 65";
+    } else if (leftReady && rightReady) {
+      mergeStatus.textContent = "左右输入段均有序，可以执行外层归并";
+    } else {
+      mergeStatus.textContent = "外层归并等待左右两段就绪";
+    }
+
+    if (allReady) {
+      document.getElementById("left-result").textContent = "归并前 38, 49";
+      document.getElementById("right-result").textContent = "归并前 27, 65";
+    }
+  }
+
+  function render() {
+    const frame = frames[currentIndex];
+    renderStack(frame);
+    renderTree(frame);
+    renderArray(frame);
+
+    document.getElementById("step-badge").textContent = `步骤 ${frame.stage} / 5`;
+    document.getElementById("action-count").textContent =
+      `动作 ${currentIndex + 1} / ${frames.length}`;
+    document.getElementById("explanation-text").innerHTML = frame.text;
+    document.getElementById("explanation").classList.toggle("up", isUpward(frame));
+    document.getElementById("direction").textContent =
+      frame.kind === "done" ? "✓" : (isUpward(frame) ? "↑" : "↓");
+
+    stepButtons.forEach(button => {
+      const stage = Number(button.dataset.stage);
+      const current = stage === frame.stage;
+      button.classList.toggle("current", current);
+      button.classList.toggle("past", stage < frame.stage);
+      if (current) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+
+    previousButton.disabled = currentIndex === 0;
+    nextButton.disabled = currentIndex === frames.length - 1;
+    postHeight();
+  }
+
+  function pause() {
+    if (playbackTimer !== null) {
+      window.clearInterval(playbackTimer);
+      playbackTimer = null;
+    }
+    playButton.textContent = "播放";
+    playButton.setAttribute("aria-pressed", "false");
+  }
+
+  function moveBy(amount) {
+    pause();
+    currentIndex = Math.max(0, Math.min(frames.length - 1, currentIndex + amount));
+    render();
+  }
+
+  function togglePlayback() {
+    if (playbackTimer !== null) {
+      pause();
+      return;
+    }
+
+    if (currentIndex === frames.length - 1) {
+      currentIndex = 0;
+      render();
+    }
+
+    playButton.textContent = "暂停";
+    playButton.setAttribute("aria-pressed", "true");
+
+    playbackTimer = window.setInterval(() => {
+      currentIndex += 1;
+      if (currentIndex === frames.length - 1) pause();
+      render();
+    }, 1800);
+  }
+
+  previousButton.addEventListener("click", () => moveBy(-1));
+  nextButton.addEventListener("click", () => moveBy(1));
+  playButton.addEventListener("click", togglePlayback);
+
+  document.getElementById("reset").addEventListener("click", () => {
+    pause();
+    currentIndex = 0;
+    render();
+  });
+
+  stepButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      pause();
+      currentIndex = frames.findIndex(frame => frame.stage === Number(button.dataset.stage));
+      render();
+    });
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest("button, input, textarea, select, [contenteditable='true']")) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      moveBy(-1);
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      moveBy(1);
+    }
+    if (event.code === "Space") {
+      event.preventDefault();
+      togglePlayback();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  render();
+</script>
+</body>
+</html>

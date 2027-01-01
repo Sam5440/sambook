@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="分块查找与 B+ 树多级索引类比。蓝色箭头表示最大关键字向上汇总，绿色箭头表示查找关键字 7 时依次选择上界 15 和 9。">
+  <title>分块查找与 B+ 树多级索引类比</title>
+  <desc>两栏使用相同的示例数据，展开最大关键字为 15 的分支。三个数据块分别包含 1、3，7、9，以及 12、15。最大关键字为 56 的另一分支折叠显示。B+ 树叶子按关键字顺序相连，每个关键字都有对应的记录指针。</desc>
+  <defs>
+    <marker id="up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#225fa3"/>
+    </marker>
+    <marker id="down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#53615b"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .note{font-size:13px;fill:#53615b}
+      .heading{font-size:20px;font-weight:700}
+      .num{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:19px;font-weight:600;text-anchor:middle}
+      .blue{fill:#225fa3}
+      .green{fill:#1f6f54}
+      .rise,.seek,.link,.fold{fill:none;stroke-linecap:round;stroke-linejoin:round}
+      .rise{stroke:#225fa3;stroke-width:2;marker-end:url(#up)}
+      .seek{stroke:#1f6f54;stroke-width:3;marker-end:url(#down)}
+      .link{stroke:#53615b;stroke-width:2;marker-end:url(#next)}
+      .fold{stroke:#9aaea2;stroke-width:1.5;stroke-dasharray:4 4}
+      .ptr{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;fill:#17665e;text-anchor:middle}
+    </style>
+    <g id="index">
+      <rect x="140" y="144" width="112" height="36" rx="7" fill="#e3eefb" stroke="#9cb9d5"/>
+      <path d="M196 145V179" stroke="#9cb9d5"/>
+      <text class="num blue" x="168" y="169">15</text>
+      <text class="num" x="224" y="169">56</text>
+      <path class="fold" d="M224 180Q245 205 307 205"/>
+      <text class="note" x="314" y="210">其余分支</text>
+      <path class="rise" d="M252 248C252 216 178 216 178 181"/>
+      <path class="seek" d="M156 181C156 213 190 213 190 246"/>
+      <rect x="96" y="248" width="186" height="36" rx="7" fill="#e3eefb" stroke="#9cb9d5"/>
+      <path d="M158 249V283M220 249V283" stroke="#9cb9d5"/>
+      <text class="num blue" x="127" y="273">3</text>
+      <text class="num blue" x="189" y="273">9</text>
+      <text class="num blue" x="251" y="273">15</text>
+    </g>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="28" y="39" font-size="22" font-weight="700">分块查找与 B+ 树多级索引类比</text>
+  <text x="28" y="64" class="note">以关键字 7 为例，两栏展开上界为 15 的同一组数据。</text>
+  <path class="rise" d="M624 53V34"/>
+  <text class="note blue" x="638" y="49">上提最大值</text>
+  <path class="seek" d="M768 34V53"/>
+  <text class="note green" x="782" y="49">沿索引查找 7</text>
+
+  <g transform="translate(22 0)">
+    <rect x="0" y="85" width="450" height="368" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text class="heading" x="20" y="118">分块查找</text>
+    <text class="note" x="20" y="167">上层索引</text>
+    <text class="note" x="20" y="271">块索引</text>
+    <use href="#index"/>
+    <path class="rise" d="M86 334C86 309 127 310 127 285"/>
+    <path class="rise" d="M225 334C225 308 200 309 200 285"/>
+    <path class="rise" d="M360 334C360 310 251 312 251 285"/>
+    <path class="seek" d="M178 285C178 314 190 325 190 366"/>
+    <g class="note blue" text-anchor="middle">
+      <text x="86" y="354">块内最大值 3</text>
+      <text x="240" y="354">最大值 9</text>
+      <text x="360" y="354">最大值 15</text>
+    </g>
+    <rect x="18" y="369" width="414" height="49" rx="7" fill="#f5f8f5" stroke="#b9c9bf"/>
+    <rect x="156" y="370" width="138" height="47" fill="#e4f1ea"/>
+    <path d="M156 369V418M294 369V418" stroke="#a4b8ad"/>
+    <g class="num">
+      <text x="65" y="400">1</text><text x="109" y="400">3</text>
+      <text x="200" y="400" class="green" text-decoration="underline">7</text><text x="250" y="400">9</text>
+      <text x="337" y="400">12</text><text x="388" y="400">15</text>
+    </g>
+    <text class="note" x="18" y="438">数据块</text>
+    <text class="note green" x="157" y="438">在第二块找到 7</text>
+  </g>
+
+  <g transform="translate(488 0)">
+    <rect x="0" y="85" width="450" height="368" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text class="heading" x="20" y="118">B+ 树</text>
+    <text class="note" x="20" y="167">根节点</text>
+    <text class="note" x="20" y="271">分支节点</text>
+    <use href="#index"/>
+    <path class="rise" d="M87 352C87 316 127 318 127 285"/>
+    <path class="rise" d="M225 352C225 316 200 318 200 285"/>
+    <path class="rise" d="M364 352C364 314 251 320 251 285"/>
+    <path class="seek" d="M178 285C178 315 198 318 198 350"/>
+    <text class="note" x="18" y="330">叶子节点</text>
+
+    <g stroke="#b9c9bf" fill="#f5f8f5">
+      <rect x="18" y="352" width="116" height="63" rx="7"/>
+      <rect x="166" y="352" width="116" height="63" rx="7" fill="#e4f1ea" stroke="#82a995"/>
+      <rect x="314" y="352" width="116" height="63" rx="7"/>
+      <path d="M76 353V414M224 353V414M372 353V414"/>
+    </g>
+    <path class="link" d="M135 383H164"/>
+    <path class="link" d="M283 383H312"/>
+    <g class="num">
+      <text x="47" y="375">1</text><text x="105" y="375">3</text>
+      <text x="195" y="375" class="green" text-decoration="underline">7</text><text x="253" y="375">9</text>
+      <text x="343" y="375">12</text><text x="401" y="375">15</text>
+    </g>
+    <g fill="#e0f7f5">
+      <rect x="27" y="384" width="40" height="23" rx="10"/>
+      <rect x="85" y="384" width="40" height="23" rx="10"/>
+      <rect x="175" y="384" width="40" height="23" rx="10"/>
+      <rect x="233" y="384" width="40" height="23" rx="10"/>
+      <rect x="323" y="384" width="40" height="23" rx="10"/>
+      <rect x="381" y="384" width="40" height="23" rx="10"/>
+    </g>
+    <g class="ptr">
+      <text x="47" y="401">p₁</text><text x="105" y="401">p₃</text>
+      <text x="195" y="401">p₇</text><text x="253" y="401">p₉</text>
+      <text x="343" y="401">p₁₂</text><text x="401" y="401">p₁₅</text>
+    </g>
+    <text class="note" x="18" y="438">每列上方是关键字，下方是指向对应记录的指针。</text>
+  </g>
+
+  <rect x="22" y="469" width="916" height="51" rx="10" fill="#e4f1ea"/>
+  <text x="42" y="501" font-size="18" font-weight="700" class="green">多级索引思想</text>
+  <path d="M175 482V507" stroke="#a8c5b5"/>
+  <text x="196" y="501" font-size="15">每层选择第一个大于或等于目标的上界。</text>
+  <text x="586" y="501" font-size="15" font-weight="600" class="green">查找 7：上界 15 → 上界 9 → 关键字 7</text>
+</svg>

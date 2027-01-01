@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：平方取中法的两步计算</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #65736c;
+    --accent: #1f6f54;
+    --secondary: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --soft-green: #e8f3ec;
+    --soft-blue: #edf3fa;
+    --faded: #a5afa8;
+    --digit-width: 25px;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #e7eee8;
+    --muted: #a7b6ac;
+    --accent: #7dcaa5;
+    --secondary: #90baf0;
+    --warning: #e8b35b;
+    --border: #35483c;
+    --surface: #1e2b23;
+    --soft-green: #263e30;
+    --soft-blue: #243548;
+    --faded: #687b6e;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  button { font: inherit; }
+
+  .card {
+    max-width: 930px;
+    margin: 0 auto;
+    padding: 20px 24px 16px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.6vw, 23px);
+    line-height: 1.4;
+    letter-spacing: -.4px;
+  }
+
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0 16px;
+  }
+
+  .step-dot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .step-dot::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    transition: background .25s, border-color .25s;
+  }
+
+  .step-dot.done::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .step-dot[aria-current="step"] {
+    color: var(--accent);
+    background: var(--soft-green);
+    font-weight: 700;
+  }
+
+  .step-dot[aria-current="step"]::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 292px;
+    gap: 20px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .calculation {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .key-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .key {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font: 700 19px ui-monospace, SFMono-Regular, Consolas, monospace;
+    transition: color .3s, border-color .3s, background .3s;
+  }
+
+  .key.active {
+    color: var(--accent);
+    background: var(--soft-green);
+    border-color: var(--accent);
+  }
+
+  .operation {
+    padding: 4px 8px;
+    border-radius: 5px;
+    color: var(--secondary);
+    background: var(--soft-blue);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .work-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 190px;
+    margin-top: 5px;
+    overflow: hidden;
+  }
+
+  .placeholder {
+    max-width: 270px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+
+  .placeholder strong {
+    display: block;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .vertical {
+    width: 292px;
+    max-width: 100%;
+    font: 14px/17px ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .operand {
+    text-align: right;
+    padding-right: 8px;
+    letter-spacing: 2px;
+  }
+
+  .rule {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--border);
+  }
+
+  .partial {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    height: 18px;
+    opacity: 0;
+    transform: translateY(5px);
+    transition: opacity .22s, transform .22s;
+  }
+
+  .partial.visible,
+  .total.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .partial-label {
+    color: var(--muted);
+    font: 10px/1.2 system-ui, sans-serif;
+    white-space: nowrap;
+  }
+
+  .partial-value {
+    padding-right: 8px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  .total {
+    color: var(--secondary);
+    font-weight: 700;
+    text-align: right;
+    padding-right: 8px;
+    letter-spacing: 2px;
+    opacity: 0;
+    transform: translateY(5px);
+    transition: opacity .25s, transform .25s;
+  }
+
+  .short-equation {
+    text-align: center;
+  }
+
+  .short-equation .formula {
+    color: var(--secondary);
+    font: 700 27px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  .short-equation p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .digits-area {
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .digits-label {
+    min-height: 18px;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .digit-track {
+    position: relative;
+    display: inline-flex;
+    height: 38px;
+    align-items: center;
+    vertical-align: top;
+    font: 700 24px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .digit {
+    display: grid;
+    place-items: center;
+    width: var(--digit-width);
+    height: 36px;
+    color: var(--text);
+    transition: color .4s, background .4s;
+  }
+
+  .digit.dim { color: var(--faded); }
+
+  .digit.selected {
+    color: var(--accent);
+    background: var(--soft-green);
+  }
+
+  .selection-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--digit-width) * 2);
+    height: 38px;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    pointer-events: none;
+    transition: transform .55s cubic-bezier(.22, .7, .25, 1);
+  }
+
+  .empty-digits {
+    height: 38px;
+    color: var(--faded);
+    font: 22px/38px ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: 5px;
+  }
+
+  .table-panel {
+    padding-left: 16px;
+    border-left: 1px solid var(--border);
+  }
+
+  .table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 1px 0 10px;
+    font-size: 13px;
+  }
+
+  .table-heading strong { font-weight: 650; }
+
+  .table-heading span {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .hash-table {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .cell {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--bg);
+    color: var(--muted);
+    font: 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    transition: background .35s, color .35s, border-color .35s, transform .35s;
+  }
+
+  .cell.filled {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--soft-green);
+    font-weight: 800;
+  }
+
+  .cell.current {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .cell.arrive { animation: arrive .55s ease-out; }
+
+  .table-mapping {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    min-height: 31px;
+    padding-top: 9px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .mapping {
+    padding: 3px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+    background: var(--soft-green);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  .explanation {
+    display: flex;
+    align-items: center;
+    min-height: 59px;
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--soft-green);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .explanation strong { color: var(--accent); }
+
+  .conclusion {
+    min-height: 38px;
+    padding: 7px 1px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .conclusion-content {
+    opacity: 0;
+    transform: translateY(5px);
+    transition: opacity .35s, transform .35s;
+  }
+
+  .conclusion.show .conclusion-content {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .conclusion strong {
+    color: var(--accent);
+    font-size: 13px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .controls button {
+    min-height: 40px;
+    padding: 8px 17px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, opacity .2s;
+  }
+
+  .controls .play {
+    min-width: 106px;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  .controls .reset { margin-left: auto; }
+
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--secondary); outline-offset: 3px; }
+  button:disabled { opacity: .38; cursor: default; }
+
+  @keyframes arrive {
+    0% { transform: scale(.75); }
+    55% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  @media (max-width: 650px) {
+    .card { padding: 16px 14px 14px; }
+    .stage { grid-template-columns: minmax(0, 1fr) 208px; gap: 12px; padding: 12px; }
+    .table-panel { padding-left: 12px; }
+    .work-area { height: 166px; }
+    .vertical { font-size: 12px; line-height: 15px; }
+    .partial { height: 16px; }
+    .partial-label { font-size: 9px; }
+    .operand, .partial-value, .total { letter-spacing: 0; }
+    .cell { font-size: 9px; }
+    .hash-table { gap: 2px; }
+    .key { font-size: 17px; margin-left: 3px; padding: 3px 6px; }
+    .operation { font-size: 10px; padding: 4px; }
+    :root { --digit-width: 19px; }
+    .digit-track { font-size: 21px; }
+    .progress { gap: 3px; justify-content: space-between; }
+    .step-dot { padding: 5px 3px; gap: 4px; font-size: 11px; }
+  }
+
+  @media (max-width: 480px) {
+    .header { align-items: flex-start; gap: 8px; }
+    h1 { max-width: 235px; font-size: 18px; }
+    .badge { font-size: 11px; padding: 5px 8px; }
+    .stage { grid-template-columns: 1fr; }
+    .work-area { height: 179px; }
+    .vertical { width: 280px; font-size: 13px; }
+    .partial-label { font-size: 10px; }
+    .table-panel { padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--border); }
+    .table-heading { margin-bottom: 7px; }
+    .hash-table { gap: 3px; }
+    .cell { aspect-ratio: auto; height: 21px; font-size: 10px; }
+    .table-mapping { min-height: 26px; padding-top: 6px; }
+    .explanation { font-size: 14px; }
+    .controls { gap: 6px; }
+    .controls button { flex: 1; padding: 8px 6px; font-size: 13px; }
+    .controls .play { min-width: 90px; }
+    .controls .reset { margin-left: 0; }
+    :root { --digit-width: 23px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="header">
+    <h1 id="title">平方取中法的两步计算</h1>
+    <span class="badge" id="stepBadge">步骤 1 / 6</span>
+  </header>
+
+  <nav class="progress" id="progress" aria-label="演示步骤"></nav>
+
+  <section class="stage" aria-label="平方取中法计算与散列表">
+    <section class="calculation" aria-label="计算过程">
+      <div class="key-line">
+        <span>关键字 <span class="key" id="keyValue">605030</span></span>
+        <span class="operation" id="operation">先平方 → 再取中</span>
+      </div>
+
+      <div class="work-area" id="workArea"></div>
+
+      <div class="digits-area">
+        <div class="digits-label" id="digitsLabel">平方结果</div>
+        <div id="digitsHost"></div>
+      </div>
+    </section>
+
+    <section class="table-panel" aria-label="长度为100的散列表">
+      <div class="table-heading">
+        <strong>散列表 · 长度 100</strong>
+        <span>格内为下标</span>
+      </div>
+      <div class="hash-table" id="hashTable" role="group" aria-label="下标00到99，初始全部为空"></div>
+      <div class="table-mapping" id="tableMapping">尚未存入关键字</div>
+    </section>
+  </section>
+
+  <div class="explanation" role="status" aria-live="polite" aria-atomic="true">
+    <span id="explanation"></span>
+  </div>
+
+  <div class="conclusion" id="conclusion">
+    <div class="conclusion-content" id="conclusionContent" aria-hidden="true">
+      <strong>中间位受每一位影响 → 分布均匀*</strong>
+      <span>　*表示通常有助于分散地址，实际均匀性取决于关键字集合，仍可能冲突。</span>
+    </div>
+  </div>
+
+  <footer class="controls" aria-label="动画控制">
+    <button type="button" id="previous">上一步</button>
+    <button type="button" class="play" id="play" aria-label="播放动画">▶ 播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" class="reset" id="reset">重置</button>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const labels = ["准备", "先平方", "取中间", "填入 13", "再试 985", "看结论"];
+  const explanations = [
+    '先看关键字 <strong>605030</strong>，散列表的地址范围是 <strong>00～99</strong>。',
+    '<strong>先平方</strong>，把各位乘出的部分积相加，得到 <strong>366061300900</strong>。',
+    '<strong>再取中间两位</strong>，12 位结果正中的第 6、7 位是 <strong>13</strong>。',
+    '把 <strong>13</strong> 作为下标，将关键字 <strong>605030</strong> 存入对应位置。',
+    '换成 <strong>985²＝970225</strong>，取中间两位 <strong>02</strong>，存入下标 <strong>2</strong>。',
+    '两步连起来就是 <strong>先平方 → 再取中间两位</strong>，把取到的数作为散列地址。'
+  ];
+
+  const elements = {
+    badge: document.getElementById("stepBadge"),
+    progress: document.getElementById("progress"),
+    key: document.getElementById("keyValue"),
+    operation: document.getElementById("operation"),
+    work: document.getElementById("workArea"),
+    digitsLabel: document.getElementById("digitsLabel"),
+    digits: document.getElementById("digitsHost"),
+    table: document.getElementById("hashTable"),
+    mapping: document.getElementById("tableMapping"),
+    explanation: document.getElementById("explanation"),
+    conclusion: document.getElementById("conclusion"),
+    conclusionContent: document.getElementById("conclusionContent"),
+    previous: document.getElementById("previous"),
+    play: document.getElementById("play"),
+    next: document.getElementById("next"),
+    reset: document.getElementById("reset")
+  };
+
+  let step = 0;
+  let playing = false;
+  let playTimer = null;
+  let pendingTimers = [];
+  let pendingFrames = [];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const cells = [];
+  const progressButtons = [];
+
+  function later(callback, delay) {
+    const timer = window.setTimeout(callback, delay);
+    pendingTimers.push(timer);
+  }
+
+  function clearStepAnimations() {
+    pendingTimers.forEach(window.clearTimeout);
+    pendingFrames.forEach(window.cancelAnimationFrame);
+    pendingTimers = [];
+    pendingFrames = [];
+  }
+
+  function onNextPaint(callback) {
+    const firstFrame = window.requestAnimationFrame(function () {
+      const secondFrame = window.requestAnimationFrame(callback);
+      pendingFrames.push(secondFrame);
+    });
+    pendingFrames.push(firstFrame);
+  }
+
+  labels.forEach(function (label, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "step-dot";
+    button.textContent = label;
+    button.setAttribute("aria-label", "跳到步骤 " + (index + 1) + "，" + label);
+    button.addEventListener("click", function () {
+      pause();
+      render(index);
+    });
+    progressButtons.push(button);
+    elements.progress.appendChild(button);
+  });
+
+  for (let index = 0; index < 100; index += 1) {
+    const cell = document.createElement("div");
+    const address = String(index).padStart(2, "0");
+    cell.className = "cell";
+    cell.textContent = address;
+    cell.setAttribute("aria-label", "下标 " + address + "，空");
+    cell.title = "下标 " + address + "，空";
+    cells.push(cell);
+    elements.table.appendChild(cell);
+  }
+
+  function drawTable(includeFirst, includeSecond, activeAddress, animate) {
+    cells.forEach(function (cell, index) {
+      const occupied = (index === 13 && includeFirst) || (index === 2 && includeSecond);
+      const key = index === 13 ? "605030" : "985";
+      const address = String(index).padStart(2, "0");
+
+      cell.className = "cell";
+      if (occupied) cell.classList.add("filled");
+      if (occupied && index === activeAddress) cell.classList.add("current");
+      if (occupied && index === activeAddress && animate) cell.classList.add("arrive");
+
+      const description = "下标 " + address + (occupied ? "，存储关键字 " + key : "，空");
+      cell.setAttribute("aria-label", description);
+      cell.title = description;
+    });
+
+    const mappings = [];
+    if (includeFirst) mappings.push('<span class="mapping">[13] ← 605030</span>');
+    if (includeSecond) mappings.push('<span class="mapping">[02] ← 985</span>');
+    elements.mapping.innerHTML = mappings.length ? mappings.join("") : "尚未存入关键字";
+    elements.table.setAttribute(
+      "aria-label",
+      "下标00到99，" + (mappings.length ? "已存入 " + mappings.length + " 个关键字" : "全部为空")
+    );
+  }
+
+  function drawLongMultiplication(animate) {
+    const parts = [
+      ["× 个位 0", "0"],
+      ["× 十位 3", "18150900"],
+      ["× 百位 0", "0"],
+      ["× 千位 5", "3025150000"],
+      ["× 万位 0", "0"],
+      ["× 十万位 6", "363018000000"]
+    ];
+
+    elements.work.innerHTML =
+      '<div class="vertical" aria-label="605030乘605030，按个位到十万位依次展开部分积">' +
+        '<div class="operand">605030</div>' +
+        '<div class="operand">× 605030</div>' +
+        '<div class="rule"></div>' +
+        parts.map(function (part) {
+          return '<div class="partial">' +
+            '<span class="partial-label">' + part[0] + '</span>' +
+            '<span class="partial-value">' + part[1] + '</span>' +
+          '</div>';
+        }).join("") +
+        '<div class="rule"></div>' +
+        '<div class="total">366061300900</div>' +
+      '</div>';
+
+    const rows = elements.work.querySelectorAll(".partial");
+    const total = elements.work.querySelector(".total");
+
+    rows.forEach(function (row, index) {
+      if (animate && !reduceMotion.matches) {
+        later(function () { row.classList.add("visible"); }, 90 + index * 105);
+      } else {
+        row.classList.add("visible");
+      }
+    });
+
+    if (animate && !reduceMotion.matches) {
+      later(function () {
+        total.classList.add("visible");
+        drawDigits("366061300900", false, false);
+      }, 850);
+    } else {
+      total.classList.add("visible");
+    }
+  }
+
+  function drawDigits(value, selectMiddle, animate) {
+    if (!value) {
+      elements.digits.innerHTML = '<div class="empty-digits" aria-label="尚未计算">— — —</div>';
+      return;
+    }
+
+    const start = value.length / 2 - 1;
+    const track = document.createElement("div");
+    track.className = "digit-track";
+    track.setAttribute("role", "img");
+    track.setAttribute(
+      "aria-label",
+      "平方结果 " + value + (selectMiddle ? "，中间两位 " + value.slice(start, start + 2) : "")
+    );
+
+    Array.from(value).forEach(function (digit) {
+      const span = document.createElement("span");
+      span.className = "digit";
+      span.textContent = digit;
+      span.setAttribute("aria-hidden", "true");
+      track.appendChild(span);
+    });
+
+    elements.digits.replaceChildren(track);
+
+    if (!selectMiddle) return;
+
+    const frame = document.createElement("span");
+    frame.className = "selection-frame";
+    frame.setAttribute("aria-hidden", "true");
+    track.appendChild(frame);
+
+    function moveToMiddle() {
+      frame.style.transform = "translateX(calc(var(--digit-width) * " + start + "))";
+      track.querySelectorAll(".digit").forEach(function (digit, index) {
+        const selected = index === start || index === start + 1;
+        digit.classList.toggle("selected", selected);
+        digit.classList.toggle("dim", !selected);
+      });
+    }
+
+    if (animate && !reduceMotion.matches) {
+      onNextPaint(moveToMiddle);
+    } else {
+      frame.style.transition = "none";
+      moveToMiddle();
+    }
+  }
+
+  function render(nextStep) {
+    clearStepAnimations();
+    step = Math.max(0, Math.min(labels.length - 1, nextStep));
+
+    elements.badge.textContent = "步骤 " + (step + 1) + " / " + labels.length;
+    elements.explanation.innerHTML = explanations[step];
+    elements.previous.disabled = step === 0;
+    elements.next.disabled = step === labels.length - 1;
+
+    progressButtons.forEach(function (button, index) {
+      button.classList.toggle("done", index < step);
+      if (index === step) {
+        button.setAttribute("aria-current", "step");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
+
+    const secondExample = step >= 4;
+    elements.key.textContent = secondExample ? "985" : "605030";
+    elements.key.classList.toggle("active", step === 1 || step === 4);
+    elements.operation.textContent = step === 0 ? "先平方 → 再取中" :
+      step === 1 ? "① 先平方" :
+      step === 2 ? "② 取中间两位" :
+      step === 3 ? "地址 13" :
+      step === 4 ? "02 → 下标 2" : "两步完成";
+
+    elements.conclusion.classList.toggle("show", step === 5);
+    elements.conclusionContent.setAttribute("aria-hidden", step === 5 ? "false" : "true");
+
+    if (step === 0) {
+      elements.work.innerHTML =
+        '<div class="placeholder"><strong>605030 → ?</strong>点击“下一步”，从平方开始。</div>';
+      elements.digitsLabel.textContent = "平方结果";
+      drawDigits("", false, false);
+    } else if (step <= 3) {
+      drawLongMultiplication(step === 1);
+      elements.digitsLabel.textContent =
+        step < 2 ? "平方结果 · 12 位" : "左右各留 5 位 · 取第 6、7 位";
+      drawDigits(step === 1 && !reduceMotion.matches ? "" : "366061300900", step >= 2, step === 2);
+    } else {
+      elements.work.innerHTML =
+        '<div class="short-equation">' +
+          '<div class="formula">985² = 970225</div>' +
+          '<p>97 <strong style="color:var(--accent)">02</strong> 25</p>' +
+          '<p>两侧各去掉 2 位，保留中间 2 位</p>' +
+        '</div>';
+      elements.digitsLabel.textContent = "保留两位写作 02 · 数值地址为 2";
+      drawDigits("970225", true, step === 4);
+    }
+
+    drawTable(step >= 3, step >= 5, step === 3 ? 13 : step >= 5 ? 2 : null, step === 3);
+
+    if (step === 4) {
+      later(function () {
+        drawTable(true, true, 2, true);
+        postHeight();
+      }, reduceMotion.matches ? 0 : 850);
+    }
+
+    if (step === labels.length - 1 && playing) pause();
+
+    postHeight();
+    window.requestAnimationFrame(postHeight);
+  }
+
+  function updatePlayButton() {
+    elements.play.textContent = playing ? "Ⅱ 暂停" : "▶ 播放";
+    elements.play.setAttribute("aria-label", playing ? "暂停动画" : "播放动画");
+  }
+
+  function pause() {
+    playing = false;
+    window.clearInterval(playTimer);
+    playTimer = null;
+    updatePlayButton();
+  }
+
+  function togglePlay() {
+    if (playing) {
+      pause();
+      return;
+    }
+
+    if (step === labels.length - 1) render(0);
+
+    playing = true;
+    updatePlayButton();
+
+    playTimer = window.setInterval(function () {
+      render(step + 1);
+    }, 1800);
+  }
+
+  elements.previous.addEventListener("click", function () {
+    pause();
+    render(step - 1);
+  });
+
+  elements.next.addEventListener("click", function () {
+    pause();
+    render(step + 1);
+  });
+
+  elements.play.addEventListener("click", togglePlay);
+
+  elements.reset.addEventListener("click", function () {
+    pause();
+    render(0);
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target instanceof HTMLElement &&
+        (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return;
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      pause();
+      render(step + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      pause();
+      render(step - 1);
+    } else if (event.code === "Space" &&
+               !(event.target instanceof HTMLElement && event.target.closest("button"))) {
+      event.preventDefault();
+      togglePlay();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pause();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  render(0);
+})();
+</script>
+</body>
+</html>

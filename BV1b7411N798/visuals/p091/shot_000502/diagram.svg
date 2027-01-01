@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="带哨兵的直接插入排序 C 语言实现，含循环边界、稳定性说明及课件初始数组">
+  <defs>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .code,.num,.addr{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .code{font-size:17px}.num{font-size:20px;font-weight:700}.addr{font-size:12px;fill:#53615b}
+      .note{font-size:15px}.head{font-size:16px;font-weight:700;fill:#1f6f54}
+    </style>
+    <rect id="cell" width="74" height="42" rx="7"/>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="39" font-size="22" font-weight="700">带哨兵的直接插入排序</text>
+  <text x="32" y="64" font-size="13" fill="#53615b">升序排列 A[1..n]，每轮把 A[i] 插入已有序的前缀 A[1..i−1]。</text>
+  <rect x="32" y="81" width="525" height="292" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="52" y="111" class="head">C 语言实现</text>
+  <path d="M52 124H537" stroke="#d2ddd5"/>
+  <rect x="52" y="235" width="485" height="24" rx="5" fill="#e4f1ea"/>
+  <g class="code">
+    <text x="54" y="151">void InsertSort(int A[], int n) {</text>
+    <text x="75" y="176">int i, j;</text>
+    <text x="75" y="201">for (i = 2; i &lt;= n; i++)</text>
+    <text x="96" y="226">if (A[i] &lt; A[i-1]) {</text>
+    <text x="117" y="252" fill="#1f6f54" font-weight="700">A[0] = A[i];</text>
+    <text x="117" y="277">for (j = i-1; A[0] &lt; A[j]; --j)</text>
+    <text x="138" y="302">A[j+1] = A[j];</text>
+    <text x="117" y="327">A[j+1] = A[0];</text>
+    <text x="96" y="352">}</text><text x="54" y="368">}</text>
+  </g>
+  <rect x="573" y="81" width="355" height="292" rx="12" fill="#f1f6f3" stroke="#d2ddd5"/>
+  <text x="594" y="112" class="head">外层循环从 2 开始</text>
+  <text x="594" y="139" class="note"><tspan x="594">A[1] 单独成序。当前值小于前驱时，</tspan><tspan x="594" dy="22">才将它存入 A[0]，准备向前查找。</tspan></text>
+  <path d="M594 177H907" stroke="#d2ddd5"/>
+  <text x="594" y="203" class="head">内层循环在哨兵处也能停下</text>
+  <text x="594" y="229" class="note"><tspan x="594">从右向左查找，每次将较大元素右移。</tspan><tspan x="594" dy="22">若 j 减到 0，A[0] &lt; A[0] 为假，</tspan><tspan x="594" dy="22">循环结束，再把暂存值写入 A[j+1]。</tspan></text>
+  <path d="M594 290H907" stroke="#d2ddd5"/>
+  <text x="594" y="316" class="head">严格小于保证稳定性</text>
+  <text x="594" y="343" class="note">遇到相等元素就停，当前值插在其后。</text>
+  <rect x="32" y="387" width="896" height="139" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="52" y="414" class="head">初始数组</text>
+  <text x="152" y="414" font-size="13" fill="#53615b">A[0] 预留给哨兵，A[1..8] 存放待排序元素。下划线标出第二个 49。</text>
+  <g text-anchor="middle" class="addr"><text x="146" y="438">0</text><text x="231" y="438">1</text><text x="316" y="438">2</text><text x="401" y="438">3</text><text x="486" y="438">4</text><text x="571" y="438">5</text><text x="656" y="438">6</text><text x="741" y="438">7</text><text x="826" y="438">8</text></g>
+  <g fill="#e3eefb" stroke="#cad9e9"><use href="#cell" x="109" y="445" fill="#e4f1ea" stroke="#1f6f54"/><use href="#cell" x="194" y="445"/><use href="#cell" x="279" y="445"/><use href="#cell" x="364" y="445"/><use href="#cell" x="449" y="445"/><use href="#cell" x="534" y="445"/><use href="#cell" x="619" y="445"/><use href="#cell" x="704" y="445"/><use href="#cell" x="789" y="445"/></g>
+  <g text-anchor="middle" class="num"><text x="146" y="472" font-size="15" fill="#1f6f54">预留</text><text x="231" y="473">49</text><text x="316" y="473">38</text><text x="401" y="473">65</text><text x="486" y="473">97</text><text x="571" y="473">76</text><text x="656" y="473">13</text><text x="741" y="473">27</text><text x="826" y="473">49</text></g>
+  <path d="M813 478H839" stroke="#225fa3" stroke-width="2"/>
+  <g text-anchor="middle" class="addr"><text x="146" y="508">&amp;A[0]</text><text x="231" y="508">&amp;A[1]</text><text x="316" y="508">&amp;A[2]</text><text x="401" y="508">&amp;A[3]</text><text x="486" y="508">&amp;A[4]</text><text x="571" y="508">&amp;A[5]</text><text x="656" y="508">&amp;A[6]</text><text x="741" y="508">&amp;A[7]</text><text x="826" y="508">&amp;A[8]</text></g>
+</svg>

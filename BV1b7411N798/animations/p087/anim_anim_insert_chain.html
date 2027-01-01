@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：拉链法头插法插入关键字</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--border:#dfe6df;--panel:#f5f8f5;--muted:#647168;--focus:#fff4d9;--node:#edf5f0}
+:root.dark{color-scheme:dark;--bg:#16201b;--text:#e6eee8;--accent:#79c9a6;--blue:#8abaf0;--warn:#f0be65;--border:#3b4b40;--panel:#202d25;--muted:#a5b5aa;--focus:#3b321e;--node:#253f31}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.card{max-width:900px;margin:auto;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg)}
+header{padding:18px 22px 12px;border-bottom:1px solid var(--border)}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:19px;line-height:1.45;margin:0;font-weight:750}
+.badge{flex-shrink:0;font-size:12px;color:var(--accent);background:var(--panel);padding:6px 10px;border-radius:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{display:flex;gap:7px;margin-top:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:background .25s,transform .25s}
+.dot.done{background:var(--accent)}
+.dot.current{outline:2px solid var(--accent);outline-offset:3px;transform:scale(1.08)}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(210px,1fr);align-items:center;gap:16px;padding:12px 22px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit;fill:var(--text);font-size:14px}
+.row-bg{fill:transparent;transition:fill .3s}
+.row.active .row-bg{fill:var(--focus)}
+.head-box{fill:var(--panel);stroke:var(--border);stroke-width:1.2;transition:stroke .3s,fill .3s}
+.row.active .head-box{stroke:var(--warn);stroke-width:2;fill:var(--focus)}
+.row.active .head-label{fill:var(--warn);font-weight:750}
+.edge{fill:none;stroke:var(--muted);stroke-width:1.7;transition:stroke .3s,opacity .3s}
+.row.active .edge{stroke:var(--warn);stroke-width:2.2}
+.null{fill:var(--muted)}
+.node{opacity:0;transition:transform .5s ease,opacity .3s ease}
+.node.visible{opacity:1}
+.node rect{fill:var(--node);stroke:var(--accent);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.node.current rect{fill:var(--focus);stroke:var(--warn);stroke-width:2.5}
+.node text{font-weight:750}
+.detail{align-self:stretch;padding:12px 0 6px;display:flex;flex-direction:column;gap:14px}
+.label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.key{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--border);border-radius:7px;color:var(--muted);font-size:14px;transition:background .3s,border-color .3s}
+.key.inserted{color:var(--accent);background:var(--node)}
+.key.active{color:var(--warn);background:var(--focus);border:2px solid var(--warn);font-weight:800}
+.formula{font-size:25px;font-weight:750;letter-spacing:.3px;min-height:36px}
+.formula strong{color:var(--warn)}
+.code{background:var(--panel);padding:12px;border-radius:9px;line-height:1.8;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;min-height:72px;overflow-wrap:anywhere}
+.detail-note{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+.caption{margin:0 22px;padding:12px 14px;background:var(--panel);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;font-size:15px;line-height:1.65;min-height:50px}
+.caption strong{color:var(--accent)}
+footer{padding:13px 22px 18px}
+.exam{margin:0 0 12px;font-size:12px;color:var(--warn);font-weight:650}
+.controls{display:flex;gap:9px}
+button{font:inherit;font-size:14px;min-height:40px;padding:8px 16px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--bg);cursor:pointer;transition:background .2s,opacity .2s}
+button:hover:enabled{background:var(--panel)}
+button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:100px;font-weight:700}
+button.primary:hover:enabled{background:var(--accent);filter:brightness(.95)}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#reset{margin-left:auto}
+@media(max-width:580px){body{padding:8px}header{padding:14px}.heading{align-items:flex-start}h1{font-size:16px}.badge{font-size:11px;padding:5px 7px}.stage{padding:8px 14px;grid-template-columns:minmax(0,1fr);gap:0}svg{max-height:295px}.detail{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:6px 0 10px}.detail .calculation{grid-column:2;grid-row:1}.detail .code{grid-column:1/-1;min-height:0;padding:8px 10px;line-height:1.5}.detail-note{display:none}.label{margin-bottom:5px}.key{width:27px;height:27px;font-size:12px}.keys{gap:4px}.formula{font-size:21px}.caption{margin:0 14px;font-size:14px}footer{padding:12px 14px 14px}button{padding:8px 10px;font-size:13px}.controls{gap:6px}button.primary{min-width:88px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="拉链法头插法交互演示">
+<header>
+  <div class="heading"><h1>动态演示：拉链法头插法插入关键字</h1><span class="badge" id="badge">步骤 0 / 6 · 初始</span></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+<section class="stage" aria-label="散列表和当前插入操作">
+  <svg id="table" viewBox="0 0 450 334" role="img" aria-labelledby="svgTitle svgDescription">
+    <title id="svgTitle">散列表 head[0..12]</title>
+    <desc id="svgDescription">初始状态，13 个头指针均为空。</desc>
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+    <text x="22" y="18" style="font-size:12px;fill:var(--muted)">散列地址</text>
+    <text x="110" y="18" style="font-size:12px;fill:var(--muted)">头指针</text>
+    <text x="252" y="18" style="font-size:12px;fill:var(--muted)">链表 · 头插法</text>
+    <g id="rows"></g>
+    <g id="nodes"></g>
+  </svg>
+  <aside class="detail">
+    <div><div class="label">插入顺序</div><div class="keys" id="keys"></div></div>
+    <div class="calculation"><div class="label">散列函数 H(key) = key % 13</div><div class="formula" id="formula">等待插入</div></div>
+    <div class="code" id="code">head[0..12] = NULL</div>
+    <p class="detail-note" id="detailNote">从空表开始，按顺序插入 6 个关键字。</p>
+  </aside>
+</section>
+<div class="caption" id="caption" aria-live="polite" aria-atomic="true">初始状态，<strong>head[0..12] 全为空指针</strong>。</div>
+<footer>
+  <p class="exam">考试未特别说明默认头插法</p>
+  <div class="controls">
+    <button id="prev" type="button" disabled>上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </div>
+</footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  const values = [19, 14, 23, 1, 68, 20];
+  const addresses = values.map(value => value % 13);
+  const captions = [
+    '初始状态，<strong>head[0..12] 全为空指针</strong>。',
+    '19 % 13 = <strong>6</strong>，把 head[6] 指向新结点 <strong>19</strong>。',
+    '14 % 13 = <strong>1</strong>，把 head[1] 指向新结点 <strong>14</strong>。',
+    '23 % 13 = <strong>10</strong>，把 head[10] 指向新结点 <strong>23</strong>。',
+    '1 与 14 的地址都是 <strong>1</strong>，先让 1.next 指向 14，再让 head[1] 指向 1，形成 <strong>1 → 14</strong>。',
+    '68 % 13 = <strong>3</strong>，把 head[3] 指向新结点 <strong>68</strong>。',
+    '20 % 13 = <strong>7</strong>，把 head[7] 指向新结点 <strong>20</strong>，全部插入完成。'
+  ];
+  const byId = id => document.getElementById(id);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  let step = 0;
+  let timer = null;
+  const rowElements = [];
+  const nodeElements = [];
+
+  function svgElement(tag, attributes, text) {
+    const element = document.createElementNS(svgNS, tag);
+    Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  for (let address = 0; address < 13; address++) {
+    const y = 38 + address * 23;
+    const group = svgElement('g', { class: 'row' });
+    group.appendChild(svgElement('rect', { x: 10, y: y - 10, width: 430, height: 21, rx: 5, class: 'row-bg' }));
+    group.appendChild(svgElement('text', { x: 44, y: y + 5, 'text-anchor': 'middle' }, address));
+    group.appendChild(svgElement('rect', { x: 88, y: y - 9, width: 100, height: 19, rx: 4, class: 'head-box' }));
+    group.appendChild(svgElement('text', { x: 138, y: y + 5, 'text-anchor': 'middle', class: 'head-label' }, 'head[' + address + ']'));
+    const edge = svgElement('path', { d: 'M 188 ' + y + ' H 246', class: 'edge', 'marker-end': 'url(#arrow)' });
+    const empty = svgElement('text', { x: 209, y: y + 5, class: 'null' }, '∅');
+    const tail = svgElement('path', { class: 'edge', 'marker-end': 'url(#arrow)' });
+    const end = svgElement('text', { x: 350, y: y + 5, class: 'null' }, '∅');
+    group.append(edge, empty, tail, end);
+    byId('rows').appendChild(group);
+    rowElements.push({ group, edge, empty, tail, end, y });
+  }
+
+  values.forEach((value, index) => {
+    const node = svgElement('g', { class: 'node' });
+    node.appendChild(svgElement('rect', { x: 0, y: -9, width: 52, height: 19, rx: 4 }));
+    node.appendChild(svgElement('text', { x: 26, y: 5, 'text-anchor': 'middle' }, value));
+    byId('nodes').appendChild(node);
+    nodeElements.push(node);
+    const chip = document.createElement('span');
+    chip.className = 'key';
+    chip.textContent = value;
+    byId('keys').appendChild(chip);
+  });
+  for (let index = 0; index <= values.length; index++) {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    byId('progress').appendChild(dot);
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    byId('play').textContent = '播放';
+    byId('play').setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    const chains = Array.from({ length: 13 }, () => []);
+    for (let index = 0; index < step; index++) chains[addresses[index]].unshift(values[index]);
+    const activeAddress = step ? addresses[step - 1] : -1;
+    rowElements.forEach((row, address) => {
+      const length = chains[address].length;
+      row.group.classList.toggle('active', address === activeAddress);
+      row.empty.style.opacity = length ? '0' : '1';
+      row.edge.style.opacity = length ? '1' : '0';
+      row.tail.style.opacity = length ? '1' : '0';
+      row.end.style.opacity = length ? '1' : '0';
+      row.tail.setAttribute('d', 'M 302 ' + row.y + ' H ' + (length === 2 ? 325 : 340));
+      row.end.setAttribute('x', length === 2 ? 415 : 350);
+      if (length === 2) row.tail.setAttribute('d', 'M 302 ' + row.y + ' H 325 M 383 ' + row.y + ' H 405');
+    });
+    nodeElements.forEach((node, index) => {
+      const position = chains[addresses[index]].indexOf(values[index]);
+      const x = position === 1 ? 331 : 250;
+      node.style.transform = 'translate(' + x + 'px,' + rowElements[addresses[index]].y + 'px)';
+      node.classList.toggle('visible', index < step);
+      node.classList.toggle('current', index === step - 1);
+    });
+    Array.from(byId('keys').children).forEach((chip, index) => {
+      chip.classList.toggle('inserted', index < step);
+      chip.classList.toggle('active', index === step - 1);
+    });
+    Array.from(byId('progress').children).forEach((dot, index) => {
+      dot.classList.toggle('done', index <= step);
+      dot.classList.toggle('current', index === step);
+    });
+    byId('badge').textContent = '步骤 ' + step + ' / 6' + (step === 0 ? ' · 初始' : '');
+    byId('caption').innerHTML = captions[step];
+    byId('prev').disabled = step === 0;
+    byId('next').disabled = step === values.length;
+    if (step === 0) {
+      byId('formula').textContent = '等待插入';
+      byId('code').textContent = 'head[0..12] = NULL';
+      byId('detailNote').textContent = '从空表开始，按顺序插入 6 个关键字。';
+    } else {
+      const key = values[step - 1];
+      byId('formula').innerHTML = key + ' % 13 = <strong>' + activeAddress + '</strong>';
+      byId('code').textContent = '新结点 ' + key + ' 的操作\n' + 'next = head[' + activeAddress + '];\nhead[' + activeAddress + '] = 新结点;';
+      byId('detailNote').textContent = step === 4
+        ? '按代码从上到下执行。原 head[1] 指向 14，所以新结点 1 的 next 指向 14。'
+        : '先把原头指针保存到新结点的 next，再更新头指针。此处原头指针为 NULL。';
+    }
+    const description = chains.map((chain, address) => 'head[' + address + '] → ' + (chain.length ? chain.join(' → ') + ' → NULL' : 'NULL')).join('；');
+    byId('svgDescription').textContent = description;
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  byId('prev').addEventListener('click', () => { stop(); step = Math.max(0, step - 1); render(); });
+  byId('next').addEventListener('click', () => { stop(); step = Math.min(values.length, step + 1); render(); });
+  byId('reset').addEventListener('click', () => { stop(); step = 0; render(); });
+  byId('play').addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (step === values.length) { step = 0; render(); }
+    byId('play').textContent = '暂停';
+    byId('play').setAttribute('aria-pressed', 'true');
+    timer = setInterval(() => {
+      step++;
+      if (step === values.length) stop();
+      render();
+    }, 1800);
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if ('ResizeObserver' in window) new ResizeObserver(postHeight).observe(document.body);
+  render();
+})();
+</script>
+</body>
+</html>

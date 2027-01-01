@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>动态演示：j=5 失配后 j 回退到 2</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--muted:#64736c;--accent:#1f6f54;
+  --blue:#225fa3;--amber:#b36b00;--red:#c13d37;--line:#dfe6df;
+  --stage:#f7faf8;--green-bg:#e1f3e9;--blue-bg:#e8f1fc;
+  --yellow-bg:#fff0bd;--red-bg:#fce8e6;--gray-bg:#edf0ee;
+  --ghost:#84918a;--button:#fff;--shadow:0 3px 14px #183e2910;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17211e;--ink:#e6eee9;--muted:#a5b7ad;--accent:#68c9a0;
+  --blue:#8bbdff;--amber:#ffce69;--red:#ff8b82;--line:#35473f;
+  --stage:#111b18;--green-bg:#203f32;--blue-bg:#1c344d;
+  --yellow-bg:#4c3d1b;--red-bg:#482825;--gray-bg:#293630;
+  --ghost:#82948b;--button:#1c2a25;--shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:15px;line-height:1.5}
+.card{max-width:920px;margin:auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.8vw,22px);line-height:1.4;letter-spacing:-.3px;margin:0;font-weight:750}
+.badge{white-space:nowrap;color:var(--accent);background:var(--green-bg);padding:6px 12px;border-radius:20px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:7px;margin:13px 0 15px}
+.dot{width:9px;height:7px;border:0;padding:0;border-radius:8px;background:var(--line);transition:width .3s,background .3s;cursor:pointer;position:relative}
+.dot:before{content:'';position:absolute;inset:-8px -3px}
+.dot.done{background:var(--accent);opacity:.45}
+.dot.current{width:28px;background:var(--accent)}
+#stepName{font-size:13px;color:var(--muted);margin-left:5px;font-weight:600}
+.stage{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--stage);padding:13px 16px 12px}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid}
+.legend .yes{color:var(--accent);background:var(--green-bg)}
+.legend .now{color:var(--amber);background:var(--yellow-bg)}
+.legend .no{color:var(--red);background:var(--red-bg)}
+.mono,.cell,.pointer,.formula,.index,.candidate{font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.board{max-width:760px;margin:5px auto 0;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:41px 51px 39px 51px 53px;align-items:center;position:relative}
+.lane{grid-column:2;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:relative;align-items:center;height:100%}
+.label{grid-column:1;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+.label b{font:700 16px Consolas,monospace;color:var(--ink)}
+#mainLabel{grid-row:2}#patternLabel{grid-row:4}
+#topLane{grid-row:1}#mainLane{grid-row:2}#compareLane{grid-row:3}#patternLane{grid-row:4}#bottomLane{grid-row:5}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;width:calc(100% - 6px);max-width:61px;justify-self:center;height:48px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);font-size:26px;font-weight:650;line-height:1;transition:background .3s,border-color .3s,color .3s,opacity .3s,box-shadow .3s}
+.cell.unknown{color:var(--ghost);border-style:dashed;font-size:22px}
+.cell.matched{background:var(--green-bg);border-color:var(--accent);color:var(--accent)}
+.cell.focus{background:var(--yellow-bg);border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 2px var(--yellow-bg);border-style:solid}
+.cell.mismatch{background:var(--red-bg);color:var(--red);border-color:var(--red);border-style:solid}
+.cell.dim{opacity:.4}
+.cell.reused{background:var(--green-bg);color:var(--accent);border:2px solid var(--accent)}
+.cell.excluded{background:var(--gray-bg);color:var(--ghost);border-color:var(--line)}
+.cell.excluded:after{content:'';position:absolute;width:78%;height:2px;border-radius:2px;background:var(--ghost);transform:rotate(-28deg)}
+.cell.compare{box-shadow:0 0 0 3px var(--yellow-bg);border-width:2px}
+#patternTrack{position:absolute;inset:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));align-items:center;transition:transform .62s cubic-bezier(.22,.8,.22,1)}
+#patternTrack.shift{transform:translateX(33.333333%)}
+.index{font-size:11px;font-weight:500;color:var(--muted);position:absolute;bottom:3px;right:5px;line-height:1}
+.pointer{grid-column:5;justify-self:center;display:flex;align-items:center;position:relative;white-space:nowrap;font-weight:700;font-size:15px;color:var(--blue);z-index:2}
+#iPointer{align-self:end;flex-direction:column;padding-bottom:3px}
+#iPointer:after{content:'';display:block;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--blue);margin-top:3px}
+#fixedNote{position:absolute;left:calc(100% + 13px);top:1px;font:600 12px system-ui,sans-serif;color:var(--blue);opacity:0;transition:opacity .3s}
+#fixedNote.visible{opacity:1}
+#jPointer{align-self:start;flex-direction:column;padding-top:3px}
+#jPointer:before{content:'';display:block;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid var(--blue);margin-bottom:3px}
+#jValue{background:var(--blue-bg);border-radius:5px;padding:1px 7px;line-height:20px}
+#comparison{grid-column:5;justify-self:center;display:grid;place-items:center;font-size:23px;line-height:1;font-weight:800;color:var(--blue);position:relative;z-index:2}
+#comparison.bad{color:var(--red);font-size:31px}
+#comparison.good{color:var(--accent)}
+#comparison.pending{color:var(--amber)}
+#matchLine{position:absolute;left:5.55%;width:33.3333%;top:50%;border-top:2px solid var(--accent);opacity:0;transition:opacity .3s}
+#matchLine:before,#matchLine:after{content:'';position:absolute;height:8px;border-left:2px solid var(--accent);top:-5px}
+#matchLine:before{left:0}#matchLine:after{right:0}
+#matchLine span{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);padding:2px 7px;white-space:nowrap;background:var(--stage);font-size:12px;color:var(--accent);font-weight:650}
+#matchLine.show{opacity:1}
+#reuseMark{grid-column:4;justify-self:center;color:var(--accent);font-weight:800;font-size:20px;opacity:0;transition:opacity .3s}
+#reuseMark.show{opacity:1}
+#compareLane>*{grid-row:1}
+#jump{position:absolute;left:50%;width:33.333333%;height:36px;top:4px;opacity:0;transition:opacity .3s;overflow:visible;pointer-events:none;color:var(--blue)}
+#jump.show{opacity:1}
+#oldJ{grid-column:8;grid-row:1;align-self:start;justify-self:center;margin-top:5px;font:600 13px Consolas,monospace;color:var(--muted);opacity:0;transition:opacity .3s;white-space:nowrap}
+#oldJ.show{opacity:1}
+#bottomLane .pointer{grid-row:1}
+#jumpLabel{position:absolute;top:34px;left:66.6667%;transform:translateX(-50%);white-space:nowrap;color:var(--blue);font-size:12px;font-weight:650;opacity:0;transition:opacity .3s}
+#jumpLabel.show{opacity:1}
+.detail{min-height:58px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 0 0;flex-wrap:wrap;color:var(--muted);font-size:13px;text-align:center}
+.formula{font-size:16px;font-weight:700;letter-spacing:.1px;color:var(--blue);display:inline-flex;gap:7px;align-items:center}
+.formula.bad{color:var(--red)}.formula.ok{color:var(--accent)}.formula.wait{color:var(--amber)}
+.candidate{padding:3px 9px;border-radius:6px;font-size:15px;font-weight:650;letter-spacing:1px}
+.candidate.out{background:var(--gray-bg);color:var(--ghost);text-decoration:line-through;text-decoration-thickness:2px}
+.candidate.keep{background:var(--green-bg);color:var(--accent);border:1px solid var(--accent)}
+.detail .sep{height:18px;width:1px;background:var(--line)}
+.explanation{display:flex;align-items:center;gap:13px;margin-top:12px;padding:13px 15px;min-height:72px;background:var(--green-bg);border-radius:11px;border-left:4px solid var(--accent);font-size:15px;line-height:1.75}
+.explanation strong{font-weight:750;color:var(--accent)}
+.explanation.error{background:var(--red-bg);border-color:var(--red)}
+.explanation.error strong{color:var(--red)}
+.explanation.next{background:var(--blue-bg);border-color:var(--blue)}
+.explanation.next strong{color:var(--blue)}
+.explanation p{margin:0}
+.controls{display:grid;grid-template-columns:1fr 1.2fr 1fr .85fr;gap:10px;margin-top:16px}
+.controls button{border:1px solid var(--line);border-radius:10px;min-height:44px;color:var(--ink);background:var(--button);font:600 14px system-ui,sans-serif;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:7px;transition:background .2s,transform .2s,border-color .2s;white-space:nowrap}
+.controls button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.controls button:active:not(:disabled){transform:translateY(1px)}
+.controls button:disabled{opacity:.36;cursor:default}
+.controls #play{background:var(--accent);border-color:var(--accent);color:#fff}
+:root.dark .controls #play{color:#10241c}
+.controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@keyframes appear{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(.55)}65%{transform:scale(1.22)}100%{transform:scale(1)}}
+.enter{animation:appear .28s ease-out}
+.pop{animation:pop .36s ease-out}
+@media(max-width:580px){
+ .card{padding:15px 12px;border-radius:13px}
+ header{gap:7px}.badge{padding:5px 8px;font-size:12px}
+ .stage{padding:11px 9px 9px}.stage-top{font-size:11px}.legend{gap:9px}
+ .board{grid-template-columns:45px minmax(0,1fr);grid-template-rows:40px 45px 36px 45px 52px}
+ .label{font-size:11px;gap:2px;flex-direction:column;line-height:1.1;align-items:flex-start}.label b{font-size:13px}
+ .cell{width:calc(100% - 3px);height:41px;font-size:21px;border-radius:6px}.cell.unknown{font-size:18px}
+ .index{font-size:9px;bottom:2px;right:3px}.pointer{font-size:13px}
+ #fixedNote{left:calc(100% + 7px);font-size:11px}#matchLine span{font-size:10px;padding:1px 4px}
+ #jumpLabel{font-size:11px}#oldJ{font-size:12px}
+ .detail{gap:6px;font-size:12px;min-height:62px}.formula{font-size:14px}.candidate{padding:3px 6px;font-size:13px}
+ .explanation{font-size:14px;padding:11px 12px;min-height:82px}
+ .controls{gap:6px;margin-top:12px}.controls button{font-size:13px;padding:0 5px;gap:3px;min-height:42px}.controls svg{width:15px;height:15px}
+}
+@media(max-width:360px){.controls button{font-size:12px}.controls svg{width:13px}.stage-top>span{display:none}.board{grid-template-columns:35px minmax(0,1fr)}.cell{font-size:18px}.index{font-size:8px}.detail .sep{display:none}h1{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="KMP 算法交互演示">
+  <header>
+    <h1>动态演示：j=5 失配后 j 回退到 2</h1>
+    <span class="badge" id="badge">步骤 1 / 6</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="选择演示步骤"><span id="stepName"></span></nav>
+  <section class="stage" aria-label="主串与模式串的匹配过程">
+    <div class="stage-top">
+      <div class="legend">
+        <span><i class="yes"></i>已匹配</span>
+        <span><i class="now"></i>当前比较</span>
+        <span><i class="no"></i>失配</span>
+      </div>
+      <span>模式串下标从 1 开始</span>
+    </div>
+    <div class="board" id="board" role="img" aria-label="主串和模式串对齐，准备比较第五个字符">
+      <div class="lane" id="topLane">
+        <div class="pointer" id="iPointer">i<span id="fixedNote">保持不动</span></div>
+      </div>
+      <div class="label" id="mainLabel">主串 <b>S</b></div>
+      <div class="lane" id="mainLane"></div>
+      <div class="lane" id="compareLane">
+        <div id="matchLine"><span>已匹配 4 个</span></div>
+        <span id="reuseMark">✓</span>
+        <span id="comparison">↕</span>
+      </div>
+      <div class="label" id="patternLabel">模式串 <b>T</b></div>
+      <div class="lane" id="patternLane"><div id="patternTrack"></div></div>
+      <div class="lane" id="bottomLane">
+        <div class="pointer" id="jPointer"><span id="jValue">j=5</span></div>
+        <span id="oldJ">j=5</span>
+        <svg id="jump" viewBox="0 0 180 36" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M177 16 C155 37 48 37 20 17" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+          <path d="M21 26 L18 15 L31 16" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="jumpLabel">回退 3 位</span>
+      </div>
+    </div>
+    <div class="detail" id="detail"></div>
+  </section>
+  <section class="explanation" id="explanation" aria-live="polite" aria-atomic="true">
+    <p id="description"></p>
+  </section>
+  <div class="controls" aria-label="动画控制">
+    <button type="button" id="prev" aria-label="上一步">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步
+    </button>
+    <button type="button" id="play" aria-label="播放" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span id="playText">播放</span>
+    </button>
+    <button type="button" id="next" aria-label="下一步">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" id="reset" aria-label="重置演示">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>重置
+    </button>
+  </div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const steps = [
+  {
+    name:'对齐第 5 个字符',
+    text:'前 4 个字符已经匹配，现在 <strong>i 指向主串的 ?，j=5 指向模式串的 l</strong>，准备比较。',
+    detail:'<span class="formula">S[i] ↔ T[5]</span><span class="sep"></span><span>问号表示当前字符的值尚未给出</span>',
+    aria:'主串片段为 goog 后接未知字符，模式串为 google。i 和 j 指向同一比较位置，j 等于 5。'
+  },
+  {
+    name:'发现失配',
+    text:'比较后发现 <strong>S[i] ≠ l</strong>，第 5 个字符失配了，先让 i 停在原地。',
+    detail:'<span class="formula bad">S[i] ≠ T[5] = l</span><span class="sep"></span><span>这一轮匹配失败</span>',
+    aria:'主串当前字符与模式串第五个字符 l 不相等，红色叉号表示失配。'
+  },
+  {
+    name:'回看已匹配的 goog',
+    text:'回看已经匹配的 <strong>goog</strong>，它的开头和结尾都是 g，最后这个 g 可以接着用。',
+    detail:'<span>最长相等真前后缀</span><span class="candidate keep">g</span><span class="sep"></span><span class="formula ok">长度 = 1</span>',
+    aria:'主串和模式串的前四个字符 goog 均为绿色。goog 的最长相等真前缀和真后缀为 g。'
+  },
+  {
+    name:'排除不可能的起点',
+    text:'模式串必须从 <strong>g</strong> 开始，所以排除 o 开头的候选；原来与 l 对齐的位置已失配，保留末尾的 g。',
+    detail:'<span>已匹配段的真后缀</span><span class="candidate out">oog</span><span class="candidate out">og</span><span class="candidate keep">g</span><span class="sep"></span><span>原失配段</span><span class="candidate out">le</span>',
+    aria:'划去两个 o 开头的已匹配后缀 oog、og，以及原模式串的失配段 le。保留可以复用的后缀 g。'
+  },
+  {
+    name:'i 不动，j 回退到 2',
+    text:'末尾的 <strong>g</strong> 已经匹配，模式串右移 3 位，<strong>i 保持不动，j 从 5 回到 2</strong>。',
+    detail:'<span class="formula">next[5] = 1 + 1 = 2</span><span class="sep"></span><span>复用 1 个字符，从第 2 个开始比</span>',
+    aria:'模式串向右移动三格，第一个 g 对齐主串已经匹配的最后一个 g。i 不动，j 从 5 回退到 2，指向 o。'
+  },
+  {
+    name:'开始下一轮比较',
+    text:'现在比较 <strong>S[i] 与 T[2]（即 o）</strong>，若相等则继续，若不等再按 next 回退。',
+    detail:'<span class="formula wait">S[i] = o ?</span><span class="sep"></span><span>相等：i、j 各加 1</span><span class="sep"></span><span>不等：j = next[2] = 1</span>',
+    aria:'下一轮比较同一个主串字符与模式串第二个字符 o。相等时两个指针前进，否则 i 不动，j 回到 1。'
+  }
+];
+let current = 0;
+let timer = null;
+const dots = [];
+function makeCells(parent, chars, indexed){
+  return Array.from(chars, (ch,k) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.gridColumn = String(k+1);
+    cell.style.gridRow = '1';
+    const value = document.createElement('span');
+    value.textContent = ch;
+    cell.appendChild(value);
+    if(indexed){
+      const index = document.createElement('span');
+      index.className = 'index';
+      index.textContent = String(k+1);
+      cell.appendChild(index);
+    }
+    parent.appendChild(cell);
+    return cell;
+  });
+}
+const mainCells = makeCells($('mainLane'),'goog?····',false);
+const patternCells = makeCells($('patternTrack'),'google',true);
+steps.forEach((step,k) => {
+  const dot = document.createElement('button');
+  dot.type = 'button';
+  dot.className = 'dot';
+  dot.setAttribute('aria-label','步骤 '+(k+1)+'，'+step.name);
+  dot.title = step.name;
+  dot.addEventListener('click', () => { stop(); render(k); });
+  $('progress').insertBefore(dot,$('stepName'));
+  dots.push(dot);
+});
+function animate(el,name){
+  el.classList.remove(name);
+  void el.offsetWidth;
+  el.classList.add(name);
+}
+function render(n){
+  current = Math.max(0,Math.min(steps.length-1,n));
+  const s = current;
+  const step = steps[s];
+  const shifted = s >= 4;
+  $('badge').textContent = '步骤 '+(s+1)+' / '+steps.length;
+  $('stepName').textContent = step.name;
+  $('board').setAttribute('aria-label',step.aria);
+  dots.forEach((dot,k) => {
+    dot.className = 'dot'+(k===s?' current':k<s?' done':'');
+    if(k===s) dot.setAttribute('aria-current','step');
+    else dot.removeAttribute('aria-current');
+  });
+  mainCells.forEach((cell,k) => {
+    let cls = 'cell';
+    if(k>=5) cls += ' unknown dim';
+    if(k===4){
+      cls += ' unknown';
+      if(s===0 || shifted) cls += ' focus';
+      if(s===1) cls += ' mismatch';
+      if(s===5) cls += ' compare';
+    }
+    if(k<4){
+      if(s===2) cls += ' matched';
+      if(s===3){
+        if(k===1 || k===2) cls += ' excluded';
+        else if(k===3) cls += ' reused';
+        else cls += ' dim';
+      }
+      if(shifted) cls += k===3?' reused':' dim';
+    }
+    cell.className = cls;
+  });
+  patternCells.forEach((cell,k) => {
+    let cls = 'cell';
+    if(s===0 && k===4) cls += ' focus';
+    if(s===1 && k===4) cls += ' mismatch';
+    if(s===2){
+      if(k<4) cls += ' matched';
+      else cls += ' dim';
+    }
+    if(s===3){
+      if(k===0 || k===3) cls += ' reused';
+      else cls += ' excluded';
+    }
+    if(shifted){
+      if(k===0) cls += ' reused';
+      if(k===1) cls += ' focus'+(s===5?' compare':'');
+      if(s===5 && k>1) cls += ' dim';
+    }
+    cell.className = cls;
+  });
+  $('patternTrack').classList.toggle('shift',shifted);
+  $('fixedNote').classList.toggle('visible',s>=1);
+  $('jValue').textContent = shifted?'j=2':'j=5';
+  $('matchLine').classList.toggle('show',s===2);
+  $('reuseMark').classList.toggle('show',shifted);
+  ['jump','oldJ','jumpLabel'].forEach(id => $(id).classList.toggle('show',s===4));
+  const compare = $('comparison');
+  compare.className = '';
+  compare.textContent = ['↕','×','×','','','?'][s];
+  if(s===1 || s===2) compare.classList.add('bad');
+  if(s===5) compare.classList.add('pending');
+  if(s===1 || s===5) animate(compare,'pop');
+  if(s===4) animate($('jValue'),'pop');
+  $('detail').innerHTML = step.detail;
+  $('description').innerHTML = step.text;
+  $('explanation').className = 'explanation'+(s===1?' error':shifted?' next':'');
+  animate($('description'),'enter');
+  animate($('detail'),'enter');
+  $('prev').disabled = s===0;
+  $('next').disabled = s===steps.length-1;
+  if(s===steps.length-1) stop();
+  postHeight();
+}
+function updatePlay(){
+  const playing = timer!==null;
+  $('playText').textContent = playing?'暂停':'播放';
+  $('play').setAttribute('aria-label',playing?'暂停':'播放');
+  $('play').setAttribute('aria-pressed',String(playing));
+  $('playIcon').innerHTML = playing?'<path d="M8 5v14M16 5v14" stroke-width="4"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>';
+}
+function stop(){
+  if(timer!==null) clearInterval(timer);
+  timer = null;
+  updatePlay();
+}
+function togglePlay(){
+  if(timer!==null){stop();return;}
+  if(current===steps.length-1) render(0);
+  timer = setInterval(() => render(current+1),1800);
+  updatePlay();
+}
+$('prev').addEventListener('click',() => {stop();render(current-1);});
+$('next').addEventListener('click',() => {stop();render(current+1);});
+$('play').addEventListener('click',togglePlay);
+$('reset').addEventListener('click',() => {stop();render(0);});
+document.addEventListener('keydown',e => {
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(e.key==='ArrowLeft' || e.key==='ArrowRight'){
+    e.preventDefault();
+    stop();
+    render(current+(e.key==='ArrowRight'?1:-1));
+  }else if(e.code==='Space' && e.target.tagName!=='BUTTON'){
+    e.preventDefault();togglePlay();
+  }
+});
+document.addEventListener('visibilitychange',() => {if(document.hidden) stop();});
+render(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：外层循环补齐非连通分量</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #64736b;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f6f8f6;
+    --accent-soft: #edf6f0;
+    --warning-soft: #fff3d9;
+    --node: #ffffff;
+    --edge: #bbc8bf;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg: #151d19;
+    --text: #e8f0eb;
+    --muted: #a3b4a9;
+    --accent: #76c9a4;
+    --blue: #8dbdf2;
+    --warning: #f0bd65;
+    --border: #34463b;
+    --surface: #1d2822;
+    --accent-soft: #223c2e;
+    --warning-soft: #42351e;
+    --node: #1b2720;
+    --edge: #52675a;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+
+  body { padding: 16px; }
+
+  button { font: inherit; }
+
+  button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 21px 24px 18px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  .heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .chapter {
+    margin: 0 0 7px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.6vw, 23px);
+    line-height: 1.4;
+    font-weight: 750;
+  }
+
+  .step-badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 14px 0;
+  }
+
+  .dot {
+    width: 22px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: var(--border);
+    cursor: pointer;
+    transition: background .2s, width .2s;
+  }
+
+  .dot.past { background: var(--accent); opacity: .45; }
+  .dot.current { width: 37px; background: var(--accent); opacity: 1; }
+
+  .step-name {
+    margin-left: 4px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .loop-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .code span {
+    border-radius: 4px;
+    padding: 3px 2px;
+    transition: color .2s, background .2s;
+  }
+
+  .code .active {
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 750;
+  }
+
+  .pointer-readout {
+    flex-shrink: 0;
+    color: var(--warning);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 750;
+  }
+
+  .graph {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 8px;
+    overflow: visible;
+  }
+
+  .component-box {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+    transition: fill .25s, stroke .25s;
+  }
+
+  .component.active .component-box {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: none;
+  }
+
+  .component-title {
+    fill: var(--muted);
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .component.active .component-title { fill: var(--accent); }
+
+  .edge {
+    stroke: var(--edge);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    transition: stroke .2s;
+  }
+
+  .edge.visited { stroke: var(--accent); }
+
+  .node circle {
+    fill: var(--node);
+    stroke: var(--edge);
+    stroke-width: 2;
+    transition: fill .22s, stroke .22s, stroke-width .22s;
+  }
+
+  .node text {
+    fill: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .node.visited circle {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+
+  .node.visited text { fill: var(--accent); }
+
+  .node.current circle {
+    fill: var(--warning-soft);
+    stroke: var(--warning);
+    stroke-width: 4;
+  }
+
+  .node.current text { fill: var(--warning); }
+
+  .array-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin: 1px 0 5px;
+    font-size: 13px;
+  }
+
+  .array-heading strong {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--blue);
+  }
+
+  .legend {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .visit-array {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 5px;
+    padding-top: 17px;
+  }
+
+  .cell {
+    position: relative;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .cell::before {
+    content: "i ↓";
+    position: absolute;
+    inset: -19px 0 auto;
+    color: var(--warning);
+    font: 750 12px ui-monospace, SFMono-Regular, Consolas, monospace;
+    opacity: 0;
+  }
+
+  .cell.pointer::before { opacity: 1; }
+
+  .value {
+    display: block;
+    padding: 7px 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    font: 650 14px ui-monospace, SFMono-Regular, Consolas, monospace;
+    transition: color .2s, background .2s, border-color .2s;
+  }
+
+  .cell.visited .value {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .cell.pointer .value { box-shadow: 0 0 0 2px var(--warning); }
+
+  .cell.changed .value {
+    background: var(--warning-soft);
+    border-color: var(--warning);
+    color: var(--warning);
+  }
+
+  .index {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .narration {
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--surface);
+  }
+
+  .narration p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .narration strong { color: var(--accent); }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .control {
+    min-height: 39px;
+    padding: 8px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .18s, opacity .18s;
+    touch-action: manipulation;
+  }
+
+  .control:hover:not(:disabled) { background: var(--surface); }
+
+  .control.primary {
+    min-width: 88px;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .control.primary:hover { filter: brightness(1.08); background: var(--accent); }
+  .control:disabled { opacity: .35; cursor: default; }
+
+  .status {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    .card { padding: 16px 13px; border-radius: 13px; }
+    .heading { gap: 9px; }
+    .step-badge { padding: 5px 7px; font-size: 11px; }
+    .chapter { font-size: 11px; }
+    .loop-bar { flex-wrap: wrap; gap: 3px; padding: 8px 10px; }
+    .code { font-size: 10px; }
+    .pointer-readout { font-size: 12px; }
+    .graph { margin-top: 13px; margin-bottom: 9px; }
+    .visit-array { gap: 4px; }
+    .value { padding: 7px 0; font-size: 12px; }
+    .narration { min-height: 81px; padding: 10px; }
+    .narration p { font-size: 14px; }
+    .footer { flex-wrap: wrap; gap: 10px; }
+    .controls { width: 100%; gap: 6px; }
+    .control { flex: 1; padding: 9px 5px; }
+    .control.primary { min-width: 0; }
+    .status { width: 100%; text-align: right; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header>
+    <div class="heading">
+      <div>
+        <p class="chapter">王道计算机考研 · 数据结构 / 6.3.2 图的深度优先遍历</p>
+        <h1 id="title">外层循环补齐非连通分量</h1>
+      </div>
+      <span class="step-badge" id="stepBadge">步骤 1 / 5</span>
+    </div>
+    <nav class="progress" aria-label="选择演示步骤">
+      <button class="dot current" type="button" aria-label="步骤1，初始化" aria-current="step"></button>
+      <button class="dot" type="button" aria-label="步骤2，调用 DFS(1)"></button>
+      <button class="dot" type="button" aria-label="步骤3，扫描到9"></button>
+      <button class="dot" type="button" aria-label="步骤4，调用 DFS(9)"></button>
+      <button class="dot" type="button" aria-label="步骤5，扫描结束"></button>
+      <span class="step-name" id="stepName">初始化</span>
+    </nav>
+  </header>
+
+  <section aria-label="图的遍历演示">
+    <div class="loop-bar">
+      <code class="code"><span id="forCode">for (i = 1; i ≤ 11; i++)</span> <span id="testCode">if (!visit[i])</span> <span id="dfsCode">DFS(i)</span></code>
+      <span class="pointer-readout" id="pointerReadout">i 尚未开始</span>
+    </div>
+
+    <svg class="graph" viewBox="0 0 800 244" role="img" aria-labelledby="graphTitle graphDesc">
+      <title id="graphTitle">包含两个连通分量的无向图</title>
+      <desc id="graphDesc">左侧分量包含顶点1至8，右侧分量包含顶点9至11。邻接顶点按编号从小到大访问。</desc>
+      <g class="component" id="componentA">
+        <rect class="component-box" x="8" y="32" width="466" height="201" rx="15"></rect>
+        <text class="component-title" x="24" y="20">连通分量 A · 1～8</text>
+        <g id="edgesA"></g>
+        <g id="nodesA"></g>
+      </g>
+      <g class="component" id="componentB">
+        <rect class="component-box" x="502" y="32" width="290" height="201" rx="15"></rect>
+        <text class="component-title" x="518" y="20">连通分量 B · 9～11</text>
+        <g id="edgesB"></g>
+        <g id="nodesB"></g>
+      </g>
+    </svg>
+
+    <div class="array-heading">
+      <strong>visit[1…11]</strong>
+      <span class="legend">F = false　T = true　·　橙色 i 为外层指针</span>
+    </div>
+    <div class="visit-array" id="visitArray" role="group" aria-label="访问标记数组"></div>
+    <p class="sr-only">图中邻接顶点按编号从小到大访问。</p>
+  </section>
+
+  <section class="narration" aria-label="当前步骤解说" aria-live="polite" aria-atomic="true">
+    <p id="narration">先把所有顶点的 <strong>visit 设为 false</strong>，准备从 1 开始扫描。</p>
+  </section>
+
+  <footer class="footer">
+    <div class="controls" aria-label="动画控制">
+      <button class="control" id="previous" type="button" disabled>上一步</button>
+      <button class="control primary" id="play" type="button" aria-pressed="false">播放</button>
+      <button class="control" id="next" type="button">下一步</button>
+      <button class="control" id="reset" type="button">重置</button>
+    </div>
+    <div class="status" id="status" role="status">已访问 0 / 11 · DFS 调用 0 次</div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const stepDuration = 1800;
+  const motionDuration = 1450;
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  const steps = [
+    {
+      name: '初始化',
+      narration: '先把所有顶点的 <strong>visit 设为 false</strong>，准备从 1 开始扫描。'
+    },
+    {
+      name: '调用 DFS(1)',
+      narration: '外层指针停在 <strong>1</strong>，DFS(1) 依次访问 <strong>1～8</strong>，把它们标成 true。'
+    },
+    {
+      name: '扫描到 9',
+      narration: '外层循环跳过已访问的 2～8，在 <strong>visit[9] = false</strong> 处停下。'
+    },
+    {
+      name: '调用 DFS(9)',
+      narration: '从 <strong>9</strong> 再调用一次 DFS，依次标记 <strong>9 → 10 → 11</strong>。'
+    },
+    {
+      name: '扫描结束',
+      narration: '外层循环检查完 10、11 后结束，<strong>两个连通分量的顶点都已访问</strong>。'
+    }
+  ];
+
+  // 该示例树按邻接顶点编号递增进行 DFS，访问顺序为 1～8、9～11。
+  const vertices = [
+    [1, 65, 131], [2, 155, 91], [3, 255, 66], [4, 365, 88],
+    [5, 255, 143], [6, 365, 157], [7, 155, 195], [8, 265, 202],
+    [9, 550, 148], [10, 643, 85], [11, 741, 170]
+  ];
+
+  const edges = [
+    [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [1, 7], [7, 8],
+    [9, 10], [10, 11]
+  ];
+
+  const positions = new Map(vertices.map(([id, x, y]) => [id, { x, y }]));
+  const nodeElements = new Map();
+  const edgeElements = [];
+  const cells = [];
+
+  const byId = id => document.getElementById(id);
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const previousButton = byId('previous');
+  const nextButton = byId('next');
+  const playButton = byId('play');
+
+  let step = 0;
+  let elapsed = 0;
+  let playing = false;
+  let running = false;
+  let lastTime = null;
+  let frameRequest = null;
+  let lastFrameKey = '';
+
+  function svgElement(tag, attributes) {
+    const element = document.createElementNS(svgNS, tag);
+    Object.entries(attributes).forEach(([name, value]) => {
+      element.setAttribute(name, value);
+    });
+    return element;
+  }
+
+  edges.forEach(([from, to]) => {
+    const a = positions.get(from);
+    const b = positions.get(to);
+    const element = svgElement('line', {
+      x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'edge'
+    });
+    byId(from < 9 ? 'edgesA' : 'edgesB').appendChild(element);
+    edgeElements.push({ from, to, element });
+  });
+
+  vertices.forEach(([id, x, y]) => {
+    const group = svgElement('g', { class: 'node', transform: `translate(${x} ${y})` });
+    const circle = svgElement('circle', { r: 21 });
+    const label = svgElement('text', { x: 0, y: 0 });
+    label.textContent = id;
+    group.append(circle, label);
+    byId(id < 9 ? 'nodesA' : 'nodesB').appendChild(group);
+    nodeElements.set(id, group);
+
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const value = document.createElement('span');
+    value.className = 'value';
+    value.textContent = 'F';
+    const index = document.createElement('span');
+    index.className = 'index';
+    index.textContent = id;
+    cell.append(value, index);
+    byId('visitArray').appendChild(cell);
+    cells.push({ id, cell, value });
+  });
+
+  function frameState() {
+    let count = 0;
+    let pointer = 0;
+    let current = 0;
+    let component = '';
+    let calls = 0;
+
+    if (step === 1) {
+      count = Math.min(8, Math.max(0, Math.floor((elapsed - 100) / 150) + 1));
+      pointer = 1;
+      current = count > 0 && elapsed < 1350 ? count : 0;
+      component = 'A';
+      calls = 1;
+    }
+
+    if (step === 2) {
+      count = 8;
+      pointer = Math.min(9, 2 + Math.floor(elapsed / 130));
+      current = pointer === 9 ? 9 : 0;
+      component = pointer === 9 ? 'B' : '';
+      calls = 1;
+    }
+
+    if (step === 3) {
+      const added = Math.min(3, Math.max(0, Math.floor((elapsed - 140) / 340) + 1));
+      count = 8 + added;
+      pointer = 9;
+      current = added > 0 && elapsed < 1300 ? count : 0;
+      component = 'B';
+      calls = 2;
+    }
+
+    if (step === 4) {
+      count = 11;
+      pointer = Math.min(12, 10 + Math.floor(elapsed / 260));
+      calls = 2;
+    }
+
+    return { count, pointer, current, component, calls };
+  }
+
+  function renderFrame() {
+    const state = frameState();
+    const key = [step, state.count, state.pointer, state.current, state.component].join('|');
+    if (key === lastFrameKey) return;
+    lastFrameKey = key;
+
+    byId('componentA').classList.toggle('active', state.component === 'A');
+    byId('componentB').classList.toggle('active', state.component === 'B');
+
+    nodeElements.forEach((element, id) => {
+      element.classList.toggle('visited', id <= state.count);
+      element.classList.toggle('current', id === state.current);
+    });
+
+    edgeElements.forEach(({ from, to, element }) => {
+      element.classList.toggle('visited', from <= state.count && to <= state.count);
+    });
+
+    cells.forEach(({ id, cell, value }) => {
+      const visited = id <= state.count;
+      cell.classList.toggle('visited', visited);
+      cell.classList.toggle('pointer', id === state.pointer);
+      cell.classList.toggle('changed', id === state.current && visited);
+      value.textContent = visited ? 'T' : 'F';
+      cell.setAttribute('aria-label',
+        `visit[${id}] = ${visited ? 'true' : 'false'}${id === state.pointer ? '，外层循环当前指针' : ''}`);
+    });
+
+    let pointerText = `i = ${state.pointer}`;
+    if (state.pointer === 0) pointerText = 'i 尚未开始';
+    if (state.pointer === 12) pointerText = 'i = 12，循环结束';
+    byId('pointerReadout').textContent = pointerText;
+
+    byId('forCode').classList.toggle('active', step === 2 || step === 4);
+    byId('testCode').classList.toggle('active', step === 2);
+    byId('dfsCode').classList.toggle('active', step === 1 || step === 3);
+    byId('status').textContent = `已访问 ${state.count} / 11 · DFS 调用 ${state.calls} 次`;
+  }
+
+  function updateControls() {
+    previousButton.disabled = step === 0;
+    nextButton.disabled = step === steps.length - 1;
+    playButton.textContent = playing ? '暂停' : '播放';
+    playButton.setAttribute('aria-pressed', String(playing));
+  }
+
+  function renderStep() {
+    byId('stepBadge').textContent = `步骤 ${step + 1} / ${steps.length}`;
+    byId('stepName').textContent = steps[step].name;
+    byId('narration').innerHTML = steps[step].narration;
+
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('past', index < step);
+      dot.classList.toggle('current', index === step);
+      if (index === step) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+
+    lastFrameKey = '';
+    renderFrame();
+    updateControls();
+    postHeight();
+    requestAnimationFrame(postHeight);
+  }
+
+  function scheduleFrame() {
+    if (frameRequest === null) {
+      frameRequest = requestAnimationFrame(tick);
+    }
+  }
+
+  function tick(timestamp) {
+    frameRequest = null;
+    if (!running) return;
+
+    if (lastTime !== null) {
+      elapsed += Math.min(timestamp - lastTime, 100);
+    }
+    lastTime = timestamp;
+
+    if (playing && elapsed >= stepDuration) {
+      if (step < steps.length - 1) {
+        step += 1;
+        elapsed = 0;
+        renderStep();
+      } else {
+        playing = false;
+        running = false;
+        updateControls();
+      }
+    }
+
+    renderFrame();
+
+    if (!playing && elapsed >= motionDuration) {
+      running = false;
+    }
+
+    if (running) scheduleFrame();
+    else lastTime = null;
+  }
+
+  function stopTimeline() {
+    playing = false;
+    running = false;
+    lastTime = null;
+    if (frameRequest !== null) cancelAnimationFrame(frameRequest);
+    frameRequest = null;
+    updateControls();
+  }
+
+  function goToStep(index) {
+    stopTimeline();
+    step = Math.max(0, Math.min(steps.length - 1, index));
+    elapsed = 0;
+    renderStep();
+    running = step !== 0;
+    if (running) scheduleFrame();
+  }
+
+  function togglePlay() {
+    if (playing) {
+      stopTimeline();
+      return;
+    }
+
+    if (step === steps.length - 1 && elapsed >= motionDuration) {
+      step = 0;
+      elapsed = 0;
+      renderStep();
+    } else if (elapsed >= stepDuration) {
+      elapsed = motionDuration;
+    }
+
+    playing = true;
+    running = true;
+    lastTime = null;
+    updateControls();
+    scheduleFrame();
+  }
+
+  previousButton.addEventListener('click', () => goToStep(step - 1));
+  nextButton.addEventListener('click', () => goToStep(step + 1));
+  playButton.addEventListener('click', togglePlay);
+  byId('reset').addEventListener('click', () => goToStep(0));
+  dots.forEach((dot, index) => dot.addEventListener('click', () => goToStep(index)));
+
+  document.querySelector('.card').addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowRight' && step < steps.length - 1) {
+      event.preventDefault();
+      goToStep(step + 1);
+    }
+    if (event.key === 'ArrowLeft' && step > 0) {
+      event.preventDefault();
+      goToStep(step - 1);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopTimeline();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+
+  renderStep();
+})();
+</script>
+</body>
+</html>

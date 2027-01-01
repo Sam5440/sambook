@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：分块查找 22 成功与 29 失败全过程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --muted: #64716a;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --amber: #b36b00;
+  --red: #ba3535;
+  --border: #dfe6df;
+  --soft: #f5f8f5;
+  --green-soft: #e9f5ee;
+  --blue-soft: #edf4fc;
+  --amber-soft: #fff5df;
+  --red-soft: #fff0ef;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17201c;
+  --text: #edf3ee;
+  --muted: #adbbb2;
+  --accent: #79cba6;
+  --blue: #87baff;
+  --amber: #efbd65;
+  --red: #ff9690;
+  --border: #3c4b42;
+  --soft: #202c25;
+  --green-soft: #233d30;
+  --blue-soft: #25364a;
+  --amber-soft: #423621;
+  --red-soft: #452b2b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+button { font: inherit; }
+.card {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 22px 24px 18px;
+}
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(18px, 2.7vw, 23px);
+  line-height: 1.4;
+  font-weight: 750;
+}
+.subtitle { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
+.badge {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  background: var(--soft);
+}
+.progress { display: flex; gap: 8px; margin: 16px 0; }
+.dot {
+  width: 22px;
+  height: 6px;
+  border-radius: 5px;
+  background: var(--border);
+  transition: background .25s;
+}
+.dot.done { background: var(--accent); }
+.dot.current { outline: 2px solid var(--accent); outline-offset: 3px; }
+.status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 11px 14px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.key { color: var(--accent); font-weight: 800; font-size: 18px; }
+.count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.stage { overflow-x: auto; margin-top: 8px; }
+svg { display: block; width: 100%; min-width: 600px; height: auto; }
+svg text { fill: var(--text); font-family: inherit; }
+svg .label { font-size: 13px; fill: var(--muted); }
+svg .number { font-size: 20px; font-weight: 700; }
+svg .small { font-size: 12px; }
+svg .box {
+  fill: var(--bg);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: fill .25s, stroke .25s;
+}
+svg .active .box { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 2.5; }
+svg .selected .box { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 2.5; }
+svg .visited .box { fill: var(--soft); }
+svg .found .box { fill: var(--green-soft); stroke: var(--accent); stroke-width: 3; }
+svg .found .number { fill: var(--accent); }
+svg .block-region { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 1.5; }
+svg .connector { fill: none; stroke: var(--blue); stroke-width: 2; }
+svg .pointer { transition: transform .3s ease; }
+svg .pointer path { fill: var(--amber); }
+svg .pointer text { fill: var(--amber); font-size: 13px; font-weight: 700; }
+svg .pointer.failed path { fill: var(--red); }
+svg .pointer.failed text { fill: var(--red); }
+svg .boundary { stroke: var(--red); stroke-width: 2; stroke-dasharray: 4 4; }
+.caption {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--soft);
+  padding: 13px 15px;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.caption strong { color: var(--accent); }
+.caption.error { border-left-color: var(--red); background: var(--red-soft); }
+.caption.error strong { color: var(--red); }
+.controls { display: flex; gap: 10px; margin-top: 16px; }
+.controls button {
+  min-height: 42px;
+  padding: 8px 17px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .2s, opacity .2s;
+}
+.controls .primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  min-width: 100px;
+  font-weight: 700;
+}
+button:hover:not(:disabled) { filter: brightness(.94); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { opacity: .38; cursor: default; }
+#reset { margin-left: auto; }
+.note { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+@media (max-width: 550px) {
+  .card { padding: 16px 12px; }
+  header { gap: 8px; }
+  .badge { padding: 6px; font-size: 12px; }
+  .controls { gap: 6px; }
+  .controls button { padding: 8px 11px; }
+  .controls .primary { min-width: 85px; }
+  .caption { font-size: 15px; min-height: 78px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, svg .pointer { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="分块查找交互演示">
+  <header>
+    <div>
+      <h1>分块查找 22 成功与 29 失败全过程</h1>
+      <p class="subtitle">先查索引表，再在选定的块内顺序查找</p>
+    </div>
+    <span class="badge" id="badge">准备 / 7 步</span>
+  </header>
+
+  <div class="progress" id="progress" aria-label="步骤进度"></div>
+
+  <div class="status">
+    <span>目标 <span class="key" id="key">key = 22</span></span>
+    <span id="phase">准备查找</span>
+    <span class="count">关键字比较 <strong id="count">0</strong> 次</span>
+  </div>
+
+  <div class="stage" tabindex="0" role="region" aria-label="索引表与十四格数组，小屏可横向滚动">
+    <svg viewBox="0 0 800 285" role="img" aria-labelledby="svgTitle svgDesc">
+      <title id="svgTitle">分块查找的索引表与数组</title>
+      <desc id="svgDesc">索引表最大值为10、20、30、40、50。第三块下标6到8，元素依次为27、22、30。</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 Z" fill="var(--blue)"></path>
+        </marker>
+      </defs>
+      <text x="43" y="26" class="label">索引表 · 每块最大值</text>
+      <g id="indexCells"></g>
+      <text x="400" y="117" text-anchor="middle" class="small" id="indexHint"></text>
+      <path id="connector" class="connector" d="M400 97 V131 H417 V156" marker-end="url(#arrow)" visibility="hidden"></path>
+
+      <text x="43" y="151" class="label">数组</text>
+      <rect id="blockRegion" class="block-region" x="338" y="159" width="158" height="81" rx="9" visibility="hidden"></rect>
+      <g id="arrayCells"></g>
+      <line id="boundary" class="boundary" x1="492" y1="157" x2="492" y2="244" visibility="hidden"></line>
+      <text id="bounds" x="417" y="257" text-anchor="middle" class="label"></text>
+      <g id="pointer" class="pointer" visibility="hidden">
+        <path d="M-6 0 L6 0 L0 -9 Z"></path>
+        <text y="18" text-anchor="middle" id="pointerLabel">i = 6</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="caption" id="caption" aria-live="polite" aria-atomic="true">
+    <span>先观察索引表与数组，点击<strong>下一步</strong>开始查找 22。</span>
+  </div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button" disabled>上一步</button>
+    <button id="play" class="primary" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+
+  <p class="note">下标从 0 开始。其余数组元素为示例补全，满足块间有序、块内可无序。比较次数仅统计关键字比较，越界检查不计入。</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const values = [8, 3, 10, 19, 12, 20, 27, 22, 30, 36, 31, 40, 45, 50];
+  const maxima = [10, 20, 30, 40, 50];
+  const ranges = ["0–2", "3–5", "6–8", "9–11", "12–13"];
+  const indexGroups = [];
+  const arrayGroups = [];
+  let step = 0;
+  let playing = false;
+  let playTimer = null;
+  let frameTimers = [];
+  const totalSteps = 7;
+
+  function svgElement(tag, attributes, text) {
+    const element = document.createElementNS(svgNS, tag);
+    Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  maxima.forEach((value, index) => {
+    const x = 112 + index * 120;
+    const group = svgElement("g", {});
+    group.append(
+      svgElement("rect", { x, y: 38, width: 96, height: 59, rx: 8, class: "box" }),
+      svgElement("text", { x: x + 48, y: 64, "text-anchor": "middle", class: "number" }, value),
+      svgElement("text", { x: x + 48, y: 84, "text-anchor": "middle", class: "label small" }, "下标 " + ranges[index])
+    );
+    $("indexCells").append(group);
+    indexGroups.push(group);
+  });
+
+  values.forEach((value, index) => {
+    const x = 43 + index * 50;
+    const group = svgElement("g", {});
+    group.append(
+      svgElement("rect", { x, y: 170, width: 46, height: 43, rx: 6, class: "box" }),
+      svgElement("text", { x: x + 23, y: 198, "text-anchor": "middle", class: "number" }, value),
+      svgElement("text", { x: x + 23, y: 231, "text-anchor": "middle", class: "label" }, index)
+    );
+    $("arrayCells").append(group);
+    arrayGroups.push(group);
+  });
+
+  for (let index = 1; index <= totalSteps; index++) {
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-hidden", "true");
+    $("progress").append(dot);
+  }
+
+  function clearFrames() {
+    frameTimers.forEach(clearTimeout);
+    frameTimers = [];
+  }
+
+  function later(delay, callback) {
+    frameTimers.push(setTimeout(callback, delay));
+  }
+
+  function caption(html, error = false) {
+    $("caption").classList.toggle("error", error);
+    $("caption").innerHTML = "<span>" + html + "</span>";
+    postHeight();
+  }
+
+  function focusIndex(index, selected = false) {
+    indexGroups.forEach((group, position) => {
+      group.setAttribute("class", position === index ? (selected ? "selected" : "active") : "");
+    });
+  }
+
+  function selectBlock() {
+    focusIndex(2, true);
+    $("blockRegion").setAttribute("visibility", "visible");
+    $("connector").setAttribute("visibility", "visible");
+    $("bounds").textContent = "第 3 块 · low = 6，high = 8";
+  }
+
+  function pointAt(index, failed = false) {
+    $("pointer").setAttribute("visibility", "visible");
+    $("pointer").setAttribute("class", failed ? "pointer failed" : "pointer");
+    $("pointer").style.transform = "translate(" + (66 + index * 50) + "px, 260px)";
+    $("pointerLabel").textContent = "i = " + index;
+  }
+
+  function compareIndex(index, key) {
+    focusIndex(index);
+    $("count").textContent = index + 1;
+    $("indexHint").textContent = maxima[index] + " < " + key + "，继续往后";
+  }
+
+  function render() {
+    clearFrames();
+    $("badge").textContent = step === 0 ? "准备 / 7 步" : "步骤 " + step + " / 7";
+    $("key").textContent = "key = " + (step >= 5 ? 29 : 22);
+    $("count").textContent = "0";
+    $("phase").textContent = "查索引表";
+    $("indexHint").textContent = "";
+    $("bounds").textContent = "";
+    ["blockRegion", "connector", "pointer", "boundary"].forEach((id) => {
+      $(id).setAttribute("visibility", "hidden");
+    });
+    indexGroups.forEach((group) => group.setAttribute("class", ""));
+    arrayGroups.forEach((group) => group.setAttribute("class", ""));
+    Array.from($("progress").children).forEach((dot, index) => {
+      dot.className = "dot" + (index < step ? " done" : "") + (index === step - 1 ? " current" : "");
+    });
+    $("prev").disabled = step === 0;
+    $("next").disabled = step === totalSteps;
+
+    if (step === 0) {
+      $("phase").textContent = "准备查找";
+      caption("先观察索引表与数组，点击<strong>下一步</strong>开始查找 22。");
+    }
+
+    if (step === 1) {
+      compareIndex(0, 22);
+      caption("<strong>10 &lt; 22</strong>，继续往后比较下一项索引。");
+      later(800, () => {
+        compareIndex(1, 22);
+        caption("<strong>20 &lt; 22</strong>，继续往后，已比较 2 次。");
+      });
+    }
+
+    if (step === 2) {
+      selectBlock();
+      $("count").textContent = "3";
+      $("indexHint").textContent = "30 ≥ 22，定位第 3 块";
+      caption("<strong>30 ≥ 22</strong>，接下来只查下标 6～8 这一块。");
+    }
+
+    if (step === 3) {
+      selectBlock();
+      $("phase").textContent = "块内顺序查找";
+      $("count").textContent = "4";
+      arrayGroups[6].setAttribute("class", "active");
+      pointAt(6);
+      caption("从下标 6 开始，<strong>27 ≠ 22</strong>，下一次比较右边的元素。");
+    }
+
+    if (step === 4) {
+      selectBlock();
+      $("phase").textContent = "查找成功";
+      $("count").textContent = "5";
+      arrayGroups[6].setAttribute("class", "visited");
+      arrayGroups[7].setAttribute("class", "found");
+      pointAt(7);
+      caption("下标 7 的 <strong>22 = key，查找成功，共比较 5 次</strong>。");
+    }
+
+    if (step === 5) {
+      $("phase").textContent = "重新查索引表";
+      compareIndex(0, 29);
+      caption("切换为 <strong>key = 29</strong>，重新从索引表第一项开始比较。");
+      later(500, () => {
+        compareIndex(1, 29);
+        caption("<strong>20 &lt; 29</strong>，继续向后查索引表。");
+      });
+      later(1000, () => {
+        selectBlock();
+        $("count").textContent = "3";
+        $("indexHint").textContent = "30 ≥ 29，仍定位第 3 块";
+        caption("<strong>30 ≥ 29</strong>，仍然只查下标 6～8，比较次数从头累计。");
+      });
+    }
+
+    if (step === 6) {
+      selectBlock();
+      $("phase").textContent = "块内顺序查找";
+      const compareCell = (index) => {
+        arrayGroups.forEach((group, position) => {
+          group.setAttribute("class", position === index ? "active" : (position >= 6 && position < index ? "visited" : ""));
+        });
+        pointAt(index);
+        $("count").textContent = 4 + index - 6;
+        caption("比较下标 " + index + "，<strong>" + values[index] + " ≠ 29</strong>，指针继续右移。");
+      };
+      compareCell(6);
+      later(550, () => compareCell(7));
+      later(1100, () => compareCell(8));
+    }
+
+    if (step === 7) {
+      selectBlock();
+      $("phase").textContent = "查找失败";
+      $("count").textContent = "6";
+      [6, 7, 8].forEach((index) => arrayGroups[index].setAttribute("class", "visited"));
+      $("boundary").setAttribute("visibility", "visible");
+      pointAt(9, true);
+      caption("<strong>i = 9 &gt; high = 8，越界，查找失败</strong>；停止查找，共比较 6 次。", true);
+    }
+
+    postHeight();
+  }
+
+  function stop() {
+    playing = false;
+    clearTimeout(playTimer);
+    playTimer = null;
+    $("play").textContent = "播放";
+    $("play").setAttribute("aria-pressed", "false");
+  }
+
+  function scheduleNext() {
+    playTimer = setTimeout(() => {
+      if (step < totalSteps) {
+        step++;
+        render();
+      }
+      if (step === totalSteps) stop();
+      else scheduleNext();
+    }, 1800);
+  }
+
+  $("prev").addEventListener("click", () => {
+    stop();
+    if (step > 0) step--;
+    render();
+  });
+
+  $("next").addEventListener("click", () => {
+    stop();
+    if (step < totalSteps) step++;
+    render();
+  });
+
+  $("reset").addEventListener("click", () => {
+    stop();
+    step = 0;
+    render();
+  });
+
+  $("play").addEventListener("click", () => {
+    if (playing) {
+      stop();
+      return;
+    }
+    if (step === totalSteps) step = 0;
+    playing = true;
+    $("play").textContent = "暂停";
+    $("play").setAttribute("aria-pressed", "true");
+    if (step === 0) step = 1;
+    render();
+    scheduleNext();
+  });
+
+  render();
+})();
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+</script>
+</body>
+</html>

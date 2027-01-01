@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="带头结点单链表的按位查找：GetElem 完整代码、指针与位序的对应关系，以及循环结束时的返回值">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f6f54"/>
+    </marker>
+    <g id="node">
+      <rect width="54" height="38" rx="7" fill="#e3eefb" stroke="#839ebc"/>
+      <path d="M39 1 V37" stroke="#839ebc"/>
+      <circle cx="46" cy="19" r="2.6" fill="#1f6f54"/>
+    </g>
+    <style>
+      text {font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono {font-family:'JetBrains Mono',ui-monospace,monospace}
+      .sub {fill:#53615b;font-size:13px}
+      .section {font-weight:700;font-size:17px}
+      .link {fill:none;stroke:#1f6f54;stroke-width:1.8;marker-end:url(#arrow)}
+      .green {fill:#1f6f54}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="40" font-size="22" font-weight="700">按位查找 GetElem</text>
+  <text x="32" y="65" class="sub">带头结点的单链表从位序 0 开始计数，第一个数据结点的位序是 1。</text>
+
+  <rect x="32" y="88" width="412" height="372" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="52" y="120" class="section">完整代码</text>
+  <rect x="48" y="295" width="380" height="86" rx="8" fill="#e4f1ea"/>
+  <g class="mono" font-size="15.5" xml:space="preserve">
+    <text class="mono" x="52" y="151">LNode *GetElem(LinkList L, int i) {</text>
+    <text class="mono" x="73" y="175">if (i &lt; 0)</text>
+    <text class="mono" x="94" y="196">return NULL;</text>
+    <text class="mono" x="73" y="226">LNode *p;</text>
+    <text class="mono" x="73" y="248">int j = 0;</text>
+    <text class="mono" x="73" y="270">p = L;</text>
+    <text class="mono green" x="73" y="315" font-weight="700">while (p != NULL &amp;&amp; j &lt; i) {</text>
+    <text class="mono" x="94" y="336">p = p-&gt;next;</text>
+    <text class="mono" x="94" y="356">j++;</text>
+    <text class="mono" x="73" y="376">}</text>
+    <text class="mono" x="73" y="412">return p;</text>
+    <text class="mono" x="52" y="436">}</text>
+  </g>
+
+  <rect x="460" y="88" width="468" height="204" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="480" y="120" class="section">p 每沿 next 前进一步，j 就加 1</text>
+  <rect x="486" y="136" width="68" height="27" rx="13.5" fill="#e0f7f5" stroke="#85bcb4"/>
+  <text x="520" y="155" class="mono" font-size="14" text-anchor="middle">p = L</text>
+  <path d="M520 163 C520 175 508 170 508 182" class="link"/>
+  <g>
+    <rect x="488" y="184" width="54" height="38" rx="7" fill="#e4f1ea" stroke="#86aa96"/>
+    <path d="M527 185 V221" stroke="#86aa96"/>
+    <circle cx="534" cy="203" r="2.6" fill="#1f6f54"/>
+    <use href="#node" x="565" y="184"/>
+    <use href="#node" x="642" y="184"/>
+    <use href="#node" x="719" y="184"/>
+    <use href="#node" x="796" y="184"/>
+    <path d="M534 203 H563" class="link"/>
+    <path d="M611 203 H640" class="link"/>
+    <path d="M688 203 H717" class="link"/>
+    <path d="M765 203 H794" class="link"/>
+    <path d="M842 203 H865" class="link"/>
+  </g>
+  <g text-anchor="middle" font-size="16">
+    <text x="508" y="209">头</text>
+    <text x="585" y="209">a₁</text>
+    <text x="662" y="209">a₂</text>
+    <text x="739" y="209">a₃</text>
+    <text x="816" y="209">a₄</text>
+  </g>
+  <text x="869" y="208" class="mono" font-size="14">NULL</text>
+  <g text-anchor="middle" font-size="13" fill="#53615b">
+    <text class="mono" x="515" y="247">j = 0</text>
+    <text class="mono" x="592" y="247">1</text>
+    <text class="mono" x="669" y="247">2</text>
+    <text class="mono" x="746" y="247">3</text>
+    <text class="mono" x="823" y="247">4</text>
+  </g>
+  <text x="480" y="275" class="sub">当 p 指向结点时，j 就是该结点的位序。</text>
+
+  <rect x="460" y="305" width="468" height="155" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <text x="480" y="335" class="section">何时停止，返回什么？</text>
+  <g font-size="14">
+    <text x="480" y="364" class="mono" fill="#be123c">i &lt; 0</text>
+    <text x="623" y="364">直接返回 NULL，跳过扫描。</text>
+    <text x="480" y="389" class="mono">i = 0</text>
+    <text x="623" y="389">循环执行 0 次，返回头结点 L。</text>
+    <text x="480" y="414" class="mono">1 ≤ i ≤ n</text>
+    <text x="623" y="414">到达 j = i，返回第 i 个数据结点的指针。</text>
+    <text x="480" y="439" class="mono">i &gt; n</text>
+    <text x="623" y="439">越过表尾，p 变为 NULL，返回 NULL。</text>
+  </g>
+
+  <rect x="32" y="476" width="896" height="44" rx="12" fill="#e4f1ea"/>
+  <text x="52" y="504" font-size="14">
+    <tspan font-weight="700" class="green">循环的目标位序</tspan>
+    <tspan dx="18">插入、删除先找到第 i − 1 个结点</tspan>
+    <tspan dx="18" fill="#82968b">│</tspan>
+    <tspan dx="18">GetElem 找到第 i 个结点</tspan>
+  </text>
+  <text x="908" y="504" text-anchor="end" class="sub">n 为数据结点数</text>
+</svg>

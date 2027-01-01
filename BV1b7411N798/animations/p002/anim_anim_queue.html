@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：餐饮排队信息化的前后对比</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#617169;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--stage:#f5f8f5;--soft:#e5f2eb;--blueSoft:#e7effa;--warm:#fff1d8;--wall:#ebece4;--glass:#dcece8;--floor:#e9efea;--shadow:rgba(30,65,47,.09)}
+:root.dark{color-scheme:dark;--bg:#17221e;--ink:#e7f0ea;--muted:#a5b9ae;--accent:#76d3aa;--blue:#8bbcf8;--warn:#f2b85b;--line:#364a40;--stage:#1c2a24;--soft:#243e32;--blueSoft:#22384e;--warm:#44351f;--wall:#35443b;--glass:#29483f;--floor:#25362e;--shadow:rgba(0,0,0,.2)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.card{max-width:960px;margin:auto;padding:18px 22px 16px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(16px,2.6vw,21px);line-height:1.45;margin:0;font-weight:750;letter-spacing:.01em}.badge{white-space:nowrap;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:20px;padding:6px 12px;font-variant-numeric:tabular-nums}.progress{display:flex;align-items:center;gap:4px;margin:9px 0 12px}.progress button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;padding:5px 0;border:0;background:none;color:var(--muted);font-size:12px;white-space:nowrap;transition:color .25s}.progress button:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--line);flex:none;transition:all .3s}.progress button.done:before{background:var(--accent);opacity:.48}.progress button.current{color:var(--accent);font-weight:700}.progress button.current:before{background:var(--accent);box-shadow:0 0 0 4px var(--soft)}.progress i{height:1px;background:var(--line);width:3%;flex:none}.stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--stage);position:relative}.stageHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px 0}.phase{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:600}.phase:before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%}.focus{font-size:14px;font-weight:750;padding:5px 12px;color:var(--accent);background:var(--soft);border-radius:7px}.stage[data-step='0'] .focus,.stage[data-step='1'] .focus{background:var(--warm);color:var(--warn)}.scene{display:block;width:100%;height:auto;max-height:310px;min-height:215px;overflow:visible}.scene text{font-family:inherit;fill:var(--ink)}.scene .muted{fill:var(--muted)}.scene .green{fill:var(--accent)}.scene .blue{fill:var(--blue)}.scene .amber{fill:var(--warn)}.scene .white{fill:#fff}.scene .strong{font-weight:750}.scene .small{font-size:16px}.scene .medium{font-size:20px}.scene .big{font-size:30px}.layer{opacity:0;pointer-events:none;transition:opacity .35s ease,transform .55s ease}.stage[data-step='0'] .before,.stage[data-step='1'] .before,.stage[data-step='1'] .cost,.stage[data-step='2'] .ticket,.stage[data-step='3'] .away,.stage[data-step='4'] .called,.stage[data-step='5'] .result,.stage[data-step='3'] .empty,.stage[data-step='4'] .empty{opacity:1}.shop,.physical,.queue,.screen,.phone,.customer,.virtual{transition:transform .7s cubic-bezier(.22,.75,.25,1),opacity .4s ease}.stage[data-step='5'] .physical{opacity:0;transform:translateY(9px)}.stage[data-step='1'] .queue{opacity:.7}.stage[data-step='2'] .queue,.stage[data-step='3'] .queue,.stage[data-step='4'] .queue,.stage[data-step='5'] .queue{opacity:0;transform:translateY(19px)}.screen{opacity:0}.stage[data-step='2'] .screen,.stage[data-step='3'] .screen,.stage[data-step='4'] .screen{opacity:1}.stage[data-step='2'] .storeName,.stage[data-step='3'] .storeName,.stage[data-step='4'] .storeName{opacity:0}.phone{opacity:0;transform:translate(560px,35px) scale(.9)}.stage[data-step='2'] .phone{opacity:1;transform:translate(487px,8px) scale(1.05)}.stage[data-step='3'] .phone,.stage[data-step='4'] .phone{opacity:1;transform:translate(576px,21px) scale(.93)}.customer{opacity:0;transform:translate(283px,184px)}.stage[data-step='2'] .customer{opacity:1;transform:translate(340px,180px) scale(1.18)}.stage[data-step='3'] .customer{opacity:1;transform:translate(485px,179px) scale(1.08)}.stage[data-step='4'] .customer{opacity:1;transform:translate(215px,178px) scale(1.1);transition-delay:.28s}.virtual{opacity:0}.stage[data-step='2'] .virtual,.stage[data-step='3'] .virtual,.stage[data-step='4'] .virtual{opacity:1}.stage[data-step='2'] .ticketPop{animation:pop .48s .55s both}.stage[data-step='2'] .tap{animation:tap 1s both}.stage[data-step='2'] .takeButton{animation:press .9s both}.stage[data-step='4'] .notify{animation:pop .5s both}.stage[data-step='1'] .clockHand{animation:clock 1.3s ease-out both;transform-origin:408px 82px}.stage[data-step='5'] .result{transform:translateY(0)}.result{transform:translateY(12px)}.stage[data-step='5'] .conclusion{animation:pop .48s .35s both}.stage[data-step='3'] .walkLine,.stage[data-step='4'] .walkLine{animation:dash 1.2s linear infinite}.stage[data-step='3'] .bag{opacity:1}.bag{opacity:0;transition:opacity .3s}.stage[data-step='4'] .normalPhone,.stage[data-step='2'] .normalPhone{opacity:0}.normalPhone{transition:opacity .2s}.stage[data-step='4'] .idleScreen{opacity:0}.stage[data-step='2'] #takeNumber{pointer-events:auto;cursor:pointer}.stage[data-step='2'] #takeNumber:focus-visible rect{stroke:var(--blue);stroke-width:4px}.stage[data-step='4'] .screenGlow{animation:glow 1.2s ease-in-out 2}.scene .fixedWhite{fill:white}.explain{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;min-height:66px;margin-top:10px;background:var(--soft);border-radius:11px;font-size:15px;line-height:1.75}.explain .index{display:grid;place-items:center;background:var(--accent);color:var(--bg);width:26px;height:26px;border-radius:8px;font-size:14px;font-weight:750;flex:none;margin-top:1px}.explain p{margin:0}.explain strong{color:var(--accent);font-weight:750}.explain .warning{color:var(--warn)}.controls{display:grid;grid-template-columns:1fr 1.18fr 1fr .82fr;gap:10px;margin-top:15px}.controls button{display:flex;justify-content:center;align-items:center;gap:7px;min-height:44px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:650;transition:background .18s,transform .18s,border-color .18s}.controls svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.controls button:not(:disabled):hover{border-color:var(--accent);background:var(--soft)}.controls button:not(:disabled):active{transform:scale(.97)}.controls button:disabled{opacity:.35;cursor:default}.controls #play{color:var(--bg);background:var(--accent);border-color:var(--accent)}.controls #play:hover{background:var(--accent);filter:brightness(1.08)}.controls #reset{color:var(--muted)}.playing .playIcon,.pauseIcon{display:none}.playing .pauseIcon{display:block}.paused *{animation-play-state:paused!important}@keyframes pop{0%{opacity:0;transform:translateY(9px)}70%{opacity:1;transform:translateY(-3px)}100%{opacity:1;transform:translateY(0)}}@keyframes tap{0%{opacity:0;transform:translate(15px,12px)}35%,55%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(6px,8px)}}@keyframes press{0%,35%{opacity:1}50%{opacity:.5}75%,100%{opacity:1}}@keyframes clock{from{transform:rotate(0)}to{transform:rotate(240deg)}}@keyframes dash{to{stroke-dashoffset:-28}}@keyframes glow{50%{stroke-width:6px;stroke-opacity:.4}}@media(max-width:600px){.card{padding:13px 12px;border-radius:13px}.progress{gap:2px;margin:8px 0}.progress button{font-size:11px;gap:4px}.progress i{width:1%}.stageHead{padding:11px 11px 0}.focus{font-size:12px;padding:5px 8px}.phase{font-size:12px}.scene{min-height:190px}.explain{font-size:14px;padding:12px;gap:9px;min-height:76px}.controls{gap:6px;margin-top:12px}.controls button{font-size:13px;padding:8px 3px;gap:4px}.controls svg{width:15px;height:15px}.badge{padding:5px 8px;font-size:12px}}@media(max-width:420px){.progress button{flex-direction:column;gap:6px}.progress i{width:3%}.scene{min-height:175px}.controls button{gap:3px}.controls #reset svg{display:none}h1{font-size:15px}.stageHead{gap:5px}.phase,.focus{font-size:11px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tap{opacity:0}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="餐饮排队信息化交互演示">
+<header><h1>动态演示：餐饮排队信息化的前后对比</h1><span class="badge" id="badge">步骤 1 / 6</span></header>
+<nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+<section class="stage" id="stage" data-step="0" aria-label="动画演示舞台">
+<div class="stageHead"><span class="phase" id="phase">信息化之前</span><span class="focus" id="focus">人必须在场</span></div>
+<svg class="scene" viewBox="0 0 800 310" role="img" aria-labelledby="sceneTitle sceneDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="sceneTitle">餐厅门口的排队方式发生变化</title><desc id="sceneDesc">五组顾客站在餐厅门口的等位区。</desc>
+<defs>
+<g id="person">
+<ellipse cx="0" cy="45" rx="17" ry="4" fill="var(--shadow)"/>
+<path d="M-7 19L-8 41M7 19L9 41" fill="none" stroke="#42566a" stroke-width="7" stroke-linecap="round"/>
+<path d="M-13 42h7m12 0h8" stroke="#293c47" stroke-width="5" stroke-linecap="round"/>
+<path d="M-10 -3Q-17 1 -17 16M10 -3Q17 1 17 16" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M-9 -7Q0 -11 9 -7L13 22Q0 26 -13 22Z" fill="currentColor"/>
+<rect x="-4" y="-13" width="8" height="9" rx="3" fill="#e8b48b"/>
+<circle cy="-22" r="13" fill="#f0c29d"/>
+<path d="M-13 -21Q-16 -37 0 -37Q16 -36 13 -20L9 -26Q0 -22 -8 -28L-12 -17Z" fill="#354740"/>
+<circle cx="-5" cy="-21" r="1.25" fill="#354740"/><circle cx="5" cy="-21" r="1.25" fill="#354740"/>
+<path d="M-3 -16Q0 -14 3 -16" fill="none" stroke="#a1644d" stroke-width="1.2" stroke-linecap="round"/>
+</g>
+<g id="pair"><use href="#person" x="-15"/><g transform="translate(17 7) scale(.85)" color="#819c9c"><use href="#person"/></g></g>
+<g id="lock"><rect x="-10" y="-3" width="20" height="16" rx="4" fill="var(--warn)"/><path d="M-6 -3V-8a6 6 0 0 1 12 0v5" stroke="var(--warn)" stroke-width="3" fill="none"/><circle cy="4" r="2" fill="var(--warm)"/><path d="M0 4v4" stroke="var(--warm)" stroke-width="2"/></g>
+<g id="bag"><path d="M-13 -7h26l3 27h-32Z" fill="#d39a43"/><path d="M-6 -7v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#916125" stroke-width="3"/><path d="M-5 4h10" stroke="#fff2d6" stroke-width="2"/></g>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--blue)"/></marker>
+<pattern id="tiles" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18L18 0" stroke="var(--accent)" opacity=".12" stroke-width="2"/></pattern>
+</defs>
+<g class="physical">
+<path d="M25 246H775" stroke="var(--line)" stroke-width="2"/>
+<g class="shop">
+<rect x="30" y="48" width="212" height="196" rx="8" fill="var(--wall)" stroke="var(--line)" stroke-width="2"/>
+<rect x="56" y="118" width="111" height="125" rx="3" fill="var(--glass)" stroke="var(--muted)" stroke-width="3"/>
+<path d="M112 119V243M64 142l30 -20M69 161l38 -26M122 161l32 -22" stroke="var(--muted)" opacity=".35" stroke-width="2"/>
+<path d="M104 180v18m16 -18v18" stroke="var(--muted)" stroke-linecap="round" stroke-width="4"/>
+<rect x="180" y="142" width="44" height="68" rx="5" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<path d="M190 157h24M190 168h18M190 179h24M190 190h16" stroke="var(--muted)" opacity=".55" stroke-width="3" stroke-linecap="round"/>
+<path d="M22 74L39 43H233L250 74Z" fill="#28775d"/>
+<path d="M49 74L61 43H85L77 74M104 74L108 43H132V74M159 74L155 43H179L187 74M214 74L202 43H226L242 74" fill="#d3e7d9"/>
+<path d="M22 74H250V81Q236 102 222 81Q208 102 194 81Q180 102 166 81Q152 102 138 81Q124 102 110 81Q96 102 82 81Q68 102 54 81Q36 102 22 81Z" fill="#24684f"/>
+<g class="storeName"><rect x="66" y="12" width="140" height="40" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><g transform="translate(91 30)"><path d="M-12 0Q0 19 12 0Z" fill="var(--accent)"/><path d="M-6 -4q-4 -4 0 -8M2 -4q-4 -4 0 -8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></g><text x="149" y="39" text-anchor="middle" class="medium strong">小满餐厅</text></g>
+<g class="screen"><rect x="30" y="9" width="212" height="52" rx="8" fill="#173b32" stroke="#448b70" stroke-width="3" class="screenGlow"/><text x="136" y="43" text-anchor="middle" class="idleScreen strong" style="fill:#c8f0d8;font-size:21px">叫号屏 · 等待中</text><g class="layer called"><g class="notify"><text x="136" y="43" text-anchor="middle" class="strong" style="fill:#b8ffd4;font-size:23px">请 A012 就餐</text></g></g></g>
+</g>
+<g class="layer before">
+<rect x="258" y="141" width="519" height="103" rx="15" fill="var(--warm)" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="7 6"/>
+<g class="queue">
+<g transform="translate(309 185)" color="#297d62"><use href="#pair"/></g>
+<g transform="translate(413 185)" color="#467ab4"><use href="#pair"/></g>
+<g transform="translate(517 185)" color="#bd773e"><use href="#pair"/></g>
+<g transform="translate(621 185)" color="#8267a5"><use href="#pair"/></g>
+<g transform="translate(725 185)" color="#348c8b"><use href="#pair"/></g>
+<g font-size="17" text-anchor="middle" font-weight="600"><text x="309" y="269">第 1 组</text><text x="413" y="269">第 2 组</text><text x="517" y="269">第 3 组</text><text x="621" y="269">第 4 组</text><text x="725" y="269">第 5 组</text></g>
+</g>
+<g id="initialLabel"><path d="M280 127V116H755V127" fill="none" stroke="var(--warn)" stroke-width="2"/><rect x="401" y="96" width="234" height="37" rx="18" fill="var(--warm)"/><text x="518" y="121" text-anchor="middle" class="amber medium strong">等位区 · 5 组顾客</text></g>
+</g>
+<g class="layer cost">
+<rect x="274" y="13" width="486" height="120" rx="17" fill="var(--warm)" stroke="var(--warn)" stroke-width="1.5"/>
+<circle cx="408" cy="82" r="35" fill="var(--bg)" stroke="var(--warn)" stroke-width="4"/>
+<path d="M408 52v5M408 107v5M378 82h5M433 82h5" stroke="var(--warn)" stroke-width="3"/>
+<path d="M408 82V60" class="clockHand" stroke="var(--warn)" stroke-width="4" stroke-linecap="round"/><path d="M408 82l-15 8" stroke="var(--warn)" stroke-width="4" stroke-linecap="round"/><circle cx="408" cy="82" r="4" fill="var(--warn)"/>
+<text x="472" y="45" class="amber strong" font-size="18">每组平均等待</text><text x="469" y="100" class="amber strong" font-size="51">40<tspan font-size="24"> 分钟</tspan></text>
+<g transform="translate(685 74) scale(1.9)"><use href="#lock"/></g>
+<g transform="translate(309 148)"><use href="#lock"/></g><g transform="translate(413 148)"><use href="#lock"/></g><g transform="translate(517 148)"><use href="#lock"/></g><g transform="translate(621 148)"><use href="#lock"/></g><g transform="translate(725 148)"><use href="#lock"/></g>
+</g>
+<g class="layer empty">
+<rect x="252" y="137" width="178" height="106" rx="13" fill="var(--soft)" stroke="var(--accent)" stroke-dasharray="7 5" stroke-width="2"/>
+<rect x="252" y="137" width="178" height="106" rx="13" fill="url(#tiles)"/>
+<text x="341" y="181" class="green strong medium" text-anchor="middle">等位区</text><text x="341" y="214" class="green strong" font-size="24" text-anchor="middle">已腾空</text>
+</g>
+<g class="layer ticket"><path d="M363 138Q412 82 474 104" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow)"/><text x="360" y="64" text-anchor="middle" class="strong blue" font-size="23">微信取号</text><text x="354" y="89" text-anchor="middle" class="muted small">登记排队顺序</text></g>
+<g class="layer away">
+<path d="M277 108Q369 48 470 112" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow)" class="walkLine"/>
+<text x="375" y="50" class="blue medium strong" text-anchor="middle">离开餐厅去逛街</text>
+<g transform="translate(490 104)"><path d="M-35 7h70l-6 -17h-58Z" fill="var(--blueSoft)" stroke="var(--blue)" stroke-width="2"/><path d="M-31 8v35h62V8M-10 43V19h20v24" fill="none" stroke="var(--blue)" stroke-width="2"/><path d="M-35 7q9 12 18 0q9 12 17 0q9 12 18 0q9 12 17 0" fill="none" stroke="var(--blue)" stroke-width="2"/></g>
+</g>
+<g class="layer called">
+<path d="M553 117Q419 30 241 111" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow)" class="walkLine"/>
+<text x="399" y="43" class="blue strong" text-anchor="middle" font-size="22">收到提醒，返回餐厅</text>
+</g>
+<g class="customer" color="#297d62"><use href="#pair"/><g class="bag" transform="translate(35 17) scale(.8)"><use href="#bag"/></g></g>
+<g class="phone">
+<rect x="4" y="5" width="191" height="247" rx="25" fill="var(--shadow)"/>
+<rect width="190" height="246" rx="25" fill="var(--bg)" stroke="#344b43" stroke-width="6"/>
+<rect x="68" y="10" width="54" height="6" rx="3" fill="#344b43"/>
+<rect x="15" y="28" width="160" height="36" rx="8" fill="var(--soft)"/>
+<g transform="translate(36 45)" fill="var(--accent)"><ellipse rx="11" ry="8"/><path d="M-7 5l-3 7 9 -5Z"/><circle cx="-4" cy="-1" r="1.5" fill="var(--bg)"/><circle cx="4" cy="-1" r="1.5" fill="var(--bg)"/></g>
+<text x="106" y="52" text-anchor="middle" class="green strong" font-size="17">微信 · 排队</text>
+<g class="layer ticket">
+<g class="ticketPop"><rect x="15" y="75" width="160" height="93" rx="10" fill="var(--blueSoft)"/><text x="95" y="100" text-anchor="middle" class="blue" font-size="17">您的号码</text><text x="95" y="147" text-anchor="middle" class="blue strong" font-size="40">A012</text></g>
+<g id="takeNumber" role="button" tabindex="-1" aria-label="点击取号，重新演示号码弹出"><g class="takeButton"><rect x="20" y="181" width="150" height="39" rx="9" fill="#1f6f54"/><text x="95" y="207" text-anchor="middle" class="white strong medium">取号</text></g></g>
+<g class="tap"><circle cx="135" cy="201" r="17" stroke="#fff" stroke-width="2" fill="none"/><path d="M133 202v-13q4 -4 7 0v12l8 -2q7 1 7 8l-3 12h-14l-10 -13q-1 -5 5 -4" fill="#efd0b0" stroke="#825e46" stroke-width="1.5"/></g>
+</g>
+<g class="normalPhone"><text x="95" y="100" text-anchor="middle" class="muted" font-size="18">正在排队</text><text x="95" y="150" text-anchor="middle" class="blue strong" font-size="40">A012</text><path d="M28 167H162" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/><text x="95" y="200" text-anchor="middle" class="green strong" font-size="18">等候叫号</text></g>
+<g class="layer called"><g class="notify"><rect x="12" y="78" width="166" height="130" rx="12" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/><path d="M84 115q5 -3 5 -11a7 7 0 0 1 14 0q0 8 5 11Zm9 4q3 6 6 0" fill="var(--accent)" stroke="var(--accent)" stroke-linecap="round" stroke-width="2"/><text x="95" y="149" text-anchor="middle" class="green strong" font-size="17">叫号提醒</text><text x="95" y="181" text-anchor="middle" class="green strong" font-size="21">请 A012 就餐</text></g></g>
+<rect x="65" y="231" width="60" height="4" rx="2" fill="var(--muted)"/>
+</g>
+<g class="virtual"><rect x="122" y="263" width="556" height="38" rx="19" fill="var(--blueSoft)"/><text x="400" y="288" text-anchor="middle" class="blue strong" font-size="18" id="queueText">排队记录：A012 已登记</text></g>
+</g>
+<g class="layer result">
+<rect x="25" y="15" width="359" height="196" rx="17" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<rect x="416" y="15" width="359" height="196" rx="17" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<g transform="translate(204 70)"><circle r="36" fill="var(--blueSoft)"/><circle r="24" stroke="var(--blue)" stroke-width="3.5" fill="none"/><path d="M0 -15V0L13 7" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/><circle cx="23" cy="19" r="13" fill="var(--blue)"/><path d="M17 19l4 4 8 -9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></g>
+<text x="204" y="135" text-anchor="middle" class="blue strong" font-size="25">顾客时间节省</text>
+<text x="204" y="167" text-anchor="middle" class="muted" font-size="18">从站着干等到自由安排</text><text x="204" y="192" text-anchor="middle" class="muted" font-size="17">可以先去逛街</text>
+<g transform="translate(595 70)"><circle r="36" fill="var(--soft)"/><rect x="-23" y="-20" width="46" height="40" rx="3" fill="url(#tiles)" stroke="var(--accent)" stroke-width="3" stroke-dasharray="5 3"/><path d="M-14 11L14 -11M3 -11h11V0M-3 11h-11V0" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="595" y="135" text-anchor="middle" class="green strong" font-size="25">商家等位区面积节省</text>
+<text x="595" y="167" text-anchor="middle" class="muted" font-size="18">从 5 组占位到等位区腾空</text><text x="595" y="192" text-anchor="middle" class="muted" font-size="17">门口空间可另作他用</text>
+<circle cx="400" cy="109" r="18" fill="var(--stage)" stroke="var(--line)" stroke-width="2"/><path d="M392 109H408M400 101V117" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+<g class="conclusion"><rect x="25" y="226" width="750" height="67" rx="14" fill="var(--accent)"/><path d="M192 270l15 -15 12 8 19 -20m-15 0h15v15" stroke="var(--bg)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="420" y="270" text-anchor="middle" class="strong" style="fill:var(--bg);font-size:29px">信息化产生经济价值</text></g>
+</g>
+</svg>
+</section>
+<section class="explain" aria-live="polite" aria-atomic="true"><span class="index" id="index">1</span><p id="explanation">餐厅门口排着 <strong>5 组顾客</strong>，想保住自己的位置，<strong>人必须在场</strong>。</p></section>
+<div class="controls" aria-label="动画播放控制">
+<button type="button" id="prev" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button type="button" id="play" aria-label="播放动画"><svg class="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8Z" fill="currentColor" stroke="none"/></svg><svg class="pauseIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg><span id="playText">播放</span></button>
+<button type="button" id="next">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button type="button" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>重置</button>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+const steps=[
+ {name:'现场排队',phase:'信息化之前',focus:'人必须在场',desc:'五组顾客站在餐厅门口，占满等位区。',text:'餐厅门口排着 <strong>5 组顾客</strong>，想保住自己的位置，<strong>人必须在场</strong>。'},
+ {name:'时间成本',phase:'信息化之前',focus:'时间被完全锁死',desc:'五组顾客每组平均等待四十分钟，无法自由安排这段时间。',text:'每组平均要等 <strong class="warning">40 分钟</strong>，大家都得守在门口，这段时间就被锁死了。'},
+ {name:'微信取号',phase:'信息化之后',focus:'用号码记录顺序',desc:'顾客点击微信取号，手机弹出号码 A012。',queue:'排队记录：A012 已登记',text:'在微信上点一下<strong>「取号」</strong>，系统就用号码 <strong>A012</strong> 记录这组顾客的排队顺序。'},
+ {name:'自由活动',phase:'信息化之后',focus:'等位区已腾空',desc:'顾客离开餐厅去逛街，等位区腾空，手机仍显示 A012 正在排队。',queue:'排队记录：A012 仍在排队',text:'顾客带着号码去逛街，<strong>排队顺序照样保留</strong>，餐厅门口的空间也腾出来了。'},
+ {name:'同步叫号',phase:'信息化之后',focus:'请 A012 就餐',desc:'餐厅叫号屏与手机同时显示请 A012 就餐，这组顾客返回餐厅。',queue:'排队记录：A012 已叫号',text:'轮到 <strong>A012</strong> 时，叫号屏和手机同时提醒<strong>「请 A012 就餐」</strong>，顾客再回店。'},
+ {name:'价值对比',phase:'前后对比',focus:'顾客与商家都受益',desc:'顾客减少现场干等的时间，商家节省等位区面积，信息化产生经济价值。',text:'用号码保存排队顺序，顾客<strong>少花时间干等</strong>，商家<strong>节省等位空间</strong>，信息化由此产生经济价值。'}
+];
+const $=id=>document.getElementById(id);
+const stage=$('stage'),progress=$('progress'),play=$('play');
+let current=0,playing=false,timer=null;
+const dots=steps.map((s,i)=>{
+ if(i){const line=document.createElement('i');line.setAttribute('aria-hidden','true');progress.appendChild(line)}
+ const b=document.createElement('button');b.type='button';b.textContent=s.name;b.setAttribute('aria-label','步骤 '+(i+1)+'，'+s.name);b.addEventListener('click',()=>jump(i));progress.appendChild(b);return b;
+});
+function render(){
+ const s=steps[current];
+ stage.dataset.step=String(current);
+ $('badge').textContent='步骤 '+(current+1)+' / '+steps.length;
+ $('phase').textContent=s.phase;$('focus').textContent=s.focus;
+ $('sceneDesc').textContent=s.desc;$('index').textContent=current+1;
+ $('explanation').innerHTML=s.text;
+ $('initialLabel').style.opacity=current===0?'1':'0';
+ $('queueText').textContent=s.queue||'';
+ $('takeNumber').setAttribute('tabindex',current===2?'0':'-1');
+ $('takeNumber').setAttribute('aria-hidden',current===2?'false':'true');
+ $('prev').disabled=current===0;$('next').disabled=current===steps.length-1;
+ dots.forEach((b,i)=>{b.classList.toggle('current',i===current);b.classList.toggle('done',i<current);if(i===current)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ postHeight();
+}
+function setPlaying(on){
+ clearTimeout(timer);timer=null;playing=on;
+ play.classList.toggle('playing',on);$('playText').textContent=on?'暂停':'播放';
+ play.setAttribute('aria-label',on?'暂停动画':current===steps.length-1?'从头播放动画':'播放动画');
+ if(on){stage.classList.remove('paused');timer=setTimeout(advance,1800)}
+}
+function advance(){
+ if(!playing)return;
+ if(current<steps.length-1){current++;render()}
+ setPlaying(current<steps.length-1);
+}
+function jump(i){
+ setPlaying(false);stage.classList.remove('paused');current=Math.max(0,Math.min(steps.length-1,i));render();setPlaying(false);
+}
+play.addEventListener('click',()=>{
+ if(playing){setPlaying(false);stage.classList.add('paused');return}
+ if(current===steps.length-1){current=0;render()}
+ setPlaying(true);
+});
+$('prev').addEventListener('click',()=>jump(current-1));
+$('next').addEventListener('click',()=>jump(current+1));
+$('reset').addEventListener('click',()=>jump(0));
+function replayTicket(){
+ if(current!==2)return;
+ setPlaying(false);stage.classList.remove('paused');
+ stage.querySelectorAll('.ticketPop,.tap,.takeButton').forEach(el=>{el.style.animation='none';void el.getBoundingClientRect();el.style.animation=''});
+}
+$('takeNumber').addEventListener('click',replayTicket);
+$('takeNumber').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();replayTicket()}});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target.isContentEditable)return;
+ if(e.key==='ArrowLeft'){e.preventDefault();jump(current-1)}else if(e.key==='ArrowRight'){e.preventDefault();jump(current+1)}else if(e.key===' '&&e.target===document.body){e.preventDefault();play.click()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){setPlaying(false);stage.classList.add('paused')}});
+render();
+})();
+</script>
+</body>
+</html>

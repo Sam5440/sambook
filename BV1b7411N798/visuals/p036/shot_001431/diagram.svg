@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="KMP 匹配代码与失配示例：主串 googme 和模式串 google 在第 5 位失配，执行 j = next[5] 后，用主串第 5 位与模式串第 2 位继续比较。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1f6f54"/></marker>
+    <style>.mono{font-family:'JetBrains Mono',ui-monospace,monospace}.note{fill:#53615b;font-size:13px}.heading{font-size:17px;font-weight:700}.grid{stroke:#d2ddd5;stroke-width:1;fill:none}</style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="28" y="38" font-size="22" font-weight="700">KMP 匹配代码：失配时怎样用 next[j]？</text>
+    <text x="28" y="63" class="note">主串 S 和模式串 T 都从下标 1 开始。i 指向当前主串字符，j 指向待比较的模式串字符。</text>
+    <rect x="24" y="84" width="490" height="434" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="44" y="116" class="heading">匹配函数</text>
+    <text x="44" y="139" class="note">通过参数 next[] 传入模式串的失配表。</text>
+    <rect x="40" y="321" width="458" height="25" rx="5" fill="#e4f1ea"/>
+    <g class="mono" font-size="14" xml:space="preserve">
+      <text x="44" y="171">int Index_KMP(SString S, SString T, int next[]) {</text>
+      <text x="60" y="195">int i = 1, j = 1;</text>
+      <text x="60" y="219">while (i &lt;= S.length &amp;&amp; j &lt;= T.length) {</text>
+      <text x="76" y="243">if (j == 0 || S.ch[i] == T.ch[j]) {</text>
+      <text x="92" y="267">++i;</text><text x="92" y="291">++j;</text>
+      <text x="76" y="315">} else</text>
+      <text x="92" y="339" fill="#1f6f54" font-weight="700">j = next[j];</text>
+      <text x="60" y="363">}</text>
+      <text x="60" y="387">if (j &gt; T.length)</text>
+      <text x="76" y="411">return i - T.length;</text>
+      <text x="60" y="435">else</text><text x="76" y="459">return 0;</text><text x="44" y="483">}</text>
+    </g>
+    <text x="272" y="339" font-size="13" fill="#1f6f54">失配，只更新 j</text>
+    <text x="272" y="411" class="note">匹配起点（从 1 计）</text><text x="272" y="459" class="note">查找失败</text>
+    <rect x="528" y="84" width="408" height="434" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="548" y="116" class="heading">第 5 位失配</text>
+    <text x="548" y="139" class="note">前四个字符 goog 已匹配。</text>
+    <g class="mono" text-anchor="middle" font-size="12" font-weight="700" fill="#1f6f54">
+      <rect x="822" y="149" width="42" height="20" rx="10" fill="#e4f1ea"/><text x="843" y="163">i=5</text>
+      <rect x="822" y="279" width="42" height="20" rx="10" fill="#e4f1ea"/><text x="843" y="293">j=5</text>
+    </g>
+    <path d="M843 169v12 M843 279v-12" stroke="#1f6f54" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="654" y="183" width="252" height="80" rx="6" fill="#f5f8f6"/><rect x="822" y="183" width="42" height="80" fill="#fef3c7"/>
+    <path class="grid" d="M654 223h252 M696 183v80 M738 183v80 M780 183v80 M822 183v80 M864 183v80"/>
+    <g font-size="14"><text x="548" y="208">主串 S</text><text x="548" y="248">模式串 T</text></g>
+    <g class="mono" font-size="20" text-anchor="middle"><text y="209" x="675 717 759 801 843 885">goog<tspan fill="#92400e" font-weight="700">m</tspan>e</text><text y="249" x="675 717 759 801 843 885">goog<tspan fill="#92400e" font-weight="700">l</tspan>e</text></g>
+    <text x="548" y="325" class="mono" font-size="15" font-weight="700">int next[7];</text>
+    <text x="688" y="325" class="note">下标 0 的格子留空</text>
+    <rect x="612" y="338" width="294" height="64" rx="6" fill="#f5f8f6"/><rect x="822" y="338" width="42" height="64" fill="#e4f1ea"/>
+    <path class="grid" d="M612 370h294 M654 338v64 M696 338v64 M738 338v64 M780 338v64 M822 338v64 M864 338v64"/>
+    <text x="548" y="359" class="note">下标</text><text x="548" y="392" class="mono" font-size="13">next[j]</text>
+    <g class="mono" text-anchor="middle"><text x="633 675 717 759 801 843 885" y="360" font-size="14" fill="#53615b">0123456</text><text x="675 717 759 801 843 885" y="393" font-size="18">0111<tspan fill="#1f6f54" font-weight="700">2</tspan>1</text></g>
+    <rect x="546" y="421" width="372" height="78" rx="12" fill="#e4f1ea"/>
+    <text x="563" y="450" class="mono" font-size="17" font-weight="700" fill="#1f6f54">j = next[5] = 2</text>
+    <text x="563" y="478" font-size="14">i 仍为 5，下一轮用 S[5] 的 m 与 T[2] 的 o 比较。</text>
+  </g>
+</svg>

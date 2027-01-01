@@ -1,0 +1,1316 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p080",
+  "title": "7.3.3 2 红黑树的插入",
+  "source_sha256": "e9cec88428f367967ae32634",
+  "block_count": 129,
+  "annotation_count": 414,
+  "level_counts": {
+    "2": 364,
+    "3": 19,
+    "4": 26,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 74,
+    "blue_bold": 251,
+    "wavy": 23,
+    "underline": 44,
+    "italic": 7,
+    "highlight": 15
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.3.3 红黑树的插入"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 36 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=80)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 17,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 平衡二叉树插入回顾与红黑树插入策略总览"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "(约 00:00:00–00:04:38)"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "红黑树插入与平衡二叉树插入同源：先按二叉排序树定位，再按“根黑非根红”染色，只在破坏不红红时按叔节点颜色分支调整。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "1.1 平衡二叉树插入回顾"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 4,
+      "preview": "平衡二叉树 插入先做查找，找到新关键字应落入的空位置，再判断是否破坏平衡。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 12,
+      "preview": "先定位：按 二叉排序树 的“左根右”规则查找，找到空叶节点 后挂入新节点。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 10,
+      "preview": "类型 | 形态 | 平衡二叉树调整 | 红黑树黑叔时对应"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：四种旋转类型与平衡二叉树完全一致，区别只在红黑树还要配合染色。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "1.2 红黑树插入策略总览"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 6,
+      "preview": "红黑树 插入后先看新节点是否为根，再看是否破坏 不红红，最后看 叔节点 的脸色。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"插入新节点 z\"]) --> B{\"z 是根?\"}\n    B -- 是 --> C[\"染黑，结束\"]\n    B -"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "红黑树插入策略决策图"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:02:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "插入策略文字总结 PPT"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：根黑非根红，红红看叔色；叔黑四旋转，叔红染三色，爷变新节点。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "1.3 与平衡二叉树的联系"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 6,
+      "preview": "红黑树插入与平衡二叉树插入的“查找定位 + 失衡调整”框架相同，但红黑树的平衡限制更宽松。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 8,
+      "preview": "相同点：都先按 二叉排序树 定位，都按 LL/RR/LR/RL 分类旋转。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：红黑树不是“先旋转再判断”，而是先看叔节点颜色，再决定染色上溯还是旋转染色。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "2. 空树起步：插入20、10、5与LL型调整"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "(约 00:04:38–00:10:12)"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "从空树开始，20 作为根必须染黑；10 作为非根先染红；插入 5 后出现红红，叔黑且为 LL 型，执行右单旋并染父与爷。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "2.1 插入20与10：根黑非根红"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 5,
+      "preview": "空树插入 20，新节点就是根，按“根叶黑”直接 染黑。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 8,
+      "preview": "插入 20：20 为根，直接染黑，并补上两个空叶节点。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "插入 | 位置 | 染色 | 是否调整"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "2.2 为什么非根节点先染红"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 6,
+      "preview": "非根新节点先染红，是为了优先保持 黑路同，避免一插入就改变某条路径的黑节点数量。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 14,
+      "preview": "若染黑：新节点会使其上方路径的黑节点数增加，直接破坏黑路同。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 4,
+      "preview": "💡 核心直觉：红节点不增加黑路长度，所以非根新节点先穿“红衣服”最安全。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 6,
+      "preview": "⚠️ 易错排雷：非根节点先染红，不是染黑；染黑会直接破坏黑路同。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "2.3 插入5：LL型右单旋与染色"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 3,
+      "preview": "插入 5 后，5 为红，父 10 也为红，出现连续红节点，破坏 不红红。"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 7,
+      "preview": "看叔节点：5 的父是 10，爷是 20，叔是 20 的右孩子，为空叶节点，视为黑色。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "LL 与 RR 型旋转染色前后对比"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "动态演示：插入5的LL型右单旋与染色"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3. 红叔染色与黑叔旋转：插入30、40、57、3、2、4等"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "(约 00:10:12–00:18:48)"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 1,
+      "preview": "插入后只需重点检查不红红：叔红则叔父爷染色并把爷当新节点上溯；叔黑则按四型旋转并染父/儿与爷。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.1 红叔分支：插入30"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 3,
+      "preview": "插入 30 后，30 为红，父 20 为红，破坏 不红红；此时叔节点 5 为红。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 10,
+      "preview": "看叔节点：30 的父是 20，爷是 10，叔是 10 的左孩子 5，颜色为红。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"新节点 z 染红\"] --> B{\"父红?\"}\n    B -- 否 --> C[\"结束\"]\n    B -- 是 --"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "3.2 黑叔分支：插入40与2"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 2,
+      "preview": "插入 40 时，父 30 为红，叔为空叶黑，新节点位于爷 20 的右孩子的右边，属于 RR 型。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 6,
+      "preview": "插入 40：40 为红，父 30 红，叔为 20 左孩子空叶黑，判为 RR 型。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 9,
+      "preview": "插入 | 父色 | 叔色 | 类型 | 动作 | 结果"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "3.3 不调整情形与效率观察"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 4,
+      "preview": "插入 57、3、4、35、25、18 时，有的父节点本来就是黑色，有的红叔染色后上溯到黑父，均不再破坏 不红红。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 10,
+      "preview": "父黑直接过：新节点为红，但父为黑，不会出现连续红节点。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 7,
+      "preview": "🎯 考试提醒：非根插入主要检查不红红；左根右、根叶黑、黑路同通常不会被新插入直接破坏。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "4. 连续调整与四种旋转类型：插入22、23、24、19、18"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 1,
+      "preview": "(约 00:18:48–00:25:47)"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "连续调整的关键是“爷变新节点后回到第一步”：若仍红红就继续看叔色；黑叔时按 LR/RL 双旋并把儿节点换到爷位置。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "4.1 插入22：连续两次红叔上溯"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 2,
+      "preview": "插入 22 后，22 为红，父 25 为红，叔 18 为红，先做红叔染色。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 11,
+      "preview": "第一次红叔：叔 18、父 25、爷 20 染色，爷 20 变红并视为新节点。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：红叔分支像“向上传递红色”，爷节点变成新的待处理节点，直到遇到黑父或根。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "4.2 插入23与24：LR型两次旋转"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 3,
+      "preview": "插入 23 时，新节点破坏不红红，叔为黑，且位于爷的左孩子的右边，属于 LR 型。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 11,
+      "preview": "LR 旋转：先对父做 左单旋，再对爷做 右单旋，把儿节点换到爷位置。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "LR 与 RL 型两次旋转示意"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "动态演示：插入23的LR型两次旋转"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    subgraph LR[\"LR 型：爷-左父-右新\"]\n        A[\"爷 G\"] --> B[\"左父 P\"]\n    "
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "4.3 插入19与重复18：RL型"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 4,
+      "preview": "插入 19 时父 18 为黑，不破坏不红红，无需调整；随后插入重复关键字 18，按应用约定放到右侧。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 10,
+      "preview": "插入 19：19 为红，父 18 黑，不调整。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 1,
+      "preview": "“数据结构是应用科学，而不是理论科学。” —— 讲师原话"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 4,
+      "preview": "插入 | 关键判断 | 处理 | 结果"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "5. 红黑树核心特性与黑高概念回顾"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 1,
+      "preview": "(约 00:25:47–00:30:11)"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 1,
+      "preview": "红黑树用“左根右、根叶黑、不红红、黑路同”约束形态，并由不红红与黑路同推出最长路径不超过最短路径两倍。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "5.1 五条核心特性"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 5,
+      "preview": "红黑树 是特殊的 二叉排序树，其叶节点指空指针对应的失败节点，虚拟为黑色。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 20,
+      "preview": "特性 | 含义 | 插入时是否重点检查"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 13,
+      "preview": "叶节点本质：叶节点是空指针、失败节点或外部节点，内存中不会真的 `malloc` 一个叶节点。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 2,
+      "preview": "参见《算法导论》第 13 章红黑树。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "5.2 黑高定义与最长路径结论"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 6,
+      "preview": "黑高 指从某节点出发到叶节点路径上经过的黑节点总数，且不包含该节点自身。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 12,
+      "preview": "黑路同：从任一节点出发，到下面任一叶节点的路径，黑节点数量相同。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 6,
+      "preview": "💡 核心直觉：黑节点是“骨架”，红节点是“夹层”；夹层不能连续，所以最长路径最多比最短路径多一倍。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "5.3 与平衡二叉树的限制对比"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 6,
+      "preview": "红黑树的平衡限制比 平衡二叉树 更宽松，因此插入删除时更不容易破坏平衡。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 5,
+      "preview": "项目 | 平衡二叉树 | 红黑树"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：红黑树不是“高度差不超过 2”，而是“最长路径不超过最短路径的两倍”。"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "6. 插入策略总结与在线练习工具"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b095.json",
+      "annotation_count": 1,
+      "preview": "(约 00:30:11–00:32:25)"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 1,
+      "preview": "插入流程可压缩为：根染黑、非根染红；破坏不红红看叔色；叔黑旋转染色，叔红染三色并把爷当新节点回到第一步。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "6.1 插入流程压缩速查"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "把前面的分支压缩成一张表，手推时按顺序检查即可。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b099.json",
+      "annotation_count": 4,
+      "preview": "场景 | 判断 | 动作"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b100.json",
+      "annotation_count": 6,
+      "preview": "旋转分类：LL/RR/LR/RL 与平衡二叉树完全一致，可对比记忆。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b101.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：根黑非根红，红红看叔色；叔黑四旋转，叔红染三色，爷变新节点。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "6.2 调整框架伪代码"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b103.json",
+      "annotation_count": 2,
+      "preview": "下面用简化伪代码串起“红叔上溯”和“黑叔旋转染色”的主干逻辑。"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "code",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "typedef struct RBNode {\n    int key;\n    struct RBNode *left, *right, *parent;\n "
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b105.json",
+      "annotation_count": 0,
+      "preview": "6.3 在线单步演示工具"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b106.json",
+      "annotation_count": 1,
+      "preview": "推荐使用 [Red/Black Tree Visualization](https://www.cs.usfca.edu/~galles/visualizati"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b107.json",
+      "annotation_count": 8,
+      "preview": "显示空叶节点：勾选“显示空叶节点”，便于判断叔节点是否为黑。"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b108.json",
+      "annotation_count": 0,
+      "preview": "编者说明：该在线演示工具适合在手机、平板或电脑上反复单步调试，帮助把红叔上溯与四种旋转打通。"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b109.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b110.json",
+      "annotation_count": 0,
+      "preview": "7. 黑高推论与红黑树高度上界证明"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b111.json",
+      "annotation_count": 1,
+      "preview": "(约 00:32:25–00:36:21)"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b112.json",
+      "annotation_count": 1,
+      "preview": "根黑高为 h 时，内部节点最少为 2^h - 1；结合总高度 H 下根黑高至少 H/2，可推出 H ≤ 2log₂(n+1)。"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b113.json",
+      "annotation_count": 0,
+      "preview": "7.1 黑高推论：最少内部节点"
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b114.json",
+      "annotation_count": 4,
+      "preview": "设根节点 黑高 为 h，问：含关键字的内部节点最少有多少个？"
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b115.json",
+      "annotation_count": 18,
+      "preview": "最少形态：所有节点全黑，且呈满二叉树形态。"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "visual",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b116.json",
+      "annotation_count": 0,
+      "preview": "黑高推论与高度上界推导图"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b117.json",
+      "annotation_count": 0,
+      "preview": "7.2 高度上界证明"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b118.json",
+      "annotation_count": 5,
+      "preview": "设红黑树总高度为 H，内部节点数为 n；由于 不红红，红节点不能连续出现。"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b119.json",
+      "annotation_count": 7,
+      "preview": "黑高下界：总高度 H 中，根黑高至少为 H/2。"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b120.json",
+      "annotation_count": 0,
+      "preview": "$$n \\ge 2^{H/2} - 1 \\quad\\Rightarrow\\quad H \\le 2\\log_2(n+1)$$"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "mermaid",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b121.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"根黑高 = h\"] --> B[\"最少内部节点：全黑满树\"]\n    B --> C[\"内部节点数 ≥ 2^h - 1\""
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b122.json",
+      "annotation_count": 0,
+      "preview": "7.3 结论意义"
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "paragraph",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b123.json",
+      "annotation_count": 5,
+      "preview": "高度上界 $H \\le 2\\log_2(n+1)$ 保证红黑树的查找、插入、删除都维持在 O(log n) 量级。"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b124.json",
+      "annotation_count": 10,
+      "preview": "查找效率：树高受控，查找路径不会退化成线性。"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "callout",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b125.json",
+      "annotation_count": 5,
+      "preview": "🎯 考试提醒：记住“全黑满树取最少节点”，再结合“根黑高至少 H/2”，高度上界即可现场推出。"
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "divider",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b126.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b127",
+      "order": 127,
+      "type": "heading",
+      "section_id": "sec_08",
+      "timestamp": "",
+      "file": "blocks/b127.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b128",
+      "order": 128,
+      "type": "table",
+      "section_id": "sec_08",
+      "timestamp": "",
+      "file": "blocks/b128.json",
+      "annotation_count": 4,
+      "preview": "场景 | 判断 | 动作"
+    },
+    {
+      "id": "b129",
+      "order": 129,
+      "type": "unordered_list",
+      "section_id": "sec_08",
+      "timestamp": "",
+      "file": "blocks/b129.json",
+      "annotation_count": 12,
+      "preview": "五条特性：左根右、根叶黑、不红红、黑路同、黑高。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:34+08:00"
+}

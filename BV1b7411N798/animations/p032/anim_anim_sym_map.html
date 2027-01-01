@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：对称矩阵按行优先压缩与下标映射</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --ink:#1c2622;
+  --muted:#65736c;
+  --accent:#1f6f54;
+  --blue:#225fa3;
+  --amber:#b36b00;
+  --line:#dfe6df;
+  --soft:#f5f8f6;
+  --green-soft:#e5f3eb;
+  --blue-soft:#e7f1fc;
+  --amber-soft:#fff2d7;
+  --stripe:#d5deda;
+  --stripe-bg:#eef2f0;
+  --on-accent:#fff;
+  --shadow:0 2px 6px #193a2510;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17211e;
+  --ink:#e7efe9;
+  --muted:#a4b6ad;
+  --accent:#81d7ae;
+  --blue:#91c6ff;
+  --amber:#ffc36b;
+  --line:#374a41;
+  --soft:#1e2c26;
+  --green-soft:#203f32;
+  --blue-soft:#203950;
+  --amber-soft:#44351f;
+  --stripe:#42554b;
+  --stripe-bg:#2a3a32;
+  --on-accent:#10251b;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit}
+button{
+  color:inherit;
+  border:1px solid var(--line);
+  background:var(--bg);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+button:focus-visible,input:focus-visible + .track{
+  outline:3px solid var(--blue);
+  outline-offset:3px;
+}
+button:disabled{cursor:default;opacity:.38}
+button:not(:disabled):active{transform:translateY(1px)}
+button:not(:disabled):hover{border-color:var(--accent)}
+.card{
+  max-width:940px;
+  margin:0 auto;
+  padding:18px 22px 16px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--bg);
+}
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+h1{
+  font-size:clamp(16px,2.5vw,20px);
+  line-height:1.45;
+  margin:0;
+  letter-spacing:.01em;
+  font-weight:750;
+}
+.badge{
+  flex-shrink:0;
+  font-size:12px;
+  font-weight:650;
+  color:var(--accent);
+  border-radius:20px;
+  background:var(--green-soft);
+  padding:5px 12px;
+  font-variant-numeric:tabular-nums;
+}
+.progress{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  margin:12px 0 14px;
+}
+.progress button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:5px 3px;
+  font-size:12px;
+  white-space:nowrap;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  border-radius:5px;
+}
+.progress button:hover{color:var(--accent)}
+.progress .dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--line);
+  transition:background .25s,box-shadow .25s;
+}
+.progress .done .dot{background:var(--accent)}
+.progress .current{font-weight:700;color:var(--accent)}
+.progress .current .dot{
+  background:var(--accent);
+  box-shadow:0 0 0 4px var(--green-soft);
+}
+.progress .rail{
+  flex:1;
+  height:1px;
+  background:var(--line);
+  max-width:90px;
+}
+.progress .rail.done{background:var(--accent)}
+.stage{
+  position:relative;
+  isolation:isolate;
+  border-radius:12px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  padding:14px 20px 13px;
+}
+.upper{
+  display:grid;
+  grid-template-columns:minmax(215px,1fr) minmax(255px,1.13fr);
+  align-items:center;
+  gap:clamp(14px,4vw,44px);
+  max-width:735px;
+  margin:auto;
+}
+.matrix-area{min-width:0}
+.section-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:500;
+}
+.section-title strong{color:var(--ink);font-size:13px;font-weight:700}
+.matrix-area .section-title{
+  max-width:267px;
+  margin:0 auto 4px;
+}
+.matrix{
+  --cell:clamp(38px,6.1vw,51px);
+  display:grid;
+  grid-template-columns:20px repeat(4,var(--cell));
+  grid-template-rows:20px repeat(4,38px);
+  gap:5px;
+  justify-content:center;
+  align-items:stretch;
+  margin:auto;
+  width:max-content;
+  padding-right:12px;
+}
+.axis{
+  color:var(--muted);
+  display:grid;
+  place-items:center;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  transition:color .2s;
+}
+.axis.active{color:var(--accent);font-weight:750}
+.axis.corner{font:italic 12px Georgia,serif}
+.cell,.slot,.fly{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  font-size:19px;
+  position:relative;
+  transition:background-color .22s,border-color .22s,color .22s,box-shadow .22s;
+}
+.cell{padding:0;min-width:0;overflow:visible}
+.math{
+  font-family:Georgia,"Times New Roman",serif;
+  font-style:italic;
+  white-space:nowrap;
+  line-height:1.05;
+}
+.math sub{
+  display:inline-block;
+  font-style:normal;
+  font-size:.66em;
+  vertical-align:-.26em;
+  margin-left:1px;
+  line-height:1;
+}
+.cell.upper-cell{color:var(--muted);background:var(--bg);border-style:dashed}
+.cell.keep,.slot.filled{
+  color:var(--accent);
+  background:var(--green-soft);
+  border-color:color-mix(in srgb,var(--accent) 32%,var(--line));
+}
+.cell.diag{
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 .5px var(--accent);
+}
+.cell.diag::before{
+  content:"";
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--accent);
+  position:absolute;
+  left:4px;
+  top:4px;
+}
+.cell.stored{color:var(--accent);background:var(--green-soft)}
+.cell.counted,.slot.counted,.swatch.counted{
+  background:repeating-linear-gradient(135deg,var(--stripe-bg) 0 5px,var(--stripe) 5px 7px);
+  border-color:var(--stripe);
+  color:var(--ink);
+}
+.cell.same-row,.slot.same-row,.swatch.same-row{
+  background:var(--blue-soft);
+  color:var(--blue);
+  border-color:var(--blue);
+}
+.cell.origin{
+  background:var(--amber-soft);
+  border:1.5px dashed var(--amber);
+  color:var(--amber);
+}
+.cell.target,.slot.target,.fly{
+  background:var(--accent);
+  color:var(--on-accent);
+  border:1px solid var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 17%,transparent);
+  z-index:3;
+}
+.cell.target::before{display:none}
+.cell:hover{
+  z-index:4;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent);
+}
+.panel{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:10px;
+  min-width:0;
+  padding:15px 17px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--bg);
+  box-shadow:var(--shadow);
+  min-height:199px;
+}
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:5px;
+}
+.panel-head h2{
+  margin:0;
+  font-size:15px;
+  line-height:1.4;
+  font-weight:700;
+}
+.tag{
+  white-space:nowrap;
+  font-size:11px;
+  font-weight:650;
+  padding:3px 8px;
+  border-radius:5px;
+  color:var(--accent);
+  background:var(--green-soft);
+}
+.tag.warm{color:var(--amber);background:var(--amber-soft)}
+.details{
+  display:grid;
+  gap:6px;
+  font-size:13px;
+  line-height:1.5;
+}
+.detail{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.detail>span:first-child{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.detail b{font-weight:650;white-space:nowrap}
+.swatch{
+  display:inline-block;
+  flex-shrink:0;
+  width:13px;
+  height:13px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:var(--green-soft);
+}
+.swatch.diagonal{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.swatch.blank{border-style:dashed;background:var(--bg)}
+.swatch.solid{background:var(--accent);border-color:var(--accent)}
+.swatch.mirror{background:var(--amber-soft);border:1px dashed var(--amber)}
+.blue{color:var(--blue)}
+.green{color:var(--accent)}
+.amber{color:var(--amber)}
+.equation{
+  background:var(--green-soft);
+  border-radius:8px;
+  text-align:center;
+  padding:9px 5px;
+  color:var(--accent);
+}
+.formula{
+  font:600 clamp(17px,2.55vw,22px)/1.3 Georgia,"Times New Roman",serif;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.formula b{
+  font-size:1.14em;
+  font-weight:750;
+}
+.general{
+  font:15px/1.35 Georgia,"Times New Roman",serif;
+  white-space:nowrap;
+  margin-bottom:3px;
+  color:var(--ink);
+}
+.note{
+  font-size:12px;
+  margin:0;
+  color:var(--muted);
+  line-height:1.5;
+}
+.note .math{font-size:16px}
+.rule{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+  font-size:12px;
+}
+.rule .math{font-size:17px}
+.transfer{
+  width:100%;
+  height:5px;
+  border-radius:5px;
+  overflow:hidden;
+  background:var(--line);
+}
+.transfer i{
+  display:block;
+  height:100%;
+  border-radius:5px;
+  background:var(--accent);
+  transition:width .25s;
+}
+.array-area{margin:15px auto 0;max-width:735px}
+.array-head{margin-bottom:7px}
+.array-head .summary{color:var(--accent);font-weight:650}
+.array{
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:4px;
+}
+.array-unit{min-width:0;text-align:center}
+.slot{
+  height:38px;
+  font-size:clamp(16px,2.6vw,20px);
+  border-radius:6px;
+}
+.slot.empty{border-style:dashed;color:var(--stripe)}
+.slot.empty::after{
+  content:"";
+  width:10px;
+  height:1px;
+  background:var(--line);
+}
+.slot.incoming{border:1.5px dashed var(--accent);background:var(--green-soft)}
+.index{
+  display:block;
+  font-size:12px;
+  line-height:20px;
+  font-weight:500;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+  transition:color .2s;
+  margin-top:3px;
+}
+.index.active{
+  color:var(--accent);
+  font-weight:800;
+  background:var(--green-soft);
+  border-radius:5px;
+}
+.index.changed{animation:indexChange .45s ease}
+@keyframes indexChange{
+  0%{transform:translateY(-4px);opacity:.3}
+  100%{transform:translateY(0);opacity:1}
+}
+.switch-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  position:relative;
+  padding:2px 0;
+}
+.switch-label input{
+  position:absolute;
+  width:1px;
+  height:1px;
+  opacity:0;
+}
+.track{
+  display:inline-block;
+  position:relative;
+  width:40px;
+  height:23px;
+  background:var(--stripe);
+  border:1px solid var(--line);
+  border-radius:14px;
+  flex-shrink:0;
+  transition:background .2s;
+}
+.track::after{
+  content:"";
+  position:absolute;
+  left:3px;
+  top:3px;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  background:var(--bg);
+  box-shadow:0 1px 3px #0003;
+  transition:transform .22s;
+}
+input:checked+.track{background:var(--accent);border-color:var(--accent)}
+input:checked+.track::after{transform:translateX(17px);background:var(--on-accent)}
+.overlay{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+  z-index:5;
+}
+.fly{
+  position:absolute;
+  pointer-events:none;
+  z-index:7;
+  transform-origin:center;
+  will-change:transform,left,top;
+  box-shadow:0 4px 14px #122d2a35;
+}
+.fly.mirroring{
+  background:var(--amber-soft);
+  color:var(--amber);
+  border-color:var(--amber);
+}
+[hidden]{display:none!important}
+.explanation{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:var(--green-soft);
+  border-left:3px solid var(--accent);
+  border-radius:0 8px 8px 0;
+  margin:12px 0 14px;
+  padding:11px 13px;
+  min-height:50px;
+  font-size:14px;
+  line-height:1.65;
+}
+.explanation strong{color:var(--accent);font-weight:750}
+.explanation .math{font-size:18px}
+.explanation .icon{
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  height:22px;
+  width:22px;
+  border-radius:50%;
+  background:var(--accent);
+  color:var(--on-accent);
+  font-size:13px;
+  font-weight:700;
+}
+.controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.controls button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  height:40px;
+  padding:0 19px;
+  border-radius:8px;
+  white-space:nowrap;
+  font-weight:600;
+  font-size:14px;
+  transition:background .2s,border-color .2s;
+}
+.controls svg{width:16px;height:16px;flex-shrink:0}
+.controls .primary{
+  background:var(--accent);
+  color:var(--on-accent);
+  min-width:110px;
+  border-color:var(--accent);
+}
+.controls .primary:hover{filter:brightness(1.08)}
+.controls .reset{color:var(--muted)}
+@media(max-width:630px){
+  .card{padding:14px 12px;border-radius:12px}
+  .stage{padding:12px 10px}
+  .upper{grid-template-columns:minmax(173px,.93fr) minmax(194px,1.07fr);gap:10px}
+  .matrix{--cell:clamp(33px,7.4vw,43px);gap:4px;grid-template-columns:16px repeat(4,var(--cell));grid-template-rows:18px repeat(4,35px);padding-right:0}
+  .matrix-area .section-title{justify-content:center}
+  .matrix-area .section-title span{display:none}
+  .panel{padding:11px 10px;gap:8px;min-height:185px}
+  .panel-head h2{font-size:14px}
+  .tag{font-size:10px;padding:3px 5px}
+  .details,.switch-label{font-size:12px}
+  .general{font-size:14px}
+  .formula{font-size:17px}
+  .swatch{width:11px;height:11px}
+  .array{gap:3px}
+  .controls{gap:7px}
+  .controls button{padding:0 13px}
+  .controls .primary{min-width:93px}
+}
+@media(max-width:450px){
+  .header{align-items:flex-start;gap:7px}
+  h1{font-size:16px}
+  .badge{padding:4px 8px;font-size:11px}
+  .progress{margin:9px 0 11px;gap:2px}
+  .progress button{flex-direction:column;gap:5px;font-size:11px;padding:4px 2px}
+  .progress .rail{margin-top:-20px}
+  .stage{padding:11px 8px}
+  .upper{display:flex;flex-direction:column;gap:11px}
+  .matrix-area{width:100%}
+  .matrix-area .section-title{justify-content:space-between;max-width:236px}
+  .matrix-area .section-title span{display:block}
+  .matrix{--cell:43px;grid-template-rows:17px repeat(4,33px);gap:4px;padding-right:12px}
+  .cell{font-size:18px}
+  .panel{width:100%;min-height:0;padding:10px 12px;gap:7px}
+  .details{gap:4px}
+  .detail{font-size:12px}
+  .equation{padding:6px 4px}
+  .general{font-size:14px;margin-bottom:2px}
+  .formula{font-size:18px}
+  .array-area{margin-top:12px}
+  .array{gap:2px}
+  .slot{font-size:clamp(13px,4.2vw,17px);height:33px;border-radius:4px}
+  .index{font-size:11px}
+  .slot .math sub{font-size:.65em;margin-left:0}
+  .explanation{font-size:13px;padding:9px 10px;gap:8px;margin:10px 0 12px}
+  .explanation .icon{display:none}
+  .controls{display:grid;grid-template-columns:1fr 1.05fr 1fr .8fr;gap:5px}
+  .controls button{padding:0 5px;gap:3px;font-size:13px;height:38px}
+  .controls .primary{min-width:0}
+  .controls svg{width:14px;height:14px}
+}
+@media(max-width:340px){
+  .card{padding:12px 8px}
+  .controls button{font-size:12px}
+  .controls button:not(.primary) svg{display:none}
+  .slot{font-size:13px}
+  .progress button{font-size:10px}
+  .array-head{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<main class="card" aria-label="对称矩阵压缩存储交互动画">
+  <header class="header">
+    <h1>动态演示：对称矩阵按行优先压缩与下标映射</h1>
+    <span class="badge" id="badge">步骤 1 / 5</span>
+  </header>
+  <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+
+  <section class="stage" id="stage" aria-label="矩阵与一维数组映射">
+    <div class="upper">
+      <div class="matrix-area">
+        <div class="section-title">
+          <strong>4 阶对称矩阵 A</strong>
+          <span>行 i · 列 j</span>
+        </div>
+        <div class="matrix" id="matrix" role="group" aria-label="矩阵元素，可点击查看映射"></div>
+      </div>
+      <section class="panel" id="panel" aria-label="当前下标推导"></section>
+    </div>
+    <div class="array-area">
+      <div class="section-title array-head">
+        <strong>一维数组 B[k]</strong>
+        <span class="summary" id="arraySummary">待存入 10 个元素</span>
+      </div>
+      <div id="array" class="array" role="group" aria-label="压缩存储的一维数组"></div>
+    </div>
+    <svg class="overlay" id="overlay" aria-hidden="true">
+      <defs>
+        <marker id="arrowGreen" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0 L7 3.5 L0 7 Z" fill="var(--accent)"/>
+        </marker>
+        <marker id="arrowAmber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0 L7 3.5 L0 7 Z" fill="var(--amber)"/>
+        </marker>
+      </defs>
+      <path id="mapPath" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 5" marker-end="url(#arrowGreen)"/>
+      <path id="mirrorPath" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4" marker-end="url(#arrowAmber)"/>
+    </svg>
+    <div id="fly" class="fly" hidden aria-hidden="true"></div>
+  </section>
+
+  <div class="explanation" aria-live="polite" aria-atomic="true">
+    <span class="icon" id="explainNumber">1</span>
+    <div id="explain"></div>
+  </div>
+
+  <div class="controls" aria-label="动画播放控制">
+    <button id="prev" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      上一步
+    </button>
+    <button id="play" class="primary" type="button">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M7 4L20 12 7 20Z"/></svg>
+      <span id="playLabel">播放</span>
+    </button>
+    <button id="next" type="button">
+      下一步
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button id="reset" class="reset" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3.5 10A9 9 0 112.9 15"/></svg>
+      重置
+    </button>
+  </div>
+</main>
+<script>
+(function(){
+  "use strict";
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const $ = id => document.getElementById(id);
+  const matrix = $("matrix");
+  const panel = $("panel");
+  const stage = $("stage");
+  const fly = $("fly");
+  const mapPath = $("mapPath");
+  const mirrorPath = $("mirrorPath");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const steps = ["选取区域","按行存入","直接映射","对称转换","切换下标"];
+  const cells = {};
+  const rows = {};
+  const cols = {};
+  const slots = [];
+  const indices = [];
+  const order = [];
+  const stepButtons = [];
+  const rails = [];
+  const travelTime = 650;
+  const arrival = .72;
+  const mirrorTime = 900;
+  const waitTime = 1800;
+
+  let step = 0;
+  let base = 0;
+  let selected = [3,2];
+  let elapsed = 0;
+  let autoplay = false;
+  let localMotion = false;
+  let paused = false;
+  let frame = 0;
+  let lastTime = 0;
+  let lastState = "";
+  let autoSwitched = false;
+
+  const math = (i,j) => `<span class="math">a<sub>${i}${j}</sub></span>`;
+  const key = (i,j) => `${i}${j}`;
+  const before = i => i*(i-1)/2;
+  const offset = (i,j) => before(i)+j-1;
+  const clamp = n => Math.max(0,Math.min(1,n));
+  const ease = n => n*n*(3-2*n);
+  const formula = (i,j,b) =>
+    `k = ${before(i)} + ${j}${b ? "" : " − 1"} = <b>${offset(i,j)+b}</b>`;
+  const general = b => `k = i(i − 1)/2 + j${b ? "" : " − 1"}`;
+  const swatch = type => `<i class="swatch ${type}"></i>`;
+  const detail = (type,label,value,cls="") =>
+    `<div class="detail"><span>${swatch(type)}${label}</span><b class="${cls}">${value}</b></div>`;
+  const heading = (title,tag,warm=false) =>
+    `<div class="panel-head"><h2>${title}</h2><span class="tag${warm?" warm":""}">${tag}</span></div>`;
+  const equation = (main,sub="") =>
+    `<div class="equation">${sub?`<div class="general">${sub}</div>`:""}<div class="formula">${main}</div></div>`;
+
+  steps.forEach((name,i)=>{
+    if(i){
+      const rail=document.createElement("span");
+      rail.className="rail";
+      $("progress").appendChild(rail);
+      rails.push(rail);
+    }
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.innerHTML=`<span class="dot"></span><span>${name}</span>`;
+    btn.setAttribute("aria-label",`步骤 ${i+1}，${name}`);
+    btn.addEventListener("click",()=>go(i,false));
+    $("progress").appendChild(btn);
+    stepButtons.push(btn);
+  });
+
+  function axis(text,extra=""){
+    const node=document.createElement("span");
+    node.className="axis "+extra;
+    node.textContent=text;
+    node.setAttribute("aria-hidden","true");
+    matrix.appendChild(node);
+    return node;
+  }
+  axis("i\\j","corner");
+  for(let j=1;j<=4;j++) cols[j]=axis(j);
+  for(let i=1;i<=4;i++){
+    rows[i]=axis(i);
+    for(let j=1;j<=4;j++){
+      const node=document.createElement("button");
+      node.type="button";
+      node.innerHTML=math(i,j);
+      node.setAttribute("aria-label",`第 ${i} 行第 ${j} 列，a${i}${j}，点击查看映射`);
+      node.title=`查看 a${i}${j} 的存储下标`;
+      node.addEventListener("click",()=>choose(i,j));
+      matrix.appendChild(node);
+      cells[key(i,j)]=node;
+      if(i>=j) order.push([i,j]);
+    }
+  }
+  order.forEach(([i,j],n)=>{
+    const unit=document.createElement("div");
+    unit.className="array-unit";
+    const slot=document.createElement("div");
+    slot.className="slot empty";
+    const index=document.createElement("span");
+    index.className="index";
+    index.textContent=n;
+    unit.append(slot,index);
+    $("array").appendChild(unit);
+    slots.push(slot);
+    indices.push(index);
+  });
+
+  function normalized(){
+    return [Math.max(...selected),Math.min(...selected)];
+  }
+  function currentMove(){
+    const n=Math.min(9,Math.floor(elapsed/travelTime));
+    const t=clamp((elapsed-n*travelTime)/travelTime);
+    return {n,t,filled:n+(t>=arrival?1:0)};
+  }
+  function mirrorDone(){
+    return elapsed>=mirrorTime;
+  }
+  function paintMatrix(){
+    let target=null;
+    if(step===1) target=order[currentMove().n];
+    if(step>=2) target=normalized();
+    const showCount=step>=2 && (step!==3 || mirrorDone());
+    const [r,c]=target||[0,0];
+    for(let i=1;i<=4;i++){
+      rows[i].classList.toggle("active",i===r);
+      cols[i].classList.toggle("active",i===c);
+      for(let j=1;j<=4;j++){
+        const node=cells[key(i,j)];
+        let cls="cell";
+        if(i<j) cls+=" upper-cell";
+        if(step===0 && i>=j) cls+=" keep"+(i===j?" diag":"");
+        if(step===1 && i>=j){
+          if(offset(i,j)<currentMove().n) cls+=" stored";
+          if(i===r&&j===c) cls+=" target";
+        }
+        if(step>=2){
+          if(showCount && i>=j){
+            if(i<r) cls+=" counted";
+            else if(i===r&&j<c) cls+=" same-row";
+            else if(i===r&&j===c) cls+=" target";
+          }
+          if(step===3 && i===selected[0] && j===selected[1]) cls+=" origin";
+          if(step===3 && !mirrorDone() && i===r && j===c) cls+=" keep";
+        }
+        node.className=cls;
+        node.setAttribute("aria-pressed",String(cls.includes("target")||cls.includes("origin")));
+      }
+    }
+  }
+
+  function paintArray(){
+    const move=currentMove();
+    const [r,c]=normalized();
+    const stored=step===0 ? 0 : step===1 ? move.filled : 10;
+    const showMap=step>=2 && (step!==3 || mirrorDone());
+    const k=offset(r,c);
+    slots.forEach((node,n)=>{
+      const [i,j]=order[n];
+      let cls="slot";
+      if(n<stored){
+        node.innerHTML=math(i,j);
+        cls+=" filled";
+      }else{
+        node.innerHTML="";
+        cls+=" empty";
+      }
+      if(step===1 && n===move.n){
+        cls+=move.t>=arrival?" target":" incoming";
+      }
+      if(showMap){
+        if(n<before(r)) cls+=" counted";
+        else if(n<k) cls+=" same-row";
+        else if(n===k) cls+=" target";
+      }
+      node.className=cls;
+      node.parentElement.setAttribute("aria-label",`下标 ${n+base}，${n<stored?"a"+i+j:"空"}`);
+      const index=indices[n];
+      const changed=index.textContent!==String(n+base);
+      index.textContent=n+base;
+      index.className="index"+((step===1&&n===move.n)||(showMap&&n===k)?" active":"");
+      if(changed){
+        void index.offsetWidth;
+        index.classList.add("changed");
+      }
+    });
+    $("arraySummary").textContent=
+      step===0?"共 10 个存储位置":
+      step===1?`已存入 ${stored} / 10`:
+      step===3&&!mirrorDone()?"寻找对称位置":
+      `下标 ${base} ～ ${9+base}　·　k = ${k+base}`;
+  }
+
+  function paintPanel(){
+    const [r,c]=normalized();
+    const [i,j]=selected;
+    const prior=before(r);
+    const k=offset(r,c)+base;
+    const sum=r===1?"0":r===2?"1":Array.from({length:r-1},(_,n)=>n+1).join(" + ")+" = "+prior;
+    let html="";
+    let text="";
+
+    if(step===0){
+      html=heading("只存一半","i ≥ j")+
+        `<div class="details">
+          ${detail("diagonal","主对角线","4 格","green")}
+          ${detail("","严格下三角区","6 格","green")}
+          ${detail("blank","上三角区","对称复用")}
+        </div>`+
+        equation("1 + 2 + 3 + 4 = <b>10</b>")+
+        `<p class="note">对称关系　${math("i","j")} = ${math("j","i")}</p>`;
+      text=`对称位置的值相等，只存<strong>主对角线和下三角区</strong>，16 格就能压缩成 <strong>10 格</strong>。`;
+    }
+    if(step===1){
+      const move=currentMove();
+      const [a,b]=order[move.n];
+      html=heading("按行从左往右存",`${move.n+1} / 10`)+
+        `<div class="rule"><span>第 ${a} 行 · 第 ${b} 列</span><strong class="green">${math(a,b)} → B[${move.n}]</strong></div>
+         <div class="transfer"><i style="width:${move.filled*10}%"></i></div>`+
+        equation(formula(a,b,0),general(0))+
+        `<p class="note">前 ${a-1} 行共 ${before(a)} 个，本行前面有 ${b-1} 个。</p>`;
+      text=move.filled===10?
+        `按行存完了，<strong>${math(1,1)} 在 B[0]</strong>，最后的 <strong>${math(4,4)} 在 B[9]</strong>。`:
+        `第 ${a} 行从左往右搬，${math(a,b)} 前面有 <strong>${move.n} 个元素</strong>，所以放进 <strong>B[${move.n}]</strong>。`;
+    }
+    if(step===2){
+      html=heading(`定位 ${math(r,c)}`,"i ≥ j")+
+        `<div class="details">
+          ${detail("counted",`前 ${r-1} 个整行`,`${sum} 个`)}
+          ${detail("same-row","本行前面的元素",`${c} − 1 = ${c-1} 个`,"blue")}
+        </div>`+
+        equation(formula(r,c,0),general(0))+
+        `<p class="note">点击 ${math(3,2)} 查看示例，也可以试试其他格子。</p>`;
+      text=`${math(r,c)} 前面有 <strong>${prior} 个整行元素</strong>和<strong>本行的 ${c-1} 个元素</strong>，从 0 开始数，下标就是 <strong>${k}</strong>。`;
+    }
+    if(step===3){
+      const done=mirrorDone();
+      html=heading("沿主对角线翻转","i < j",true)+
+        `<div class="rule">
+          <span class="amber">${math(i,j)}（${i}, ${j}）</span>
+          <span>→</span>
+          <strong class="green">${math(r,c)}（${r}, ${c}）</strong>
+        </div>`+
+        (done?
+          equation(formula(r,c,0),"k = j(j − 1)/2 + i − 1")+
+          `<p class="note">交换行列后，前 ${r-1} 行有 ${prior} 个，本行前面有 ${c-1} 个。</p>`:
+          `<div class="equation"><div class="formula">${math(i,j)} = ${math(r,c)}</div></div>
+           <p class="note">先交换行号和列号，再计算下标。</p>`)+
+        `<p class="note">点击 ${math(2,3)} 可重看镜像过程。</p>`;
+      text=done?
+        `${math(i,j)} 和 ${math(r,c)} 的值相等，共用同一个存储位置 <strong>B[${k}]</strong>。`:
+        `${math(i,j)} 位于上三角区，先<strong>交换行列</strong>，找到下三角区的 ${math(r,c)}。`;
+    }
+    if(step===4){
+      html=heading("数组从几开始数？",base?"整体 +1":"从 0 开始",true)+
+        `<label class="switch-label" for="baseSwitch">
+          <span>下标从 1 开始</span>
+          <input type="checkbox" id="baseSwitch" role="switch" ${base?"checked":""}>
+          <span class="track"></span>
+        </label>`+
+        equation(formula(r,c,base),general(base))+
+        `<div class="rule"><span>${math(r,c)} 的位置</span><strong class="green">B[${k}]</strong><span class="amber">减不减 1 取决于题目</span></div>`;
+      text=base?
+        `数组下标从 <strong>1</strong> 开始，所有下标整体 <strong>+1</strong>，${math(r,c)} 的下标从 ${k-1} 变成 <strong>${k}</strong>。`:
+        `数组从 <strong>0</strong> 开始时，位置序号要<strong>减 1</strong>，试试打开开关，看看所有下标怎么变。`;
+    }
+    const focused=document.activeElement && document.activeElement.id==="baseSwitch";
+    panel.innerHTML=html;
+    $("explain").innerHTML=text;
+    $("explainNumber").textContent=step+1;
+    if(step===4){
+      $("baseSwitch").addEventListener("change",function(){
+        const nextBase=this.checked?1:0;
+        stop();
+        base=nextBase;
+        autoSwitched=true;
+        render(true);
+      });
+      if(focused) $("baseSwitch").focus({preventScroll:true});
+    }
+  }
+
+  function updateControls(){
+    $("prev").disabled=step===0;
+    $("next").disabled=step===4;
+    const running=(autoplay||localMotion)&&!paused;
+    $("playLabel").textContent=running?"暂停":"播放";
+    $("playIcon").setAttribute("d",running?"M6 4H10V20H6ZM14 4H18V20H14Z":"M7 4L20 12 7 20Z");
+    $("play").setAttribute("aria-label",running?"暂停动画":"播放动画");
+    $("play").setAttribute("aria-pressed",String(running));
+    $("badge").textContent=`步骤 ${step+1} / 5`;
+    stepButtons.forEach((btn,i)=>{
+      btn.className=i===step?"current":i<step?"done":"";
+      if(i===step) btn.setAttribute("aria-current","step");
+      else btn.removeAttribute("aria-current");
+    });
+    rails.forEach((node,i)=>node.classList.toggle("done",i<step));
+  }
+
+  function rect(node){
+    const box=node.getBoundingClientRect();
+    const area=stage.getBoundingClientRect();
+    const x=box.left-area.left-stage.clientLeft;
+    const y=box.top-area.top-stage.clientTop;
+    return {x,y,w:box.width,h:box.height,cx:x+box.width/2,cy:y+box.height/2};
+  }
+  function flying(a,b,t,label,mirror=false){
+    if(reduced.matches){fly.hidden=true;return}
+    const p=ease(clamp(t));
+    const x=a.cx+(b.cx-a.cx)*p;
+    const y=a.cy+(b.cy-a.cy)*p-(mirror?0:16*Math.sin(Math.PI*p));
+    const w=a.w+(b.w-a.w)*p;
+    const h=a.h+(b.h-a.h)*p;
+    fly.hidden=false;
+    fly.className="fly"+(mirror?" mirroring":"");
+    if(fly.innerHTML!==label) fly.innerHTML=label;
+    fly.style.width=w+"px";
+    fly.style.height=h+"px";
+    fly.style.left=(x-w/2)+"px";
+    fly.style.top=(y-h/2)+"px";
+    fly.style.fontSize=Math.min(19,w*.55)+"px";
+    fly.style.transform=mirror?
+      `perspective(180px) rotate3d(1,1,0,${p<.5?p*180:(p-1)*180}deg)`:
+      `scale(${1+.07*Math.sin(Math.PI*p)})`;
+  }
+
+  function draw(){
+    mapPath.setAttribute("d","");
+    mirrorPath.setAttribute("d","");
+    fly.hidden=true;
+    if(step===0) return;
+    if(step===1){
+      const m=currentMove();
+      const [i,j]=order[m.n];
+      if(m.t<arrival){
+        const a=rect(cells[key(i,j)]);
+        const b=rect(slots[m.n]);
+        flying(a,b,m.t/arrival,math(i,j));
+      }
+      return;
+    }
+    const [r,c]=normalized();
+    const dest=rect(cells[key(r,c)]);
+    if(step===3){
+      const origin=rect(cells[key(...selected)]);
+      const dx=dest.cx-origin.cx,dy=dest.cy-origin.cy;
+      const distance=Math.hypot(dx,dy);
+      const ux=dx/distance,uy=dy/distance;
+      const inset=Math.min(distance*.35,Math.min(origin.w,origin.h)*.62);
+      const sx=origin.cx+ux*inset,sy=origin.cy+uy*inset;
+      const ex=dest.cx-ux*inset,ey=dest.cy-uy*inset;
+      mirrorPath.setAttribute("d",`M${sx} ${sy} L${ex} ${ey}`);
+      if(!mirrorDone()){
+        const p=elapsed/mirrorTime;
+        flying(origin,dest,p,p<.5?math(...selected):math(r,c),true);
+        return;
+      }
+    }
+    const slot=rect(slots[offset(r,c)]);
+    const matrixBox=rect(matrix);
+    const isNarrow=window.matchMedia("(max-width:450px)").matches;
+    const startX=dest.cx;
+    const startY=dest.y+dest.h+3;
+    const endX=slot.cx;
+    const endY=slot.y-4;
+    const bottom=matrixBox.y+matrixBox.h;
+    if(isNarrow){
+      const side=rect(panel).x-4;
+      const middle=bottom+5;
+      mapPath.setAttribute("d",
+        `M${startX} ${startY} L${startX} ${middle}
+         L${side} ${middle} L${side} ${endY-6}
+         Q${side} ${endY} ${side+7} ${endY}
+         L${endX} ${endY}`);
+    }else{
+      const bend=Math.min(endY-9,bottom+4);
+      const margin=rect(cells[key(4,4)]).x+rect(cells[key(4,4)]).w+5;
+      const rightEdge=dest.x+dest.w+3;
+      if(r<4){
+        const gapX=rightEdge;
+        const middleY=dest.cy;
+        mapPath.setAttribute("d",
+          `M${rightEdge-1} ${middleY} L${gapX} ${middleY}
+           L${gapX} ${bend}
+           C${gapX} ${bend+12} ${endX} ${endY-18} ${endX} ${endY}`);
+      }else{
+        mapPath.setAttribute("d",
+          `M${startX} ${startY} C${startX} ${bend+18} ${endX} ${endY-23} ${endX} ${endY}`);
+      }
+    }
+  }
+
+  function render(force=false){
+    const move=currentMove();
+    const state=[step,base,selected.join(""),step===1?move.n:0,step===1?move.filled:0,step===3?mirrorDone():false].join("|");
+    if(force||state!==lastState){
+      lastState=state;
+      paintMatrix();
+      paintArray();
+      paintPanel();
+      updateControls();
+      postHeight();
+    }
+    draw();
+  }
+
+  function stop(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    autoplay=false;
+    localMotion=false;
+    paused=false;
+    lastTime=0;
+    updateControls();
+  }
+
+  function schedule(){
+    if(!frame && !paused && (autoplay||localMotion)){
+      lastTime=performance.now();
+      frame=requestAnimationFrame(tick);
+    }
+  }
+
+  function go(n,auto=false,selection=null){
+    stop();
+    step=Math.max(0,Math.min(4,n));
+    elapsed=0;
+    base=0;
+    autoSwitched=false;
+    if(selection) selected=selection;
+    else selected=step===3?[2,3]:[3,2];
+    autoplay=auto;
+    localMotion=!auto&&(step===1||step===3);
+    render(true);
+    schedule();
+  }
+
+  function choose(i,j){
+    if(step===4){
+      stop();
+      selected=[Math.max(i,j),Math.min(i,j)];
+      render(true);
+      return;
+    }
+    go(i<j?3:2,false,[i,j]);
+  }
+
+  function tick(now){
+    frame=0;
+    if(paused||(!autoplay&&!localMotion)) return;
+    elapsed+=Math.min(100,Math.max(0,now-lastTime));
+    lastTime=now;
+
+    if(step===4 && autoplay && !autoSwitched && elapsed>=900){
+      base=1;
+      autoSwitched=true;
+    }
+    render();
+    const motionEnd=step===1?travelTime*10:step===3?mirrorTime:0;
+    if(localMotion && elapsed>=motionEnd){
+      stop();
+      render(true);
+      return;
+    }
+    const duration=step===1?travelTime*10+900:
+                   step===3?mirrorTime+waitTime:
+                   step===4?3000:waitTime;
+    if(autoplay&&elapsed>=duration){
+      if(step<4) go(step+1,true);
+      else{
+        stop();
+        render(true);
+      }
+      return;
+    }
+    frame=requestAnimationFrame(tick);
+  }
+
+  $("prev").addEventListener("click",()=>go(step-1));
+  $("next").addEventListener("click",()=>go(step+1));
+  $("reset").addEventListener("click",()=>go(0));
+  $("play").addEventListener("click",()=>{
+    if((autoplay||localMotion)&&!paused){
+      paused=true;
+      cancelAnimationFrame(frame);
+      frame=0;
+      updateControls();
+      return;
+    }
+    if(paused){
+      paused=false;
+      autoplay=true;
+      localMotion=false;
+      updateControls();
+      schedule();
+      return;
+    }
+    if(step===4){
+      if(base===1||autoSwitched) go(0,true);
+      else go(4,true);
+      return;
+    }
+    if(step===1 && elapsed>=travelTime*10){
+      go(1,true);
+      return;
+    }
+    if(step===3 && elapsed>=mirrorTime){
+      elapsed=mirrorTime;
+    }else if(step!==1 && step!==3){
+      elapsed=0;
+    }
+    autoplay=true;
+    localMotion=false;
+    updateControls();
+    schedule();
+  });
+
+  window.addEventListener("resize",draw);
+  document.addEventListener("visibilitychange",()=>{
+    lastTime=performance.now();
+  });
+  if("ResizeObserver" in window){
+    const observer=new ResizeObserver(()=>{
+      draw();
+      postHeight();
+    });
+    observer.observe(stage);
+    observer.observe(document.querySelector(".card"));
+  }
+  go(0);
+})();
+</script>
+</body>
+</html>

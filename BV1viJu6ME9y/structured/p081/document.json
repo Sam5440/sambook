@@ -1,0 +1,315 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p081",
+  "title": "5-10 DNS（三）",
+  "source_sha256": "15bacb3f6d4daa38cc338760",
+  "block_count": 29,
+  "annotation_count": 27,
+  "level_counts": {
+    "2": 16,
+    "3": 6,
+    "4": 5,
+    "5": 0
+  },
+  "style_counts": {
+    "blue_bold": 5,
+    "bold": 16,
+    "highlight": 3,
+    "wavy": 2,
+    "underline": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5-10 DNS（三）"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 8 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=81)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "从递归查询到逐级查找"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 2,
+      "preview": "前面介绍过 DNS 资源记录的定义与结构，也讨论过客户端和解析器的分工。客户端向解析器发起递归查询，解析器再向网络中的其他 DNS 服务器发起一系列非递归查询，"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "现在要进一步追问，每次查询和响应中究竟包含什么，各级服务器又需要掌握哪些信息。这些细节对配置域名和名称服务器很重要，因为其他人需要通过它们找到并访问你的机器。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "解析器启动时通常掌握一组根服务器的 IP 地址，这些地址可由根提示文件提供。解析器从根服务器出发，找到顶级域的名称服务器，再逐级找到域和子域的名称服务器。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    C[客户端] -->|递归查询| R[DNS 解析器]\n    R -->|非递归查询| Root[根服务器]\n    Root --"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "NS 记录与粘合记录"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:05",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "NS 记录指出某个域的名称服务器。它给出的值是服务器的主机名。例如，查询 `stanford.edu` 的名称服务器，得到的是若干斯坦福域内的主机名，其中包括 "
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:05",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "这里出现了讲师所说的“鸡生蛋”问题。假如解析器要查询 `stanford.edu`，却只知道负责它的服务器名是 `argus.stanford.edu`，那么解"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "01:05",
+      "file": "blocks/b011.json",
+      "annotation_count": 2,
+      "preview": "DNS 使用粘合记录（glue record）连接这些区域。上级 `.edu` 名称服务器在委派 `stanford.edu` 时，除了提供名称服务器的 NS "
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:27",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "假设解析器没有缓存，要查询 `www.cs.stanford.edu`。讲师使用非递归查询逐步演示，过程大致如下。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "02:27",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "向根服务器询问应联系哪个 `.edu` 名称服务器，响应列出可用的服务器。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:27",
+      "file": "blocks/b014.json",
+      "annotation_count": 2,
+      "preview": "演示中的结果将 `www.cs.stanford.edu` 指向 `171.66.3.9`，记录的 TTL 为 3600 秒。解析器可以缓存获得的记录，在其 T"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "02:27",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant R as 解析器\n    participant Root as 根服务器\n    partic"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "02:27",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "CNAME 与邮件交换记录"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 2,
+      "preview": "除 A 记录和 NS 记录外，CNAME 记录用于表示别名。它指出当前名字对应的规范名称。例如，讲师提到查询 `www.stanford.edu` 时，可能发现"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 1,
+      "preview": "一个名字若有 CNAME 记录，就不能再同时拥有普通的其他记录。CNAME 表示这个名字指向另一个名称，后续所需的信息要从规范名称取得。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:41",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "MX 记录是邮件交换记录，用来指定接收某个域邮件的服务器。讲师以 `cs.stanford.edu` 为例说明，邮件可以发往该域下的账户，发送方通过查询 MX "
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:41",
+      "file": "blocks/b020.json",
+      "annotation_count": 2,
+      "preview": "使用 `dig` 查询时，演示结果中的 MX 记录 TTL 为 3600 秒，指向 `cs.stanford.edu` 下的邮件服务器，附加信息给出该服务器的 "
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "04:41",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "MX 指向别名的边缘案例"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:52",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "讲师还演示了一个错误配置的 MX 记录。查询 `badmx` 得到了邮件服务器的主机名，却没有得到该主机名的 A 记录。进一步查询发现，这个主机名实际上是一条 "
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:52",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "由于该名字是别名，它不能同时拥有普通的 A 记录。于是，原本希望在查询 MX 时一并取得邮件服务器地址的客户端，还得继续查询 CNAME 所指向的名称。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:52",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "讲师借此强调，MX 记录主要供机器处理。MX 记录应指向具有地址记录的邮件服务器名称，指向别名会增加 DNS 查询的间接层级，也不符合 MX 记录的规范。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "05:52",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    M[查询域的 MX 记录] --> H[得到邮件服务器主机名]\n    H --> C[该主机名是 CNAME]\n    C --> "
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "05:52",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "其他资源记录"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:11",
+      "file": "blocks/b027.json",
+      "annotation_count": 2,
+      "preview": "DNS 还有多种记录类型，可以承载管理信息、文本、反向映射和 IPv6 地址。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "07:11",
+      "file": "blocks/b028.json",
+      "annotation_count": 6,
+      "preview": "记录类型 | 用途"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:11",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "讲师特别指出，TXT 记录为扩展提供了一种途径。人们可以先利用现有 DNS 中的文本记录探索新服务，再逐步发展出专门的记录类型。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:57+08:00"
+}

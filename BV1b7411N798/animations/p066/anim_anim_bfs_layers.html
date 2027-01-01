@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：BFS 按层扩展与距离标注</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1c2622;
+    --muted: #65736b;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --warning: #b36b00;
+    --border: #dfe6df;
+    --surface: #f5f8f5;
+    --green-soft: #eaf4ee;
+    --blue-soft: #eaf2fc;
+    --warning-soft: #fff4d9;
+    --edge: #ccd6ce;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #17201c;
+    --text: #e8f0eb;
+    --muted: #a6b8ac;
+    --accent: #76c9a4;
+    --blue: #87bbfa;
+    --warning: #f0bd62;
+    --border: #364a3d;
+    --surface: #202d25;
+    --green-soft: #233e30;
+    --blue-soft: #223a53;
+    --warning-soft: #44371f;
+    --edge: #526358;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .card { max-width: 960px; margin: 0 auto; padding: 22px 26px 18px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  h1 { margin: 0; font-size: clamp(18px, 2.8vw, 23px); line-height: 1.45; }
+  .badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress { display: flex; align-items: center; gap: 7px; margin: 14px 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background .25s, width .25s; }
+  .dot.past { background: var(--accent); }
+  .dot.current { width: 24px; border-radius: 5px; background: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-left: auto; color: var(--muted); font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+  .swatch.blue { background: var(--blue); }
+  .swatch.amber { background: var(--warning); }
+  .stage { border: 1px solid var(--border); border-radius: 12px 12px 0 0; overflow: hidden; }
+  svg { display: block; width: 100%; height: auto; background: var(--bg); }
+  svg text { font-family: inherit; }
+  .layer-bg { fill: var(--surface); }
+  .layer-title { fill: var(--muted); font-size: 14px; text-anchor: middle; }
+  .edge { stroke: var(--edge); stroke-width: 2; transition: stroke .35s, stroke-width .35s; }
+  .edge.seen { stroke: var(--accent); }
+  .edge.fresh { stroke: var(--warning); stroke-width: 4; }
+  .node circle { fill: var(--bg); stroke: var(--border); stroke-width: 2; transition: fill .35s, stroke .35s, stroke-width .35s; }
+  .node .number { fill: var(--muted); font-size: 21px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .node .distance { fill: var(--muted); font-size: 14px; text-anchor: middle; }
+  .node.seen circle { fill: var(--green-soft); stroke: var(--accent); }
+  .node.seen .number, .node.seen .distance { fill: var(--accent); }
+  .node.current circle { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 4; }
+  .node.current .number, .node.current .distance { fill: var(--blue); }
+  .node.fresh circle { fill: var(--warning-soft); stroke: var(--warning); stroke-width: 4; }
+  .node.fresh .number, .node.fresh .distance { fill: var(--warning); }
+  .caption {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .caption p { margin: 0; }
+  strong { color: var(--accent); }
+  .caption .focus { color: var(--warning); }
+  .queue-row { display: flex; align-items: center; gap: 12px; min-height: 53px; margin: 10px 0; }
+  .queue-label { flex-shrink: 0; color: var(--muted); font-size: 13px; }
+  .queue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .queue-item {
+    min-width: 30px;
+    padding: 5px 8px;
+    text-align: center;
+    background: var(--green-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .queue-item.front { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+  .empty { font-size: 14px; color: var(--muted); }
+  .controls { display: flex; gap: 10px; }
+  button {
+    min-height: 42px;
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+  }
+  button:hover:not(:disabled) { background: var(--surface); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button:disabled { opacity: .38; cursor: default; }
+  #play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 100px; font-weight: 700; }
+  #play:hover { filter: brightness(1.08); background: var(--accent); }
+  #reset { margin-left: auto; }
+  .note { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  @media (max-width: 540px) {
+    .card { padding: 16px 12px; }
+    header { align-items: flex-start; gap: 8px; }
+    h1 { font-size: 18px; }
+    .badge { padding: 5px 7px; font-size: 12px; }
+    .progress { flex-wrap: wrap; }
+    .legend { width: 100%; margin: 4px 0 0; }
+    .controls { gap: 6px; }
+    button { padding: 9px 10px; flex: 1; }
+    #play { min-width: 88px; }
+    #reset { margin-left: 0; }
+    .caption { min-height: 80px; padding: 10px 12px; font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="BFS 按层扩展交互演示">
+  <header>
+    <h1>动态演示：BFS 按层扩展与距离标注</h1>
+    <span id="badge" class="badge">初始 · 0 / 7</span>
+  </header>
+
+  <div class="progress">
+    <div id="dots" style="display:flex;gap:7px" aria-label="演示进度"></div>
+    <div class="legend" aria-label="颜色图例">
+      <span><i class="swatch blue"></i>本步出队</span>
+      <span><i class="swatch amber"></i>新发现</span>
+      <span><i class="swatch"></i>已发现</span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <svg viewBox="0 0 800 300" role="img" aria-labelledby="graph-title graph-description">
+      <title id="graph-title">源点为 2 的无权无向图 BFS 演示</title>
+      <desc id="graph-description">按第零至第三层排列顶点，节点下方显示到源点的距离。</desc>
+      <rect class="layer-bg" x="27" y="12" width="116" height="276" rx="9"/>
+      <rect class="layer-bg" x="417" y="12" width="116" height="276" rx="9"/>
+      <text class="layer-title" x="85" y="35">第 0 层</text>
+      <text class="layer-title" x="280" y="35">第 1 层</text>
+      <text class="layer-title" x="475" y="35">第 2 层</text>
+      <text class="layer-title" x="690" y="35">第 3 层</text>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+  </div>
+
+  <div class="caption" aria-live="polite" aria-atomic="true">
+    <p id="explanation"></p>
+  </div>
+
+  <div class="queue-row" aria-label="先进先出队列">
+    <span class="queue-label">队列 · 队首 →</span>
+    <div id="queue" class="queue"></div>
+  </div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button id="previous" type="button">上一步</button>
+    <button id="play" type="button" aria-pressed="false">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </nav>
+  <p class="note">无权图中，每条边计 1 步；距离在首次发现、入队时确定。图中展示本例的发现边。</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const vertices = [
+    { id: 2, x: 85, y: 154, distance: 0 },
+    { id: 1, x: 280, y: 94, distance: 1 },
+    { id: 6, x: 280, y: 219, distance: 1 },
+    { id: 5, x: 475, y: 76, distance: 2 },
+    { id: 3, x: 475, y: 158, distance: 2 },
+    { id: 7, x: 475, y: 240, distance: 2 },
+    { id: 4, x: 690, y: 158, distance: 3 },
+    { id: 8, x: 690, y: 240, distance: 3 }
+  ];
+  const links = [[2, 1], [2, 6], [1, 5], [6, 3], [6, 7], [3, 4], [7, 8]];
+  const states = [
+    {
+      seen: [2], current: [], fresh: [], queue: [2],
+      text: '只将源点 <strong>2</strong> 标记并入队，令 <strong>d[2] = 0</strong>。'
+    },
+    {
+      seen: [2, 1, 6], current: [2], fresh: [1, 6], queue: [1, 6],
+      text: '出队 2，首次发现 <strong class="focus">1、6</strong> 并入队，第 1 层的距离都为 <strong class="focus">1</strong>。'
+    },
+    {
+      seen: [2, 1, 6, 5], current: [1], fresh: [5], queue: [6, 5],
+      text: '出队 1，首次发现 <strong class="focus">5</strong> 并入队，令 <strong class="focus">d[5] = d[1] + 1 = 2</strong>。'
+    },
+    {
+      seen: [2, 1, 6, 5, 3, 7], current: [6], fresh: [3, 7], queue: [5, 3, 7],
+      text: '出队 6，首次发现 <strong class="focus">3、7</strong> 并入队，它们与 5 同属第 2 层，距离均为 <strong class="focus">2</strong>。'
+    },
+    {
+      seen: [2, 1, 6, 5, 3, 7], current: [5], fresh: [], queue: [3, 7],
+      text: '出队 <strong>5</strong>，没有发现新顶点，队列中还剩 <strong>3、7</strong>。'
+    },
+    {
+      seen: [2, 1, 6, 5, 3, 7, 4], current: [3], fresh: [4], queue: [7, 4],
+      text: '出队 3，首次发现 <strong class="focus">4</strong> 并入队，令 <strong class="focus">d[4] = d[3] + 1 = 3</strong>。'
+    },
+    {
+      seen: [2, 1, 6, 5, 3, 7, 4, 8], current: [7], fresh: [8], queue: [4, 8],
+      text: '出队 7，首次发现 <strong class="focus">8</strong> 并入队，它也在第 3 层，<strong class="focus">d[8] = 3</strong>。'
+    },
+    {
+      seen: [2, 1, 6, 5, 3, 7, 4, 8], current: [4, 8], fresh: [], queue: [],
+      text: '依次出队 4、8，均无新顶点，队列清空，搜索结束，得到 <strong>层号 = 最短距离</strong>。'
+    }
+  ];
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const nodeElements = new Map();
+  const edgeElements = [];
+  const dots = [];
+  const badge = document.getElementById('badge');
+  const explanation = document.getElementById('explanation');
+  const queue = document.getElementById('queue');
+  const previous = document.getElementById('previous');
+  const next = document.getElementById('next');
+  const play = document.getElementById('play');
+  let step = 0;
+  let timer = null;
+
+  function svgElement(tag, attributes, text) {
+    const element = document.createElementNS(svgNS, tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  links.forEach(([from, to]) => {
+    const start = vertices.find(vertex => vertex.id === from);
+    const end = vertices.find(vertex => vertex.id === to);
+    const line = svgElement('line', {
+      x1: start.x, y1: start.y, x2: end.x, y2: end.y, class: 'edge'
+    });
+    document.getElementById('edges').appendChild(line);
+    edgeElements.push({ from, to, line });
+  });
+
+  vertices.forEach(vertex => {
+    const group = svgElement('g', {
+      class: 'node',
+      transform: 'translate(' + vertex.x + ' ' + vertex.y + ')'
+    });
+    group.appendChild(svgElement('circle', { r: 23 }));
+    group.appendChild(svgElement('text', { class: 'number', y: 0 }, vertex.id));
+    const distance = svgElement('text', { class: 'distance', y: 45 }, 'd = ∞');
+    group.appendChild(distance);
+    document.getElementById('nodes').appendChild(group);
+    nodeElements.set(vertex.id, { group, distance });
+  });
+
+  states.forEach(() => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    document.getElementById('dots').appendChild(dot);
+    dots.push(dot);
+  });
+
+  function stop() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = '播放';
+    play.setAttribute('aria-pressed', 'false');
+  }
+
+  function render() {
+    const state = states[step];
+    badge.textContent = step === 0 ? '初始 · 0 / 7' : '步骤 ' + step + ' / 7';
+    explanation.innerHTML = state.text;
+    previous.disabled = step === 0;
+    next.disabled = step === states.length - 1;
+
+    dots.forEach((dot, index) => {
+      dot.className = 'dot' + (index < step ? ' past' : '') + (index === step ? ' current' : '');
+    });
+    document.getElementById('dots').setAttribute('aria-label', '当前进度 ' + step + ' / 7');
+
+    vertices.forEach(vertex => {
+      const elements = nodeElements.get(vertex.id);
+      const seen = state.seen.includes(vertex.id);
+      elements.group.setAttribute('class', [
+        'node',
+        seen ? 'seen' : '',
+        state.current.includes(vertex.id) ? 'current' : '',
+        state.fresh.includes(vertex.id) ? 'fresh' : ''
+      ].join(' '));
+      elements.distance.textContent = 'd = ' + (seen ? vertex.distance : '∞');
+    });
+
+    edgeElements.forEach(({ to, line }) => {
+      line.setAttribute('class', 'edge' +
+        (state.seen.includes(to) ? ' seen' : '') +
+        (state.fresh.includes(to) ? ' fresh' : ''));
+    });
+
+    queue.replaceChildren();
+    state.queue.forEach((id, index) => {
+      const item = document.createElement('span');
+      item.className = 'queue-item' + (index === 0 ? ' front' : '');
+      item.textContent = id;
+      item.setAttribute('aria-label', (index === 0 ? '队首顶点 ' : '顶点 ') + id);
+      queue.appendChild(item);
+    });
+    if (state.queue.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'empty';
+      empty.textContent = '空 · 搜索结束';
+      queue.appendChild(empty);
+    }
+    document.getElementById('graph-description').textContent =
+      explanation.textContent + ' 当前队列为' + (state.queue.join('、') || '空') + '。';
+    postHeight();
+  }
+
+  previous.addEventListener('click', () => {
+    stop();
+    step = Math.max(0, step - 1);
+    render();
+  });
+
+  next.addEventListener('click', () => {
+    stop();
+    step = Math.min(states.length - 1, step + 1);
+    render();
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    stop();
+    step = 0;
+    render();
+  });
+
+  play.addEventListener('click', () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (step === states.length - 1) {
+      step = 0;
+      render();
+    }
+    play.textContent = '暂停';
+    play.setAttribute('aria-pressed', 'true');
+    timer = window.setInterval(() => {
+      step += 1;
+      if (step === states.length - 1) stop();
+      render();
+    }, 1800);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+
+  render();
+})();
+
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+</script>
+</body>
+</html>

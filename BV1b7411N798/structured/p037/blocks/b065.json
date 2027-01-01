@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.3",
+  "id": "b065",
+  "order": 65,
+  "type": "code",
+  "section_id": "sec_05",
+  "timestamp": "00:13:08",
+  "level": 0,
+  "callout_kind": "",
+  "text": "void get_next(char T[], int m, int next[]) {\n    int i = 1, j = 0;\n    next[1] = 0;\n    while (i < m) {\n        if (j == 0 || T[i] == T[j]) {\n            ++i; ++j;\n            next[i] = j;\n        } else {\n            j = next[j];\n        }\n    }\n}\n\nint KMP(char S[], int n, char T[], int m) {\n    int next[m + 1];\n    get_next(T, m, next);          // 先求 next 数组：O(m)\n    int i = 1, j = 1;\n    while (i <= n && j <= m) {\n        if (j == 0 || S[i] == T[j]) {\n            ++i; ++j;              // 匹配成功或 j=0 时同时前进\n        } else {\n            j = next[j];           // 主串 i 不回溯\n        }\n    }\n    return j > m ? i - m : 0;\n}",
+  "annotations": [],
+  "items": [],
+  "headers": [],
+  "rows": [],
+  "language": "c",
+  "visual_id": "",
+  "anim_id": "",
+  "caption": "",
+  "intent": "",
+  "raw_markdown": "```c\nvoid get_next(char T[], int m, int next[]) {\n    int i = 1, j = 0;\n    next[1] = 0;\n    while (i < m) {\n        if (j == 0 || T[i] == T[j]) {\n            ++i; ++j;\n            next[i] = j;\n        } else {\n            j = next[j];\n        }\n    }\n}\n\nint KMP(char S[], int n, char T[], int m) {\n    int next[m + 1];\n    get_next(T, m, next);          // 先求 next 数组：O(m)\n    int i = 1, j = 1;\n    while (i <= n && j <= m) {\n        if (j == 0 || S[i] == T[j]) {\n            ++i; ++j;              // 匹配成功或 j=0 时同时前进\n        } else {\n            j = next[j];           // 主串 i 不回溯\n        }\n    }\n    return j > m ? i - m : 0;\n}\n```"
+}

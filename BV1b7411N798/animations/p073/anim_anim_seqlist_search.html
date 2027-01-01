@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：顺序表顺序查找 43 成功与 66 失败</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c2622;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --warning: #b36b00;
+  --danger: #b83434;
+  --border: #dfe6df;
+  --surface: #f5f8f5;
+  --muted: #627069;
+  --active-bg: #fff4df;
+  --success-bg: #e8f5ee;
+  --danger-bg: #fff0ee;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #17201c;
+  --text: #edf3ef;
+  --accent: #77c9a3;
+  --blue: #8bbcff;
+  --warning: #f2bd62;
+  --danger: #ff9690;
+  --border: #3b4b42;
+  --surface: #202c25;
+  --muted: #afbeb5;
+  --active-bg: #3b301d;
+  --success-bg: #203e30;
+  --danger-bg: #422724;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+button { font: inherit; }
+.card {
+  max-width: 900px;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.header { padding: 20px 24px 14px; }
+.heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+h1 { margin: 0; font-size: clamp(18px, 3vw, 23px); line-height: 1.45; }
+.badge {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+.progress { display: flex; gap: 7px; margin-top: 15px; }
+.dot {
+  height: 5px;
+  flex: 1;
+  background: var(--border);
+  border-radius: 8px;
+  transition: background .25s;
+}
+.dot.past { background: var(--accent); opacity: .45; }
+.dot.current { background: var(--accent); }
+.stage { padding: 6px 24px 18px; }
+.metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 14px; }
+.metric { color: var(--muted); }
+.metric strong { color: var(--text); font-size: 19px; margin-left: 5px; }
+.metric .key { color: var(--blue); }
+.phase { margin-left: auto; color: var(--accent); font-weight: 650; font-size: 13px; }
+.array {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 9px;
+  padding-top: 20px;
+}
+.cell { text-align: center; min-width: 0; }
+.pointer {
+  height: 25px;
+  color: var(--warning);
+  font: 700 13px ui-monospace, Consolas, monospace;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity .25s, transform .25s;
+}
+.value {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  font: 650 25px ui-monospace, Consolas, monospace;
+  transition: color .25s, background .25s, border-color .25s, transform .25s;
+}
+.index { margin-top: 7px; color: var(--muted); font: 12px ui-monospace, Consolas, monospace; }
+.cell.visited .value { background: var(--surface); color: var(--muted); }
+.cell.active .pointer { opacity: 1; transform: translateY(0); }
+.cell.active .value {
+  color: var(--warning);
+  border-color: var(--warning);
+  background: var(--active-bg);
+  transform: translateY(-2px);
+}
+.cell.found .value { color: var(--accent); border-color: var(--accent); background: var(--success-bg); }
+.cell.found .pointer { color: var(--accent); }
+.check {
+  margin-top: 18px;
+  min-height: 49px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.expression { font-family: ui-monospace, Consolas, monospace; }
+.action { font-weight: 700; color: var(--warning); }
+.check.success { border-color: var(--accent); background: var(--success-bg); }
+.check.success .action { color: var(--accent); }
+.check.failure { border-color: var(--danger); background: var(--danger-bg); }
+.check.failure .action { color: var(--danger); }
+.code {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font: 12px/1.8 ui-monospace, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code .selected { color: var(--accent); font-weight: 700; }
+.caption {
+  padding: 15px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.caption strong { color: var(--accent); }
+.caption.failure strong { color: var(--danger); }
+.controls { padding: 16px 24px; display: flex; gap: 10px; }
+button {
+  min-height: 43px;
+  padding: 9px 17px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .2s, opacity .2s;
+}
+button:hover:not(:disabled) { background: var(--surface); }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+button:disabled { opacity: .4; cursor: default; }
+#play { background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 100px; font-weight: 700; }
+#play:hover { filter: brightness(.95); background: var(--accent); }
+#reset { margin-left: auto; }
+@media (max-width: 560px) {
+  body { padding: 8px; }
+  .header { padding: 16px 16px 12px; }
+  .heading { flex-direction: column; gap: 8px; }
+  .stage { padding: 4px 16px 14px; }
+  .array { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
+  .value { height: 46px; font-size: 23px; }
+  .pointer { height: 21px; }
+  .index { margin-top: 4px; }
+  .phase { margin-left: 0; }
+  .metrics { gap: 5px 16px; }
+  .check { margin-top: 13px; padding: 9px 10px; font-size: 12px; }
+  .code { font-size: 10px; line-height: 1.6; }
+  .caption { padding: 12px 16px; font-size: 14px; min-height: 70px; }
+  .controls { padding: 12px; gap: 6px; }
+  button { padding: 8px 10px; font-size: 13px; flex: 1; }
+  #play { min-width: 86px; }
+  #reset { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="title">
+  <header class="header">
+    <div class="heading">
+      <h1 id="title">顺序查找 <span style="color:var(--blue)">43</span> 成功与 <span style="color:var(--blue)">66</span> 失败</h1>
+      <span class="badge" id="stepBadge">步骤 1 / 7</span>
+    </div>
+    <div class="progress" id="progress" aria-label="七个教学步骤"></div>
+  </header>
+
+  <section class="stage" aria-label="顺序表查找演示">
+    <div class="metrics">
+      <span class="metric">key<strong class="key" id="key">43</strong></span>
+      <span class="metric">length<strong>8</strong></span>
+      <span class="metric">i<strong id="position">0</strong></span>
+      <span class="phase" id="phase">查找 43 · 第 1 次比较</span>
+    </div>
+    <div class="array" id="array" role="list" aria-label="数组 elem，下标从 0 到 7"></div>
+    <div class="check" id="check">
+      <span class="expression" id="expression"></span>
+      <span class="action" id="action"></span>
+    </div>
+    <pre class="code" aria-label="顺序查找伪代码"><span id="loopCode">for (i = 0; i &lt; length; i++)
+    if (elem[i] == key) return i;</span>
+<span id="failureCode">return -1;</span></pre>
+  </section>
+
+  <div class="caption" id="caption" aria-live="polite" aria-atomic="true"></div>
+
+  <nav class="controls" aria-label="动画控制">
+    <button type="button" id="previous">上一步</button>
+    <button type="button" id="play" aria-pressed="false">播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" id="reset">重置</button>
+  </nav>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const values = [7, 13, 19, 29, 37, 43, 55, 61];
+  // 前六个教学步骤查找 43，第七步包含查找 66 的逐项比较与越界终止。
+  const frames = [
+    ...values.slice(0, 6).map((value, index) => ({
+      key: 43, index, step: index + 1, found: value === 43, finished: false
+    })),
+    ...values.map((value, index) => ({
+      key: 66, index, step: 7, found: false, finished: false
+    })),
+    { key: 66, index: 8, step: 7, found: false, finished: true }
+  ];
+
+  const elements = {};
+  [
+    "stepBadge", "progress", "key", "position", "phase", "array",
+    "check", "expression", "action", "caption", "loopCode",
+    "failureCode", "previous", "play", "next", "reset"
+  ].forEach(id => { elements[id] = document.getElementById(id); });
+
+  const cells = values.map((value, index) => {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.setAttribute("role", "listitem");
+    cell.innerHTML =
+      '<div class="pointer" aria-hidden="true">i ↓</div>' +
+      '<div class="value">' + value + '</div>' +
+      '<div class="index">[' + index + ']</div>';
+    elements.array.appendChild(cell);
+    return cell;
+  });
+
+  const dots = Array.from({ length: 7 }, (_, index) => {
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-label", "步骤 " + (index + 1));
+    elements.progress.appendChild(dot);
+    return dot;
+  });
+
+  let current = 0;
+  let timer = null;
+
+  function pause() {
+    window.clearInterval(timer);
+    timer = null;
+    elements.play.textContent = "播放";
+    elements.play.setAttribute("aria-pressed", "false");
+  }
+
+  function render() {
+    const frame = frames[current];
+    const index = frame.index;
+    elements.stepBadge.textContent = "步骤 " + frame.step + " / 7";
+    elements.key.textContent = frame.key;
+    elements.position.textContent = index;
+    elements.phase.textContent = frame.finished
+      ? "查找 66 · 循环结束"
+      : "查找 " + frame.key + " · 第 " + (index + 1) + " 次比较";
+
+    dots.forEach((dot, dotIndex) => {
+      dot.className = "dot" + (dotIndex === frame.step - 1 ? " current" : dotIndex < frame.step - 1 ? " past" : "");
+      if (dotIndex === frame.step - 1) dot.setAttribute("aria-current", "step");
+      else dot.removeAttribute("aria-current");
+    });
+
+    cells.forEach((cell, cellIndex) => {
+      const active = cellIndex === index;
+      cell.className = "cell" +
+        (cellIndex < index ? " visited" : "") +
+        (active ? " active" : "") +
+        (active && frame.found ? " found" : "");
+      cell.setAttribute("aria-label",
+        "elem[" + cellIndex + "] = " + values[cellIndex] +
+        (active ? (frame.found ? "，当前比较，命中" : "，当前比较") : ""));
+    });
+
+    elements.check.className = "check";
+    elements.caption.className = "caption";
+    elements.loopCode.className = frame.finished ? "" : "selected";
+    elements.failureCode.className = frame.finished ? "selected" : "";
+
+    if (frame.finished) {
+      elements.check.classList.add("failure");
+      elements.caption.classList.add("failure");
+      elements.expression.textContent = "i == length → 8 < 8 为假";
+      elements.action.textContent = "return -1 · 查找失败";
+      elements.caption.innerHTML = '<span>i 已增至 <strong>8</strong>，循环结束，返回 <strong>-1</strong>，查找失败。</span>';
+    } else if (frame.found) {
+      elements.check.classList.add("success");
+      elements.expression.textContent = "5 < 8 为真；elem[5] == 43";
+      elements.action.textContent = "return 5 · 查找成功";
+      elements.caption.innerHTML = '<span>在 <strong>elem[5]</strong> 找到 43，立即返回下标 <strong>5</strong>，查找成功。</span>';
+    } else {
+      elements.expression.textContent = index + " < 8 为真；" + values[index] + " != " + frame.key;
+      elements.action.textContent = "i++ → " + (index + 1);
+      if (frame.key === 66 && index === 0) {
+        elements.caption.innerHTML = '<span>改查 <strong>66</strong>，i 从 <strong>0</strong> 重新开始，7 不相等，继续后移。</span>';
+      } else if (frame.key === 66 && index === 7) {
+        elements.caption.innerHTML = '<span>最后一个元素 <strong>61 ≠ 66</strong>，执行 i++，接下来检查 <strong>i = 8</strong>。</span>';
+      } else {
+        elements.caption.innerHTML = '<span>比较 <strong>elem[' + index + '] = ' + values[index] +
+          '</strong>，与 ' + frame.key + ' 不相等，执行 <strong>i++</strong> 继续后移。</span>';
+      }
+    }
+
+    elements.previous.disabled = current === 0;
+    elements.next.disabled = current === frames.length - 1;
+    if (current === frames.length - 1) pause();
+    postHeight();
+  }
+
+  elements.previous.addEventListener("click", () => {
+    pause();
+    current = Math.max(0, current - 1);
+    render();
+  });
+
+  elements.next.addEventListener("click", () => {
+    pause();
+    current = Math.min(frames.length - 1, current + 1);
+    render();
+  });
+
+  elements.play.addEventListener("click", () => {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (current === frames.length - 1) current = 0;
+    render();
+    elements.play.textContent = "暂停";
+    elements.play.setAttribute("aria-pressed", "true");
+    timer = window.setInterval(() => {
+      current = Math.min(frames.length - 1, current + 1);
+      render();
+    }, 1800);
+  });
+
+  elements.reset.addEventListener("click", () => {
+    pause();
+    current = 0;
+    render();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

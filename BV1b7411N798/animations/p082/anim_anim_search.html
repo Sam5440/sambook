@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态演示：查找9成功与41失败</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1c2622;
+      --muted: #64716a;
+      --accent: #1f6f54;
+      --blue: #225fa3;
+      --warning: #b36b00;
+      --danger: #bb3540;
+      --border: #dfe6df;
+      --surface: #f6f8f6;
+      --node: #ffffff;
+      --success-bg: #e8f4ed;
+      --blue-bg: #eaf2fc;
+      --warning-bg: #fff3db;
+      --danger-bg: #fcebed;
+      --edge: #bdc9c0;
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --bg: #17201c;
+      --text: #e8eee9;
+      --muted: #a9b7af;
+      --accent: #73c7a2;
+      --blue: #83b8f2;
+      --warning: #efbb64;
+      --danger: #ff8790;
+      --border: #38483e;
+      --surface: #1d2922;
+      --node: #24332b;
+      --success-bg: #243f32;
+      --blue-bg: #233a50;
+      --warning-bg: #493b23;
+      --danger-bg: #482a30;
+      --edge: #64786a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 22px 24px 20px;
+    }
+
+    .heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(19px, 3vw, 24px);
+      line-height: 1.4;
+      letter-spacing: -.025em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      margin-top: 2px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 12px 0 10px;
+    }
+
+    .step-dot {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .step-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--border);
+      border-radius: 50%;
+      transition: width .25s, background .25s;
+    }
+
+    .step-dot.passed::after { background: var(--accent); }
+
+    .step-dot[aria-current="step"]::after {
+      width: 23px;
+      background: var(--accent);
+      border-radius: 5px;
+    }
+
+    .stage {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px 0;
+      font-size: 13px;
+    }
+
+    .target {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+    }
+
+    .target strong {
+      min-width: 35px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      text-align: center;
+      font-size: 19px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-status {
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .viewport {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 620px;
+      height: auto;
+      font-family: inherit;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity .35s, stroke .35s, stroke-width .35s;
+    }
+
+    .edge.traced {
+      stroke: var(--blue);
+      stroke-width: 3.5;
+    }
+
+    .edge.selected {
+      stroke: var(--accent);
+      stroke-width: 4;
+    }
+
+    .edge.failed {
+      stroke: var(--danger);
+      stroke-width: 4;
+    }
+
+    .node {
+      opacity: .68;
+      transition: opacity .35s;
+    }
+
+    .node.visited,
+    .node.active,
+    .node.found { opacity: 1; }
+
+    .node-box {
+      fill: var(--node);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      transition: fill .35s, stroke .35s, stroke-width .35s;
+    }
+
+    .node.visited .node-box {
+      fill: var(--blue-bg);
+      stroke: var(--blue);
+    }
+
+    .node.active .node-box {
+      fill: var(--warning-bg);
+      stroke: var(--warning);
+      stroke-width: 2.5;
+    }
+
+    .node.found .node-box {
+      fill: var(--success-bg);
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .key {
+      fill: var(--text);
+      font-size: 21px;
+      font-weight: 650;
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .key-hit {
+      fill: var(--accent);
+      font-weight: 850;
+    }
+
+    .pointer { fill: var(--edge); }
+
+    .pointer.chosen { fill: var(--accent); }
+
+    .pointer.missing { fill: var(--danger); }
+
+    .annotation {
+      fill: var(--muted);
+      font-size: 15px;
+      text-anchor: middle;
+    }
+
+    .annotation.emphasis {
+      fill: var(--warning);
+      font-weight: 700;
+    }
+
+    .annotation.success {
+      fill: var(--accent);
+      font-weight: 750;
+    }
+
+    .annotation.failure {
+      fill: var(--danger);
+      font-weight: 750;
+    }
+
+    .pointer-ring {
+      fill: var(--success-bg);
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+
+    .scan-ring {
+      fill: none;
+      stroke: var(--warning);
+      stroke-width: 2.5;
+      animation: compare-keys 1.15s ease-in-out both;
+    }
+
+    @keyframes compare-keys {
+      0%, 38% { transform: translateX(0); }
+      72%, 100% { transform: translateX(52px); }
+    }
+
+    .paused .scan-ring { animation-play-state: paused; }
+
+    .null-box {
+      fill: var(--danger-bg);
+      stroke: var(--danger);
+      stroke-width: 2;
+    }
+
+    .null-text {
+      fill: var(--danger);
+      font-size: 16px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .hidden {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .mobile-hint {
+      display: none;
+      margin: 0;
+      padding: 0 14px 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .explanation {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 76px;
+      margin-top: 12px;
+      padding: 12px 15px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .step-label {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .explanation p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .explanation strong { color: var(--accent); }
+
+    .explanation.failure { border-left-color: var(--danger); }
+
+    .explanation.failure .step-label,
+    .explanation.failure strong { color: var(--danger); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .control {
+      min-height: 42px;
+      padding: 8px 17px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 650;
+      transition: background .2s, border-color .2s, opacity .2s;
+    }
+
+    .control:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .control.primary {
+      min-width: 104px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .control.primary:hover { filter: brightness(1.08); }
+
+    .control:disabled {
+      opacity: .38;
+      cursor: default;
+    }
+
+    .control.reset { margin-left: auto; }
+
+    button:focus-visible,
+    .viewport:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 16px 12px; }
+      .heading { gap: 8px; }
+      .badge { padding: 4px 7px; font-size: 12px; }
+      .subtitle { font-size: 12px; }
+      .mobile-hint { display: block; }
+      .stage-top { padding: 10px 12px 0; }
+      .stage-status { font-size: 12px; }
+      .explanation { gap: 10px; min-height: 88px; }
+      .explanation p { font-size: 15px; }
+      .controls { gap: 7px; }
+      .control { flex: 1; padding: 8px 6px; font-size: 13px; }
+      .control.primary { min-width: 0; }
+      .control.reset { margin-left: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      .scan-ring {
+        animation: none;
+        transform: translateX(52px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" aria-labelledby="title">
+    <header class="heading">
+      <div>
+        <h1 id="title">动态演示：查找9成功与41失败</h1>
+        <p class="subtitle">5阶 B树 · 每个节点最多4个关键字 · 沿关键字之间的指针向下查找</p>
+      </div>
+      <span class="badge" id="stepBadge">步骤 1 / 7</span>
+    </header>
+
+    <nav class="progress" id="progress" aria-label="选择演示步骤"></nav>
+
+    <section class="stage" aria-label="B树查找演示">
+      <div class="stage-top">
+        <div class="target">查找关键字 <strong id="target">9</strong></div>
+        <span class="stage-status" id="stageStatus">从根节点开始</span>
+      </div>
+      <div class="viewport" id="viewport" tabindex="0" aria-label="树形图，小屏幕可左右滚动">
+        <svg viewBox="0 0 800 320" role="img" aria-labelledby="treeTitle treeDescription">
+          <title id="treeTitle">B树中查找9和41的过程</title>
+          <desc id="treeDescription">当前显示根节点22。</desc>
+
+          <g id="edges"></g>
+          <g id="nodes"></g>
+
+          <g id="failureNode" class="hidden">
+            <path id="nullEdge" class="edge failed" d="M595 243 L595 274"></path>
+            <rect class="null-box" x="557" y="275" width="76" height="31" rx="7"></rect>
+            <text class="null-text" x="595" y="290.5">NULL</text>
+            <text class="annotation failure" x="670" y="296">查找失败</text>
+          </g>
+
+          <g id="overlay" aria-hidden="true"></g>
+        </svg>
+      </div>
+      <p class="mobile-hint">左右滑动查看整棵树，切换步骤时会定位当前节点。</p>
+    </section>
+
+    <section class="explanation" id="explanation" aria-live="polite" aria-atomic="true">
+      <span class="step-label" id="stepLabel">准备</span>
+      <p id="caption">先看根节点 <strong>22</strong>，从这里开始查找。</p>
+    </section>
+
+    <footer class="controls" aria-label="动画控制">
+      <button class="control" id="previous" type="button" disabled>← 上一步</button>
+      <button class="control primary" id="play" type="button" aria-pressed="false">▶ 播放</button>
+      <button class="control" id="next" type="button">下一步 →</button>
+      <button class="control reset" id="reset" type="button">重置</button>
+    </footer>
+  </main>
+
+  <script>
+    function postHeight() {
+      if (window.parent && window.parent !== window) {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+      }
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'vb-theme') {
+        document.documentElement.classList.toggle('dark', !!e.data.dark);
+        if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+      }
+    });
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    const card = document.getElementById('card');
+    const nodesLayer = document.getElementById('nodes');
+    const edgesLayer = document.getElementById('edges');
+    const overlay = document.getElementById('overlay');
+    const viewport = document.getElementById('viewport');
+    const progress = document.getElementById('progress');
+    const previousButton = document.getElementById('previous');
+    const nextButton = document.getElementById('next');
+    const playButton = document.getElementById('play');
+
+    // 非根节点至少有两个关键字，所有叶节点位于同一层。
+    const nodes = [
+      { id: 'root', x: 400, y: 42, keys: [22] },
+      { id: 'left', x: 205, y: 132, keys: [5, 11] },
+      { id: 'right', x: 595, y: 132, keys: [36, 45] },
+      { id: 'leaf1', x: 75, y: 222, keys: [1, 3] },
+      { id: 'leaf9', x: 205, y: 222, keys: [7, 9] },
+      { id: 'leaf3', x: 335, y: 222, keys: [13, 18] },
+      { id: 'leaf4', x: 465, y: 222, keys: [25, 30] },
+      { id: 'leaf41', x: 595, y: 222, keys: [40, 42] },
+      { id: 'leaf6', x: 725, y: 222, keys: [47, 50] }
+    ];
+
+    const edges = [
+      { id: 'root-left', from: 'root', pointer: 0, to: 'left' },
+      { id: 'root-right', from: 'root', pointer: 1, to: 'right' },
+      { id: 'left-1', from: 'left', pointer: 0, to: 'leaf1' },
+      { id: 'left-9', from: 'left', pointer: 1, to: 'leaf9' },
+      { id: 'left-3', from: 'left', pointer: 2, to: 'leaf3' },
+      { id: 'right-4', from: 'right', pointer: 0, to: 'leaf4' },
+      { id: 'right-41', from: 'right', pointer: 1, to: 'leaf41' },
+      { id: 'right-6', from: 'right', pointer: 2, to: 'leaf6' }
+    ];
+
+    const steps = [
+      {
+        label: '准备',
+        target: 9,
+        status: '从根节点开始',
+        caption: '先看根节点 <strong>22</strong>，从这里开始查找。',
+        description: '根节点包含22，准备查找9。',
+        active: 'root',
+        visited: [],
+        path: [],
+        focusX: 400
+      },
+      {
+        label: '向左',
+        target: 9,
+        status: '9 < 22',
+        caption: '<strong>9 小于 22</strong>，沿22左侧的指针进入节点 <strong>[5, 11]</strong>。',
+        description: '9小于根节点的22，沿左指针进入包含5和11的节点。',
+        active: 'left',
+        visited: ['root'],
+        path: ['root-left'],
+        pointer: ['root', 0],
+        focusX: 270
+      },
+      {
+        label: '节点内比较',
+        target: 9,
+        status: '先比较5，再比较11',
+        caption: '先比5，再比11，确定 <strong>5 < 9 < 11</strong>，选中11左侧的指针。',
+        description: '先比较5，5小于9，继续向右比较11，11大于9，选择5与11之间、11左侧的指针。',
+        active: 'left',
+        visited: ['root'],
+        path: ['root-left'],
+        pointer: ['left', 1],
+        focusX: 205
+      },
+      {
+        label: '查找成功',
+        target: 9,
+        status: '命中关键字9',
+        caption: '沿中间指针进入 <strong>[7, 9]</strong>，找到关键字 <strong>9，查找成功</strong>。',
+        description: '进入包含7和9的叶节点，比较7后继续比较9，找到相等关键字，查找成功。',
+        found: 'leaf9',
+        visited: ['root', 'left'],
+        path: ['root-left', 'left-9'],
+        focusX: 205
+      },
+      {
+        label: '重新查找',
+        target: 41,
+        status: '41 > 22',
+        caption: '换查 <strong>41</strong>，从根重新出发，因 <strong>41 > 22</strong> 进入右子树 <strong>[36, 45]</strong>。',
+        description: '开始查找41。41大于根节点22，沿右指针进入包含36和45的节点。',
+        active: 'right',
+        visited: ['root'],
+        path: ['root-right'],
+        pointer: ['root', 1],
+        focusX: 530
+      },
+      {
+        label: '继续向下',
+        target: 41,
+        status: '36 < 41 < 45',
+        caption: '<strong>36 < 41 < 45</strong>，沿45左侧的指针进入下一层 <strong>[40, 42]</strong>。',
+        description: '依次比较36和45，41介于两者之间，沿中间指针进入包含40和42的叶节点。',
+        active: 'leaf41',
+        visited: ['root', 'right'],
+        path: ['root-right', 'right-41'],
+        pointer: ['right', 1],
+        focusX: 595
+      },
+      {
+        label: '查找失败',
+        target: 41,
+        status: '40 < 41 < 42 → NULL',
+        caption: '<strong>40 < 41 < 42</strong>，沿42左侧的指针遇到 <strong>NULL，查找失败</strong>。',
+        description: '依次比较40和42，41介于两者之间。叶节点中42左侧的子指针为空，抵达NULL外部失败节点，查找失败。',
+        active: 'leaf41',
+        visited: ['root', 'right'],
+        path: ['root-right', 'right-41'],
+        pointer: ['leaf41', 1],
+        failure: true,
+        focusX: 595
+      }
+    ];
+
+    const nodeById = new Map(nodes.map(node => [node.id, node]));
+    const nodeElements = new Map();
+    const edgeElements = new Map();
+    const dotButtons = [];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let currentStep = 0;
+    let playing = false;
+    let playbackTimer = null;
+
+    function makeSvg(tag, attributes, text) {
+      const element = document.createElementNS(svgNamespace, tag);
+      Object.entries(attributes).forEach(([name, value]) => {
+        element.setAttribute(name, value);
+      });
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function pointerOffset(node, index) {
+      return node.keys.length === 1 ? [-28, 28][index] : [-52, 0, 52][index];
+    }
+
+    nodes.forEach(node => {
+      const width = node.keys.length === 1 ? 80 : 120;
+      const group = makeSvg('g', {
+        class: 'node',
+        transform: `translate(${node.x} ${node.y})`
+      });
+
+      group.appendChild(makeSvg('rect', {
+        class: 'node-box',
+        x: -width / 2,
+        y: -21,
+        width,
+        height: 42,
+        rx: 8
+      }));
+
+      node.keys.forEach((key, index) => {
+        group.appendChild(makeSvg('text', {
+          class: 'key',
+          x: node.keys.length === 1 ? 0 : [-26, 26][index],
+          y: -1,
+          'data-key': key
+        }, key));
+      });
+
+      for (let index = 0; index <= node.keys.length; index++) {
+        group.appendChild(makeSvg('circle', {
+          class: 'pointer',
+          cx: pointerOffset(node, index),
+          cy: 11,
+          r: 3,
+          'data-pointer': index
+        }));
+      }
+
+      nodeElements.set(node.id, group);
+      nodesLayer.appendChild(group);
+    });
+
+    edges.forEach(edge => {
+      const from = nodeById.get(edge.from);
+      const to = nodeById.get(edge.to);
+      const startX = from.x + pointerOffset(from, edge.pointer);
+      const startY = from.y + 21;
+      const endY = to.y - 21;
+      const line = makeSvg('path', {
+        class: 'edge',
+        d: `M${startX} ${startY} C${startX} ${startY + 25}, ${to.x} ${endY - 25}, ${to.x} ${endY}`
+      });
+      edgeElements.set(edge.id, line);
+      edgesLayer.appendChild(line);
+    });
+
+    steps.forEach((step, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'step-dot';
+      button.setAttribute('aria-label', `第${index + 1}步，${step.label}`);
+      button.title = `第${index + 1}步 · ${step.label}`;
+      button.addEventListener('click', () => goToStep(index));
+      dotButtons.push(button);
+      progress.appendChild(button);
+    });
+
+    function addAnnotation(x, y, text, className = '') {
+      overlay.appendChild(makeSvg('text', {
+        x,
+        y,
+        class: `annotation ${className}`
+      }, text));
+    }
+
+    function renderOverlay(step) {
+      overlay.replaceChildren();
+
+      if (step.pointer) {
+        const [nodeId, pointerIndex] = step.pointer;
+        const node = nodeById.get(nodeId);
+        const x = node.x + pointerOffset(node, pointerIndex);
+        const y = node.y + 11;
+
+        overlay.appendChild(makeSvg('circle', {
+          class: 'pointer-ring',
+          cx: x,
+          cy: y,
+          r: 7,
+          style: step.failure
+            ? 'fill:var(--danger-bg);stroke:var(--danger)'
+            : ''
+        }));
+        overlay.appendChild(makeSvg('circle', {
+          cx: x,
+          cy: y,
+          r: 3,
+          fill: step.failure ? 'var(--danger)' : 'var(--accent)'
+        }));
+      }
+
+      if (currentStep === 0) {
+        addAnnotation(400, 95, '从根节点22出发');
+      }
+      if (currentStep === 1) {
+        addAnnotation(294, 83, '9 < 22', 'emphasis');
+      }
+      if (currentStep === 2) {
+        addAnnotation(205, 98, '① 5 < 9 → ② 9 < 11', 'emphasis');
+        addAnnotation(205, 182, '选择11左侧的指针');
+        const scanner = makeSvg('g', { transform: 'translate(179 132)' });
+        scanner.appendChild(makeSvg('circle', {
+          class: 'scan-ring',
+          cx: 0,
+          cy: -1,
+          r: 18
+        }));
+        overlay.appendChild(scanner);
+      }
+      if (currentStep === 3) {
+        addAnnotation(205, 275, '9 = 9 · 查找成功', 'success');
+      }
+      if (currentStep === 4) {
+        addAnnotation(506, 83, '41 > 22', 'emphasis');
+      }
+      if (currentStep === 5) {
+        addAnnotation(595, 182, '36 < 41 < 45', 'emphasis');
+      }
+      if (currentStep === 6) {
+        addAnnotation(595, 184, '40 < 41 < 42', 'emphasis');
+      }
+    }
+
+    function syncPlaybackButton() {
+      playButton.textContent = playing ? 'Ⅱ 暂停' : '▶ 播放';
+      playButton.setAttribute('aria-pressed', String(playing));
+      playButton.setAttribute('aria-label', playing ? '暂停自动播放' : '播放完整演示');
+    }
+
+    function stopPlayback(freezeAnimation = false) {
+      clearInterval(playbackTimer);
+      playbackTimer = null;
+      playing = false;
+      card.classList.toggle('paused', freezeAnimation);
+      syncPlaybackButton();
+    }
+
+    function positionViewport(step) {
+      requestAnimationFrame(() => {
+        const svg = viewport.querySelector('svg');
+        const scale = svg.getBoundingClientRect().width / 800;
+        const left = step.focusX * scale - viewport.clientWidth / 2;
+        viewport.scrollTo({
+          left: Math.max(0, left),
+          behavior: reducedMotion.matches ? 'auto' : 'smooth'
+        });
+        postHeight();
+      });
+    }
+
+    function render() {
+      const step = steps[currentStep];
+
+      document.getElementById('stepBadge').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+      document.getElementById('target').textContent = step.target;
+      document.getElementById('stageStatus').textContent = step.status;
+      document.getElementById('stepLabel').textContent = step.label;
+      document.getElementById('caption').innerHTML = step.caption;
+      document.getElementById('treeDescription').textContent = step.description;
+      document.getElementById('explanation').classList.toggle('failure', !!step.failure);
+      document.getElementById('failureNode').classList.toggle('hidden', !step.failure);
+
+      nodeElements.forEach((element, id) => {
+        element.setAttribute('class', [
+          'node',
+          currentStep === 0 && id !== 'root' ? 'hidden' : '',
+          step.visited.includes(id) ? 'visited' : '',
+          step.active === id ? 'active' : '',
+          step.found === id ? 'found' : ''
+        ].filter(Boolean).join(' '));
+
+        element.querySelectorAll('.key').forEach(key => {
+          key.classList.toggle(
+            'key-hit',
+            step.found === id && key.getAttribute('data-key') === '9'
+          );
+        });
+
+        element.querySelectorAll('.pointer').forEach(pointer => {
+          const selected = step.pointer &&
+            step.pointer[0] === id &&
+            Number(pointer.getAttribute('data-pointer')) === step.pointer[1];
+          pointer.classList.toggle('chosen', !!selected && !step.failure);
+          pointer.classList.toggle('missing', !!selected && !!step.failure);
+        });
+      });
+
+      edgeElements.forEach((element, id) => {
+        const pathIndex = step.path.indexOf(id);
+        element.setAttribute('class', [
+          'edge',
+          currentStep === 0 ? 'hidden' : '',
+          pathIndex >= 0 ? 'traced' : '',
+          pathIndex >= 0 && pathIndex === step.path.length - 1 ? 'selected' : ''
+        ].filter(Boolean).join(' '));
+      });
+
+      dotButtons.forEach((button, index) => {
+        button.classList.toggle('passed', index < currentStep);
+        if (index === currentStep) {
+          button.setAttribute('aria-current', 'step');
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      });
+
+      previousButton.disabled = currentStep === 0;
+      nextButton.disabled = currentStep === steps.length - 1;
+      renderOverlay(step);
+      syncPlaybackButton();
+      positionViewport(step);
+      postHeight();
+    }
+
+    function goToStep(index) {
+      stopPlayback();
+      currentStep = Math.max(0, Math.min(steps.length - 1, index));
+      render();
+    }
+
+    previousButton.addEventListener('click', () => goToStep(currentStep - 1));
+    nextButton.addEventListener('click', () => goToStep(currentStep + 1));
+    document.getElementById('reset').addEventListener('click', () => goToStep(0));
+
+    playButton.addEventListener('click', () => {
+      if (playing) {
+        stopPlayback(true);
+        return;
+      }
+
+      if (currentStep === steps.length - 1) {
+        currentStep = 0;
+        render();
+      }
+
+      playing = true;
+      card.classList.remove('paused');
+      syncPlaybackButton();
+
+      playbackTimer = setInterval(() => {
+        currentStep++;
+        render();
+        if (currentStep === steps.length - 1) stopPlayback();
+      }, 1800);
+    });
+
+    // 切到后台时暂停，避免回来后错过中间步骤。
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && playing) stopPlayback(true);
+    });
+
+    window.addEventListener('resize', () => positionViewport(steps[currentStep]));
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+
+    render();
+  </script>
+</body>
+</html>

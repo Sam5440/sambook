@@ -1,0 +1,606 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p028",
+  "title": "2-5 差错检测",
+  "source_sha256": "7de4ec0efba7af995a639d04",
+  "block_count": 58,
+  "annotation_count": 50,
+  "level_counts": {
+    "2": 27,
+    "3": 9,
+    "4": 8,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 25,
+    "blue_bold": 7,
+    "underline": 3,
+    "wavy": 6,
+    "highlight": 7,
+    "italic": 2
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "2-5 差错检测"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 11 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=28)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "为什么网络需要差错检测"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "网络及连接在网络上的主机都可能引入错误。例如，路径上某台路由器的内存出现故障，就可能翻转数据包中的比特。讲师以信用卡交易为例提醒我们，若被翻转的恰好是扣款金额的"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 3,
+      "preview": "本讲讨论三类常用机制，即校验和（Checksum）、循环冗余校验（CRC）和消息认证码（MAC）。它们的计算方式、检测保证与安全属性有很大差异。讲师提到，即使在"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:07",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "三类机制具有相似的使用流程。发送方根据待保护的数据计算检测值，并将其放在数据前部或尾部。接收方用相应算法验证，判断数据能否被接受。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "01:07",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"发送方取得待保护数据\"] --> B[\"计算校验和、CRC 或 MAC\"]\n    B --> C[\"将检测值随数据发送\"]\n "
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:07",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "以太网将 CRC 放在帧尾，IPv4 在首部中放置首部校验和。讲师以 TLS 附加 MAC 的方式说明，协议也可以把验证信息放在数据之后，这部分协议结构称为尾部"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "01:07",
+      "file": "blocks/b009.json",
+      "annotation_count": 1,
+      "preview": "编者说明：本讲中的 IP 校验和具体指 IPv4 首部校验和。TLS 的记录保护方式随版本和密码套件而异，现代 TLS 通常使用带关联数据的认证加密（AEAD）"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:07",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "校验和与一的补码运算"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 4,
+      "preview": "校验和的基本思路是把待保护数据中的字累加起来。它计算快、开销低，也容易用软件实现，非常适合早期以软件处理协议的 Internet。IPv4、TCP 和 UDP "
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 1,
+      "preview": "它的弱点在于，不同位置的变化可能互相抵消。例如，一个字增加 32，另一个字减少 32，累加结果就可能保持不变。因此，校验和能够发现很多随机错误，却只能对有限的错"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "这些协议使用的是一的补码校验和。计算时，把数据划分为 16 位字，并采用回卷进位。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "将校验和字段清零。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 1,
+      "preview": "例如，累加得到 \\(60000+8000=68000\\) 时，先保留低 16 位，再把进位加回来。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "\\[ 68000-65536+1=2465 \\]"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "接收方对包括校验和字段在内的全部受保护字做同样的累加。正确结果应为全 1，即 `0xFFFF`。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "UDP 还需要处理一个特殊编码。在 IPv4 中，UDP 校验和字段为零表示未启用校验。因此，若计算得到的 UDP 校验和为零，发送时应将其编码为全 1。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "04:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 2,
+      "preview": "校验和可以用几行 C 代码实现，验证过程也很简单。但它通常只能保证检出单比特错误。Internet 能够使用这种轻量机制，一个重要背景是链路层已经通过 CRC "
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "CRC 的检测能力与突发错误"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 1,
+      "preview": "(约 02:20、05:17)"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "CRC 将较长的消息映射为较短的检测值。若消息有 \\(n\\) 位、CRC 有 \\(c\\) 位，通常 \\(c\\ll n\\)。以太网使用 32 位 CRC，USB "
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "任何这种压缩映射都会产生碰撞。对于近似均匀的随机错误，未检出概率通常约为"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "\\[ P_{\\text{漏检}}\\approx 2^{-c} \\]"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "例如，8 位检测值只有 256 种可能结果，随机碰撞概率约为 \\(1/256\\)，即 0.39%。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b026.json",
+      "annotation_count": 1,
+      "preview": "CRC 的价值还在于，它能够针对某些结构明确的错误模式提供确定性保证。恰当选择生成多项式后，可以检出单比特错误、一定长度范围内的双比特错误，以及长度不超过 CR"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b027.json",
+      "annotation_count": 3,
+      "preview": "突发错误的长度从第一个出错比特计到最后一个出错比特，中间可以包含未翻转的比特。链路上的干扰常常集中影响一小段数据，因此这种保证很有意义。16 位 CRC 可以保"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "CRC 适合链路层还有一个工程原因。硬件可以在读取或写出数据的同时逐步更新 CRC，以很低的开销完成计算。"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "04:00",
+      "file": "blocks/b029.json",
+      "annotation_count": 1,
+      "preview": "编者说明：CRC 对双比特错误和奇数个比特错误的保证取决于生成多项式，有时还受帧长限制。字幕后段将“相隔 100 位的两个错误”一概判为无法保证检出，这一结论需"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "04:00",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "CRC 如何通过多项式余数工作"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "CRC 把消息的比特串看作一个多项式。每一位对应一个系数，比特为 1 就保留该项，为 0 就省略该项。例如"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "\\[ 10011101 \\quad\\longleftrightarrow\\quad M(x)=x^7+x^4+x^3+x^2+1 \\]"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b033.json",
+      "annotation_count": 1,
+      "preview": "算法还规定一个生成多项式 \\(G(x)\\)。对于 \\(c\\) 位 CRC，生成多项式的次数为 \\(c\\)。例如，USB 使用的 CRC-16 生成多项式为"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "\\[ G(x)=x^{16}+x^{15}+x^2+1 \\]"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "它常写成 `0x8005`。这种表示省略了必为 1 的最高次项 \\(x^{16}\\)，记录其余系数。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "计算 CRC 时，先在消息后补 \\(c\\) 个零，相当于乘以 \\(x^c\\)，再除以生成多项式，取余数作为 CRC。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "\\[ R(x)=M(x)x^c\\bmod G(x) \\]"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "这里使用的是模 2 多项式运算，加减都对应按位异或。把余数附在消息之后，就得到能够被 \\(G(x)\\) 整除的码字。接收方再次做除法，检查余数是否为零。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"将消息表示为 M(x)\"] --> B[\"尾部补 c 个零，得到 M(x)·x^c\"]\n    B --> C[\"对 G(x) "
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:19",
+      "file": "blocks/b040.json",
+      "annotation_count": 1,
+      "preview": "这一过程可以由硬件高速实现。CRC 的检测能力与生成多项式直接相关，成熟标准中的多项式经过了大量研究，自行选择可能失去所需的检测保证。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "06:19",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "MAC 的安全目标与概率性检错"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:19",
+      "file": "blocks/b042.json",
+      "annotation_count": 1,
+      "preview": "(约 03:00、07:40)"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:19",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "消息认证码（MAC）将消息和秘密密钥一起输入密码学算法。通信双方共享密钥 \\(S\\)，对消息 \\(M\\) 计算认证标签"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:19",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "\\[ C=\\operatorname{MAC}_S(M) \\]"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:19",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "接收方用相同密钥验证标签。一个安全的 MAC 应使不掌握密钥的攻击者难以为新消息生成有效标签，即使攻击者已经知道一些消息及其对应标签。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "06:19",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "讲师再次借用交易金额的例子说明这一要求。攻击者即使能够修改金额，也应当难以据此生成正确的新标签。MAC 验证成功，表明消息与持有密钥的一方所生成的内容一致。不过"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:58",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "强 MAC 的输出应具有难以预测的性质。消息改变一个比特后，新标签与旧标签之间应呈现出近似随机的关系。对于理想的 \\(c\\) 位标签，发生变化的消息恰好仍具有原"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:58",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "\\[ 2^{-c} \\]"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:58",
+      "file": "blocks/b049.json",
+      "annotation_count": 2,
+      "preview": "这意味着 MAC 对单比特错误也存在漏检概率。16 位 MAC 的随机漏检概率约为 \\(1/65536\\)，检测概率约为 99.9985%。这个概率很高，但在分"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "08:58",
+      "file": "blocks/b050.json",
+      "annotation_count": 4,
+      "preview": "这里需要区分概率很高与确定保证。恰当设计的 16 位 CRC 能保证检出长度不超过 16 位的突发错误，而 16 位 MAC 对同类变化给出的是概率性检测能力。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "08:58",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "检测保证、分层保护与端到端原则"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "09:44",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "比较差错检测算法时，必须明确“保证检出”所涵盖的错误模式。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "09:44",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "错误模式 | 一的补码校验和 | \\(c\\) 位 CRC | \\(c\\) 位 MAC"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "09:44",
+      "file": "blocks/b054.json",
+      "annotation_count": 2,
+      "preview": "例如，8 位 CRC 对长度为 9 位的突发错误缺乏一般性的检测保证，16 位 CRC 则可以保证检出。同样，某种算法无法保证检出一类错误，也可能以很高概率发现"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "10:41",
+      "file": "blocks/b055.json",
+      "annotation_count": 2,
+      "preview": "实际网络通常采用多层差错检测。以太网使用 CRC，IPv4 检查首部校验和，TCP 检查传输层校验和，应用层还可能进行自身的完整性验证。这些机制覆盖不同范围、对"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:00",
+      "file": "blocks/b056.json",
+      "annotation_count": 2,
+      "preview": "讲师将数据差错检测作为端到端原则的一个重要例子。链路层检查通过以后，数据还会经过网卡、驱动、内存和协议处理代码，这些环节都可能引入新错误。因此，每一层都需要根据"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:00",
+      "file": "blocks/b057.json",
+      "annotation_count": 2,
+      "preview": "以太网的 CRC 保护一段链路上传输的帧。IPv4 首部校验和保护 IPv4 首部，TCP 校验和则在传输层端点之间检查数据完整性。TLS 进一步满足安全需求，"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "11:00",
+      "file": "blocks/b058.json",
+      "annotation_count": 1,
+      "preview": "端到端检查覆盖了底层局部检查之后仍可能出现的问题。应用若需要确认数据最终正确到达，就必须在适当的端点实施与自身需求相匹配的验证。"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:49+08:00"
+}

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="三种操作共享的指针扫描框架与顺序表对比。以查找第3个元素为例，顺序表通过下标2直接访问，时间复杂度为O(1)。单链表从头结点H开始逐个访问后继结点，最坏时间复杂度为O(n)。按位查找、按值查找和求表长共享指针后移的扫描骨架。">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#53615b"/>
+    </marker>
+    <marker id="greenArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="amberArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#b45309"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .muted{fill:#53615b}
+      .green{fill:#1f6f54}
+      .amber{fill:#a34a08}
+      .blue{fill:#225fa3}
+      .center{text-anchor:middle}
+      .bold{font-weight:700}
+      .node{fill:#ffffff;stroke:#9aaea2;stroke-width:1.5}
+      .link{fill:none;stroke:#53615b;stroke-width:1.8;marker-end:url(#arrow)}
+      .scan{fill:none;stroke:#b45309;stroke-width:2.5;stroke-dasharray:5 4;stroke-linecap:round;marker-end:url(#amberArrow)}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <rect x="28" y="23" width="5" height="27" rx="2.5" fill="#1f6f54"/>
+  <text x="45" y="45" font-size="22" font-weight="700">三种操作共享的指针扫描框架与顺序表对比</text>
+  <text x="45" y="70" font-size="13" class="muted">同样查找第 i 个元素，顺序表可以直接定位，单链表需要沿指针逐个访问。</text>
+  <rect x="764" y="26" width="168" height="37" rx="18.5" fill="#e3eefb"/>
+  <text x="848" y="50" font-size="14" class="blue bold center">示例：查找第 3 个元素</text>
+  <g aria-label="顺序表按位查找">
+    <rect x="24" y="91" width="446" height="302" rx="12" fill="#ffffff" stroke="#d2ddd5" stroke-width="1.3"/>
+    <path d="M36 91 H458 Q470 91 470 103 V145 H24 V103 Q24 91 36 91Z" fill="#e4f1ea"/>
+    <g transform="translate(44 109)" fill="none" stroke="#1f6f54" stroke-width="1.7">
+      <rect width="30" height="18" rx="3"/>
+      <path d="M10 0 V18 M20 0 V18"/>
+    </g>
+    <text x="85" y="125" font-size="18" class="bold green">顺序表按位查找</text>
+    <text x="449" y="124" font-size="13" text-anchor="end" class="green">连续存储</text>
+    <text x="247" y="171" font-size="14" class="center muted">第 i 个元素的数组下标为 <tspan class="mono green bold">i − 1</tspan></text>
+    <rect x="168" y="185" width="158" height="30" rx="15" fill="#e4f1ea"/>
+    <text x="247" y="205" font-size="15" class="mono green bold center">3 − 1 = 2</text>
+    <path d="M218 215 C218 226 211 229 211 254" fill="none" stroke="#1f6f54" stroke-width="3" marker-end="url(#greenArrow)"/>
+    <text x="44" y="243" font-size="12" class="muted">下标</text>
+    <g font-size="14" class="mono center">
+      <text x="92" y="243" class="mono muted">0</text>
+      <text x="151.5" y="243" class="mono muted">1</text>
+      <text x="230" y="243" class="mono green bold">2</text>
+      <text x="270.5" y="243" class="mono muted">3</text>
+      <text x="330" y="243" class="mono muted">…</text>
+      <text x="389.5" y="243" class="mono muted">n−1</text>
+    </g>
+    <rect x="62" y="259" width="357" height="50" rx="7" fill="#f7faf8" stroke="#9aaea2" stroke-width="1.5"/>
+    <path d="M121.5 259 V309 M181 259 V309 M240.5 259 V309 M300 259 V309 M359.5 259 V309" stroke="#9aaea2" stroke-width="1.3"/>
+    <rect x="181" y="259" width="59.5" height="50" rx="5" fill="#e4f1ea" stroke="#1f6f54" stroke-width="2.5"/>
+    <g font-size="19" class="center">
+      <text x="92" y="291">a₁</text>
+      <text x="151.5" y="291">a₂</text>
+      <text x="210.75" y="291" class="green bold">a₃</text>
+      <text x="270.5" y="291">a₄</text>
+      <text x="330" y="290" class="muted">…</text>
+      <text x="389.5" y="291">aₙ</text>
+    </g>
+    <text x="247" y="330" font-size="13" class="center muted">由首地址和元素大小计算目标地址</text>
+    <rect x="44" y="344" width="406" height="35" rx="8" fill="#e4f1ea"/>
+    <text x="247" y="367" font-size="16" class="center green bold"><tspan class="mono" font-size="18">O(1)</tspan><tspan dx="12">随机访问</tspan></text>
+  </g>
+  <g aria-label="单链表按位查找">
+    <rect x="490" y="91" width="446" height="302" rx="12" fill="#ffffff" stroke="#d2ddd5" stroke-width="1.3"/>
+    <path d="M502 91 H924 Q936 91 936 103 V145 H490 V103 Q490 91 502 91Z" fill="#fef3c7"/>
+    <g transform="translate(510 110)" fill="none" stroke="#b45309" stroke-width="1.7">
+      <rect x="0" y="1" width="11" height="15" rx="2"/>
+      <rect x="21" y="1" width="11" height="15" rx="2"/>
+      <path d="M11 8.5 H20 M16 5 L20 8.5 L16 12"/>
+    </g>
+    <text x="553" y="125" font-size="18" class="bold amber">单链表按位查找</text>
+    <text x="915" y="124" font-size="13" text-anchor="end" class="amber">链式存储</text>
+    <text x="713" y="171" font-size="14" class="center muted">从头结点 H 出发，沿 <tspan class="mono amber bold">next</tspan> 前进 3 次</text>
+    <g font-size="12" class="center">
+      <rect x="553" y="186" width="46" height="24" rx="12" fill="#fef3c7"/>
+      <rect x="625" y="186" width="46" height="24" rx="12" fill="#fef3c7"/>
+      <rect x="697" y="186" width="46" height="24" rx="12" fill="#fef3c7"/>
+      <text x="576" y="202" class="amber bold">第 1 步</text>
+      <text x="648" y="202" class="amber bold">第 2 步</text>
+      <text x="720" y="202" class="amber bold">第 3 步</text>
+    </g>
+    <path d="M540 255 C540 205 612 205 612 255" class="scan"/>
+    <path d="M612 255 C612 205 684 205 684 255" class="scan"/>
+    <path d="M684 255 C684 205 756 205 756 255" class="scan"/>
+    <g>
+      <rect x="517" y="259" width="46" height="50" rx="7" fill="#e0f7f5" stroke="#0d9488" stroke-width="1.5"/>
+      <rect x="589" y="259" width="46" height="50" rx="7" class="node"/>
+      <rect x="661" y="259" width="46" height="50" rx="7" class="node"/>
+      <rect x="733" y="259" width="46" height="50" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+      <rect x="867" y="259" width="46" height="50" rx="7" class="node"/>
+      <path d="M563 284 H586" class="link"/>
+      <path d="M635 284 H658" class="link"/>
+      <path d="M707 284 H730" class="link"/>
+      <path d="M779 284 H801" class="link"/>
+      <path d="M838 284 H864" class="link"/>
+    </g>
+    <g font-size="19" class="center">
+      <text x="540" y="291" class="mono bold" style="fill:#11665f">H</text>
+      <text x="612" y="291">a₁</text>
+      <text x="684" y="291">a₂</text>
+      <text x="756" y="291" class="amber bold">a₃</text>
+      <text x="820" y="289" class="muted">…</text>
+      <text x="890" y="291">aₙ</text>
+    </g>
+    <text x="540" y="330" font-size="12" class="center muted">头结点</text>
+    <text x="756" y="330" font-size="13" class="center amber bold">目标结点</text>
+    <rect x="510" y="344" width="406" height="35" rx="8" fill="#fef3c7"/>
+    <text x="713" y="367" font-size="16" class="center amber bold"><tspan class="mono" font-size="18">O(n)</tspan><tspan dx="12">顺序扫描</tspan><tspan dx="8" font-size="13" font-weight="400">（最坏情况）</tspan></text>
+  </g>
+  <g aria-label="按位查找、按值查找、求表长共享同一个while扫描骨架">
+    <rect x="24" y="409" width="912" height="111" rx="12" fill="#e3eefb" stroke="#c6d9ef"/>
+    <rect x="44" y="426" width="104" height="28" rx="6" fill="#ffffff"/>
+    <rect x="158" y="426" width="104" height="28" rx="6" fill="#ffffff"/>
+    <rect x="272" y="426" width="104" height="28" rx="6" fill="#ffffff"/>
+    <g font-size="14" class="center blue bold">
+      <text x="96" y="445" class="blue">按位查找</text>
+      <text x="210" y="445" class="blue">按值查找</text>
+      <text x="324" y="445" class="blue">求表长</text>
+    </g>
+    <text x="44" y="490" font-size="17" class="bold">单链表三种操作共享同一 <tspan class="mono blue">while</tspan> 扫描骨架：</text>
+    <path d="M456 429 V500" stroke="#b3cce6" stroke-width="1.5"/>
+    <rect x="481" y="429" width="220" height="70" rx="9" fill="#225fa3"/>
+    <text x="591" y="472" font-size="23" font-weight="700" text-anchor="middle" class="mono" style="fill:#ffffff">p = p-&gt;next</text>
+    <text x="723" y="455" font-size="14" class="blue bold">每次循环，指针后移一位</text>
+    <text x="723" y="481" font-size="13" class="muted">循环条件和返回结果各不同</text>
+  </g>
+</svg>

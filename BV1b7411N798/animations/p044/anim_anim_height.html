@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：完全二叉树高度公式的两种推导</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c2622;--muted:#607169;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--panel:#f6f9f7;--greenbg:#e8f4ed;--bluebg:#eaf2fc;--warmbg:#fff3dc;--shadow:0 3px 12px #163c2510}
+:root.dark{color-scheme:dark;--bg:#17211e;--ink:#e7f0eb;--muted:#a5b9af;--accent:#79d5ab;--blue:#8bbcf8;--warn:#f5ba61;--line:#354b41;--panel:#1d2b25;--greenbg:#203e32;--bluebg:#20364d;--warmbg:#42341f;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+button,input{font:inherit;touch-action:manipulation}
+button{cursor:pointer;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;transition:background .2s,border-color .2s,transform .2s}
+button:not(:disabled):hover{border-color:var(--accent);background:var(--greenbg)}
+button:not(:disabled):active{transform:scale(.97)}
+button:disabled{opacity:.36;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{max-width:940px;margin:auto;padding:18px 22px 16px}
+header,.row,.controls,.progress,.demo,.legend{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px}
+h1{font-size:clamp(17px,2.7vw,22px);letter-spacing:.01em;line-height:1.4;margin:0;font-weight:750}
+.badge{font-size:13px;font-weight:700;white-space:nowrap;background:var(--greenbg);color:var(--accent);padding:5px 12px;border-radius:20px;font-variant-numeric:tabular-nums}
+.progress{gap:6px;margin:8px 0 12px}
+.dot{flex:1;height:22px;border:0;padding:8px 0;background:transparent!important;position:relative}
+.dot:after{content:'';display:block;height:6px;background:var(--line);border-radius:6px;transition:background .35s,transform .35s}
+.dot.done:after{background:var(--accent);opacity:.45}
+.dot.current:after{background:var(--accent);transform:scaleY(1.45)}
+.dot:nth-child(2),.dot:nth-child(5),.dot:nth-child(7){margin-left:5px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;--focus:var(--accent);--tint:var(--greenbg)}
+.stage.second{--focus:var(--blue);--tint:var(--bluebg)}
+.row{justify-content:space-between;gap:8px;padding:14px 18px 2px}
+.route{font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--focus);background:var(--tint);padding:4px 10px;border-radius:7px}
+.operation{font-size:14px;font-weight:650;color:var(--focus)}
+.math{font-family:'Cambria Math',Cambria,'Times New Roman',serif;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.45}
+.math sup,.math sub{font-size:.62em;line-height:0}
+.math i{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+.formulas{text-align:center;min-height:119px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 10px;gap:8px}
+.before{color:var(--muted);font-size:clamp(17px,3vw,21px)}
+.mainformula{font-size:clamp(25px,4.8vw,37px);font-weight:500;letter-spacing:.015em}
+.key{color:var(--focus);font-weight:700;background:var(--tint);border-radius:7px;padding:3px 5px}
+.hot{color:var(--warn);font-weight:700}
+.smalltext{font:14px/1.5 system-ui,'Microsoft YaHei',sans-serif;color:var(--muted)}
+.visual{position:relative;margin:0 16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:128px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.visual svg{width:100%;display:block;height:136px}
+svg text{font-family:system-ui,'Microsoft YaHei',sans-serif;fill:var(--ink)}
+.axis{stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.range{stroke:var(--focus);stroke-width:5;stroke-linecap:round}
+.end{stroke:var(--focus);stroke-width:3;fill:var(--bg)}
+.closed{fill:var(--focus)}
+.point{fill:var(--warn);stroke:var(--bg);stroke-width:2}
+svg .focus{fill:var(--focus);font-weight:700}
+svg .orange{fill:var(--warn);font-weight:700}
+svg .muted{fill:var(--muted)}
+.legend{justify-content:center;gap:19px;color:var(--muted);font-size:12px;margin:7px 0 9px}
+.legend b{color:var(--focus);font-size:15px;margin-right:4px}
+.demo{gap:14px;padding:11px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.demo label,.demo output{white-space:nowrap;font-size:14px;font-weight:600}
+.demo input{min-width:40px;flex:1;accent-color:var(--accent);cursor:pointer;margin:0;height:24px}
+.demo output{color:var(--accent);font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
+#nval{display:inline-block;min-width:22px;color:var(--warn);font-weight:750}
+.explain{margin:12px 0;display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:60px;background:var(--greenbg);border-left:4px solid var(--accent);border-radius:4px 10px 10px 4px;font-size:15px;line-height:1.65}
+.explain.blue{background:var(--bluebg);border-color:var(--blue)}
+.explain strong{color:var(--accent)}
+.explain.blue strong{color:var(--blue)}
+.explain.warn{background:var(--warmbg);border-color:var(--warn)}
+.explain.warn strong{color:var(--warn)}
+.controls{gap:10px}
+.controls button{height:43px;flex:1;display:flex;justify-content:center;align-items:center;gap:7px;font-weight:600;font-size:14px;white-space:nowrap}
+.controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.controls #play{flex:1.3;color:white;background:var(--accent);border-color:var(--accent);box-shadow:var(--shadow)}
+:root.dark #play{color:#10281f}
+#play:hover{filter:brightness(1.08)}
+#reset{color:var(--muted);flex:.8}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;padding:6px 7px}
+.result{border-radius:11px;padding:12px 4px;background:var(--greenbg);color:var(--accent);font-weight:650;font-size:13px}
+.result+ .result{background:var(--bluebg);color:var(--blue)}
+.result .math{font-size:clamp(17px,3.2vw,28px);margin-top:7px;font-weight:500}
+.verify{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;text-align:center;padding:12px 6px;gap:5px}
+.verify .math{font-size:clamp(16px,3vw,25px)}
+.verify .value{font-size:28px;font-weight:750;color:var(--accent);margin-top:4px}
+.verify>div:last-child .value{color:var(--blue)}
+.equal{font-size:27px;color:var(--muted)}
+.enter{animation:enter .35s ease-out both}
+@keyframes enter{from{opacity:.25;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.card{padding:13px 11px}.badge{font-size:12px;padding:4px 8px}.row{padding:12px 10px 0}.operation{font-size:13px}.visual{margin:0 8px;min-height:114px}.visual svg{height:119px}.formulas{min-height:110px}.demo{gap:9px;padding:10px}.demo label,.demo output{font-size:13px}.explain{font-size:14px;padding:10px 12px}.controls{gap:6px}.controls button{font-size:13px;gap:3px;padding:0 4px}.controls svg{width:15px;height:15px}.compare{gap:6px;padding:3px 0}.result{font-size:12px}.result .math{font-size:clamp(15px,4vw,20px)}.legend{gap:12px}.mainformula{font-size:clamp(22px,6vw,29px)}}
+@media(max-width:350px){.controls svg{display:none}.route,.operation{font-size:12px}.mainformula{font-size:21px}.result .math{font-size:14px}.compare{gap:4px}.formulas{padding:6px}.demo{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="完全二叉树高度公式交互演示">
+<header><h1>完全二叉树高度公式的两种推导</h1><span class="badge" id="badge">步骤 1 / 7</span></header>
+<nav class="progress" id="progress" aria-label="选择推导步骤"></nav>
+<section class="stage" id="stage">
+<div class="row"><span class="route" id="route"></span><span class="operation" id="operation"></span></div>
+<div class="formulas" id="formulas"></div>
+<div class="visual" id="visual"></div>
+<div class="legend" id="legend"></div>
+<div class="demo">
+<label for="nodes">节点数 <i>n</i> = <span id="nval">10</span></label>
+<input id="nodes" type="range" min="1" max="31" step="1" value="10" aria-label="调整完全二叉树的节点数">
+<output id="height" for="nodes">高度 4</output>
+</div>
+</section>
+<div class="explain" id="explain" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="controls" aria-label="动画控制">
+<button id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一步</button>
+<button id="play" aria-label="播放动画"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"></svg><span id="playText">播放</span></button>
+<button id="next">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const N='<i>n</i>',H='<i>h</i>',L='log<sub>2</sub>',A='2<sup><i>h</i>−1</sup>',B='2<sup><i>h</i></sup>';
+const range=A+' ≤ '+N+' &lt; '+B;
+const shifted=A+' &lt; '+N+'+1 ≤ '+B;
+const upLog=L+'('+N+'+1)',downLog=L+' '+N;
+const up=H+' = ⌈'+upLog+'⌉',down=H+' = ⌊'+downLog+'⌋ + 1';
+const mark=x=>'<span class="key">'+x+'</span>';
+const hot=x=>'<span class="hot">'+x+'</span>';
+const steps=[
+ {route:'共同起点',op:'确定节点数范围',before:'<span class="smalltext">根节点在第 1 层，树高为 h</span>',main:A+' ≤ '+mark(N)+' &lt; '+B,tip:'前 h−1 层全满，最后一层至少有 1 个节点，所以节点数<strong>包含左端点，不包含右端点</strong>。'},
+ {route:'路径一 · 1/3',op:'三处加 1，整理整数边界',before:A+hot('+1')+' ≤ '+N+hot('+1')+' &lt; '+B+hot('+1'),main:A+' '+hot('&lt;')+' '+mark(N+'+1')+' '+hot('≤')+' '+B,tip:'三处都加 1 后，利用节点数是整数，把范围整理为<strong>左开右闭</strong>。'},
+ {route:'路径一 · 2/3',op:'三部分取 log₂',before:shifted,main:H+'−1 &lt; '+mark(upLog)+' ≤ '+H,tip:'以 2 为底的对数函数单调递增，取对数后<strong>不等号方向不变</strong>。'},
+ {route:'路径一 · 3/3',op:'向上取整 ↑',before:H+'−1 &lt; '+upLog+' ≤ '+H,main:H+' = '+mark('⌈'+upLog+'⌉'),tip:'对数值大于 h−1 且不超过 h，<strong>向上取整</strong>恰好得到 h。'},
+ {route:'路径二 · 1/2',op:'回到原式，直接取 log₂',before:range,main:H+'−1 ≤ '+mark(downLog)+' &lt; '+H,tip:'直接对原范围取对数，得到<strong>左闭右开</strong>的区间，左端点是 h−1。'},
+ {route:'路径二 · 2/2',op:'向下取整 ↓ 再加 1',before:'⌊'+downLog+'⌋ = '+H+'−1',main:H+' = '+mark('⌊'+downLog+'⌋')+' '+hot('+ 1'),tip:'先<strong>向下取整</strong>得到 h−1，再<strong>加 1</strong>才是树高 h。'},
+ {route:'两条路径汇合',op:'对所有正整数 n 都等价',tip:'记住取整方向：<strong>n+1 取对数后向上取整</strong>，<strong>n 取对数后向下取整再加 1</strong>。'}
+];
+let index=0,timer=null;
+const dots=steps.map((s,i)=>{
+ const b=document.createElement('button');b.className='dot';b.title='步骤 '+(i+1)+' · '+s.op;b.setAttribute('aria-label',b.title);b.addEventListener('click',()=>go(i));$('progress').appendChild(b);return b;
+});
+function fmt(x){return Number.isInteger(x)?String(x):x.toFixed(3)}
+function line(x1,y1,x2,y2,cls){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`}
+function text(x,y,t,cls='',size=16,anchor='middle'){return `<text x="${x}" y="${y}" class="${cls}" font-size="${size}" text-anchor="${anchor}">${t}</text>`}
+function showExample(){
+ const n=Number($('nodes').value),h=Math.floor(Math.log2(n))+1;
+ const a=2**(h-1),b=2**h,upValue=Math.log2(n+1),downValue=Math.log2(n);
+ $('nval').textContent=n;$('height').textContent='高度 '+h;
+ $('nodes').setAttribute('aria-valuetext',n+' 个节点，高度 '+h);
+ if(index===6){
+  $('visual').innerHTML=`<div class="verify"><div><div class="math">⌈log<sub>2</sub> ${n+1}⌉</div><div class="value">${Math.ceil(upValue)}</div></div><div class="equal">=</div><div><div class="math">⌊log<sub>2</sub> ${n}⌋ + 1</div><div class="value">${Math.floor(downValue)+1}</div></div></div>`;
+  $('legend').innerHTML='<span>拖动节点数，验证两条路径得到相同的高度</span>';return;
+ }
+ const first=index>=1&&index<=3,log=index>=2,round=index===3||index===5;
+ const lo=log?h-1:a,hi=log?h:b;
+ const value=log?(first?upValue:downValue):(first?n+1:n);
+ const compact=$('visual').clientWidth<480;
+ const width=compact?400:690,left=compact?54:93,right=width-left,span=right-left;
+ const x=left+(value-lo)/(hi-lo)*span,y=69;
+ const label=log?(first?'log₂('+String(n+1)+')':'log₂ '+n):(first?'n + 1':'n');
+ const valueLabel=label+(Number.isInteger(value)?' = ':' ≈ ')+fmt(value);
+ const labelX=Math.min(width-102,Math.max(102,x));
+ let svg=`<svg viewBox="0 0 ${width} 140" role="img" aria-label="${valueLabel}，区间${first?'左开右闭':'左闭右开'}，从${lo}到${hi}">`;
+ svg+=line(16,y,width-16,y,'axis');
+ svg+=`<path d="M${width-23} 63l8 6-8 6" fill="none" stroke="var(--muted)" stroke-width="1.7"/>`;
+ svg+=line(left,y,right,y,'range');
+ if(!log&&hi-lo<=16){for(let j=lo+1;j<hi;j++){const tick=left+(j-lo)/ (hi-lo)*span;svg+=`<path d="M${tick} 64v10" stroke="var(--focus)" stroke-width="1.6"/>`}}
+ svg+=`<circle cx="${left}" cy="${y}" r="7" class="end ${first?'':'closed'}"/><circle cx="${right}" cy="${y}" r="7" class="end ${first?'closed':''}"/>`;
+ svg+=`<path d="M${labelX} 31 L${x} 52 V59" fill="none" stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+ svg+=text(labelX,23,valueLabel,'orange',compact?17:18);
+ svg+=`<path d="M${x-5} 50h10l-5 8z" fill="var(--warn)"/>`;
+ if(value===lo||value===hi){svg+=`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="var(--warn)" stroke-width="2.5"/>`}else{svg+=`<circle cx="${x}" cy="${y}" r="7" class="point"/>`}
+ svg+=text(left,98,lo,'focus',19)+text(right,98,hi,'focus',19);
+ svg+=text(left,123,log?'h − 1':'2ʰ⁻¹','muted',15)+text(right,123,log?'h':'2ʰ','muted',15);
+ if(round){
+  const target=first?right:left;
+  if(Math.abs(target-x)>16){
+   const direction=target>x?1:-1,tip=target-direction*10;
+   svg+=`<path d="M${x} 80 Q${(x+target)/2} 111 ${tip} 80" fill="none" stroke="var(--warn)" stroke-width="2.2" stroke-linecap="round"/><path d="M${tip-direction*9} 81 L${tip} 80 L${tip-direction*3} 89" fill="none" stroke="var(--warn)" stroke-width="2.2"/>`;
+  }
+  svg+=text(width/2,128,first?'向上取整 → '+h:'向下取整 → '+(h-1)+'，再加 1 → '+h,'orange',compact?14:16);
+ }else{
+  svg+=text(width/2,122,`${lo} ${first?'&lt;':'≤'} ${fmt(value)} ${first?'≤':'&lt;'} ${hi}`,'focus',compact?15:17);
+ }
+ svg+='</svg>';$('visual').innerHTML=svg;
+ $('legend').innerHTML='<span><b>●</b>包含端点</span><span><b>○</b>不含端点</span><span><b style="color:var(--warn)">◆</b>当前值</span>';
+}
+function render(){
+ const s=steps[index];
+ $('badge').textContent='步骤 '+(index+1)+' / 7';
+ $('route').textContent=s.route;$('operation').textContent=s.op;
+ $('stage').classList.toggle('second',index===4||index===5);
+ dots.forEach((d,i)=>{d.className='dot'+(i===index?' current':i<index?' done':'');if(i===index)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});
+ if(index===6){$('formulas').innerHTML=`<div class="compare"><div class="result">路径一 · 向上取整<div class="math">${up}</div></div><div class="result">路径二 · 向下取整再加 1<div class="math">${down}</div></div></div>`}
+ else{$('formulas').innerHTML=`<div class="before math">${s.before}</div><div class="mainformula math">${s.main}</div>`}
+ $('explain').className='explain'+(index===6?' warn':index>=4?' blue':'');
+ $('explain').innerHTML='<div>'+s.tip+'</div>';
+ $('prev').disabled=index===0;$('next').disabled=index===6;
+ showExample();
+ for(const id of ['formulas','visual']){const el=$(id);el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}
+ if(index===6)stop();
+ postHeight();requestAnimationFrame(postHeight);
+}
+function updatePlay(){
+ const playing=timer!==null;
+ $('playText').textContent=playing?'暂停':'播放';
+ $('play').setAttribute('aria-label',playing?'暂停动画':index===6?'从头播放动画':'播放动画');
+ $('play').setAttribute('aria-pressed',String(playing));
+ $('playIcon').innerHTML=playing?'<path d="M8 5v14M16 5v14" stroke-width="4"/>':'<path d="M6 4l13 8-13 8z" fill="currentColor" stroke="none"/>';
+}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;updatePlay()}
+function go(i){stop();index=Math.max(0,Math.min(6,i));render();updatePlay()}
+$('prev').addEventListener('click',()=>go(index-1));
+$('next').addEventListener('click',()=>go(index+1));
+$('reset').addEventListener('click',()=>{$('nodes').value=10;go(0)});
+$('play').addEventListener('click',()=>{
+ if(timer!==null){stop();return}
+ if(index===6){index=0;render()}
+ timer=setInterval(()=>{if(index<6){index++;render()}else stop()},1800);updatePlay();
+});
+$('nodes').addEventListener('input',()=>{stop();showExample();postHeight()});
+window.addEventListener('resize',()=>{showExample();postHeight()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+render();updatePlay();
+})();
+</script>
+</body>
+</html>

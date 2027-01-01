@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="KMP 算法失配后跳过无效子串。主串 abaabaabc 与模式串 abaabc 的前五位匹配，第六位失配。跳过从第二位和第三位开始的子串，改从第四位对齐，复用已匹配的前缀 ab，主串指针 i 保持在第六位，模式串指针 j 回到第三位。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#225fa3"/>
+    </marker>
+    <g id="tick" fill="none" stroke="#1f6f54" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-6 0 L-2 4 L6 -5"/>
+    </g>
+    <g id="cross" fill="none" stroke="#be123c" stroke-width="2.8" stroke-linecap="round">
+      <path d="M-5 -5 L5 5 M5 -5 L-5 5"/>
+    </g>
+    <rect id="cell" width="52" height="36" rx="6"/>
+    <g id="skiprow">
+      <rect width="332" height="36" rx="7" fill="#f5f7f6" stroke="#87998f" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <path d="M54 3 V33 M110 3 V33 M166 3 V33 M222 3 V33 M278 3 V33" stroke="#c9d4cd" stroke-dasharray="3 3"/>
+    </g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <rect x="26" y="21" width="5" height="24" rx="2.5" fill="#1f6f54"/>
+    <text x="43" y="41" font-size="22" font-weight="700">KMP 算法：失配后跳过无效子串</text>
+    <text x="43" y="64" font-size="13" fill="#53615b">利用已经匹配的字符，排除不可能的起点，直接定位下一次比较的位置。</text>
+    <rect x="787" y="24" width="146" height="30" rx="15" fill="#e4f1ea"/>
+    <text x="860" y="44" text-anchor="middle" font-size="13" font-weight="600" fill="#1f6f54">字符位置从 1 开始</text>
+    <rect x="24" y="80" width="636" height="438" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <rect x="676" y="80" width="260" height="438" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <rect x="419" y="111" width="54" height="353" rx="7" fill="#e3eefb" opacity="0.65"/>
+    <path d="M446 146 V423" stroke="#225fa3" stroke-width="1.3" stroke-dasharray="4 5" opacity="0.48"/>
+    <g font-size="13" fill="#53615b" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace">
+      <text x="166" y="105">1</text>
+      <text x="222" y="105">2</text>
+      <text x="278" y="105">3</text>
+      <text x="334" y="105">4</text>
+      <text x="390" y="105">5</text>
+      <text x="446" y="105" fill="#225fa3" font-weight="700">6</text>
+      <text x="502" y="105">7</text>
+      <text x="558" y="105">8</text>
+      <text x="614" y="105">9</text>
+    </g>
+    <text x="43" y="105" font-size="12" fill="#53615b">主串位置</text>
+    <text x="43" y="136" font-size="15" font-weight="700">主串 S</text>
+    <g fill="#f3f7f4" stroke="#c9d7ce">
+      <use href="#cell" x="140" y="113"/>
+      <use href="#cell" x="196" y="113"/>
+      <use href="#cell" x="252" y="113"/>
+      <use href="#cell" x="308" y="113"/>
+      <use href="#cell" x="364" y="113"/>
+      <use href="#cell" x="420" y="113" fill="#e3eefb" stroke="#225fa3" stroke-width="2"/>
+      <use href="#cell" x="476" y="113"/>
+      <use href="#cell" x="532" y="113"/>
+      <use href="#cell" x="588" y="113"/>
+    </g>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="21" font-weight="600" text-anchor="middle">
+      <text x="166" y="138">a</text>
+      <text x="222" y="138">b</text>
+      <text x="278" y="138">a</text>
+      <text x="334" y="138">a</text>
+      <text x="390" y="138">b</text>
+      <text x="446" y="138" fill="#225fa3">a</text>
+      <text x="502" y="138">a</text>
+      <text x="558" y="138">b</text>
+      <text x="614" y="138">c</text>
+    </g>
+    <g>
+      <use href="#tick" x="166" y="160"/>
+      <use href="#tick" x="222" y="160"/>
+      <use href="#tick" x="278" y="160"/>
+      <use href="#tick" x="334" y="160"/>
+      <use href="#tick" x="390" y="160"/>
+      <use href="#cross" x="446" y="160"/>
+    </g>
+    <text x="43" y="185" font-size="15" font-weight="700">模式串 P</text>
+    <text x="43" y="202" font-size="12" fill="#53615b">第 1 位起</text>
+    <g fill="#e4f1ea" stroke="#9bc5ad">
+      <use href="#cell" x="140" y="171"/>
+      <use href="#cell" x="196" y="171"/>
+      <use href="#cell" x="252" y="171"/>
+      <use href="#cell" x="308" y="171"/>
+      <use href="#cell" x="364" y="171"/>
+      <use href="#cell" x="420" y="171" fill="#ffe4e6" stroke="#be123c" stroke-width="1.7"/>
+    </g>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="21" font-weight="600" text-anchor="middle" fill="#1f6f54">
+      <text x="166" y="196">a</text>
+      <text x="222" y="196">b</text>
+      <text x="278" y="196">a</text>
+      <text x="334" y="196">a</text>
+      <text x="390" y="196">b</text>
+      <text x="446" y="196" fill="#be123c">c</text>
+    </g>
+    <rect x="488" y="174" width="144" height="30" rx="15" fill="#ffe4e6"/>
+    <text x="560" y="194" font-size="13" font-weight="600" text-anchor="middle" fill="#be123c">第 6 位失配</text>
+    <path d="M42 222 H642" stroke="#d2ddd5"/>
+    <text x="43" y="244" font-size="13" font-weight="600" fill="#53615b">可直接跳过的主串子串</text>
+    <text x="43" y="277" font-size="14" font-weight="600">第 2 位起</text>
+    <rect x="133" y="256" width="48" height="26" rx="13" fill="#ffe4e6"/>
+    <use href="#cross" x="157" y="269"/>
+    <use href="#skiprow" x="196" y="251"/>
+    <rect x="199" y="254" width="46" height="30" rx="5" fill="#ffe4e6"/>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="19" text-anchor="middle" fill="#53615b">
+      <text x="222" y="276" fill="#be123c" font-weight="700">b</text>
+      <text x="278" y="276">a</text>
+      <text x="334" y="276">a</text>
+      <text x="390" y="276">b</text>
+      <text x="446" y="276">a</text>
+      <text x="502" y="276">a</text>
+    </g>
+    <text x="543" y="274" font-size="13" fill="#be123c" font-weight="600">首字符不符</text>
+    <text x="43" y="325" font-size="14" font-weight="600">第 3 位起</text>
+    <rect x="133" y="304" width="48" height="26" rx="13" fill="#ffe4e6"/>
+    <use href="#cross" x="157" y="317"/>
+    <use href="#skiprow" x="252" y="299"/>
+    <rect x="311" y="302" width="46" height="30" rx="5" fill="#ffe4e6"/>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="19" text-anchor="middle" fill="#53615b">
+      <text x="278" y="324">a</text>
+      <text x="334" y="324" fill="#be123c" font-weight="700">a</text>
+      <text x="390" y="324">b</text>
+      <text x="446" y="324">a</text>
+      <text x="502" y="324">a</text>
+      <text x="558" y="324">b</text>
+    </g>
+    <text x="197" y="322" font-size="12" fill="#be123c" text-anchor="start">第 2 格</text>
+    <path d="M42 348 H642" stroke="#d2ddd5"/>
+    <text x="43" y="372" font-size="14" font-weight="700" fill="#1f6f54">第 4 位起</text>
+    <text x="43" y="393" font-size="13" fill="#53615b">主串子串</text>
+    <rect x="140" y="362" width="103" height="28" rx="14" fill="#e4f1ea"/>
+    <text x="191.5" y="381" font-size="13" fill="#1f6f54" font-weight="600" text-anchor="middle">继续比较</text>
+    <rect x="306" y="361" width="336" height="40" rx="8" fill="#ffffff" stroke="#1f6f54" stroke-width="2"/>
+    <rect x="309" y="364" width="106" height="34" rx="5" fill="#e4f1ea"/>
+    <rect x="420" y="364" width="52" height="34" rx="5" fill="#e3eefb" stroke="#225fa3" stroke-width="1.5"/>
+    <path d="M362 365 V397 M474 365 V397 M530 365 V397 M586 365 V397" stroke="#c9d7ce"/>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="21" font-weight="600" text-anchor="middle">
+      <text x="334" y="388" fill="#1f6f54">a</text>
+      <text x="390" y="388" fill="#1f6f54">b</text>
+      <text x="446" y="388" fill="#225fa3">a</text>
+      <text x="502" y="388">a</text>
+      <text x="558" y="388">b</text>
+      <text x="614" y="388">c</text>
+    </g>
+    <use href="#tick" x="334" y="412"/>
+    <use href="#tick" x="390" y="412"/>
+    <circle cx="446" cy="412" r="9" fill="#225fa3"/>
+    <text x="446" y="417" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">?</text>
+    <text x="43" y="445" font-size="15" font-weight="700">模式串 P</text>
+    <text x="43" y="463" font-size="12" fill="#53615b">右移 3 位</text>
+    <g fill="#ffffff" stroke="#c9d7ce">
+      <use href="#cell" x="308" y="424" fill="#e4f1ea" stroke="#9bc5ad"/>
+      <use href="#cell" x="364" y="424" fill="#e4f1ea" stroke="#9bc5ad"/>
+      <use href="#cell" x="420" y="424" fill="#e3eefb" stroke="#225fa3" stroke-width="2"/>
+      <use href="#cell" x="476" y="424"/>
+      <use href="#cell" x="532" y="424"/>
+      <use href="#cell" x="588" y="424"/>
+    </g>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="21" font-weight="600" text-anchor="middle">
+      <text x="334" y="449" fill="#1f6f54">a</text>
+      <text x="390" y="449" fill="#1f6f54">b</text>
+      <text x="446" y="449" fill="#225fa3">a</text>
+      <text x="502" y="449">a</text>
+      <text x="558" y="449">b</text>
+      <text x="614" y="449">c</text>
+    </g>
+    <path d="M309 466 V472 H415 V466" fill="none" stroke="#1f6f54" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="362" y="492" text-anchor="middle" font-size="13" font-weight="600" fill="#1f6f54">已知匹配</text>
+    <rect x="483" y="475" width="149" height="28" rx="14" fill="#e3eefb"/>
+    <text x="557.5" y="494" font-size="13" font-weight="600" text-anchor="middle" fill="#225fa3">j = 3，从这里比较</text>
+    <path d="M483 489 H458 Q446 489 446 477 V463" fill="none" stroke="#225fa3" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="500" y="82" width="132" height="26" rx="13" fill="#e3eefb"/>
+    <text x="566" y="100" font-size="13" font-weight="600" text-anchor="middle" fill="#225fa3">i = 6，保持不动</text>
+    <path d="M500 95 H482 Q464 95 460 111" fill="none" stroke="#225fa3" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <g>
+      <text x="696" y="111" font-size="17" font-weight="700">为什么可以跳过？</text>
+      <path d="M696 125 H916" stroke="#d2ddd5"/>
+      <circle cx="707" cy="149" r="11" fill="#ffe4e6"/>
+      <text x="707" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#be123c">1</text>
+      <text x="728" y="154" font-size="15" font-weight="700">排除两个起点</text>
+      <text x="696" y="180" font-size="13" fill="#53615b">从第 2 位起，首字符就不同。</text>
+      <rect x="696" y="191" width="220" height="28" rx="6" fill="#fff1f2"/>
+      <text x="806" y="210" font-size="13" fill="#be123c" text-anchor="middle" font-weight="600">主串 b ≠ 模式串 a</text>
+      <text x="696" y="242" font-size="13" fill="#53615b">从第 3 位起，第二个字符不同。</text>
+      <rect x="696" y="253" width="220" height="28" rx="6" fill="#fff1f2"/>
+      <text x="806" y="272" font-size="13" fill="#be123c" text-anchor="middle" font-weight="600">主串 a ≠ 模式串 b</text>
+      <path d="M696 297 H916" stroke="#d2ddd5"/>
+      <circle cx="707" cy="321" r="11" fill="#e4f1ea"/>
+      <text x="707" y="326" text-anchor="middle" font-size="13" font-weight="700" fill="#1f6f54">2</text>
+      <text x="728" y="326" font-size="15" font-weight="700">复用前缀 ab</text>
+      <text x="696" y="351" font-size="13" fill="#53615b">
+        <tspan x="696">已匹配部分 abaab 的最长相等</tspan>
+        <tspan x="696" dy="20">真前缀和真后缀都是 ab。</tspan>
+      </text>
+      <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="18" font-weight="600" text-anchor="middle">
+        <rect x="724" y="383" width="64" height="30" rx="6" fill="#e4f1ea"/>
+        <rect x="824" y="383" width="64" height="30" rx="6" fill="#e4f1ea"/>
+        <text x="740" y="404" fill="#1f6f54">a</text>
+        <text x="772" y="404" fill="#1f6f54">b</text>
+        <text x="806" y="404" fill="#53615b">a</text>
+        <text x="840" y="404" fill="#1f6f54">a</text>
+        <text x="872" y="404" fill="#1f6f54">b</text>
+      </g>
+      <text x="756" y="430" text-anchor="middle" font-size="12" fill="#1f6f54">前缀</text>
+      <text x="856" y="430" text-anchor="middle" font-size="12" fill="#1f6f54">后缀</text>
+      <rect x="692" y="444" width="228" height="58" rx="9" fill="#e4f1ea"/>
+      <text x="806" y="467" text-anchor="middle" font-size="14" fill="#1f6f54" font-weight="700">
+        <tspan x="806">跳过中间子串，</tspan>
+        <tspan x="806" dy="21">也跳过已确定匹配的前缀</tspan>
+      </text>
+    </g>
+  </g>
+</svg>

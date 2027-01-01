@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="希尔排序代码实现。左侧为完整排序代码，右侧解释 d、i、j 和暂存单元 A[0]。下方数组标出第一趟首次比较的位置 1 和 5。">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1f6f54"/>
+    </marker>
+    <rect id="cell" width="68" height="40" rx="6"/>
+    <style>
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .heading{font-size:17px;font-weight:700}
+      .note{font-size:14px;fill:#53615b}
+      .idx{font-size:13px;fill:#53615b}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="32" y="38" font-size="22" font-weight="700">希尔排序的代码实现</text>
+    <text x="32" y="63" font-size="13" fill="#53615b">每趟固定增量 d，在相隔 d 个位置的元素之间做直接插入排序。本实现从 n/2 开始，每趟将增量减半取整。</text>
+
+    <rect x="32" y="82" width="557" height="277" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <text x="52" y="111" class="heading">ShellSort</text>
+    <path d="M52 123 H569" stroke="#d2ddd5"/>
+    <g class="mono" font-size="15">
+      <text x="52" y="146"><tspan fill="#6c48a8">void</tspan> ShellSort(ElemType A[], int n) {</text>
+      <text x="70" y="166"><tspan fill="#6c48a8">int</tspan> d, i, j;</text>
+      <text x="70" y="186" fill="#1f6f54">for (d = n/2; d &gt;= 1; d = d/2)</text>
+      <text x="88" y="206" fill="#225fa3">for (i = d+1; i &lt;= n; ++i)</text>
+      <text x="106" y="226">if (A[i] &lt; A[i-d]) {</text>
+      <text x="124" y="246">A[0] = A[i];</text>
+      <text x="124" y="266">for (j = i-d; j &gt; 0 &amp;&amp; A[0] &lt; A[j]; j -= d)</text>
+      <text x="142" y="286">A[j+d] = A[j];</text>
+      <text x="124" y="306">A[j+d] = A[0];</text>
+      <text x="106" y="326">}</text>
+      <text x="52" y="346">}</text>
+    </g>
+
+    <rect x="603" y="82" width="325" height="277" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <text x="623" y="111" class="heading">下标与暂存单元</text>
+    <path d="M623 123 H908" stroke="#d2ddd5"/>
+    <g class="mono" font-size="16" font-weight="700" text-anchor="middle">
+      <rect x="623" y="139" width="47" height="30" rx="7" fill="#e4f1ea"/>
+      <text x="646.5" y="160" fill="#1f6f54">d</text>
+      <rect x="623" y="181" width="47" height="30" rx="7" fill="#e3eefb"/>
+      <text x="646.5" y="202" fill="#225fa3">i</text>
+      <rect x="623" y="223" width="47" height="30" rx="7" fill="#ece5f8"/>
+      <text x="646.5" y="244" fill="#6c48a8">j</text>
+    </g>
+    <g font-size="14">
+      <text x="683" y="159">增量，同一子表相邻元素的间距。</text>
+      <text x="683" y="201">待插入元素的下标，每次加 1。</text>
+      <text x="683" y="243">从 i−d 向前查找，每次减 d。</text>
+    </g>
+    <rect x="619" y="269" width="293" height="75" rx="8" fill="#fef3c7"/>
+    <text x="635" y="292" font-size="15" font-weight="700" fill="#874006">A[0] 暂存待插入的值</text>
+    <text x="635" y="314" font-size="14">数据从 A[1] 开始。j ≤ 0 时停止查找，</text>
+    <text x="635" y="334" font-size="14">将暂存值写入 A[j+d]。</text>
+
+    <rect x="32" y="373" width="896" height="151" rx="12" fill="#ffffff" stroke="#d2ddd5"/>
+    <text x="52" y="403" class="heading">第一趟的首次比较</text>
+    <text x="52" y="434" class="mono" font-size="15" fill="#1f6f54">n = 8, d = 4</text>
+    <text x="52" y="459" class="mono" font-size="15" fill="#225fa3">i = d+1 = 5</text>
+    <text x="52" y="491" class="note">76 ≥ 49，无需移动。</text>
+
+    <g transform="translate(231 448)" stroke="#d2ddd5" fill="#f4f7f5">
+      <use href="#cell" x="0" fill="#fef3c7" stroke="#d8b77b"/>
+      <use href="#cell" x="75" fill="#e4f1ea" stroke="#1f6f54"/>
+      <use href="#cell" x="150"/><use href="#cell" x="225"/><use href="#cell" x="300"/>
+      <use href="#cell" x="375" fill="#e3eefb" stroke="#225fa3"/>
+      <use href="#cell" x="450"/><use href="#cell" x="525"/><use href="#cell" x="600"/>
+    </g>
+    <g class="mono idx" text-anchor="middle">
+      <text y="439"><tspan x="265">0</tspan><tspan x="340">1</tspan><tspan x="415">2</tspan><tspan x="490">3</tspan><tspan x="565">4</tspan><tspan x="640">5</tspan><tspan x="715">6</tspan><tspan x="790">7</tspan><tspan x="865">8</tspan></text>
+    </g>
+    <path d="M640 423 V416 Q640 410 633 410 H347 Q340 410 340 417 V423" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="490" y="401" text-anchor="middle" font-size="13" fill="#1f6f54">向前比较，相距 4 格</text>
+    <g text-anchor="middle">
+      <text x="265" y="474" font-size="15" fill="#874006">暂存</text>
+      <text class="mono" font-size="19" font-weight="700" y="475"><tspan x="340" fill="#1f6f54">49</tspan><tspan x="415">38</tspan><tspan x="490">65</tspan><tspan x="565">97</tspan><tspan x="640" fill="#225fa3">76</tspan><tspan x="715">13</tspan><tspan x="790">27</tspan><tspan x="865">49′</tspan></text>
+      <text x="340" y="509" class="mono" font-size="14" fill="#1f6f54">A[i-d]</text>
+      <text x="640" y="509" class="mono" font-size="14" fill="#225fa3">A[i]</text>
+    </g>
+  </g>
+</svg>

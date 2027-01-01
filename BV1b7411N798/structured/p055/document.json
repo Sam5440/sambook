@@ -1,0 +1,1116 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p055",
+  "title": "5.5.1 哈夫曼树",
+  "source_sha256": "3651c40b4f9f7813a4ae52c8",
+  "block_count": 109,
+  "annotation_count": 290,
+  "level_counts": {
+    "2": 212,
+    "3": 6,
+    "4": 70,
+    "5": 2
+  },
+  "style_counts": {
+    "bold": 32,
+    "blue_bold": 179,
+    "highlight": 71,
+    "underline": 2,
+    "wavy": 5,
+    "italic": 1
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5.5.1 哈夫曼树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 18 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=55)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 18,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 权值、带权路径长度与哈夫曼树定义"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "哈夫曼树是给定 n 个带权叶子节点时，所有含这 n 个叶子的二叉树中 WPL 最小的那棵。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 节点权值：给节点一个“现实分量”"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 8,
+      "preview": "节点权值：给树中节点附上的数值，用来表示该节点在现实问题中的重要性、频度或代价。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：权值越大，节点越“重要”；哈夫曼树的目标，就是让重要节点尽量靠近根。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "1.2 节点带权路径长度：路径长度 × 权值"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 5,
+      "preview": "从根到某节点的路径长度，就是经过的边数；再乘以该节点权值，得到节点带权路径长度。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "$$L(v)=d(v)\\times w(v)$$"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 7,
+      "preview": "示例：某节点权值为 3，从根到它经过 3 条边，则节点带权路径长度为 $3\\times3=9$。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R((\"根\")) --> A[\"5\"]\n    R --> B[\"分支\"]\n    B --> C[\"4\"]\n    B --"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 3,
+      "preview": "上图中，叶子 5 的路径长度为 1，叶子 4 为 2，叶子 1 和 3 为 3；分支节点不参与 WPL 求和。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "1.3 树的带权路径长度 WPL：只对叶子求和"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 3,
+      "preview": "树的带权路径长度 记作 `WPL`，等于所有叶子节点的带权路径长度之和。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "$$WPL=\\sum_{i=1}^{n} d(v_i)\\times w(v_i)$$"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 7,
+      "preview": "只算叶子：分支节点即使有权值，也不进入 WPL 求和。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 6,
+      "preview": "树形态 | 叶子权值与路径长度 | WPL 计算 | 结果"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "两棵示例树的 WPL 对比"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "动态演示：逐叶计算 WPL"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:01:31",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "多棵示例树的WPL计算"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "1.4 哈夫曼树定义与“最优”含义"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b025.json",
+      "annotation_count": 13,
+      "preview": "定义：给定 n 个带权叶子节点，在所有含这 n 个叶子的二叉树中，WPL 最小的二叉树。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b026.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：WPL 只累加叶子节点；构造时新根权值只是合并工具，不是最终求和项。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b027.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：权值乘路径，只算叶；WPL 最小，哈夫曼。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2. 哈夫曼树的构造过程与性质"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b030.json",
+      "annotation_count": 1,
+      "preview": "每次从森林中选两棵根权值最小的树合并，重复 n-1 次，直到只剩一棵树。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "2.1 构造规则：两小合并，权值相加"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b032.json",
+      "annotation_count": 12,
+      "preview": "把 n 个带权节点看作 n 棵单节点树，构成森林。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b033.json",
+      "annotation_count": 3,
+      "preview": "编者说明：本讲构造演示的初始叶子权值为 1、2、2、3、7，共 5 个；这样最终 WPL 为 31。若只取 1、2、3、7 四个叶子，WPL 会是 22，读者可"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "2.2 构造演示：1、2、2、3、7 的合并过程"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b035.json",
+      "annotation_count": 4,
+      "preview": "步骤 | 当前森林 | 选取的两棵最小树 | 新根权值"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "哈夫曼树逐步合并构造"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "动态演示：哈夫曼树合并过程"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R((\"15\")) --> A[\"7\"]\n    R --> B[\"8\"]\n    B --> C[\"3\"]\n    B --"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "2.3 哈夫曼树的性质"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b040.json",
+      "annotation_count": 18,
+      "preview": "初始节点都是叶子：最初给定的 n 个节点，最终一定位于叶子层。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b041.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：哈夫曼树不唯一，但“WPL 最小”是唯一目标；不要误以为形态唯一。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b042.json",
+      "annotation_count": 5,
+      "preview": "📌 408 速记口诀：两小合并，n-1 次；节点 2n-1，无度 1。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "2.4 代码视角：节点结构与合并思路"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "typedef struct HTNode {\n    int weight;                 // 权值\n    int parent, lc"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b045.json",
+      "annotation_count": 6,
+      "preview": "可用数组存储 2n-1 个节点；每次选 `parent=0` 且 `weight` 最小的两个节点。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "00:03:22",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "// 伪代码：构造哈夫曼树\nfor (i = n; i < 2*n - 1; ++i) {\n    SelectMin2(T, i - 1, &s1, &s2)"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:03:22",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "3. 从固定长度编码到编码树"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "编码方案可以映射为二叉树：左分支记 0，右分支记 1，字符频度作为叶子权值，总传输位数就是编码树的 WPL。"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "3.1 电报与二进制：点划、咳嗽与打嗝"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "电报用短点、长划区分两种信号，对应二进制 0 和 1。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b052.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉：编码就是“用二进制串给字符起名字”；名字越短，传得越省。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "3.2 固定长度编码：ASCII 与 2 位编码"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b054.json",
+      "annotation_count": 5,
+      "preview": "方案 | 每字符位数 | 100 题总位数 | 评价"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b055.json",
+      "annotation_count": 6,
+      "preview": "2 位编码示例：A=00、B=01、C=10、D=11。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "3.3 编码树：把编码方案画成二叉树"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R((\"根\")) -->|0| N0[\"分支\"]\n    R -->|1| N1[\"分支\"]\n    N0 -->|0| A["
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b058.json",
+      "annotation_count": 3,
+      "preview": "从根出发，向左走记 0，向右走记 1。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "3.4 总位数 = 编码树的 WPL"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "$$T=\\sum_{i} f_i\\times l_i = WPL$$"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b061.json",
+      "annotation_count": 3,
+      "preview": "每个字符的贡献 = 出现频度 × 编码长度。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b062.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：固定长度编码不一定要求树“满”；但四个字符都用 2 位时，编码树是满的。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:07:09",
+      "file": "blocks/b063.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：左 0 右 1，频度作权；总位数就是 WPL。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:07:09",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "4. 可变长度编码、哈夫曼编码与前缀编码"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b066.json",
+      "annotation_count": 1,
+      "preview": "可变长度编码必须满足前缀编码：任一字符编码都不是另一编码的前缀，字符只能放在编码树的叶子节点。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "4.1 按频度构造哈夫曼编码树"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b068.json",
+      "annotation_count": 3,
+      "preview": "频度：C=80、A=10、B=8、D=2。按“两小合并”构造："
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b069.json",
+      "annotation_count": 10,
+      "preview": "选最小的 D=2 与 B=8，合并为新根 10。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R((\"100\")) -->|0| C[\"C 80\"]\n    R -->|1| N20[\"20\"]\n    N20 -->|"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b071.json",
+      "annotation_count": 2,
+      "preview": "约定左分支为 0、右分支为 1，得到：C=0、A=10、D=110、B=111。"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:11:00",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "按频度构造哈夫曼编码树"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "4.2 可变长度编码：总位数降到 130"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b074.json",
+      "annotation_count": 6,
+      "preview": "字符 | 频度 | 编码 | 编码长度 | 贡献位数"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b075.json",
+      "annotation_count": 6,
+      "preview": "高频字符 C 只用 1 位，低频字符 B、D 用 3 位。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b076.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉：把“长码”留给少数派，把“短码”留给高频字符。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "4.3 反例：字符放在非叶子节点导致解码歧义"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b078.json",
+      "annotation_count": 2,
+      "preview": "若让 A=1、B=111、C=0、D=110，则 A 成了非叶子节点，A 的编码 `1` 是 B、D 编码的前缀。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b079.json",
+      "annotation_count": 1,
+      "preview": "发送 `c a a a b d`，编码串为 `0 1 1 1 111 110`。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "合法前缀编码树与非法非叶子编码树对比"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "动态演示：前缀编码如何避免解码歧义"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "4.4 前缀编码：为什么字符必须在叶子"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b083.json",
+      "annotation_count": 5,
+      "preview": "前缀编码：任一字符的编码，都不是另一个字符编码的前缀。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b084.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：可变长度编码不等于“任意长短”；必须满足前缀编码，否则解码歧义。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:40",
+      "file": "blocks/b085.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：字符放叶子，编码不前缀；左 0 右 1，解码无歧义。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:10:40",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "5. 哈夫曼编码的性质、数据压缩与小结"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b088.json",
+      "annotation_count": 1,
+      "preview": "哈夫曼编码用哈夫曼树确定字符编码：字符作叶子、频度作权值、左 0 右 1；编码方案不唯一，但 WPL 相同且最小。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "5.1 哈夫曼编码的构造规则"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b090.json",
+      "annotation_count": 6,
+      "preview": "字符集中的每个字符，作为一个叶子节点。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b091.json",
+      "annotation_count": 2,
+      "preview": "编者说明：哈夫曼树也常译作“霍夫曼树”，本讲统一使用“哈夫曼树”。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b092.json",
+      "annotation_count": 1,
+      "preview": "经典出处：D. A. Huffman, A Method for the Construction of Minimum-Redundancy Codes, 1"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "5.2 编码方案不唯一，但 WPL 相同"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b094.json",
+      "annotation_count": 8,
+      "preview": "哈夫曼树不唯一：左右子树可交换，合并顺序可不同。"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b095.json",
+      "annotation_count": 5,
+      "preview": "方案 | 100 题总位数 | 相对 2 位编码 | 说明"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "数据压缩效果阶梯对比"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "5.3 数据压缩与英文字母编码"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b098.json",
+      "annotation_count": 5,
+      "preview": "哈夫曼编码可用于 数据压缩：高频字符短码，低频字符长码。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b099.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉：哈夫曼编码不是“固定给每个字符多少位”，而是“按使用频率分配码长”。"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "5.4 本讲考点回顾"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b101.json",
+      "annotation_count": 13,
+      "preview": "考点 | 关键结论 | 易错点"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b102.json",
+      "annotation_count": 5,
+      "preview": "408 高频考点：构造哈夫曼树、计算 WPL、判断前缀编码、设计哈夫曼编码。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b103.json",
+      "annotation_count": 7,
+      "preview": "📌 408 速记口诀：权值乘路径，只算叶；两小合并，n-1 次；节点 2n-1，无度 1；字符放叶子，编码不前缀；左 0 右 1，WPL 最小。"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "5.5 故事结局"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b105.json",
+      "annotation_count": 3,
+      "preview": "小张帮老张传答案，老张成功拿到 100 道选择题的答案。"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:14:59",
+      "file": "blocks/b106.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷：哈夫曼编码是压缩编码，不是加密；它不提供保密性。"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b107.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:14:59",
+      "file": "blocks/b108.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:14:59",
+      "file": "blocks/b109.json",
+      "annotation_count": 22,
+      "preview": "WPL：$WPL=\\sum d(v_i)\\times w(v_i)$，只对叶子求和。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:10+08:00"
+}

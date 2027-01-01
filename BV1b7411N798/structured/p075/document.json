@@ -1,0 +1,1107 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p075",
+  "title": "7.2.3 分块查找",
+  "source_sha256": "5c72b7b207ebbe2993ba3883",
+  "block_count": 108,
+  "annotation_count": 240,
+  "level_counts": {
+    "2": 138,
+    "3": 30,
+    "4": 68,
+    "5": 4
+  },
+  "style_counts": {
+    "bold": 25,
+    "blue_bold": 93,
+    "wavy": 30,
+    "highlight": 61,
+    "italic": 6,
+    "underline": 22,
+    "code_chip": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "7.2.3 分块查找"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 24 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=75)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 18,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 分块查找的基本思想与索引表结构"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "(约 00:00:00–00:01:46)"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 1,
+      "preview": "分块查找的本质是「块内无序、块间有序」，再为每个分块建立一张索引表。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 0,
+      "preview": "1.1 考察形式：重思想、轻代码"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 6,
+      "preview": "分块查找在考试中属于 选择题高频考点，极少考察代码实现；"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "📌 学习策略：不必背代码模板，但必须能拿笔在纸上把 `low`、`high`、`mid` 的移动过程画出来。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "1.2 从「看似乱序」到「块间有序」"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "先看一个 14 个元素的数组，乍看是乱序存放的，但仔细观察会发现它可以切成若干小区间："
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "数组分块示例：块内无序、块间有序"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 7,
+      "preview": "块内：元素 乱序存放，例如第 3 块是 27、22、30，毫无顺序；"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：分块查找相当于把「一本乱页码的书」按章节装订，章节之间页码递增，章节内部页码打乱。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "1.3 索引表：每块一张「身份证」"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b017.json",
+      "annotation_count": 2,
+      "preview": "索引表为每个分块记录两样东西，表项结构如下："
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 4,
+      "preview": "表项字段 | 含义 | 示例（第 3 块）"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "// 索引表表项：一块对应一个表项\ntypedef struct {\n    int maxKey;   // 该分块内的最大关键字\n    int low; "
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "索引表与分块数组的对应关系"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"原始数组 data[0..13]\"] --> B[\"按关键字区间切分为 5 块\"]\n    B --> C[\"块内元素乱"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2. 手算过程：先查索引表，再查块内"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 1,
+      "preview": "(约 00:01:46–00:04:30)"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "分块查找固定两步走：先在索引表定位分块，再在块内逐个顺序比较。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "2.1 查找成功：以 22 为例"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "动态演示：分块查找 22 成功与 29 失败全过程"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 5,
+      "preview": "第一步（查索引表）：从第 1 项开始顺序比较，10 < 22、20 < 22、30 ≥ 22，于是 确定目标在第 3 块；"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.2 查找失败：以 29 为例"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 6,
+      "preview": "索引表同样定位到第 3 块（30 ≥ 29）；"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：块内扫描的终止条件不是「扫到数组末尾」，而是「扫过 `high` 就停」，否则会误入下一块。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "2.3 两步思想与「索引顺序查找」别称"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"开始查找 key\"]) --> A[\"在索引表中定位分块\"]\n    A --> B[\"取出该分块的 low 与 hi"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 12,
+      "preview": "索引表保存的关键字 本身有序，且索引表用 顺序存储 实现；"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀：先查索引、再查块内；索引可折半、块内只能顺序——故又称 索引顺序查找。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "3. 用折半查找定位索引表分块"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "(约 00:04:30–00:10:33)"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 3,
+      "preview": "折半查索引表失败停在 `low > high` 时，必须去 `low` 所指分块继续找。"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "3.1 一次命中：查 30"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 7,
+      "preview": "初始 `low` = 0、`high` = 4，`mid` = (0+4)/2 = 2；"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3.2 折半失败：查 19 与「为什么查 low 块」"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "动态演示：折半查找索引表定位 19 所在分块"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 2,
+      "preview": "💡 核心直觉：索引表存的是「每块最大值」，只有「表项值 ≥ 目标」的那一块才可能包含目标。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "**为什么 `low` 所指表项一定大于目标？** 往回退一步看，`low > high` 之前必然是 `low == high`，此时 `mid` 与 `lo"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 4,
+      "preview": "情况 | 判断 | 处理 | 结果"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "折半失败时 low 指向表项必大于目标关键字"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：这是课本未强调、但 选择题最爱挖坑 的地方——折半失败不等于查找失败，还要再查 `low` 块。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "3.3 `low` 越界：查 54 直接判失败"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 2,
+      "preview": "省略中间过程，折半最终停在 `high` = 4、`low` = 5；"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"折半查索引表\"]) --> A{\"mid 表项 == key ?\"}\n    A -- \"是\" --> B[\"直接取该"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "4. 特例下的 ASL 手工统计"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 1,
+      "preview": "(约 00:10:33–00:15:18)"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 1,
+      "preview": "==ASL = Σ（每个元素的比较次数 × 被查概率），14 个元素时概率均为 1/14。=="
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "4.1 顺序查索引表：逐元素数比较次数"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:10:43",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "14 个元素特例的 ASL 比较次数分析"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 12,
+      "preview": "查 7：索引表比 1 次确定第 1 块，块内比 1 次命中，共 2 次；"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 1,
+      "preview": "分块 | 下标区间 | 块内元素 | 索引表比较次数 | 块内比较次数 | 总比较次数"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "$$\\text{ASL}_{\\text{成功}} = \\frac{1}{14}\\times(2+3+3+4+5+6+4+5+6+5+6+7+6+7) = \\fr"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "4.2 折半查索引表：为什么 27 不能「两次搞定」"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 9,
+      "preview": "查 30 时，`mid` 第一轮就命中索引表项，索引只比 1 次，加块内 3 次共 4 次；"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷：30 是「索引表里恰好存在的关键字」，属于特例；绝大多数元素都要走完多轮折半。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 1,
+      "preview": "元素 | 索引表比较次数 | 块内比较次数 | 总比较次数"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 1,
+      "preview": "编者说明：上表为按折半规则补全的完整统计，ASL = 63/14 = 4.5。讲师原讲中并未逐项算完，仅强调「手工统计工程量庞大」。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "4.3 查找失败为何一般不考"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 8,
+      "preview": "折半查找的失败区间可以按「相邻关键字之间」明确划分；"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"14 个元素, 概率各 1/14\"] --> B[\"逐元素统计比较次数\"]\n    B --> C[\"索引表比较次数\"]"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "5. 一般化 ASL 公式与最优分块"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 1,
+      "preview": "(约 00:15:18–00:19:17)"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 3,
+      "preview": "==当每块元素个数 s = √n 时，ASL 取最小值 √n + 1。=="
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "5.1 公式推导：索引表 + 块内"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:15:36",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "n 个元素、每块 s 个元素的 ASL 公式"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 4,
+      "preview": "设查找表长 n、每块 s 个元素、共 b 块，则 $n = s \\cdot b$，即 $b = n/s$。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 4,
+      "preview": "索引表部分：对 b 个表项顺序查找，平均比较 $\\dfrac{b+1}{2}$ 次；"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "$$\\text{ASL} = \\frac{b+1}{2} + \\frac{s+1}{2} \\xlongequal{b = n/s} \\frac{n}{2s} +"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "5.2 求导求极值"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:17:32",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "对 s 求导得到最优分块 s=√n"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 1,
+      "preview": "把 ASL 看作关于 s 的函数，对其求导并令导数为零："
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "$$\\frac{\\mathrm{d}\\,\\text{ASL}}{\\mathrm{d}s} = \\frac{1}{2} - \\frac{n}{2s^2} = 0 "
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 3,
+      "preview": "代入原式得 ASL_min = √n + 1；"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀：块数 = 块长 = √n，ASL 最小 √n+1。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "5.3 数值实例：n = 10000"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 4,
+      "preview": "查找方式 | 分块方案 | 平均比较次数"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 4,
+      "preview": "分块查找把比较次数从 5000 降到 101，效率提升约 50 倍；"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "5.4 折半查索引表的 ASL：仅作了解"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 4,
+      "preview": "若索引表改用折半查找，索引部分变为 $\\lceil \\log_2(b+1) \\rceil$ 量级；"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"ASL = ASL索引 + ASL块内\"] --> B[\"顺序查索引: (b+1)/2\"]\n    A --> C[\"块"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "6. 考点归纳与动态查找表的链式实现"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 1,
+      "preview": "(约 00:19:17–00:23:37)"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b093.json",
+      "annotation_count": 1,
+      "preview": "静态表用数组即可；若需频繁插入删除，链式存储才是正解。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "6.1 本讲考点清单"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b095.json",
+      "annotation_count": 15,
+      "preview": "考点 | 内容 | 重要度"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "6.2 顺序存储的插入代价：插入 8"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 9,
+      "preview": "若要在表中插入元素 8，它只能落在第 1 块（因为 块间必须有序）；"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "6.3 链式存储方案"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "00:21:25",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "链式存储实现动态分块查找表"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "visual",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "链式存储的动态分块查找表结构"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b101.json",
+      "annotation_count": 10,
+      "preview": "索引表表项用 链式存储 串起来，各分块内部也用 链表 串起来；"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    subgraph IDX[\"索引表（链表）\"]\n        I1[\"maxKey=10\"] --> I2[\"maxKey="
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "6.4 设计哲学：数据结构服务现实需求"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b104.json",
+      "annotation_count": 1,
+      "preview": "“不要觉得只有课本里给的东西才是标准答案，数据结构最终是为了解决某些现实问题。” —— 本讲结语"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b105.json",
+      "annotation_count": 6,
+      "preview": "课本不可能穷举所有场景，数组版与链表版各有适用场合；"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b107.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b108.json",
+      "annotation_count": 30,
+      "preview": "结构特征：块内无序、块间有序；索引表存 maxKey、low、high。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:29+08:00"
+}

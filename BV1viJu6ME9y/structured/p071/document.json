@@ -1,0 +1,514 @@
+{
+  "schema_version": "2.2",
+  "collection_id": "BV1viJu6ME9y",
+  "episode_tag": "p071",
+  "title": "5-4 NAT 操作",
+  "source_sha256": "c3c70b96ec8a214b13d19dc8",
+  "block_count": 49,
+  "annotation_count": 73,
+  "level_counts": {
+    "2": 22,
+    "3": 42,
+    "4": 1,
+    "5": 8
+  },
+  "style_counts": {
+    "bold": 22,
+    "underline": 15,
+    "blue_bold": 30,
+    "wavy": 6
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5-4 NAT 操作"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 9 分钟 ｜ [▶ 观看本讲](https://www.bilibili.com/video/BV1viJu6ME9y?p=71)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "映射命中与 NAT 自身的服务"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "NAT（网络地址转换）会建立映射，将内部的 IP 地址与传输层端口对转换为外部的 IP 地址与端口对。本讲进一步讨论映射的建立与回收、入站数据包的处理，以及保证"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b005.json",
+      "annotation_count": 2,
+      "preview": "假设一台 NAT 设备具有以下地址，内部主机 A 正在向服务器 S 的 TCP 80 端口发送 SYN，尝试建立连接。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "对象 | IP 地址与端口"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 3,
+      "preview": "NAT 为这次通信建立映射，将 A 发出的数据包的源地址和源端口改写为 `128.34.22.8:6641`。此后，发往这个外部端点的数据包就可以依据映射转换回"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 3,
+      "preview": "如果数据包发往同一个外部 IP 的另一个端口，例如 `55127`，情况就不同了。这个端口可能没有任何映射，但 NAT 本身也是一台 IP 设备，可以处理发给自"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"外部数据包到达 NAT\"] --> B{\"是否匹配已有映射\"}\n    B -->|是| C{\"过滤规则是否允许\"}\n    C"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "01:49",
+      "file": "blocks/b010.json",
+      "annotation_count": 1,
+      "preview": "讲师以家用路由器的 Web 管理界面为例说明这一点。路由器可以在 80 端口或其他端口运行 Web 服务器，供用户配置设备。地址转换功能和设备自身响应连接的能力"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "01:49",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "映射何时建立，何时回收"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b012.json",
+      "annotation_count": 2,
+      "preview": "对于 UDP，常见做法是在内部主机向外发送数据包时创建映射。NAT 为内部 IP 地址和端口分配外部 IP 地址和端口，并避免分配冲突。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "对于 TCP，NAT 可以在看到内部发出的 SYN 时建立映射。更宽松的实现也可能在看到其他内部 TCP 数据包时创建状态。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b014.json",
+      "annotation_count": 1,
+      "preview": "映射还必须及时回收，否则有限的外部端口和状态存储空间会逐渐耗尽。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "协议 | 常见的映射建立时机 | 常见的映射回收方式"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "02:20",
+      "file": "blocks/b016.json",
+      "annotation_count": 4,
+      "preview": "UDP 没有用于建立和关闭连接的控制报文序列，因此主要依赖超时。TCP 则可以通过 FIN、ACK 等报文观察正常关闭过程，更快地回收状态。不过，NAT 必须谨"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 3,
+      "preview": "这些细节在 RFC 中有专门规定。讲师介绍，早期不同厂商的 NAT 行为差异很大。Colin Jennings 曾购买约 25 台消费级 NAT 设备进行测试，"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "03:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "这些要求背后通常都有具体的应用兼容性原因。阅读文档时，除了查看规则本身，也值得关注规则试图解决的故障。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "03:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "UDP 的行为要求"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:21",
+      "file": "blocks/b020.json",
+      "annotation_count": 4,
+      "preview": "RFC 4787 规定了面向单播 UDP 的 NAT 行为要求，并被列为 BCP 127（最佳当前实践）。讲师选取其中几项说明 NAT 的实现如何影响应用。"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:21",
+      "file": "blocks/b021.json",
+      "annotation_count": 2,
+      "preview": "第一项要求是端点无关的映射。 同一个内部 IP 地址和端口向不同外部目的端点发送 UDP 数据包时，应复用同一个外部映射。映射的选择不应取决于目标 IP 地址或"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:21",
+      "file": "blocks/b022.json",
+      "annotation_count": 2,
+      "preview": "如果每换一个外部目标就分配新的映射，应用从某台服务器获知的外部端点，可能无法用于与另一台设备通信。这正是对称型 NAT 给穿透机制带来的主要困难之一。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:21",
+      "file": "blocks/b023.json",
+      "annotation_count": 4,
+      "preview": "第二项涉及外部地址池的分配。 当 NAT 拥有多个外部 IP 地址时，RFC 建议采用配对式地址池分配。来自同一个内部 IP 地址的 UDP 通信，应尽可能使用"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:21",
+      "file": "blocks/b024.json",
+      "annotation_count": 3,
+      "preview": "第三项涉及端口范围。 历史上，`0–1023` 属于熟知端口范围。在 Unix 等系统中，绑定这些端口通常需要管理员权限。HTTP、SMTP 等服务使用低端口，"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:21",
+      "file": "blocks/b025.json",
+      "annotation_count": 1,
+      "preview": "RFC 建议 NAT 在转换时保留端口所属的范围。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "03:21",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "内部端口范围 | 建议分配的外部端口范围"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "03:21",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "这些规则体现了 NAT 的兼容性负担。修改地址和端口时，还需要顾及已有协议与应用对它们的使用方式。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "03:21",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "TCP 的行为要求与同时打开"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b029.json",
+      "annotation_count": 4,
+      "preview": "TCP 的 NAT 行为要求记录在 RFC 5382 中。第一项同样要求端点无关的映射，以便应用能够稳定地使用已经建立的外部端点。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b030.json",
+      "annotation_count": 4,
+      "preview": "TCP 还有连接建立过程，因此需要额外约束。第二项要求指出，只要 NAT 的策略允许某条连接，就必须支持由内部或外部发起的合法 TCP 报文序列，其中包括 TC"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b031.json",
+      "annotation_count": 2,
+      "preview": "讲师用两个位于 NAT 后面的节点 A 和 B 说明这一需求。它们希望建立点对点连接，通常需要先借助外部服务器发现可用地址，再通过 rendezvous（会合）"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "随后，A 和 B 都向对方的外部端点发送 SYN。两端发包的时间很难完全一致，因而可能出现以下过程。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "05:20",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "sequenceDiagram\n    participant A as 主机 A\n    participant NA as NAT A\n    partic"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:35",
+      "file": "blocks/b034.json",
+      "annotation_count": 2,
+      "preview": "B 已经发出 SYN，处于 TCP 的 SYN-SENT 状态，此时又收到 A 的 SYN。这属于 TCP 有限状态机允许的同时打开过程。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "06:35",
+      "file": "blocks/b035.json",
+      "annotation_count": 2,
+      "preview": "NAT 必须能够正确跟踪这种报文序列。如果映射和策略允许通信，就应放行相应的入站 SYN，让端系统完成合法的 TCP 状态转换。点对点应用能否直连，可能就取决于"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "06:35",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "TCP 的过滤行为与点对点应用"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:16",
+      "file": "blocks/b037.json",
+      "annotation_count": 2,
+      "preview": "RFC 5382 的第三项要求建议采用端点无关的过滤行为。沿用前面课程中的分类，这接近全锥型 NAT 所体现的行为。建立映射后，过滤条件不再依赖某个特定的外部源"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:16",
+      "file": "blocks/b038.json",
+      "annotation_count": 3,
+      "preview": "映射行为决定内部端点使用哪个外部端点，过滤行为决定哪些入站数据包可以通过该映射。两者共同影响 NAT 穿透的结果。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:16",
+      "file": "blocks/b039.json",
+      "annotation_count": 2,
+      "preview": "讲师强调，这些建议都有实际应用背景，尤其与点对点通信和 IP 语音有关。NAT 后的客户端主动连接公共服务器时，常见实现通常能够工作。而当两个 NAT 后的客户"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "07:16",
+      "file": "blocks/b040.json",
+      "annotation_count": 2,
+      "preview": "因此，阅读这些 RFC 中对边缘情况的解释，可以帮助理解应用为何采用特定的连接建立方式，也能看清某些 NAT 行为如何破坏应用。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "07:16",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "未请求的入站 SYN 为何要等待六秒"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:00",
+      "file": "blocks/b042.json",
+      "annotation_count": 2,
+      "preview": "RFC 5382 的第四项要求讨论了一个细微情况。对于尚未获准通过的、未请求的入站 SYN，NAT 至少六秒内不得作出响应。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:00",
+      "file": "blocks/b043.json",
+      "annotation_count": 1,
+      "preview": "仍然考虑 A、B 尝试同时打开连接的场景。假设 A 比 B 更早发送 SYN，当这个 SYN 到达 NAT B 时，B 尚未向 A 发起连接，对应状态也尚未建立"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:00",
+      "file": "blocks/b044.json",
+      "annotation_count": 2,
+      "preview": "如果 NAT B 立即返回连接拒绝或 ICMP 错误，错误信息可能使 A 一侧终止连接尝试，或清除相关状态。等 B 随后开始发送 SYN 时，同时打开所需的状态"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:00",
+      "file": "blocks/b045.json",
+      "annotation_count": 1,
+      "preview": "延迟响应为另一端发起连接保留了时间。 “同时打开”允许两端的动作存在一定时间差。"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "08:00",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "graph TD\n    A[\"收到未请求的入站 SYN\"] --> B[\"至少六秒内不返回错误\"]\n    B --> C{\"等待期间是否收到并转换相关出站 "
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:56",
+      "file": "blocks/b047.json",
+      "annotation_count": 2,
+      "preview": "要求还规定，如果在这个等待区间内，NAT 收到并转换了相关的出站 SYN，就必须静默丢弃原先未请求的入站 SYN，不再为它返回错误。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:56",
+      "file": "blocks/b048.json",
+      "annotation_count": 2,
+      "preview": "读者可能会想到缓存早先的 SYN，等映射建立后再转发。讲师查阅邮件列表讨论后指出，静默丢弃的方案工作得很好，而且实现更简单。TCP 可以依靠后续报文或重传继续推"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "08:56",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "RFC 4787 和 RFC 5382 中的这类细节，记录了真实应用对 NAT 行为的依赖。尤其是点对点应用相关的设计理由，能够解释许多看似细小的处理规则为何会"
+    }
+  ],
+  "updated_at": "2026-12-31T16:56:56+08:00"
+}

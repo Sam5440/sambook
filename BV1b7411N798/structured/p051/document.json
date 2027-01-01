@@ -1,0 +1,1106 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p051",
+  "title": "5.3.2 3 在线索二叉树中找前驱后继",
+  "source_sha256": "978363ef098593acdaa75f63",
+  "block_count": 108,
+  "annotation_count": 334,
+  "level_counts": {
+    "2": 252,
+    "3": 39,
+    "4": 34,
+    "5": 9
+  },
+  "style_counts": {
+    "bold": 50,
+    "blue_bold": 179,
+    "highlight": 15,
+    "wavy": 41,
+    "italic": 6,
+    "underline": 43
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "5.3.2 在线索二叉树中找前驱与后继"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 21,
+      "preview": "⏱ 18 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=51)\n🎯 本讲速览"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 0,
+      "preview": "1. 中序线索二叉树：找中序后继与 O(1) 遍历"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 1,
+      "preview": "(约 00:00:04–00:04:27)"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "中序线索二叉树中，右指针已线索化就直接取右线索；否则中序后继是右子树最左下节点。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "1.1 两种情况：右线索 vs 右子树最左下"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b007.json",
+      "annotation_count": 2,
+      "preview": "指定节点 `p` 的 `rtag` 只有两种状态，分别对应“直接取线索”和“进右子树找最左下”。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b008.json",
+      "annotation_count": 5,
+      "preview": "**`rtag == 1`**：`p` 的右指针已被线索化，直接取右线索，返回 `p->rchild` 即 中序后继。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"给定节点 p\"]) --> B{\"rtag == 1?\"}\n    B -- \"是\" --> C[\"返回 p->rch"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "中序线索二叉树找中序后继示意图"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b011.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉：中序后继就是“右子树里第一个被中序访问的节点”，所以一路向左找最左下。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "1.2 找最左下节点与找后继代码"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b013.json",
+      "annotation_count": 2,
+      "preview": "先写一个“从指定节点出发找最左下”的工具函数，再把它嵌进找后继函数。"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "// 从指定节点出发，沿左分支找到最左下节点\nThreadNode *FirstNode(ThreadNode *p) {\n    while (p->ltag"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 6,
+      "preview": "`FirstNode` 只沿真实左孩子走，不能把左线索当孩子。"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "1.3 用后继函数实现 O(1) 空间中序遍历"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b017.json",
+      "annotation_count": 4,
+      "preview": "有了 `InorderNext`，中序遍历不再需要递归栈，只需“找第一个节点 + 反复取后继”。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "code",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "void InorderTraverse(ThreadNode *T) {\n    ThreadNode *p = FirstNode(T);       //"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b019.json",
+      "annotation_count": 8,
+      "preview": "起点：`FirstNode(T)` 从根出发找最左下，即整棵树 中序遍历第一个节点。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "animation",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "动态演示：中序线索二叉树找后继与 O(1) 遍历"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "2. 中序线索二叉树：找中序前驱与逆向遍历"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b022.json",
+      "annotation_count": 1,
+      "preview": "(约 00:04:30–00:06:21)"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b023.json",
+      "annotation_count": 1,
+      "preview": "中序线索二叉树中，左指针已线索化就直接取左线索；否则中序前驱是左子树最右下节点。"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b024.json",
+      "annotation_count": 0,
+      "preview": "2.1 左线索 vs 左子树最右下"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 2,
+      "preview": "找前驱与找后继完全对称，只是把“右”换成“左”，把“最左下”换成“最右下”。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b026.json",
+      "annotation_count": 5,
+      "preview": "**`ltag == 1`**：左指针已线索化，直接取左线索，返回 `p->lchild` 即 中序前驱。"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"给定节点 p\"]) --> B{\"ltag == 1?\"}\n    B -- \"是\" --> C[\"返回 p->lch"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "中序线索二叉树找中序前驱示意图"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b029.json",
+      "annotation_count": 0,
+      "preview": "2.2 找最右下节点与找前驱代码"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b030.json",
+      "annotation_count": 0,
+      "preview": "// 从指定节点出发，沿右分支找到最右下节点\nThreadNode *LastNode(ThreadNode *p) {\n    while (p->rtag "
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b031.json",
+      "annotation_count": 8,
+      "preview": "`LastNode` 只沿真实右孩子走，不能把右线索当孩子。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "2.3 逆向中序遍历"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b033.json",
+      "annotation_count": 3,
+      "preview": "同理，从整棵树最右下节点出发，反复取前驱，就能逆向中序遍历。"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "code",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "void InorderTraverseReverse(ThreadNode *T) {\n    ThreadNode *p = LastNode(T);   "
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b035.json",
+      "annotation_count": 7,
+      "preview": "起点：`LastNode(T)` 从根出发找最右下，即整棵树 中序遍历最后一个节点。"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "3. 先序线索二叉树：找先序后继"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b037.json",
+      "annotation_count": 1,
+      "preview": "(约 00:06:26–00:08:08)"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b038.json",
+      "annotation_count": 1,
+      "preview": "先序线索二叉树找后继：右指针已线索化就直接取右线索；否则有左孩子取左孩子，无左孩子取右孩子。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "3.1 rtag=1：直接取右线索"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b040.json",
+      "annotation_count": 3,
+      "preview": "先序线索二叉树中，右指针已线索化时，后继线索已经直接给出。"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b041.json",
+      "annotation_count": 5,
+      "preview": "**`rtag == 1`**：`p` 无右孩子，`p->rchild` 指向 先序后继，直接返回右线索。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "3.2 rtag=0：有左取左，无左取右"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "`rtag == 0` 说明 `p` 必有右孩子，但左孩子是否存在不确定，需要分两种情况。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 8,
+      "preview": "**有左孩子（`ltag == 0`）**：先序顺序是 根左右，访问 `p` 后立刻访问左子树，所以后继是 `p->lchild`。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"给定节点 p\"]) --> B{\"rtag == 1?\"}\n    B -- \"是\" --> C[\"返回 p->rch"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "ThreadNode *PreorderNext(ThreadNode *p) {\n    if (p->rtag == 1) {          // 右指"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b047.json",
+      "annotation_count": 3,
+      "preview": "代码实现：不要只停留在思路，自己动手写一遍 `PreorderNext`。"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b048.json",
+      "annotation_count": 0,
+      "preview": "4. 先序线索二叉树：找先序前驱与三叉链表"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 1,
+      "preview": "(约 00:08:11–00:12:37)"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b050.json",
+      "annotation_count": 1,
+      "preview": "先序线索二叉树不能从左右子树直接找前驱；只有借助三叉链表父指针，或从头先序遍历，才能找到先序前驱。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "4.1 为什么左右子树里找不到前驱"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b052.json",
+      "annotation_count": 1,
+      "preview": "当 `ltag == 0` 时，`p` 有左孩子，但先序顺序决定了左右子树都在 `p` 之后。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b053.json",
+      "annotation_count": 15,
+      "preview": "顺序限制：根左右 中，`p` 的左子树和右子树所有节点都只可能是 `p` 的 后继。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b054.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷：先序线索二叉树“找前驱不行”的前提是每个节点只有孩子指针；一旦允许父指针，结论就改变。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "4.2 三叉链表：给每个节点加 parent 指针"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b056.json",
+      "annotation_count": 4,
+      "preview": "三叉链表在二叉链表基础上，为每个节点增加一个指向父节点的 `parent` 指针。"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b057.json",
+      "annotation_count": 8,
+      "preview": "节点结构：`lchild`、`rchild`、`parent` 三个指针，外加 `ltag`、`rtag` 两个标志。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "三叉链表父指针结构示意图"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "4.3 有父指针时的四种情况"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 1,
+      "preview": "能拿到 `parent` 后，按 `p` 是左孩子、右孩子、根节点分四种情况讨论。"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b061.json",
+      "annotation_count": 5,
+      "preview": "情况 | 判断条件 | 先序前驱"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"给定节点 p\"]) --> B{\"能取得 parent?\"}\n    B -- \"否（p 是根）\" --> C([\"无"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "动态演示：三叉链表下先序前驱四分支"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b064.json",
+      "annotation_count": 0,
+      "preview": "4.4 左兄弟子树中“先序最后一个节点”怎么找"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b065.json",
+      "annotation_count": 4,
+      "preview": "情况 3 需要找左兄弟子树中先序最后一个节点，路径规则是“能右就右，不能右再左”。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 17,
+      "preview": "起点：从 `parent->lchild` 左兄弟子树的根出发。"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "4.5 替代土办法：从头先序遍历"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b068.json",
+      "annotation_count": 4,
+      "preview": "如果不想改用三叉链表，还可以从头做一次完整先序遍历，记录 `p` 的前一个访问节点。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b069.json",
+      "annotation_count": 10,
+      "preview": "做法：从根开始 完整先序遍历，用 `pre` 记录上一个访问节点。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "5. 后序线索二叉树：找后序前驱与后继"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b071.json",
+      "annotation_count": 1,
+      "preview": "(约 00:12:40–00:16:10)"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b072.json",
+      "annotation_count": 1,
+      "preview": "后序线索二叉树找前驱容易：左指针已线索化就取左线索；否则有右孩子取右孩子、无右孩子取左孩子。找后继则需父指针或从头后序遍历。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "5.1 找后序前驱：ltag 与右孩子"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b074.json",
+      "annotation_count": 3,
+      "preview": "后序顺序是 左右根，找前驱时先看左线索，再看右孩子是否存在。"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b075.json",
+      "annotation_count": 8,
+      "preview": "**`ltag == 1`**：左指针是线索，直接返回左线索，即 后序前驱。"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "ThreadNode *PostorderPrior(ThreadNode *p) {\n    if (p->ltag == 1) {          // "
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b077.json",
+      "annotation_count": 5,
+      "preview": "代码实现：后序前驱代码与先序后继代码结构相似，自己动手写。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "5.2 找后序后继：为什么左右子树帮不上忙"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 1,
+      "preview": "当 `rtag == 0` 时，`p` 有右孩子，但后序顺序决定了左右子树都在 `p` 之前。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b080.json",
+      "annotation_count": 13,
+      "preview": "顺序限制：左右根 中，`p` 的左右子树所有节点都只可能是 `p` 的 前驱。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：后序线索二叉树“找后继不行”同样建立在“只有孩子指针”的前提下；加 `parent` 指针后即可分情况找。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "5.3 三叉链表下的后序后继四分支"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b083.json",
+      "annotation_count": 1,
+      "preview": "能拿到 `parent` 后，按 `p` 是右孩子、左孩子、根节点分四种情况。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b084.json",
+      "annotation_count": 4,
+      "preview": "情况 | 判断条件 | 后序后继"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "animation",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "动态演示：三叉链表下后序后继四分支"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "5.4 右兄弟子树中“后序第一个节点”怎么找"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b087.json",
+      "annotation_count": 3,
+      "preview": "情况 3 需要找右兄弟子树中后序第一个节点，路径规则是“能左就左，不能左再右”。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b088.json",
+      "annotation_count": 15,
+      "preview": "起点：从 `parent->rchild` 右兄弟子树的根出发。"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b089.json",
+      "annotation_count": 0,
+      "preview": "先序最后节点与后序第一个节点路径对比图"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "5.5 后序后继的替代土办法"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 3,
+      "preview": "不借助父指针时，只能从头做一次完整后序遍历，记录 `p` 的后一个访问节点。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b092.json",
+      "annotation_count": 7,
+      "preview": "做法：从根开始 完整后序遍历，用 `next` 记录后继。"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b093.json",
+      "annotation_count": 0,
+      "preview": "6. 三类线索二叉树查找能力总结与考点回顾"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b094.json",
+      "annotation_count": 1,
+      "preview": "(约 00:16:13–00:18:19)"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b095.json",
+      "annotation_count": 1,
+      "preview": "中序线索二叉树前驱、后继都能直接找；先序线索二叉树只能直接找后继；后序线索二叉树只能直接找前驱。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "6.1 一张表看懂三类线索二叉树"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 11,
+      "preview": "线索二叉树 | 找前驱 | 找后继 | 可支持的遍历 | 受限时的替代方案"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b098.json",
+      "annotation_count": 9,
+      "preview": "中序：双向遍历，给定任意节点都能向前或向后走。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "6.2 考点回顾：线索化手算与代码实现"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b100.json",
+      "annotation_count": 4,
+      "preview": "线索二叉树的考点集中在“怎么线索化”和“怎么找前驱后继”两件事。"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b101.json",
+      "annotation_count": 16,
+      "preview": "手算线索化：408 高频，给一棵树画线索二叉树，标 `ltag`、`rtag`，补空指针线索。"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "6.3 考场推导法：不要死记结论"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "总结表内容很多，但考场上更可靠的是临时推导。"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b104.json",
+      "annotation_count": 16,
+      "preview": "第一步：看遍历顺序，左根右 / 根左右 / 左右根。"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b105.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：中序双向都能走；先序向后不向前；后序向前不向后；要反向，找父指针或从头遍历。"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b107.json",
+      "annotation_count": 10,
+      "preview": "类型 | 找前驱 | 找后继 | 关键判断"
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "",
+      "file": "blocks/b108.json",
+      "annotation_count": 17,
+      "preview": "中序后继：`rtag==1` 取右线索；否则右子树最左下。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:07+08:00"
+}

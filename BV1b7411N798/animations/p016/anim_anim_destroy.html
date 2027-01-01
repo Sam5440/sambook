@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：循环删除头结点后继实现整表销毁</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2622;--muted:#61716a;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--red:#c13e3e;--line:#dfe6df;--stage:#f7faf8;--soft:#eaf5ef;--warm:#fff5df;--danger:#fff0ef;--node:#fff;--primary:#1f6f54;--white:#fff}
+:root.dark{color-scheme:dark;--bg:#15201c;--ink:#e4eee9;--muted:#a4b7ad;--accent:#74d6ab;--blue:#86baff;--warn:#f5bd60;--red:#ff8989;--line:#344b40;--stage:#101a16;--soft:#203e32;--warm:#44351e;--danger:#422627;--node:#1c2c25;--primary:#276c52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.card{max-width:940px;margin:0 auto;padding:20px 24px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+header,.row,.legend,.controls,.progress,.status{display:flex;align-items:center}
+header,.row,.status{justify-content:space-between;gap:12px}
+h1{font-size:clamp(16px,2.6vw,21px);line-height:1.5;letter-spacing:.01em;margin:0;font-weight:750}
+.badge{font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);background:var(--soft);border-radius:20px;padding:6px 12px;white-space:nowrap;font-weight:700}
+.row{margin:13px 0 16px}
+.progress{gap:6px}
+.dot{height:7px;width:7px;border-radius:8px;background:var(--line);transition:width .3s,background .3s}
+.dot.past{background:var(--accent);opacity:.45}
+.dot.current{background:var(--accent);width:25px}
+.phase{color:var(--muted);font-size:13px;margin-left:6px;font-weight:600}
+.legend{gap:15px;font-size:12px;color:var(--muted)}
+.legend span{white-space:nowrap}.next{color:var(--accent)}.prior{color:var(--blue)}.freed{color:var(--red)}
+.legend b{font:700 16px ui-monospace,monospace;vertical-align:-1px;margin-right:3px}
+.stage{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--stage)}
+.status{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--line);background:var(--node)}
+.status strong{color:var(--accent);font-size:15px}.count{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+.diagram{display:block;width:100%;height:auto;max-height:264px;overflow:visible}
+svg text{font-family:inherit;text-anchor:middle;fill:var(--ink)}
+svg .mono{font-family:ui-monospace,Consolas,monospace}
+.node{transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.box{fill:var(--node);stroke:var(--line);stroke-width:2;transition:fill .3s,stroke .3s}
+.head .box{fill:var(--soft);stroke:var(--accent)}
+.node .name{font-size:26px;font-weight:750}
+.head .name{fill:var(--accent)}
+.node .label{font-size:15px;fill:var(--muted);font-weight:600}
+.node .port{fill:var(--node);stroke-width:2.4}
+.node .out{stroke:var(--accent)}.node .in{stroke:var(--blue)}
+.node.target .box{fill:var(--warm);stroke:var(--warn);stroke-width:3}
+.node.target .name,.node.target .label{fill:var(--warn)}
+.node.target .halo{opacity:1}
+.halo{fill:none;stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 5;opacity:0;transition:opacity .25s}
+.node.dead .box{fill:var(--danger);stroke:var(--red);stroke-dasharray:5 4}
+.node.dead .name{fill:var(--muted);opacity:.65}
+.node.dead .port,.node.dead .label{opacity:0}
+.node.old{opacity:.45}
+.cross{opacity:0;transition:opacity .25s}
+.dead .cross{opacity:1}
+.cross path{stroke:var(--red);stroke-width:4;stroke-linecap:round;fill:none}
+.cross text{fill:var(--red);font-size:17px;font-weight:700}
+.link{stroke-width:2.6;fill:none;stroke-linecap:round;transition:opacity .25s}
+.green{stroke:var(--accent);marker-end:url(#greenArrow)}.blue{stroke:var(--blue);marker-end:url(#blueArrow)}
+.link.changed{stroke-width:3.4;animation:draw .5s ease-out}
+@keyframes draw{from{stroke-dasharray:1 600}to{stroke-dasharray:600 0}}
+.pointer{font-size:23px;font-weight:750;fill:var(--accent)}
+.null{font-size:18px;font-weight:650;fill:var(--muted)}
+#emptyText{fill:var(--accent);font-size:20px;font-weight:700}
+#emptySub{fill:var(--muted);font-size:16px}
+#emptyGroup,#leftPointer,#nullGroup{transition:opacity .3s}
+.codebar{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:49px;background:var(--node);border-top:1px solid var(--line);font-size:14px}
+.codebar .tag{color:var(--muted);font-size:12px;white-space:nowrap;background:var(--stage);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+.codebar code{color:var(--accent);font-weight:650;line-height:1.65;overflow-wrap:anywhere}
+.explain{display:flex;align-items:center;gap:12px;background:var(--soft);padding:13px 15px;border-radius:10px;margin:12px 0 16px;min-height:60px;font-size:15px;line-height:1.7}
+.explain strong{color:var(--accent);font-weight:750}.explain .warning{color:var(--warn)}.explain .release{color:var(--red)}
+.number{display:grid;place-items:center;flex-shrink:0;width:27px;height:27px;border-radius:50%;background:var(--primary);color:var(--white);font-size:14px;font-weight:700}
+.controls{gap:10px}
+button{font:inherit;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:0 18px;border:1px solid var(--line);background:var(--node);color:var(--ink);font-weight:600;border-radius:9px;cursor:pointer;transition:background .2s,border-color .2s,transform .15s;touch-action:manipulation;white-space:nowrap}
+button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button:hover:not(:disabled){background:var(--soft);border-color:var(--accent)}button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.38;cursor:default}
+#play{background:var(--primary);color:var(--white);border-color:var(--primary);min-width:112px}#play:hover{background:var(--primary);filter:brightness(1.1)}
+#reset{margin-left:auto;color:var(--muted)}
+@media(max-width:600px){.card{padding:14px 12px;border-radius:12px}header{align-items:flex-start;gap:7px}.badge{font-size:12px;padding:5px 9px}.row{flex-wrap:wrap;gap:8px;margin:10px 0 12px}.legend{gap:10px;font-size:11px}.phase{font-size:12px}.status{padding:10px;font-size:12px}.status strong{font-size:13px}.diagram{max-height:none}.codebar{padding:9px 10px;gap:8px;font-size:12px;min-height:57px}.explain{font-size:14px;padding:11px;gap:9px;min-height:73px}.controls{gap:6px;display:grid;grid-template-columns:1fr 1fr 1fr .85fr}button{font-size:13px;padding:0 5px;gap:4px}#play{min-width:0}#reset{margin:0}button svg{width:14px;height:14px}}
+@media(max-width:390px){.controls button{font-size:12px;gap:2px}.controls button svg{width:12px}.legend{width:100%;justify-content:flex-end}.status{gap:4px}.status strong{font-size:12px}.diagram{min-height:142px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="双链表销毁交互动画">
+<header>
+<h1>动态演示：循环删除头结点后继实现整表销毁</h1>
+<span class="badge" id="badge">初始状态</span>
+</header>
+<div class="row">
+<div class="progress" id="progress" aria-label="演示进度">
+<span class="dot current"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+<span class="phase" id="phase">建立双链表</span>
+</div>
+<div class="legend" aria-label="图例">
+<span><b class="next">→</b>next 后继</span>
+<span><b class="prior">←</b>prior 前驱</span>
+<span><b class="freed">×</b>已释放</span>
+</div>
+</div>
+<section class="stage" aria-label="双链表结构变化">
+<div class="status"><strong id="state">L 指向头结点 H</strong><span class="count">已释放 <strong id="count">0 / 4</strong> 个结点</span></div>
+<svg class="diagram" id="diagram" viewBox="0 0 800 254" role="img" aria-labelledby="svgTitle svgDesc">
+<title id="svgTitle">双链表结点及前驱、后继指针</title>
+<desc id="svgDesc">头指针 L 指向 H，H、a1、a2、a3 依次双向连接。</desc>
+<defs>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--accent)"/></marker>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--blue)"/></marker>
+</defs>
+<g id="leftPointer">
+<text x="27" y="104" class="pointer mono">L</text>
+<path class="link green" d="M42 96H73"/>
+</g>
+<g id="arrows"></g>
+<g id="nodes"></g>
+<g id="nullGroup">
+<path class="link green" id="nullLine" d="M681 84H718"/>
+<text class="null mono" id="nullText" x="755" y="90">NULL</text>
+</g>
+<g id="emptyGroup" opacity="0">
+<text id="emptyText" x="495" y="89"></text>
+<text id="emptySub" x="495" y="116"></text>
+</g>
+<g id="initialHint">
+<path d="M249 166V173H679V166" fill="none" stroke="var(--line)" stroke-width="2"/>
+<text x="464" y="201" style="font-size:16px;fill:var(--muted)">3 个数据结点</text>
+</g>
+</svg>
+<div class="codebar"><span class="tag" id="codeTag">初始指针</span><code id="code">L = H; H->next = a1;</code></div>
+</section>
+<div class="explain" aria-live="polite" aria-atomic="true">
+<span class="number" id="number">i</span>
+<div id="explanation">头指针 <strong>L</strong> 指向头结点 <strong>H</strong>，接下来每次都删除 H 的第一个后继。</div>
+</div>
+<nav class="controls" aria-label="动画控制">
+<button id="prev" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4L6.5 10L12.5 16"/></svg>上一步</button>
+<button id="play" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M6 4L16 10L6 16Z" fill="currentColor" stroke="none"/></svg><span id="playLabel">播放</span></button>
+<button id="next" type="button">下一步<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4L13.5 10L7.5 16"/></svg></button>
+<button id="reset" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.7 5.6M3 3v6h6"/></svg>重置</button>
+</nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const steps = [
+  {phase:'建立双链表',state:'L 指向头结点 H',tag:'初始指针',code:'L = H; H->next = a1;',freed:0,desc:'头指针 L 指向 H，H、a1、a2、a3 依次双向连接，a3 的后继为空。',text:'头指针 <strong>L</strong> 指向头结点 <strong>H</strong>，接下来每次都删除 H 的第一个后继。'},
+  {phase:'判断循环条件',state:'H->next = a1，条件成立',tag:'循环判断',code:'while (L->next != NULL)',freed:0,desc:'H 的后继是 a1，循环条件成立，黄色高亮的 a1 是待删除结点。',text:'H 的后继不为空，进入循环，选中 <strong class="warning">a1</strong> 作为待删除结点。'},
+  {phase:'删除 a1',state:'H 与 a2 重新连接',tag:'第 1 轮',code:'H->next = a2; a2->prior = H; free(a1);',freed:1,desc:'H 的后继改为 a2，a2 的前驱改为 H，a1 已释放，a3 仍与 a2 双向连接。',text:'让 <strong>H 和 a2 双向连接</strong>，再释放 <strong class="release">a1</strong>，此时 H 的第一个后继变成 a2。'},
+  {phase:'删除 a2',state:'H 与 a3 重新连接',tag:'第 2 轮',code:'H->next = a3; a3->prior = H; free(a2);',freed:2,desc:'H 的后继改为 a3，a3 的前驱改为 H，a1 和 a2 已释放。',text:'循环条件仍成立，让 <strong>H 和 a3 双向连接</strong>，再释放 <strong class="release">a2</strong>。'},
+  {phase:'删除 a3，退出循环',state:'H->next = NULL',tag:'第 3 轮',code:'H->next = NULL; free(a3);',freed:3,desc:'三个数据结点均已释放，H 的后继为空，循环结束，头结点 H 仍然存在。',text:'释放最后一个数据结点 <strong class="release">a3</strong> 后，<strong>H->next 为 NULL</strong>，循环结束，头结点 H 仍在。'},
+  {phase:'释放头结点',state:'L = NULL，全部释放',tag:'收尾',code:'free(L); L = NULL;',freed:4,desc:'头结点 H 和全部数据结点均已释放，L 置为 NULL，整表销毁完成，无内存泄漏。',text:'释放头结点 <strong class="release">H</strong>，再令 <strong>L = NULL</strong>，整表销毁完成，无内存泄漏。'}
+];
+const positions = [124,294,464,634];
+const names = ['H','a1','a2','a3'];
+const namespace = 'http://www.w3.org/2000/svg';
+let step = 0;
+let timer = null;
+const nodes = positions.map((x,i) => {
+  const g = document.createElementNS(namespace,'g');
+  g.setAttribute('class','node'+(i===0?' head':''));
+  g.style.transform = `translate(${x}px,96px)`;
+  g.innerHTML = `<rect class="halo" x="-54" y="-39" width="108" height="78" rx="15"/>
+    <rect class="box" x="-46" y="-31" width="92" height="62" rx="11"/>
+    <text class="name mono" y="9">${names[i]}</text>
+    <text class="label" y="-48">${i===0?'头结点':''}</text>
+    <circle class="port out" cx="46" cy="-12" r="3.4"/>
+    <circle class="port in" cx="-46" cy="12" r="3.4"/>
+    <g class="cross"><path d="M-30 -22L30 22M30 -22L-30 22"/><text class="mono" y="52">free</text></g>`;
+  $('nodes').appendChild(g);
+  return g;
+});
+function addArrow(from,to,y,kind,changed){
+  const path = document.createElementNS(namespace,'path');
+  path.setAttribute('d',`M${from} ${y}H${to}`);
+  path.setAttribute('class',`link ${kind}${changed?' changed':''}`);
+  $('arrows').appendChild(path);
+}
+function drawLinks(freed){
+  $('arrows').replaceChildren();
+  if(freed===4) return;
+  const active = [0];
+  for(let i=freed+1;i<=3;i++) active.push(i);
+  for(let i=0;i<active.length-1;i++){
+    const left=positions[active[i]],right=positions[active[i+1]];
+    const changed=i===0 && freed>0;
+    addArrow(left+50,right-50,84,'green',changed);
+    addArrow(right-50,left+50,108,'blue',changed);
+  }
+}
+function render(){
+  const s=steps[step], freed=s.freed;
+  $('badge').textContent=step===0?'初始状态':`步骤 ${step} / 5`;
+  $('phase').textContent=s.phase;
+  $('progress').setAttribute('aria-label',step===0?'初始状态':`步骤 ${step}，共 5 步`);
+  document.querySelectorAll('.dot').forEach((dot,i)=>{
+    dot.className='dot'+(i===step?' current':i<step?' past':'');
+  });
+  $('state').textContent=s.state;
+  $('count').textContent=freed+' / 4';
+  $('codeTag').textContent=s.tag;
+  $('code').textContent=s.code;
+  $('number').textContent=step===0?'i':step===5?'✓':String(step);
+  $('explanation').innerHTML=s.text;
+  $('svgDesc').textContent=s.desc;
+  nodes.forEach((g,i)=>{
+    const dead=i===0?freed===4:i<=freed;
+    const target=step===1&&i===1;
+    const latest=freed===4?i===0:i===freed;
+    g.setAttribute('class','node'+(i===0?' head':'')+(dead?' dead':'')+(dead&&!latest?' old':'')+(target?' target':''));
+    g.style.transform=`translate(${positions[i]}px,${dead?185:96}px)`;
+    g.querySelector('.label').textContent=i===0?'头结点':target?'待删除':i===freed+1&&freed>0?'新后继':'';
+  });
+  drawLinks(freed);
+  $('leftPointer').style.opacity=freed===4?0:1;
+  $('initialHint').style.opacity=freed===0?1:0;
+  $('nullGroup').style.opacity=freed===4?0:1;
+  const empty=freed===3;
+  $('nullLine').setAttribute('d',empty?'M174 84H232':'M684 84H718');
+  $('nullText').setAttribute('x',empty?272:755);
+  $('nullText').style.fill=empty?'var(--accent)':'var(--muted)';
+  $('emptyGroup').style.opacity=freed>=3?1:0;
+  const center=freed===4?400:520;
+  $('emptyText').setAttribute('x',center);
+  $('emptySub').setAttribute('x',center);
+  $('emptyText').textContent=freed===4?'✓  L = NULL':'空表 · 循环结束';
+  $('emptySub').textContent=freed===4?'整表销毁完成，无内存泄漏':'仅剩头结点 H';
+  $('prev').disabled=step===0;
+  $('next').disabled=step===5;
+  if(step===5) stopPlaying();
+  postHeight();
+}
+function updatePlayButton(){
+  const playing=timer!==null;
+  $('playLabel').textContent=playing?'暂停':step===5?'重播':'播放';
+  $('playIcon').setAttribute('d',playing?'M5 4H8V16H5ZM12 4H15V16H12Z':'M6 4L16 10L6 16Z');
+  $('play').setAttribute('aria-label',playing?'暂停自动播放':step===5?'从头播放':'自动播放');
+}
+function stopPlaying(){
+  if(timer!==null) clearInterval(timer);
+  timer=null;
+  updatePlayButton();
+}
+function goTo(index){
+  stopPlaying();
+  step=Math.max(0,Math.min(5,index));
+  render();
+  updatePlayButton();
+}
+$('prev').addEventListener('click',()=>goTo(step-1));
+$('next').addEventListener('click',()=>goTo(step+1));
+$('reset').addEventListener('click',()=>goTo(0));
+$('play').addEventListener('click',()=>{
+  if(timer!==null){stopPlaying();return;}
+  if(step===5){step=0;render();}
+  timer=setInterval(()=>{
+    if(step<5){step++;render();}
+    else stopPlaying();
+  },1800);
+  updatePlayButton();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlaying();});
+render();
+updatePlayButton();
+</script>
+</body>
+</html>

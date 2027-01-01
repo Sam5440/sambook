@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态演示：双栈中缀求值的完整过程</title>
+<style>
+:root{--bg:#ffffff;--ink:#1c2622;--muted:#64736b;--accent:#1f6f54;--blue:#225fa3;--amber:#b36b00;--red:#b84b3c;--line:#dfe6df;--surface:#f6f9f7;--greenbg:#e7f4ed;--bluebg:#eaf2fc;--amberbg:#fff3da;--redbg:#fcece8;--rail:#9aafa3;--shadow:0 2px 5px #1c462108;color-scheme:light}
+:root.dark{--bg:#17211e;--ink:#e4eee8;--muted:#a1b5aa;--accent:#70d5aa;--blue:#8abcf6;--amber:#f4bd62;--red:#f49a89;--line:#354a40;--surface:#1d2b25;--greenbg:#203e32;--bluebg:#20364e;--amberbg:#42341f;--redbg:#462e29;--rail:#608071;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+.card{max-width:960px;margin:auto;padding:18px 22px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+header,.heading,.controls,.stack-title,.engine-title,.scan,.caption{display:flex;align-items:center}
+header{justify-content:space-between;gap:10px}
+.heading{gap:9px;min-width:0}
+h1{font-size:19px;line-height:1.4;letter-spacing:.1px;margin:0;font-weight:730}
+.brand{flex:none;color:var(--accent)}
+.badge{flex:none;font-size:13px;font-weight:650;color:var(--accent);background:var(--greenbg);border-radius:20px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.progress{display:flex;gap:5px;margin:8px 0 9px}
+.dot{flex:1;height:20px;border:0;background:none;padding:0;display:grid;align-items:center}
+.dot:after{content:'';display:block;height:5px;border-radius:8px;background:var(--line);transition:background .2s,transform .2s}
+.dot.done:after{background:var(--accent);opacity:.42}
+.dot.current:after{background:var(--accent);transform:scaleY(1.55)}
+.dot:hover:after{background:var(--accent)}
+.stage{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface)}
+.scan{gap:12px;padding:12px 17px;background:var(--bg);border-bottom:1px solid var(--line)}
+.scan-label{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tokens{display:grid;grid-template-columns:repeat(11,minmax(0,1fr)) 1.55fr;gap:4px;flex:1;max-width:660px;margin:auto}
+.token{position:relative;height:36px;border:1px solid transparent;border-radius:7px;background:var(--surface);font:600 19px/1 ui-monospace,Consolas,monospace;transition:background .25s,color .25s,border .25s;padding:0}
+.token:last-child{font:600 12px/1.3 inherit;font-family:inherit;font-size:12px}
+.token.past{color:var(--muted);background:transparent}
+.token.active{color:var(--amber);background:var(--amberbg);border-color:var(--amber);box-shadow:0 0 0 2px var(--amberbg)}
+.token.active:after{content:'';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:var(--amber)}
+.token:hover{border-color:var(--amber)}
+.workbench{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,.76fr);gap:clamp(10px,3.5vw,38px);padding:16px 22px 12px;align-items:stretch}
+.stack,.engine{min-width:0;position:relative}
+.stack-title,.engine-title{justify-content:center;font-size:14px;font-weight:700;gap:6px;white-space:nowrap;height:24px}
+.stack-title{color:var(--blue)}
+.operators .stack-title{color:var(--accent)}
+.count{font:600 11px/19px ui-monospace,monospace;background:var(--bluebg);border-radius:6px;padding:0 6px}
+.operators .count{background:var(--greenbg)}
+.tower{height:157px;margin-top:10px;border:2px solid var(--rail);border-top:0;border-radius:0 0 9px 9px;padding:5px;display:flex;flex-direction:column-reverse;gap:5px;position:relative;background:linear-gradient(to top,var(--line) 1px,transparent 1px) bottom/100% 49px}
+.operators .tower{margin-left:7%;margin-right:7%}
+.cell{display:flex;align-items:center;justify-content:center;min-height:43px;position:relative;border:1px solid var(--line);background:var(--bg);border-radius:6px;box-shadow:var(--shadow);font:600 19px/1.2 ui-monospace,Consolas,monospace;transition:color .22s,background .22s,border-color .22s;text-align:center;overflow-wrap:anywhere;padding:3px}
+.cell.top{background:var(--bluebg);color:var(--blue);border-color:var(--blue)}
+.operators .cell.top{color:var(--accent);background:var(--greenbg);border-color:var(--accent)}
+.cell.compare,.operators .cell.compare{color:var(--amber);background:var(--amberbg);border-color:var(--amber)}
+.cell.take,.operators .cell.take{color:var(--red);background:var(--redbg);border-color:var(--red);animation:lift .4s ease both}
+.cell.final{color:var(--accent);background:var(--greenbg);border:2px solid var(--accent);font-weight:750}
+.cell.long{font-size:clamp(12px,1.8vw,16px);letter-spacing:-.5px;word-break:break-all}
+.cell.enter{animation:push .36s cubic-bezier(.2,.75,.32,1.22) both}
+.cell.top:before{content:'';position:absolute;left:-6px;top:50%;width:3px;transform:translateY(-50%);height:18px;border-radius:3px;background:currentColor}
+.empty{margin:auto;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;min-height:43px;background:var(--surface);padding:0 10px}
+.stack-note{text-align:center;color:var(--muted);font-size:12px;margin-top:7px;min-height:19px}
+.stack-note strong{color:var(--blue);font-weight:650}
+.operators .stack-note strong{color:var(--accent)}
+.engine{display:flex;flex-direction:column;align-items:stretch}
+.engine-title{color:var(--ink)}
+.gear{width:19px;height:19px;color:var(--accent)}
+.engine.busy .gear{animation:turn 1.8s linear infinite}
+.engine-box{margin-top:10px;height:157px;border:1px solid var(--line);background:var(--bg);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:8px;position:relative;box-shadow:var(--shadow)}
+.event{font-size:12px;font-weight:650;line-height:1.45;padding:3px 10px;border-radius:6px;color:var(--accent);background:var(--greenbg);text-align:center}
+.event.warn{color:var(--amber);background:var(--amberbg)}
+.event.pop{color:var(--red);background:var(--redbg)}
+.event.value{color:var(--blue);background:var(--bluebg)}
+.formula{font:650 clamp(15px,2.5vw,22px)/1.35 ui-monospace,Consolas,monospace;text-align:center;max-width:100%;overflow-wrap:anywhere;color:var(--ink);animation:appear .25s ease}
+.formula.long{font-size:clamp(12px,1.9vw,16px);letter-spacing:-.5px}
+.detail{font-size:12px;color:var(--muted);text-align:center;line-height:1.5;min-height:18px;overflow-wrap:anywhere}
+.order{font-size:12px;text-align:center;margin-top:7px;color:var(--muted)}
+.order b{color:var(--red);font-weight:650}
+.arrow{position:absolute;top:50%;width:clamp(10px,3.5vw,38px);height:2px;background:currentColor;opacity:0;transition:opacity .18s;pointer-events:none}
+.arrow.left{right:100%}.arrow.right{left:100%}
+.arrow:after{content:'';position:absolute;right:0;top:-3px;width:6px;height:6px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg)}
+.arrow.reverse{transform:rotate(180deg)}
+.arrow.show{opacity:1}
+.arrow.pop{color:var(--red)}.arrow.value{color:var(--blue)}.arrow.op{color:var(--accent)}
+.history{border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;padding:9px 17px;min-height:45px;background:var(--bg);font-size:12px}
+.history-label{color:var(--muted);white-space:nowrap}
+#history{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0;color:var(--muted)}
+.result{font:600 13px/1.5 ui-monospace,Consolas,monospace;color:var(--blue);background:var(--bluebg);padding:2px 7px;border-radius:5px;overflow-wrap:anywhere}
+.result.latest{color:var(--accent);background:var(--greenbg)}
+.caption{gap:11px;margin:12px 0;min-height:61px;background:var(--greenbg);border-radius:10px;padding:10px 14px;line-height:1.65;font-size:14px}
+.caption-icon{flex:none;height:24px;width:24px;display:grid;place-items:center;color:var(--accent);border:1.5px solid var(--accent);border-radius:50%;font-weight:750;font-family:Georgia,serif}
+.caption strong{color:var(--accent);font-weight:750}
+.caption code{font:600 14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.controls{gap:9px;justify-content:center}
+.control{display:flex;justify-content:center;align-items:center;gap:6px;min-height:42px;padding:8px 18px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-weight:600;transition:background .2s,transform .15s,border .2s}
+.control:hover:not(:disabled){background:var(--surface);border-color:var(--rail)}
+.control:active:not(:disabled){transform:scale(.97)}
+.control svg{width:17px;height:17px;flex:none}
+.control.primary{background:var(--accent);border-color:var(--accent);color:#fff;min-width:115px}
+.dark .control.primary{color:#112a20}
+.control.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.control.reset{color:var(--muted)}
+@keyframes push{from{opacity:.15;transform:translateY(-23px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lift{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(max-width:600px){.card{padding:13px 11px;border-radius:12px}h1{font-size:16px}.brand{display:none}.badge{font-size:12px;padding:4px 8px}.scan{padding:11px 8px;gap:5px}.scan-label{display:none}.tokens{gap:3px}.token{height:32px;font-size:17px}.workbench{padding:13px 10px 9px;grid-template-columns:minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.76fr);gap:14px}.arrow{width:14px}.tower{padding:4px}.operators .tower{margin-left:0;margin-right:0}.stack-title,.engine-title{font-size:13px;gap:3px}.count{padding:0 4px}.engine-box{padding:5px;gap:6px}.event{font-size:11px;padding:3px 5px}.detail,.order,.stack-note{font-size:11px}.cell{font-size:17px}.cell.long,.formula.long{font-size:12px}.history{padding:8px 10px;gap:7px}.result{font-size:12px;padding:2px 5px}.caption{font-size:13px;padding:9px 11px;gap:8px}.controls{gap:6px}.control{padding:8px 10px;font-size:13px;gap:3px;flex:1;white-space:nowrap}.control.primary{min-width:0;flex:1.15}.control svg{width:15px;height:15px}}
+@media(max-width:380px){.card{padding:10px 7px}h1{font-size:15px}.workbench{gap:10px;padding:12px 6px 8px}.arrow{width:10px}.stack-title,.engine-title{font-size:12px}.gear{width:15px}.count{font-size:10px}.order{line-height:1.4}.control{padding:8px 5px}.control svg{width:13px}.caption-icon{display:none}.token:last-child{font-size:11px}.history-label{font-size:11px}.cell.long{font-size:11px}.tower{padding:3px}.engine-box{padding:4px}.formula{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="双栈中缀表达式求值交互演示">
+<header>
+<div class="heading">
+<svg class="brand" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+<h1>动态演示：双栈中缀求值的完整过程</h1>
+</div>
+<span id="badge" class="badge">步骤 1 / 12</span>
+</header>
+<nav id="progress" class="progress" aria-label="跳转到指定步骤"></nav>
+<section class="stage" aria-label="中缀表达式与双栈状态">
+<div class="scan"><span class="scan-label">扫描表达式</span><div class="tokens" id="tokens" aria-label="表达式 a+b-c*d/e+f，点击符号跳转"></div></div>
+<div class="workbench">
+<section class="stack operands" aria-label="操作数栈">
+<div class="stack-title">操作数栈 <span class="count" id="valueCount">1</span></div>
+<div class="tower" id="values" role="list" aria-label="操作数从栈底到栈顶"></div>
+<div class="stack-note" id="valueNote">上方为栈顶</div>
+</section>
+<section class="engine" id="engine" aria-label="运算引擎">
+<div class="engine-title"><svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2h5l.6 3 2.1 1.2 2.9-1 2.4 4.2-2.3 2v2.3l2.3 2-2.4 4.1-2.9-1-2.1 1.2-.6 2h-5l-.6-2-2.1-1.2-2.9 1-2.4-4.1 2.3-2v-2.3l-2.3-2 2.4-4.2 2.9 1L8.9 5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>运算引擎</div>
+<div class="engine-box">
+<div id="leftArrow" class="arrow left" aria-hidden="true"></div>
+<div id="rightArrow" class="arrow right" aria-hidden="true"></div>
+<div class="event" id="event"></div>
+<div class="formula" id="formula"></div>
+<div class="detail" id="detail"></div>
+</div>
+<div class="order">先弹<b>右</b>，后弹<b>左</b></div>
+</section>
+<section class="stack operators" aria-label="运算符栈">
+<div class="stack-title">运算符栈 <span class="count" id="opCount">0</span></div>
+<div class="tower" id="ops" role="list" aria-label="运算符从栈底到栈顶"></div>
+<div class="stack-note" id="opNote">上方为栈顶</div>
+</section>
+</div>
+<div class="history"><span class="history-label">计算记录</span><div id="history"></div></div>
+</section>
+<div class="caption" role="status" aria-live="polite" aria-atomic="true"><span class="caption-icon" aria-hidden="true">i</span><div id="caption"></div></div>
+<div class="controls" aria-label="动画播放控制">
+<button class="control" id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14M19 5l-10 7 10 7z"/></svg>上一步</button>
+<button class="control primary" id="play" type="button"><svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><span id="playLabel">播放</span></button>
+<button class="control" id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+<button class="control reset" id="reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>重置</button>
+</div>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const input=[...'a+b-c*d/e+f','结束'];
+const descriptions=[
+'读到 <code>a</code>，它是操作数，直接压入<strong>操作数栈</strong>。',
+'读到 <code>+</code>，运算符栈为空，直接把它压入<strong>运算符栈</strong>。',
+'读到 <code>b</code>，把它压在 <code>a</code> 上方，<strong>b 成为新栈顶</strong>。',
+'读到 <code>-</code>，它与栈顶 <code>+</code> 同级，先弹出 <code>+</code>，再依次取 <code>b</code>（右）和 <code>a</code>（左），压回 <strong>a+b</strong> 后让 <code>-</code> 入栈。',
+'读到 <code>c</code>，直接压入操作数栈，栈底保留中间结果 <strong>a+b</strong>。',
+'读到 <code>*</code>，它的优先级高于栈顶 <code>-</code>，<strong>直接压入 *</strong>，减法继续等待。',
+'读到 <code>d</code>，将它压到 <code>c</code> 上方，下一次乘法的<strong>右操作数是 d</strong>。',
+'读到 <code>/</code>，它与 <code>*</code> 同级，先弹出 <code>*</code>，依次取 <code>d</code> 和 <code>c</code>，压回 <strong>c*d</strong> 后让 <code>/</code> 入栈。',
+'读到 <code>e</code>，把它压入操作数栈，作为接下来除法的<strong>右操作数</strong>。',
+'读到 <code>+</code>，连续弹出 <code>/</code> 和 <code>-</code>，先算 <strong>c*d/e</strong>，再算 <strong>(a+b)-(c*d/e)</strong>，最后把 <code>+</code> 入栈。',
+'读到 <code>f</code>，把它压入操作数栈，等待与前面的<strong>中间结果</strong>相加。',
+'扫描结束，弹出最后的 <code>+</code>，完成加法并压回结果，<strong>操作数栈顶即表达式的值</strong>。'
+];
+const priority={'+':1,'-':1,'*':2,'/':2};
+const steps=[];
+const operands=[],operators=[],records=[];
+const top=arr=>arr[arr.length-1];
+function calculate(left,op,right){
+  if(op==='-')return '('+left+')-('+right+')';
+  return left+op+right;
+}
+// 为每次扫描保存独立快照，前进、后退和跳转均可复现同一过程。
+input.forEach((token,index)=>{
+  const frames=[];
+  function frame(event,formula,detail,kind,flow,delay,extra={}){
+    frames.push({values:[...operands],ops:[...operators],records:[...records],event,formula,detail,kind,flow,delay,...extra});
+  }
+  if(/^[a-f]$/.test(token)){
+    operands.push(token);
+    frame('操作数入栈',token,'压入左侧栈顶','value','pushValue',1800,{enter:'values'});
+  }else{
+    const end=token==='结束';
+    const reductions=[];
+    for(let j=operators.length-1;j>=0;j--){
+      if(!end&&priority[operators[j]]<priority[token])break;
+      reductions.push(operators[j]);
+    }
+    const multiple=reductions.length>1;
+    if(!end&&operators.length){
+      const old=top(operators);
+      const relation=priority[old]===priority[token]?'同级，先算栈顶':priority[old]>priority[token]?'栈顶优先级更高':'新运算符优先级更高';
+      frame('比较优先级',old+'  与  '+token,relation,'warn','compare',multiple?650:600,{compare:true});
+    }
+    reductions.forEach((op,n)=>{
+      const prefix=multiple?'第 '+(n+1)+' 次 · ':'';
+      if(n>0){
+        frame('再次比较',op+'  与  '+token,'同级，继续计算','warn','compare',550,{compare:true});
+      }
+      const right=top(operands),left=operands[operands.length-2];
+      frame(prefix+'弹运算符',op,end?'扫描结束，清空运算符栈':'取出栈顶运算符','pop','popOp',400,{takeOp:true});
+      operators.pop();
+      frame('① 先取右操作数',right,'右操作数位于栈顶','pop','popValue',450,{takeValue:true});
+      operands.pop();
+      frame('② 再取左操作数',left,'右操作数为 '+right,'pop','popValue',450,{takeValue:true});
+      operands.pop();
+      const result=calculate(left,op,right);
+      frame(prefix+'计算',result,'左操作数 '+op+' 右操作数','warn','compute',450);
+      operands.push(result);
+      records.push(result);
+      frame(end?'求值完成':prefix+'结果压回',result,end?'操作数栈顶即表达式的值':'中间结果回到左侧栈顶','value','pushValue',end?1800:600,{enter:'values',final:end});
+    });
+    if(!end){
+      const old=top(operators);
+      operators.push(token);
+      const hint=old?'优先级高于 '+old+'，直接入栈':reductions.length?'计算完成，当前符号入栈':'运算符栈为空';
+      frame('运算符入栈',token,hint,'','pushOp',reductions.length?950:old?1200:1800,{enter:'ops'});
+    }
+  }
+  steps.push(frames);
+});
+let step=0,phase=0,playing=false,timer=null,deadline=0,remaining=0,frozen=false;
+const dots=[],tokens=[];
+input.forEach((symbol,i)=>{
+  const dot=document.createElement('button');
+  dot.type='button';dot.className='dot';
+  dot.setAttribute('aria-label','第 '+(i+1)+' 步，'+(i===11?'扫描结束':'读入 '+symbol));
+  dot.title='步骤 '+(i+1)+' · '+symbol;
+  dot.addEventListener('click',()=>go(i));
+  $('progress').append(dot);dots.push(dot);
+  const item=document.createElement('button');
+  item.type='button';item.className='token';item.textContent=symbol;
+  item.setAttribute('aria-label','跳转到第 '+(i+1)+' 步，'+symbol);
+  item.addEventListener('click',()=>go(i));
+  $('tokens').append(item);tokens.push(item);
+});
+function drawStack(id,items,frame){
+  const root=$(id),isValue=id==='values';
+  const previous=Array.from(root.children);
+  if(!items.length){
+    if(!root.querySelector('.empty')){
+      const empty=document.createElement('div');empty.className='empty';empty.textContent='空栈';
+      root.replaceChildren(empty);
+    }
+    return;
+  }
+  const fragment=document.createDocumentFragment();
+  items.forEach((text,i)=>{
+    const isTop=i===items.length-1;
+    let cell=previous[i];
+    if(!cell||cell.dataset.value!==text){cell=document.createElement('div');cell.dataset.value=text;cell.textContent=text;}
+    cell.setAttribute('role','listitem');
+    cell.setAttribute('aria-label',(isTop?'栈顶，':'')+text);
+    let cls='cell'+(isTop?' top':'')+(text.length>7?' long':'');
+    if(isTop){
+      if(frame.compare&&!isValue)cls+=' compare';
+      if(isValue?frame.takeValue:frame.takeOp)cls+=' take';
+      if(frame.enter===id)cls+=' enter';
+      if(frame.final&&isValue)cls+=' final';
+    }
+    cell.className=cls;
+    fragment.append(cell);
+  });
+  root.replaceChildren(fragment);
+}
+function updateControls(){
+  $('prev').disabled=step===0;
+  $('next').disabled=step===steps.length-1;
+  $('playLabel').textContent=playing?'暂停':'播放';
+  $('play').setAttribute('aria-label',playing?'暂停自动播放':'播放动画');
+  $('play').setAttribute('aria-pressed',String(playing));
+  $('playIcon').innerHTML=playing?'<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>':'<path d="M6 4v16l14-8z"/>';
+}
+function render(){
+  const f=steps[step][phase];
+  $('badge').textContent='步骤 '+(step+1)+' / '+steps.length;
+  dots.forEach((dot,i)=>{
+    dot.className='dot'+(i<step?' done':i===step?' current':'');
+    tokens[i].className='token'+(i<step?' past':i===step?' active':'');
+    if(i===step){dot.setAttribute('aria-current','step');tokens[i].setAttribute('aria-current','step');}
+    else{dot.removeAttribute('aria-current');tokens[i].removeAttribute('aria-current');}
+  });
+  drawStack('values',f.values,f);drawStack('ops',f.ops,f);
+  $('valueCount').textContent=f.values.length;
+  $('opCount').textContent=f.ops.length;
+  $('valueNote').innerHTML=f.final?'<strong>最终结果 ↑</strong>':f.takeValue?'<strong>即将出栈 ↑</strong>':f.values.length?'<strong>栈顶</strong>在上方':'等待操作数';
+  $('opNote').innerHTML=f.final?'已全部弹出':f.compare?'<strong>比较栈顶 ↑</strong>':f.takeOp?'<strong>即将出栈 ↑</strong>':f.ops.length?'<strong>栈顶</strong>在上方':'运算符栈为空';
+  $('event').className='event '+(f.final?'':f.kind);
+  $('event').textContent=f.event;
+  const formula=document.createElement('div');formula.id='formula';formula.className='formula'+(f.formula.length>7?' long':'');formula.textContent=f.formula;
+  $('formula').replaceWith(formula);
+  $('detail').textContent=f.detail;
+  $('engine').classList.toggle('busy',!frozen&&['popOp','popValue','compute'].includes(f.flow));
+  $('leftArrow').className='arrow left'+(f.flow==='pushValue'?' show reverse value':f.flow==='popValue'?' show pop':'');
+  $('rightArrow').className='arrow right'+(f.flow==='pushOp'?' show op':f.flow==='popOp'?' show reverse op':'');
+  $('history').replaceChildren();
+  if(!f.records.length)$('history').textContent='尚未执行运算';
+  f.records.forEach((result,i)=>{
+    if(i){const arrow=document.createElement('span');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');$('history').append(arrow);}
+    const chip=document.createElement('span');chip.className='result'+(i===f.records.length-1?' latest':'');chip.textContent=result;$('history').append(chip);
+  });
+  if($('caption').dataset.step!==String(step)){
+    $('caption').innerHTML=descriptions[step];$('caption').dataset.step=String(step);
+  }
+  updateControls();postHeight();
+}
+function clearClock(){clearTimeout(timer);timer=null;}
+function schedule(delay){
+  clearClock();
+  const lastPhase=phase===steps[step].length-1;
+  if(lastPhase&&!playing)return;
+  if(lastPhase&&step===steps.length-1){playing=false;updateControls();return;}
+  remaining=delay===undefined?steps[step][phase].delay:delay;
+  deadline=performance.now()+remaining;
+  timer=setTimeout(()=>{
+    timer=null;
+    if(phase<steps[step].length-1){phase++;}
+    else if(playing&&step<steps.length-1){step++;phase=0;}
+    else{return;}
+    render();schedule();
+  },remaining);
+}
+function go(index){
+  clearClock();playing=false;frozen=false;remaining=0;
+  step=Math.max(0,Math.min(steps.length-1,index));phase=0;
+  render();schedule();
+}
+function togglePlay(){
+  if(playing){
+    if(timer!==null)remaining=Math.max(0,deadline-performance.now());
+    clearClock();playing=false;frozen=true;
+    $('engine').classList.remove('busy');updateControls();return;
+  }
+  if(step===steps.length-1&&phase===steps[step].length-1){
+    step=0;phase=0;frozen=false;remaining=0;render();
+  }
+  const resume=frozen;
+  playing=true;frozen=false;updateControls();
+  $('engine').classList.toggle('busy',['popOp','popValue','compute'].includes(steps[step][phase].flow));
+  if(timer===null)schedule(resume?remaining:undefined);
+}
+$('prev').addEventListener('click',()=>go(step-1));
+$('next').addEventListener('click',()=>go(step+1));
+$('reset').addEventListener('click',()=>go(0));
+$('play').addEventListener('click',togglePlay);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'&&step>0){e.preventDefault();go(step-1);}
+  else if(e.key==='ArrowRight'&&step<steps.length-1){e.preventDefault();go(step+1);}
+  else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay();}
+});
+if('ResizeObserver' in window){const observer=new ResizeObserver(postHeight);observer.observe(document.body);}
+render();
+})();
+</script>
+</body>
+</html>

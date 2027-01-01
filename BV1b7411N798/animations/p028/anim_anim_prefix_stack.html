@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：前缀表达式栈求值过程</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#1c2622;--muted:#62736b;--accent:#1f6f54;
+  --blue:#225fa3;--warn:#b36b00;--line:#dfe6df;--stage:#f6f9f7;
+  --green-bg:#e5f3ec;--blue-bg:#e9f2fd;--warn-bg:#fff3db;
+  --shadow:0 2px 5px #182d2110;
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#17211d;--ink:#edf5ef;--muted:#acbfb4;--accent:#75d5ae;
+  --blue:#8bbfff;--warn:#ffc36a;--line:#394b41;--stage:#101a16;
+  --green-bg:#203d31;--blue-bg:#20364f;--warn-bg:#41321d;
+  --shadow:0 2px 5px #0002;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:960px;margin:auto;padding:18px 22px 20px}
+header,.heading,.controls,.scan-head,.rule,.progress{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.heading{gap:10px}
+.heading:before{content:"";width:5px;height:22px;border-radius:4px;background:var(--accent);flex:none}
+h1{font-size:clamp(17px,2.6vw,21px);letter-spacing:.01em;line-height:1.4;margin:0;font-weight:750}
+.progress{gap:12px;margin-left:auto}
+#badge{font-size:13px;padding:4px 11px;border-radius:20px;color:var(--accent);background:var(--green-bg);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#dots{display:flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:9px;background:var(--line);transition:width .25s,background .25s}
+.dot.done{background:var(--accent);opacity:.43}
+.dot.current{background:var(--accent);width:22px}
+.stage{border:1px solid var(--line);border-radius:15px 15px 0 0;background:var(--stage);overflow:hidden}
+.scan{padding:13px 20px 16px;border-bottom:1px solid var(--line)}
+.scan-head{justify-content:space-between;margin:0 auto 10px;max-width:580px;font-size:13px;font-weight:650;color:var(--muted)}
+.direction{display:flex;gap:7px;align-items:center;color:var(--blue)}
+.direction svg{width:45px;height:15px;overflow:visible}
+#tokens{max-width:580px;margin:auto;display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(5px,1.2vw,12px)}
+.token,.cell,.operand,.expression{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-weight:650}
+.token{position:relative;display:grid;place-items:center;height:45px;background:var(--bg);border-radius:9px;border:1px solid var(--line);font-size:23px;transition:color .22s,background .22s,border-color .22s,transform .22s}
+.token.read{color:var(--muted);background:transparent;border-style:dashed}
+.token.active{color:var(--accent);border:2px solid var(--accent);background:var(--green-bg);transform:translateY(-2px);box-shadow:var(--shadow)}
+.token.active:after{content:"";position:absolute;bottom:-10px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:6px solid var(--accent)}
+.token.secondary{color:var(--accent);background:var(--green-bg);border-color:var(--accent)}
+.workspace{display:grid;grid-template-columns:39% 61%;padding:17px 0 15px;min-height:225px}
+.stack-area,.operation{display:flex;flex-direction:column;align-items:center;min-width:0;justify-content:flex-start}
+.stack-area{border-right:1px solid var(--line);padding:0 12px}
+.section-title{font-size:13px;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:8px;min-height:23px}
+#count{font-size:12px;font-weight:500;padding:1px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.stack-wrap{width:100%;max-width:244px;position:relative;display:flex;justify-content:center;margin-top:10px}
+#stack{position:relative;width:77%;height:139px;padding:6px;display:flex;flex-direction:column-reverse;gap:5px;border:2px solid var(--muted);border-top:0;border-radius:0 0 10px 10px}
+.cell{height:38px;flex:none;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:18px;position:relative;box-shadow:var(--shadow);white-space:nowrap}
+.cell.long{font-size:clamp(11px,1.9vw,17px);letter-spacing:-.04em}
+.cell.top{border-color:var(--accent);background:var(--green-bg);color:var(--accent)}
+.cell.top:before{content:"";position:absolute;left:-19px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid var(--accent)}
+.cell.enter{animation:push .38s cubic-bezier(.2,.8,.3,1) both}
+.cell.pop{animation:pop .28s ease-in forwards;color:var(--blue);background:var(--blue-bg);border-color:var(--blue)}
+@keyframes push{from{opacity:0;transform:translateY(-29px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{to{opacity:0;transform:translate(13px,-23px)}}
+.stack-caption{font-size:12px;color:var(--muted);margin-top:5px}
+.stack-caption b{color:var(--accent);font-weight:650}
+.operation{padding:0 18px}
+#action{color:var(--accent);font-weight:750;font-size:15px}
+#detail{width:100%;max-width:390px;display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.pair{display:grid;grid-template-columns:1fr 32px 1fr;align-items:end;width:100%;gap:4px}
+.slot{text-align:center;min-width:0;transition:opacity .22s,transform .22s}
+.slot.wait{opacity:.35;transform:translateY(4px)}
+.label{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;display:block;margin-bottom:6px}
+.left .label{color:var(--blue)}
+.operand{border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:46px;display:grid;place-items:center;font-size:21px;white-space:nowrap}
+.left .operand{color:var(--blue);background:var(--blue-bg);border-color:var(--blue)}
+.operator{height:46px;display:grid;place-items:center;color:var(--warn);font:bold 25px/1 ui-monospace,monospace}
+.result{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:47px;border-radius:9px;background:var(--green-bg);color:var(--accent);transition:opacity .25s,transform .25s}
+.result.wait{opacity:0;transform:translateY(-6px)}
+.result span:first-child{font-size:13px;font-weight:650;white-space:nowrap}
+.expression{font-size:clamp(16px,2.5vw,21px);white-space:nowrap}
+.incoming{display:flex;align-items:center;justify-content:center;gap:13px;color:var(--accent);font-weight:700}
+.incoming .operand{width:68px;color:var(--accent);border-color:var(--accent);background:var(--green-bg);font-size:25px;animation:appear .3s both}
+@keyframes appear{from{opacity:0;transform:translateY(-8px)}}
+.hint{color:var(--muted);font-size:14px;text-align:center}
+.rule{justify-content:center;gap:8px;border-top:1px solid var(--line);padding:10px;background:var(--bg);font-size:14px;flex-wrap:wrap}
+.rule strong{color:var(--blue);background:var(--blue-bg);border-radius:6px;padding:3px 9px}
+.rule .later{color:var(--muted)}
+.rule .arrow{color:var(--blue);font-size:18px;line-height:1}
+.narration{border:1px solid var(--line);border-top:0;border-radius:0 0 15px 15px;display:flex;align-items:center;gap:12px;padding:13px 17px;min-height:65px;background:var(--green-bg)}
+#stepNo{display:grid;place-items:center;flex:none;width:28px;height:28px;font-size:14px;font-weight:750;border-radius:50%;background:var(--accent);color:var(--bg)}
+#explain{margin:0;font-size:15px;line-height:1.7}
+#explain b{color:var(--accent)}
+#explain em{color:var(--blue);font-weight:750;font-style:normal}
+.controls{margin-top:16px;justify-content:center;gap:10px}
+button{font:inherit;font-size:14px;font-weight:650;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:42px;padding:9px 18px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .2s,transform .15s,border-color .2s;white-space:nowrap;touch-action:manipulation}
+button svg{height:16px;width:16px;flex:none}
+button:hover:not(:disabled){background:var(--stage);border-color:var(--accent)}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+#play{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:114px}
+#play:hover{background:var(--accent);filter:brightness(1.08)}
+#reset{color:var(--muted)}
+#pauseIcon{display:none}
+#play.playing #pauseIcon{display:block}
+#play.playing #playIcon{display:none}
+@media(max-width:600px){
+  main{padding:13px 11px 16px}header{gap:9px;margin-bottom:12px}.progress{margin-left:0;width:100%;justify-content:space-between}
+  .scan{padding:12px 12px 15px}.token{height:40px;font-size:21px}
+  .workspace{grid-template-columns:40% 60%;padding:14px 0 12px;min-height:212px}
+  .stack-area{padding:0 7px}.operation{padding:0 9px}#stack{width:91%;padding:5px}.cell{font-size:16px}.cell.top:before{left:-13px;border-left-width:5px}
+  .section-title{font-size:12px;gap:4px}#count{padding:1px 4px;font-size:11px}#action{font-size:14px}
+  .label{font-size:11px;white-space:normal}.pair{grid-template-columns:1fr 19px 1fr;gap:2px}.operand{font-size:17px;min-height:40px}.operator{font-size:20px;height:40px}
+  .result{gap:3px;flex-direction:column;padding:5px 2px}.result span:first-child{font-size:11px}.expression{font-size:15px}
+  .incoming{gap:7px;font-size:13px}.incoming .operand{width:49px}.hint{font-size:12px}.rule{gap:5px;font-size:12px;padding:9px 3px}.rule strong{padding:3px 5px}
+  .narration{padding:11px;gap:9px;min-height:76px}#explain{font-size:14px}.controls{display:grid;grid-template-columns:1.1fr 1.15fr 1.1fr .85fr;gap:6px;margin-top:13px}button{padding:9px 4px;gap:4px;font-size:13px}#play{min-width:0}button svg{width:14px;height:14px}
+}
+@media(max-width:360px){.controls button:not(#play) svg{display:none}.cell.long{font-size:10px}.rule{font-size:11px}.stack-caption{font-size:11px}.label{font-size:10px}.operation{padding:0 6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="heading"><h1>动态演示：前缀表达式栈求值过程</h1></div>
+    <div class="progress"><span id="badge">步骤 1 / 6</span><div id="dots" aria-hidden="true"></div></div>
+  </header>
+  <section class="stage" aria-label="前缀表达式求值演示">
+    <div class="scan">
+      <div class="scan-head">
+        <span>前缀表达式</span>
+        <span class="direction"><svg viewBox="0 0 48 14" aria-hidden="true"><path d="M46 7H2M9 1 2 7l7 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>从右往左扫描</span>
+      </div>
+      <div id="tokens" aria-label="前缀表达式 - + a b * c d"></div>
+    </div>
+    <div class="workspace">
+      <div class="stack-area">
+        <div class="section-title">操作数栈 <span id="count">1 个元素</span></div>
+        <div class="stack-wrap"><div id="stack" role="list" aria-label="栈内元素，从栈底到栈顶"></div></div>
+        <div class="stack-caption"><b>▶ 栈顶</b>　下方为栈底</div>
+      </div>
+      <div class="operation">
+        <div class="section-title" id="action"></div>
+        <div id="detail"></div>
+      </div>
+    </div>
+    <div class="rule"><strong>先弹出的是左操作数</strong><span class="arrow">→</span><span class="later">后弹出的是右操作数</span></div>
+  </section>
+  <div class="narration" role="status" aria-live="polite" aria-atomic="true">
+    <span id="stepNo">1</span><p id="explain"></p>
+  </div>
+  <nav class="controls" aria-label="动画控制">
+    <button id="prev" type="button" aria-label="上一步">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 4-6 6 6 6"/></svg>上一步
+    </button>
+    <button id="play" type="button" aria-label="播放">
+      <svg id="playIcon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3.5a1 1 0 0 1 1.5-.87l11 6.5a1 1 0 0 1 0 1.74l-11 6.5A1 1 0 0 1 5 16.5Z"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg>
+      <span id="playText">播放</span>
+    </button>
+    <button id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg></button>
+    <button id="reset" type="button" aria-label="重置到第一步"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5M3.5 8A7 7 0 1 1 4 14"/></svg>重置</button>
+  </nav>
+</main>
+<script>
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const $ = id => document.getElementById(id);
+const symbols = ['−','+','a','b','*','c','d'];
+const steps = [
+  {pos:6, before:[], after:['d'], push:['d'],
+   text:'从最右边的 <b>d</b> 开始，把它压入空栈。'},
+  {pos:5, before:['d'], after:['d','c'], push:['c'],
+   text:'向左读到 <b>c</b>，把它压在 d 上面，<b>c 成为栈顶</b>。'},
+  {pos:4, before:['d','c'], after:['c*d'], op:'*', left:'c', right:'d', result:'c*d',
+   text:'遇到 <b>*</b>，<em>先弹出 c 作左操作数</em>，再弹出 d 作右操作数，把 <b>c*d</b> 压回栈。'},
+  {pos:2, before:['c*d'], after:['c*d','b','a'], push:['b','a'],
+   text:'继续向左，<b>先压入 b，再压入 a</b>，现在栈顶是 a。'},
+  {pos:1, before:['c*d','b','a'], after:['c*d','a+b'], op:'+', left:'a', right:'b', result:'a+b',
+   text:'遇到 <b>+</b>，<em>先弹出 a 作左操作数</em>，再弹出 b 作右操作数，把 <b>a+b</b> 压回栈。'},
+  {pos:0, before:['c*d','a+b'], after:['(a+b)−(c*d)'], op:'−', left:'a+b', right:'c*d', result:'(a+b)−(c*d)',
+   text:'遇到 <b>−</b>，<em>先弹出的 a+b 是被减数</em>，再减去 c*d，压回的 <b>(a+b)−(c*d)</b> 就是最终结果。'}
+];
+let current = 0;
+let playing = false;
+let autoTimer = null;
+let effects = [];
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const tokens = symbols.map((value,i) => {
+  const el = document.createElement('span');
+  el.className = 'token';
+  el.textContent = value;
+  $('tokens').appendChild(el);
+  return el;
+});
+const dots = steps.map(() => {
+  const el = document.createElement('span');
+  el.className = 'dot';
+  $('dots').appendChild(el);
+  return el;
+});
+function later(ms,fn){
+  if(reduced.matches){fn();return;}
+  effects.push(setTimeout(fn,ms));
+}
+function clearEffects(){
+  effects.forEach(clearTimeout);
+  effects = [];
+}
+function scanAt(pos,also = -1){
+  tokens.forEach((el,i) => {
+    el.className = 'token' + (i===pos?' active':i===also?' secondary':i>pos?' read':'');
+    if(i===pos)el.setAttribute('aria-current','step');
+    else el.removeAttribute('aria-current');
+  });
+}
+function showStack(values,enter = false){
+  const stack = $('stack');
+  stack.replaceChildren();
+  values.forEach((value,i) => {
+    const cell = document.createElement('div');
+    const top = i===values.length-1;
+    cell.className = 'cell' + (top?' top':'') + (top && enter?' enter':'') + (value.length>6?' long':'');
+    cell.textContent = value;
+    cell.setAttribute('role','listitem');
+    cell.setAttribute('aria-label',(top?'栈顶 ':'')+value);
+    stack.appendChild(cell);
+  });
+  $('count').textContent = values.length+' 个元素';
+}
+function showIncoming(value,hint){
+  $('detail').innerHTML = '<div class="incoming"><span class="operand">'+value+'</span><span>↓ 压入栈顶</span></div><div class="hint">'+hint+'</div>';
+}
+function pushStep(step,animate){
+  const twice = step.push.length===2;
+  $('action').textContent = twice?'依次入栈 · b → a':'操作数入栈';
+  if(twice && animate){
+    scanAt(3);
+    showStack([...step.before,'b'],true);
+    showIncoming('b','先把 b 压在 c*d 上面');
+    later(650,() => {
+      scanAt(2,3);
+      showStack(step.after,true);
+      showIncoming('a','再压入 a，下一次先弹出 a');
+    });
+  }else{
+    scanAt(step.pos,twice?3:-1);
+    showStack(step.after,animate);
+    showIncoming(step.push[step.push.length-1],twice?'再压入 a，下一次先弹出 a':current===0?'栈中有了第一个操作数':'c 在 d 上面，下次先弹出 c');
+  }
+}
+function operatorStep(step,animate){
+  const final = current===steps.length-1;
+  scanAt(step.pos);
+  $('action').textContent = '遇到运算符 '+step.op;
+  $('detail').innerHTML =
+    '<div class="pair">'+
+      '<div class="slot left wait" id="leftSlot"><span class="label">① 先弹 · 左</span><span class="operand">'+step.left+'</span></div>'+
+      '<span class="operator">'+step.op+'</span>'+
+      '<div class="slot wait" id="rightSlot"><span class="label">② 后弹 · 右</span><span class="operand">'+step.right+'</span></div>'+
+    '</div>'+
+    '<div class="result wait" id="result"><span>'+(final?'最终栈顶':'压回栈')+'</span><span class="expression">'+step.result+'</span></div>';
+  const finish = () => {
+    $('leftSlot').classList.remove('wait');
+    $('rightSlot').classList.remove('wait');
+    $('result').classList.remove('wait');
+    showStack(step.after,animate);
+    if(final)$('action').textContent = '扫描结束 · 栈顶即结果';
+  };
+  if(!animate || reduced.matches){finish();return;}
+  showStack(step.before);
+  later(100,() => {
+    $('stack').lastElementChild.classList.add('pop');
+    $('leftSlot').classList.remove('wait');
+  });
+  later(390,() => showStack(step.before.slice(0,-1)));
+  later(510,() => {
+    $('stack').lastElementChild.classList.add('pop');
+    $('rightSlot').classList.remove('wait');
+  });
+  later(800,() => showStack(step.before.slice(0,-2)));
+  later(950,finish);
+}
+function render(index,animate = true){
+  clearEffects();
+  current = index;
+  const step = steps[index];
+  $('badge').textContent = '步骤 '+(index+1)+' / '+steps.length;
+  $('stepNo').textContent = index+1;
+  $('explain').innerHTML = step.text;
+  dots.forEach((dot,i) => dot.className = 'dot'+(i===index?' current':i<index?' done':''));
+  $('prev').disabled = index===0;
+  $('next').disabled = index===steps.length-1;
+  if(step.push)pushStep(step,animate);
+  else operatorStep(step,animate);
+  postHeight();
+  requestAnimationFrame(postHeight);
+}
+function setPlaying(value){
+  playing = value;
+  clearTimeout(autoTimer);
+  autoTimer = null;
+  $('play').classList.toggle('playing',value);
+  const text = value?'暂停':'播放';
+  $('playText').textContent = text;
+  $('play').setAttribute('aria-label',text);
+}
+function schedule(){
+  clearTimeout(autoTimer);
+  if(!playing)return;
+  autoTimer = setTimeout(() => {
+    if(current<steps.length-1){
+      render(current+1);
+      schedule();
+    }else setPlaying(false);
+  },1800);
+}
+function moveTo(index){
+  setPlaying(false);
+  render(Math.max(0,Math.min(steps.length-1,index)));
+}
+$('prev').addEventListener('click',() => moveTo(current-1));
+$('next').addEventListener('click',() => moveTo(current+1));
+$('reset').addEventListener('click',() => moveTo(0));
+$('play').addEventListener('click',() => {
+  if(playing){
+    setPlaying(false);
+    render(current,false);
+    return;
+  }
+  if(current===steps.length-1)render(0);
+  setPlaying(true);
+  schedule();
+});
+window.addEventListener('keydown',e => {
+  if(e.altKey || e.ctrlKey || e.metaKey || e.repeat)return;
+  if(e.key==='ArrowLeft' && current>0){e.preventDefault();moveTo(current-1);}
+  if(e.key==='ArrowRight' && current<steps.length-1){e.preventDefault();moveTo(current+1);}
+  if(e.code==='Space' && e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
+});
+if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.body);
+render(0);
+</script>
+</body>
+</html>

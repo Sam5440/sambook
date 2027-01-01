@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="外部排序原理：磁盘上的16块无序记录与内存中的两个输入缓冲区、一个输出缓冲区">
+  <title>外部排序原理：磁盘与内存如何交换数据</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#225fa3"/></marker>
+    <marker id="write" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b45309"/></marker>
+    <g id="block"><rect width="96" height="38" rx="7" fill="#e4f1ea" stroke="#9bbba9"/><path d="M32 6v26 M64 6v26" stroke="#adc9b9"/></g>
+    <g id="row"><use href="#block"/><use href="#block" x="106"/><use href="#block" x="212"/><use href="#block" x="318"/></g>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="32" y="43" font-size="22" font-weight="700">外部排序原理：磁盘与内存如何交换数据</text>
+    <text x="32" y="70" font-size="13" fill="#53615b">当文件无法一次装入内存时，按块读写记录，先分批生成有序段，再逐趟归并。</text>
+    <rect x="32" y="103" width="450" height="300" rx="12" fill="white" stroke="#d2ddd5"/>
+    <text x="50" y="137" font-size="18" font-weight="700" fill="#1f6f54">磁盘上的无序文件</text>
+    <text x="50" y="161" font-size="13" fill="#53615b">16 块 × 每块 3 条记录，共 48 条。格内数字为关键字。</text>
+    <g transform="translate(50 180)">
+      <use href="#row"/><use href="#row" y="52"/><use href="#row" y="104"/><use href="#row" y="156"/>
+      <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="15" text-anchor="middle" fill="#1c2622">
+        <text y="25"><tspan x="16">36</tspan><tspan x="48">8</tspan><tspan x="80">26</tspan><tspan x="122">42</tspan><tspan x="154">9</tspan><tspan x="186">48</tspan><tspan x="228">1</tspan><tspan x="260">37</tspan><tspan x="292">25</tspan><tspan x="334">45</tspan><tspan x="366">27</tspan><tspan x="398">28</tspan></text>
+        <text y="77"><tspan x="16">41</tspan><tspan x="48">2</tspan><tspan x="80">40</tspan><tspan x="122">19</tspan><tspan x="154">7</tspan><tspan x="186">39</tspan><tspan x="228">18</tspan><tspan x="260">38</tspan><tspan x="292">13</tspan><tspan x="334">14</tspan><tspan x="366">29</tspan><tspan x="398">44</tspan></text>
+        <text y="129"><tspan x="16">12</tspan><tspan x="48">34</tspan><tspan x="80">24</tspan><tspan x="122">11</tspan><tspan x="154">3</tspan><tspan x="186">20</tspan><tspan x="228">30</tspan><tspan x="260">4</tspan><tspan x="292">31</tspan><tspan x="334">15</tspan><tspan x="366">5</tspan><tspan x="398">16</tspan></text>
+        <text y="181"><tspan x="16">33</tspan><tspan x="48">23</tspan><tspan x="80">35</tspan><tspan x="122">22</tspan><tspan x="154">21</tspan><tspan x="186">10</tspan><tspan x="228">32</tspan><tspan x="260">6</tspan><tspan x="292">47</tspan><tspan x="334">43</tspan><tspan x="366">46</tspan><tspan x="398">17</tspan></text>
+      </g>
+    </g>
+    <rect x="618" y="103" width="310" height="300" rx="12" fill="white" stroke="#d2ddd5"/>
+    <text x="640" y="137" font-size="18" font-weight="700">内存工作区</text>
+    <text x="640" y="161" font-size="13" fill="#53615b">每个缓冲区可容纳一个磁盘块。</text>
+    <g fill="#e3eefb" stroke="#a5bfdc"><rect x="640" y="180" width="264" height="46" rx="9"/><rect x="640" y="244" width="264" height="46" rx="9"/></g>
+    <rect x="640" y="328" width="264" height="46" rx="9" fill="#fef3c7" stroke="#dcc39b"/>
+    <g font-size="15" font-weight="600"><text x="659" y="209" fill="#225fa3">输入缓冲区 1</text><text x="659" y="273" fill="#225fa3">输入缓冲区 2</text><text x="659" y="357" fill="#974508">输出缓冲区</text></g>
+    <g font-size="13" text-anchor="end" fill="#53615b"><text x="884" y="208">1 块</text><text x="884" y="272">1 块</text><text x="884" y="356">1 块</text></g>
+    <g fill="none" stroke="#225fa3" stroke-width="2.5"><path d="M482 235H601 Q610 235 610 226 V211 Q610 203 618 203 H639" marker-end="url(#arrow)"/><path d="M601 235 Q610 235 610 244 V259 Q610 267 618 267 H639" marker-end="url(#arrow)"/></g>
+    <text x="547" y="219" text-anchor="middle" font-size="15" fill="#225fa3">读磁盘</text>
+    <path d="M640 351H484" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#write)"/>
+    <text x="547" y="335" text-anchor="middle" font-size="15" fill="#974508">写磁盘</text>
+    <rect x="32" y="427" width="896" height="83" rx="12" fill="#e4f1ea"/>
+    <text x="52" y="457" font-size="16" font-weight="700" fill="#1f6f54">二路归并只需 3 块缓冲空间</text>
+    <text x="52" y="485" font-size="14">两个输入缓冲区分别从两个有序段读入一块，读完再补；归并结果填满一个输出块就写回磁盘，末块也写回。</text>
+  </g>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="DFS递归工作栈与visit标记变化。从2出发，进入5时已有1、2、5被标记。5和1依次出栈，回到2时标记保留。再沿6、3、4、7深入到8，全部顶点均已访问。">
+  <defs>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622 }
+      .mono { font-family: 'JetBrains Mono',ui-monospace,monospace }
+      .heading { font-size: 19px; font-weight: 700 }
+      .note { font-size: 14px; fill: #53615b }
+      .stage { font-size: 15px; font-weight: 600 }
+      .frame { font-family: 'JetBrains Mono',ui-monospace,monospace; font-size: 17px; font-weight: 600; text-anchor: middle; fill: #225fa3 }
+      .top { fill: white }
+    </style>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z" fill="#225fa3"/>
+    </marker>
+    <marker id="return" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z" fill="#b45309"/>
+    </marker>
+    <g id="visited">
+      <rect width="29" height="31" rx="6" fill="#e4f1ea" stroke="#aec9b9"/>
+      <path d="M7 16l5 5 10-12" fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="pending">
+      <rect width="29" height="31" rx="6" fill="#f6f8f6" stroke="#d2ddd5"/>
+      <path d="M10 15.5h9" stroke="#66756d" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="partial">
+      <use href="#visited"/>
+      <use href="#visited" x="35"/>
+      <use href="#pending" x="70"/>
+      <use href="#pending" x="105"/>
+      <use href="#visited" x="140"/>
+      <use href="#pending" x="175"/>
+      <use href="#pending" x="210"/>
+      <use href="#pending" x="245"/>
+    </g>
+    <rect id="frame" width="78" height="25" rx="5" fill="#e3eefb" stroke="#b8cde3"/>
+    <rect id="current" width="78" height="25" rx="5" fill="#225fa3"/>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="41" font-size="22" font-weight="700">DFS 递归工作栈与 visit 标记变化</text>
+  <text x="33" y="66" font-size="13" fill="#53615b">6.3.2　图的深度优先遍历　｜　从顶点 2 出发，观察首次访问与函数返回。</text>
+
+  <rect x="24" y="87" width="408" height="353" rx="12" fill="white" stroke="#d2ddd5"/>
+  <text x="46" y="123" class="heading">visit 数组</text>
+  <text x="46" y="150" class="note">首次进入顶点时置真，回溯时保留标记。</text>
+  <path d="M46 167H410" stroke="#d2ddd5"/>
+  <text x="46" y="196" class="note">顶点</text>
+  <g class="mono" font-size="16" text-anchor="middle">
+    <text x="151" y="196">1</text><text x="186" y="196">2</text>
+    <text x="221" y="196">3</text><text x="256" y="196">4</text>
+    <text x="291" y="196">5</text><text x="326" y="196">6</text>
+    <text x="361" y="196">7</text><text x="396" y="196">8</text>
+  </g>
+  <text x="46" y="236" class="stage">进入 5</text>
+  <use href="#partial" x="136" y="215"/>
+  <text x="46" y="292" class="stage">回到 2</text>
+  <use href="#partial" x="136" y="271"/>
+  <text x="46" y="348" class="stage">进入 8</text>
+  <g transform="translate(136 327)">
+    <use href="#visited"/><use href="#visited" x="35"/>
+    <use href="#visited" x="70"/><use href="#visited" x="105"/>
+    <use href="#visited" x="140"/><use href="#visited" x="175"/>
+    <use href="#visited" x="210"/><use href="#visited" x="245"/>
+  </g>
+  <path d="M46 377H410" stroke="#d2ddd5"/>
+  <use href="#visited" transform="translate(46 392) scale(.72)"/>
+  <text x="76" y="409" class="note">已访问</text>
+  <use href="#pending" transform="translate(170 392) scale(.72)"/>
+  <text x="200" y="409" class="note">未访问</text>
+
+  <rect x="446" y="87" width="490" height="353" rx="12" fill="white" stroke="#d2ddd5"/>
+  <text x="468" y="123" class="heading">递归工作栈</text>
+  <text x="468" y="150" class="note">从上往下读：栈底在上，深蓝色栈顶是当前顶点。</text>
+  <path d="M468 167H914" stroke="#d2ddd5"/>
+
+  <g class="stage" text-anchor="middle">
+    <text x="511" y="196">进入 5</text>
+    <text x="685" y="196">回到 2</text>
+    <text x="863" y="196">进入 8</text>
+  </g>
+  <g transform="translate(472 215)">
+    <use href="#frame"/><use href="#frame" y="29"/><use href="#current" y="58"/>
+    <text x="39" y="18" class="frame">2</text>
+    <text x="39" y="47" class="frame">1</text>
+    <text x="39" y="76" class="frame top">5</text>
+  </g>
+  <g transform="translate(646 215)">
+    <use href="#current"/>
+    <text x="39" y="18" class="frame top">2</text>
+  </g>
+  <g transform="translate(824 215)">
+    <use href="#frame"/><use href="#frame" y="29"/>
+    <use href="#frame" y="58"/><use href="#frame" y="87"/>
+    <use href="#frame" y="116"/><use href="#current" y="145"/>
+    <g class="frame">
+      <text x="39" y="18">2</text><text x="39" y="47">6</text>
+      <text x="39" y="76">3</text><text x="39" y="105">4</text>
+      <text x="39" y="134">7</text><text x="39" y="163" class="top">8</text>
+    </g>
+  </g>
+  <path d="M550 285H597V232" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#return)"/>
+  <text x="597" y="312" text-anchor="middle" font-size="14" font-weight="600" fill="#924309">回溯返回</text>
+  <text x="597" y="334" text-anchor="middle" class="note">5、1 出栈</text>
+  <path d="M724 227H774V357" fill="none" stroke="#225fa3" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="774" y="382" text-anchor="middle" font-size="14" font-weight="600" fill="#225fa3">递归深入</text>
+  <text x="468" y="415" class="note">返回 2 后，继续检查它的下一个未访问邻接点 6。</text>
+
+  <rect x="24" y="457" width="912" height="61" rx="12" fill="#e4f1ea"/>
+  <text x="47" y="494" font-size="17" font-weight="700" fill="#1f6f54">最终 DFS 序列</text>
+  <path d="M200 471v33" stroke="#b5ccbf"/>
+  <text x="230" y="495" class="mono" font-size="22" font-weight="600" fill="#1f6f54">2, 1, 5, 6, 3, 4, 7, 8</text>
+</svg>

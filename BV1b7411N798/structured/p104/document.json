@@ -1,0 +1,1286 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p104",
+  "title": "8.7.5 最佳归并树",
+  "source_sha256": "90e9f0823ed51aa56fc799c3",
+  "block_count": 126,
+  "annotation_count": 195,
+  "level_counts": {
+    "2": 161,
+    "3": 12,
+    "4": 17,
+    "5": 5
+  },
+  "style_counts": {
+    "bold": 41,
+    "blue_bold": 104,
+    "highlight": 16,
+    "underline": 22,
+    "wavy": 9,
+    "italic": 3
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8.7.5 最佳归并树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 19 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=104)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 12,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. 二路归并的 I/O，怎样变成树上的路径长度"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "归并阶段的读磁盘次数、写磁盘次数分别等于归并树的 WPL。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 先看权值的含义"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 5,
+      "preview": "使用置换选择排序生成初始归并段时，各段长度可能不同。本例有五个归并段，叶子上的权值表示该段占用的磁盘块数。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "初始归并段 | `r1` | `r2` | `r3` | `r4` | `r5`"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 9,
+      "preview": "叶子节点对应初始归并段，权值是段长。"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 0,
+      "preview": "归并树中的节点与磁盘读写对应关系"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 3,
+      "preview": "编者说明　本讲按“一次读写一个磁盘块”计数，统计已有初始归并段到最终结果写回磁盘的归并阶段；初始归并段的生成开销另行计算。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "1.2 按给定次序，逐次计算读写次数"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "一次归并处理多少块，就需要读入多少块，并将同样数量的结果块写回磁盘。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 3,
+      "preview": "次序 | 参与归并的段 | 新段长度 | 读磁盘次数 | 写磁盘次数"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R([\"16：最终文件\"]) --> L1[\"r1：2\"]\n    R --> N14[\"14\"]\n    N14 --> N"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "1.3 同一笔成本，可以按叶子统计"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 2,
+      "preview": "带权路径长度记为 `WPL`。设第 $i$ 个叶子的权值为 $w_i$，到根的路径长度为 $d_i$，则"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "$$ \\mathrm{WPL}=\\sum_{i=1}^{m}w_i d_i $$"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b020.json",
+      "annotation_count": 3,
+      "preview": "叶子 | 权值 $w_i$ | 到根距离 $d_i$ | 对 WPL 的贡献"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉　一个叶子离根有几条边，它所代表的数据就要参与几次归并，因此被重复读、写几遍。"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b022.json",
+      "annotation_count": 3,
+      "preview": "沿叶子向上追踪，每经过一个父节点，就参与一次归并。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "$$ \\begin{aligned} \\text{读磁盘次数}&=\\mathrm{WPL}=44\\\\ \\text{写磁盘次数}&=\\mathrm{WPL}=44"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "⚠️ 易错排雷　题目问“读、写各多少次”时分别填 `WPL`；问“读写总次数”时填 `2WPL`。注意漏乘系数二。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "2. 二路最佳归并树，按哈夫曼规则构造"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b027.json",
+      "annotation_count": 1,
+      "preview": "最小化归并 I/O，等价于最小化归并树的 WPL。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2.1 每次合并当前最小的两棵树"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b029.json",
+      "annotation_count": 5,
+      "preview": "对于二路归并，最佳归并树就是以初始归并段长度为叶子权值构造的二叉哈夫曼树。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b030.json",
+      "annotation_count": 8,
+      "preview": "初始化森林，每个初始归并段各自成为一棵树。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "次序 | 当前选择 | 新根权值 | 剩余根权值，按升序列出"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b032.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉　短段可以多次归并，长段尽量少次归并。权值大的叶子靠近根，可以减少大量数据的重复读写。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.2 把构造过程翻译成归并方案"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b034.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R([\"16\"]) --> L4[\"r4：6\"]\n    R --> N10[\"10\"]\n    N10 --> L2[\"r2"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "二路哈夫曼归并的逐步构造"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b036.json",
+      "annotation_count": 8,
+      "preview": "第一次将 `r1` 与 `r3` 合并，得到长度 3 的段。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "2.3 用两种算法核对 WPL"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "按叶子贡献求和，可以得到"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "$$ \\mathrm{WPL}=6\\times1+5\\times2+2\\times3+(2+1)\\times4=34 $$"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "按每次归并生成的新段长度求和，同样得到"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "$$ \\mathrm{WPL}=3+5+10+16=34 $$"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b042.json",
+      "annotation_count": 5,
+      "preview": "归并方案 | WPL | 读磁盘次数 | 写磁盘次数 | 总 I/O 次数"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:04:15",
+      "file": "blocks/b043.json",
+      "annotation_count": 5,
+      "preview": "📌 408 速记口诀　归并树成本计算可沿两条路线核对——叶子“权值乘深度”求和，或所有内部节点权值求和。"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b044.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:04:15",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3. 推广到三路归并，每次选三个最小根"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b046.json",
+      "annotation_count": 1,
+      "preview": "能构成严格三叉树时，每次合并三个最小根，可得到三路最佳归并树。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "3.1 三路归并仍然使用同一套 I/O 公式"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b048.json",
+      "annotation_count": 2,
+      "preview": "本例有九个初始归并段，长度依次为 2、3、6、9、12、17、18、24、30，总长度为 121 块。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b049.json",
+      "annotation_count": 3,
+      "preview": "术语 | 英文 | 本讲中的操作"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b050.json",
+      "annotation_count": 6,
+      "preview": "一次三路归并读入三个段，输出段长度等于三段长度之和。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "3.2 按最小权值，完成四次归并"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "次序 | 选择的三个根权值 | 新根权值"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    R([\"121\"]) --> L30[\"30\"]\n    R --> N32[\"32\"]\n    R --> N59[\"59\""
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "$$ \\mathrm{WPL}=11+32+59+121=223 $$"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "$$ \\text{总 I/O 次数}=2\\times223=446 $$"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "3.3 与课程给定的普通策略比较"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b057.json",
+      "annotation_count": 3,
+      "preview": "课程先展示的普通三路归并方案，其 WPL 为 242。调整归并次序后，文件总长度保持 121 块，重复处理数据的成本降低。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "三路归并方案 | WPL | 读磁盘次数 | 写磁盘次数 | 总 I/O 次数"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:06:45",
+      "file": "blocks/b059.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷　每次选择的范围是当前所有树根。新生成的归并段必须放回候选集合，一起比较大小。"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:45",
+      "file": "blocks/b061.json",
+      "annotation_count": 0,
+      "preview": "4. 八个段做三路归并，为什么要补虚段"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b062.json",
+      "annotation_count": 1,
+      "preview": "先补足零权虚段，再按三叉哈夫曼规则选择最小根。"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b063.json",
+      "annotation_count": 0,
+      "preview": "4.1 直接一直选三个，最后只剩两个"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b064.json",
+      "annotation_count": 2,
+      "preview": "去掉上一例中长度 30 的归并段后，剩下八个段，总长度为 91 块。直接重复“选三个最小根”，会得到下面的过程。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "次序 | 选择的根权值 | 新根权值 | 操作后剩余树数"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "$$ \\mathrm{WPL}=11+32+59+91=193 $$"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b067.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷　这个过程最后只剩两个段。末次才减少路数会使较多数据在前面反复归并，本例总 I/O 达到 386 次。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "4.2 补一个零权虚段，重新选择"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b069.json",
+      "annotation_count": 3,
+      "preview": "加入一个长度为 0 的虚段后，共有九个叶子，可以按严格三叉树构造。零权值会优先参与归并，从而改变真实归并段的组合次序。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b070.json",
+      "annotation_count": 0,
+      "preview": "次序 | 选择的根权值 | 新根权值 | 累计单向 I/O"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "八段三路归并补虚段前后的结构与成本"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "$$ \\mathrm{WPL}=5+20+47+91=163 $$"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "$$ \\text{总 I/O 次数}=2\\times163=326 $$"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b074.json",
+      "annotation_count": 7,
+      "preview": "构造方式 | WPL | 总 I/O 次数"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "4.3 虚段在输入缓冲区中怎样表现"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b076.json",
+      "annotation_count": 5,
+      "preview": "第一次归并的三个输入是长度 0、2、3 的段。真实数据从两个非空输入缓冲区进入，虚段对应的输入一开始就已耗尽。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b077.json",
+      "annotation_count": 2,
+      "preview": "输入缓冲区 | 对应段长 | 归并开始时的状态"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b078.json",
+      "annotation_count": 0,
+      "preview": "零权虚段与三路输入缓冲区"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b079.json",
+      "annotation_count": 5,
+      "preview": "💡 核心直觉　虚段只补树形结构，权值为零，不增加磁盘I/O。把对应输入视为“已经全部归并完成”即可。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:09:35",
+      "file": "blocks/b080.json",
+      "annotation_count": 2,
+      "preview": "编者说明　这里的严格三叉树包含虚段叶子。删除零权叶子后，第一次实际只处理两个非空段，后续仍按三路归并进行。"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:09:35",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "5. 需要补几个虚段，从严格 k 叉树推导"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b083.json",
+      "annotation_count": 1,
+      "preview": "严格 k 叉树的叶子数减一，必须能被 k−1 整除。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "5.1 严格 k 叉树的节点组成"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b085.json",
+      "annotation_count": 4,
+      "preview": "本讲“严格”的含义是每个内部节点都恰有 $k$ 个孩子，节点的度只能为 0 或 $k$。初始归并段与补充的虚段共同构成叶子集合。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b086.json",
+      "annotation_count": 2,
+      "preview": "符号 | 含义"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "严格k叉树的节点数与边数计数"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "5.2 两种计数方式，推出整除条件"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b089.json",
+      "annotation_count": 1,
+      "preview": "按节点种类计数，树中只有叶子和度为 $k$ 的内部节点。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b090.json",
+      "annotation_count": 0,
+      "preview": "$$ n=n_0+n_k $$"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b091.json",
+      "annotation_count": 2,
+      "preview": "按父节点统计边，每个内部节点发出 $k$ 条边，整棵树共有 $n-1$ 条边。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "$$ k n_k=n-1 $$"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b093.json",
+      "annotation_count": 2,
+      "preview": "代入并整理，得到内部节点数表达式。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "$$ \\begin{aligned} k n_k&=n_0+n_k-1\\\\ (k-1)n_k&=n_0-1\\\\ n_k&=\\frac{n_0-1}{k-1} \\"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b095.json",
+      "annotation_count": 0,
+      "preview": "由于节点数 $n_k$ 必须为整数，叶子总数应满足"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "$$ (n_0-1)\\bmod(k-1)=0 $$"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b097.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉　每做一次 $k$ 路归并，$k$ 棵树变成一棵，当前树数减少 $k-1$。从 $n_0$ 棵变成一棵，总共必须恰好减少 $n_0-1$ 棵。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "5.3 用余数计算最少补充量"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b099.json",
+      "annotation_count": 1,
+      "preview": "设真实初始归并段有 $m$ 个，先计算余数"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "$$ u=(m-1)\\bmod(k-1) $$"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b101.json",
+      "annotation_count": 0,
+      "preview": "余数情况 | 是否需要补虚段 | 最少补充数量 $x$"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b102.json",
+      "annotation_count": 0,
+      "preview": "因此"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b103.json",
+      "annotation_count": 0,
+      "preview": "$$ x= \\begin{cases} 0,&u=0,\\\\ k-1-u,&u\\ne0. \\end{cases} $$"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b104.json",
+      "annotation_count": 5,
+      "preview": "补充目标让 $m+x-1$ 成为 $k-1$ 的整数倍。"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b105.json",
+      "annotation_count": 4,
+      "preview": "⚠️ 易错排雷　应计算段数减一再取余，即 $(m-1)\\bmod(k-1)$。虚段数量取决于段数与路数，段长用于后续最小权值选择。"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b106.json",
+      "annotation_count": 0,
+      "preview": "5.4 编者补充，用代码表达判定规则"
+    },
+    {
+      "id": "b107",
+      "order": 107,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b107.json",
+      "annotation_count": 0,
+      "preview": "def dummy_run_count(m: int, k: int) -> int:\n    \"\"\"m >= 1，k >= 2，返回最少需要补充的虚段数。\"\""
+    },
+    {
+      "id": "b108",
+      "order": 108,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:13:37",
+      "file": "blocks/b108.json",
+      "annotation_count": 3,
+      "preview": "📌 408 速记口诀　虚段数量计算先用“段数减一”对“路数减一”取余；余数为零补零，否则补到下一个整倍数。"
+    },
+    {
+      "id": "b109",
+      "order": 109,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b109.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b110",
+      "order": 110,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:13:37",
+      "file": "blocks/b110.json",
+      "annotation_count": 0,
+      "preview": "6. 应用，19 个初始归并段构造八叉最佳归并树"
+    },
+    {
+      "id": "b111",
+      "order": 111,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b111.json",
+      "annotation_count": 1,
+      "preview": "19 个初始归并段进行八路归并，需要补 3 个零权虚段。"
+    },
+    {
+      "id": "b112",
+      "order": 112,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b112.json",
+      "annotation_count": 0,
+      "preview": "6.1 先算余数，再算补充数量"
+    },
+    {
+      "id": "b113",
+      "order": 113,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b113.json",
+      "annotation_count": 1,
+      "preview": "本例 $m=19$，$k=8$，因此每次归并会使当前树数减少 $8-1=7$。"
+    },
+    {
+      "id": "b114",
+      "order": 114,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b114.json",
+      "annotation_count": 3,
+      "preview": "步骤 | 计算 | 结果含义"
+    },
+    {
+      "id": "b115",
+      "order": 115,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b115.json",
+      "annotation_count": 0,
+      "preview": "$$ (19+3-1)\\bmod(8-1)=21\\bmod7=0 $$"
+    },
+    {
+      "id": "b116",
+      "order": 116,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b116.json",
+      "annotation_count": 3,
+      "preview": "编者说明　补充后，森林中的树数依次为 $22\\rightarrow15\\rightarrow8\\rightarrow1$，共进行 3 次归并。每一步都选择当前权"
+    },
+    {
+      "id": "b117",
+      "order": 117,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b117.json",
+      "annotation_count": 0,
+      "preview": "6.2 从段数检查到最优成本，形成完整流程"
+    },
+    {
+      "id": "b118",
+      "order": 118,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b118.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    S([\"给定段长与路数\"]) --> U[\"计算段数余数\"]\n    U --> Q{\"余数为零？\"}\n    Q -->|是"
+    },
+    {
+      "id": "b119",
+      "order": 119,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b119.json",
+      "annotation_count": 6,
+      "preview": "先检查段数，计算是否需要补充虚段。"
+    },
+    {
+      "id": "b120",
+      "order": 120,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:16:42",
+      "file": "blocks/b120.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷　本例给出了段数与路数，可以确定3 个虚段和3 次归并。计算具体 WPL 还需要各真实归并段的长度。"
+    },
+    {
+      "id": "b121",
+      "order": 121,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b121.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b122",
+      "order": 122,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:16:42",
+      "file": "blocks/b122.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b123",
+      "order": 123,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:16:42",
+      "file": "blocks/b123.json",
+      "annotation_count": 0,
+      "preview": "成本、构造与补段公式"
+    },
+    {
+      "id": "b124",
+      "order": 124,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:16:42",
+      "file": "blocks/b124.json",
+      "annotation_count": 10,
+      "preview": "要记住的内容 | 结论"
+    },
+    {
+      "id": "b125",
+      "order": 125,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:16:42",
+      "file": "blocks/b125.json",
+      "annotation_count": 0,
+      "preview": "计算时的三个检查点"
+    },
+    {
+      "id": "b126",
+      "order": 126,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:16:42",
+      "file": "blocks/b126.json",
+      "annotation_count": 7,
+      "preview": "检查统计口径　区分带权路径长度、单向读写次数与总 I/O 次数。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:55+08:00"
+}

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="朴素模式匹配的 Index 函数、成功匹配示例与两种返回值">
+  <title>朴素模式匹配算法：Index 函数与返回值</title>
+  <desc>主串和模式串均从下标 1 开始。示例中，模式串 abaabc 与主串第 4 至 9 个字符相等。最后一次比较后 i 为 10，j 为 7，函数返回 10 减 6，即起点 4。若主串用尽时模式串仍未匹配完，则返回 0。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#225fa3"/></marker>
+    <pattern id="cells" x="574" y="0" width="23" height="32" patternUnits="userSpaceOnUse"><rect x="0.5" y="0.5" width="21" height="31" rx="4" fill="#edf1ee"/></pattern>
+    <pattern id="matched" x="574" y="0" width="23" height="32" patternUnits="userSpaceOnUse"><rect x="0.5" y="0.5" width="21" height="31" rx="4" fill="#1f6f54"/></pattern>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="28" y="39" font-size="22" font-weight="700">朴素模式匹配算法</text>
+    <text x="28" y="65" font-size="13" fill="#53615b">下标从 1 开始。Index 返回模式串 T 在主串 S 中首次出现的位置，匹配失败时返回 0。</text>
+    <rect x="28" y="85" width="450" height="429" rx="12" fill="white" stroke="#d2ddd5"/>
+    <text x="48" y="119" font-size="17" font-weight="700">Index 函数</text>
+    <path d="M48 134H458" stroke="#d2ddd5"/>
+    <rect x="45" y="236" width="416" height="21" rx="4" fill="#e4f1ea"/>
+    <rect x="45" y="277" width="416" height="42" rx="4" fill="#fef3c7"/>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" font-size="14.5" xml:space="preserve">
+      <text x="48" y="168">int Index(SString S, SString T) {</text>
+      <text x="66" y="189">int i = 1, j = 1;</text>
+      <text x="66" y="210">while (i &lt;= S.length &amp;&amp; j &lt;= T.length) {</text>
+      <text x="84" y="231">if (S.ch[i] == T.ch[j]) {</text>
+      <text x="102" y="252" fill="#1f6f54">++i; ++j;</text>
+      <text x="84" y="273">} else {</text>
+      <text x="102" y="294" fill="#904009">i = i - j + 2;</text>
+      <text x="102" y="315" fill="#904009">j = 1;</text>
+      <text x="84" y="336">}</text>
+      <text x="66" y="357">}</text>
+      <text x="66" y="389">if (j &gt; T.length)</text>
+      <text x="84" y="410" fill="#1f6f54">return i - T.length;</text>
+      <text x="66" y="431">else</text>
+      <text x="84" y="452" fill="#225fa3">return 0;</text>
+      <text x="48" y="473">}</text>
+    </g>
+    <rect x="494" y="85" width="438" height="247" rx="12" fill="white" stroke="#d2ddd5"/>
+    <text x="514" y="119" font-size="17" font-weight="700">成功示例</text>
+    <text x="514" y="143" font-size="13" fill="#53615b">T 的 6 个字符依次匹配 S 的第 4 至 9 位。</text>
+    <g font-family="'JetBrains Mono',ui-monospace,monospace" text-anchor="middle">
+      <text y="182" x="585 608 631 654 677 700 723 746 769 792 815 838 861 884 907" font-size="11" fill="#53615b"><tspan>123456789</tspan></text>
+      <g font-size="11" fill="#53615b"><text x="792" y="182">10</text><text x="815" y="182">11</text><text x="838" y="182">12</text><text x="861" y="182">13</text><text x="884" y="182">14</text><text x="907" y="182">15</text></g>
+      <g transform="translate(0 192)"><rect x="574" width="345" height="32" fill="url(#cells)"/><rect x="643" width="138" height="32" fill="url(#matched)"/></g>
+      <g font-size="17" font-weight="600" text-anchor="start"><text x="580 603 626" y="214">aba</text><text x="649 672 695 718 741 764" y="214" fill="white">abaabc</text><text x="787 810 833 856 879 902" y="214">abaabc</text></g>
+      <g transform="translate(0 246)"><rect x="643" width="138" height="32" fill="url(#matched)"/></g>
+      <text x="649 672 695 718 741 764" y="268" font-size="17" font-weight="600" text-anchor="start" fill="white">abaabc</text>
+      <text x="651 674 697 720 743 766" text-anchor="start" y="296" font-size="11" fill="#53615b">123456</text>
+      <text x="836" y="165" font-size="13" fill="#225fa3">i = 10</text>
+      <path d="M811 160H798Q792 160 792 169" fill="none" stroke="#225fa3" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="836" y="292" font-size="13" fill="#225fa3">j = 7</text>
+      <path d="M812 287H798Q792 287 792 278" fill="none" stroke="#225fa3" stroke-width="1.5" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="14" font-weight="600"><text x="513" y="214">主串 S</text><text x="513" y="268">模式串 T</text></g>
+    <text x="514" y="318" font-size="13" fill="#53615b">最后一对字符相等后，i 和 j 各前进一位。</text>
+    <rect x="494" y="346" width="438" height="83" rx="12" fill="#e4f1ea"/>
+    <text x="514" y="375" font-size="16" font-weight="700" fill="#1f6f54">匹配成功</text><text x="612" y="375" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="15" fill="#1f6f54">j &gt; T.length</text>
+    <text x="514" y="405" font-size="15">从 i 回退整个模式串的长度，返回起点 <tspan font-weight="700">10 − 6 = 4</tspan>。</text>
+    <rect x="494" y="441" width="438" height="73" rx="12" fill="#e3eefb"/>
+    <text x="514" y="469" font-size="16" font-weight="700" fill="#225fa3">匹配失败</text><text x="612" y="469" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="14" fill="#225fa3">i &gt; S.length &amp;&amp; j &lt;= T.length</text>
+    <text x="514" y="495" font-size="15">主串已用尽，模式串仍有字符未匹配，返回 <tspan font-weight="700">0</tspan>。</text>
+  </g>
+</svg>

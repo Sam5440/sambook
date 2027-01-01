@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：输出受限双端队列构造 423</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c2622;--accent:#1f6f54;--blue:#225fa3;--amber:#925700;--line:#dfe6df;--rail:#85988d;--soft:#f5f8f5;--muted:#516359}
+:root.dark{color-scheme:dark;--bg:#19221e;--ink:#f0f5f0;--accent:#88d7b4;--blue:#99c6ff;--amber:#ffc46d;--line:#3d4e43;--rail:#93a69a;--soft:#212e27;--muted:#b2c4b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,'Microsoft YaHei',system-ui,sans-serif}main{max-width:920px;margin:auto;padding:clamp(14px,3vw,30px)}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small{color:var(--muted);font-weight:650}h1{font-size:clamp(20px,3vw,29px);line-height:1.3;margin:5px 0 0}.badge{border:1px solid var(--line);border-radius:20px;padding:4px 13px;font-size:14px;white-space:nowrap}.progress{display:flex;gap:5px;margin:17px 0}.progress i{width:10px;height:6px;border-radius:8px;background:var(--line);transition:width .25s}.progress .done{background:var(--rail)}.progress .current{width:32px;background:var(--accent)}.stage{border:1px solid var(--line);border-radius:15px 15px 0 0;background:var(--soft);padding:16px clamp(10px,3vw,24px)}.operation{color:var(--accent);font-weight:750}.diagram{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:22px auto;max-width:650px}.port{display:grid;text-align:center;font-size:14px;font-weight:700}.port small{font-size:12px}.track{height:78px;position:relative;border-block:2px solid var(--rail);overflow:hidden;background:var(--bg);--pitch:clamp(34px,7vw,58px)}.tile{position:absolute;top:50%;left:50%;width:calc(var(--pitch) - 4px);height:48px;display:grid;place-items:center;border:1px solid var(--rail);border-radius:8px;background:var(--soft);font:bold 24px/1 'IBM Plex Mono',monospace;transform:translate(-50%,-50%) translateX(calc(var(--slot)*var(--pitch)));transition:transform .46s ease,opacity .36s;opacity:1}.tile.active{border:2px solid var(--accent);color:var(--accent)}.tile.exiting{color:var(--amber);border-color:var(--amber)}.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}.output{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:13px}.output span{display:grid;place-items:center;width:34px;height:34px;border:1px dashed var(--line);border-radius:50%;color:var(--muted)}.output .filled{border-style:solid;color:var(--ink);background:var(--bg);font-weight:700}.output .latest{border:2px solid var(--amber);color:var(--amber)}.caption{margin:0;padding:13px 17px;border:1px solid var(--line);border-top:0;border-left:4px solid var(--accent);border-radius:0 0 12px 12px;min-height:54px}.caption strong{color:var(--accent)}footer{justify-content:flex-start;margin-top:18px;gap:8px}button{font:inherit;font-weight:650;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 15px;cursor:pointer;min-height:42px}button:hover:enabled{border-color:var(--accent)}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}button:disabled{opacity:.4;cursor:default}#play{background:var(--ink);color:var(--bg);min-width:90px}#reset{margin-left:auto}@media(max-width:450px){.diagram{gap:5px}.port{font-size:12px}button{font-size:14px;padding:8px}#play{min-width:68px}footer{gap:5px}}@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}
+</style>
+</head>
+<body><main>
+<header><div><small>3.2.4　双端队列</small><h1>动态演示：输出受限双端队列构造 423</h1></div><b class="badge" id="badge"></b></header>
+<div class="progress" aria-hidden="true" id="progress"></div>
+<section class="stage" aria-label="队列状态"><div class="row"><small>输入顺序　1 → 2 → 3 → 4</small><span class="operation" id="operation"></span></div>
+<div class="diagram"><div class="port">左端<small>只进 →</small></div><div class="track" id="track" role="img"><span class="empty" id="empty">空队列</span></div><div class="port">右端<small>← 进 · 出 →</small></div></div>
+<div class="output" id="output"><small>输出序列</small></div></section>
+<p class="caption" id="caption" aria-live="polite" aria-atomic="true"></p>
+<footer><button id="prev">上一步</button><button id="play">▶ 播放</button><button id="next">下一步</button><button id="reset">重置</button></footer>
+</main><script>
+'use strict';
+const get = id => document.getElementById(id);
+const steps = [
+ {queue:[],out:[1],value:1,action:'右端入 1 → 右端出 1',text:'1 从右端进来，随即从右端出去，成为<strong>第一个输出</strong>。'},
+ {queue:[2],out:[1],value:2,action:'右端入 2',text:'把 <strong>2 放到右端</strong>，现在队列里只有 2。'},
+ {queue:[3,2],out:[1],value:3,action:'左端入 3',text:'把 <strong>3 放到左端</strong>，2 仍靠着右端出口。'},
+ {queue:[3,2,4],out:[1],value:4,action:'右端入 4',text:'把 <strong>4 放到右端</strong>，从出口往里看，依次是 4、2、3。'},
+ {queue:[3,2],out:[1,4],value:4,action:'右端出 4',text:'从右端取走 <strong>4</strong>，出口旁边就轮到 2 了。'},
+ {queue:[3],out:[1,4,2],value:2,action:'右端出 2',text:'再从右端取走 <strong>2</strong>，队列里只剩下 3。'},
+ {queue:[],out:[1,4,2,3],value:3,action:'右端出 3',text:'最后从右端取走 3，队列清空，完整输出为 <strong>1, 4, 2, 3</strong>。'}
+];
+const dots = steps.map(() => get('progress').appendChild(document.createElement('i')));
+const slots = Array.from({length:4}, () => get('output').appendChild(document.createElement('span')));
+let index = 0, clock = null, pending = [];
+function later(fn, delay){pending.push(setTimeout(fn, delay));}
+function draw(queue, active){
+ const track = get('track');
+ track.querySelectorAll('.tile').forEach(tile => tile.remove());
+ get('empty').style.visibility = queue.length ? 'hidden' : 'visible';
+ queue.forEach((value, position) => {
+  const tile = document.createElement('b');
+  tile.className = 'tile' + (value === active ? ' active' : '');
+  tile.textContent = value;
+  tile.dataset.value = value;
+  tile.style.setProperty('--slot',position - (queue.length-1)/2);
+  track.appendChild(tile);
+ });
+ track.setAttribute('aria-label','队列从左到右为' + (queue.join('、') || '空'));
+}
+function showOutput(values, highlight){slots.forEach((slot,i) => {
+ slot.textContent = values[i] ?? '·';
+ slot.className = i < values.length ? 'filled' : '';
+ slot.classList.toggle('latest',highlight && i === values.length-1);
+});}
+function render(){
+ pending.forEach(clearTimeout); pending = [];
+ const step = steps[index], previous = steps[index-1];
+ const leaving = !step.queue.includes(step.value);
+ get('badge').textContent = `步骤 ${index+1} / 7`;
+ dots.forEach((dot,i) => dot.className = i === index ? 'current' : i < index ? 'done' : '');
+ get('operation').textContent = step.action;
+ get('caption').innerHTML = step.text;
+ get('prev').disabled = index === 0;
+ get('next').disabled = index === steps.length-1;
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const finish = () => {draw(step.queue, step.value);showOutput(step.out, leaving);};
+ if(reduced){finish();}
+ else if(leaving){
+  draw(previous ? previous.queue : [1],step.value);
+  showOutput(previous ? previous.out : [],false);
+  const tile = get('track').querySelector(`[data-value="${step.value}"]`);
+  if(!previous){tile.animate([{transform:'translate(180%,-50%)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],{duration:280});}
+  later(() => {tile.classList.add('exiting');tile.style.left='100%';tile.style.transitionProperty='left, transform, opacity';tile.style.transform='translate(12px,-50%)';tile.style.opacity='0';}, previous ? 140 : 400);
+  later(finish, previous ? 560 : 820);
+ }else{
+  finish();
+  const tile = get('track').querySelector('.active');
+  const end = getComputedStyle(tile).transform;
+  const side = index === 2 ? -1 : 1;
+  tile.animate([{transform:`translate(calc(-50% + ${side*get('track').clientWidth/2}px),-50%)`,opacity:0},{transform:end,opacity:1}],{duration:460,easing:'ease-out'});
+ }
+ postHeight();
+}
+function stop(){clearInterval(clock);clock=null;get('play').textContent='▶ 播放';}
+function go(position){stop();index=position;render();}
+get('prev').onclick=()=>go(Math.max(0,index-1));
+get('next').onclick=()=>go(Math.min(6,index+1));
+get('reset').onclick=()=>go(0);
+get('play').onclick=()=>{
+ if(clock !== null){stop();return;}
+ if(index===6)go(0);
+ get('play').textContent='Ⅱ 暂停';
+ clock=setInterval(()=>{index++;render();if(index===6)stop();},1800);
+};
+function postHeight() {
+ if (window.parent && window.parent !== window) {
+  var h = Math.ceil(document.body.getBoundingClientRect().height);
+  window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+ }
+}
+window.addEventListener('message', (e) => {
+ if (e.data && e.data.type === 'vb-theme') {
+  document.documentElement.classList.toggle('dark', !!e.data.dark);
+  if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+ }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+render();
+</script></body></html>

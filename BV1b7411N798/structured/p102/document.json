@@ -1,0 +1,1035 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p102",
+  "title": "8.7.3 败者树",
+  "source_sha256": "c9c2a1356b458bc478e84c32",
+  "block_count": 101,
+  "annotation_count": 159,
+  "level_counts": {
+    "2": 117,
+    "3": 16,
+    "4": 20,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 15,
+    "blue_bold": 98,
+    "highlight": 22,
+    "underline": 18,
+    "wavy": 6
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "8.7.3 败者树"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 18 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=102)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 9,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "1. 归并路数增加后，选最小值成为新的开销"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b005.json",
+      "annotation_count": 1,
+      "preview": "败者树通过保留比较结果，减少多路归并中反复选择最小关键字的开销。"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b006.json",
+      "annotation_count": 0,
+      "preview": "1.1 增加归并路数带来的两方面影响"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b007.json",
+      "annotation_count": 4,
+      "preview": "外部排序需要反复读写磁盘。增大归并路数 `k`，可以让更多归并段在同一趟中合并，从而减少归并趟数。"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b008.json",
+      "annotation_count": 2,
+      "preview": "观察位置 | 增加 `k` 后的变化 | 对时间开销的影响"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b009.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([增大归并路数 k]) --> B[归并趟数减少]\n    B --> C[磁盘读写次数减少]\n    A --> D[段"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "1.2 八路归并为什么要比较七次"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b011.json",
+      "annotation_count": 2,
+      "preview": "每个归并段内部已经有序。升序归并时，各段尚未输出的第一个元素，就是该段当前的最小候选元素。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "ordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b012.json",
+      "annotation_count": 0,
+      "preview": "比较 `27` 与 `12`，暂时保留 `12`。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "table",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b013.json",
+      "annotation_count": 1,
+      "preview": "选择方式 | 候选元素数 | 选出一个最小值的比较次数"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:04",
+      "file": "blocks/b014.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉\n第一次找最小值时，比较结果中已经包含了许多大小关系。败者树利用保留比较信息，让下一次选择少做重复比较。"
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:04",
+      "file": "blocks/b016.json",
+      "annotation_count": 0,
+      "preview": "2. 用八人淘汰赛理解败者树"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b017.json",
+      "annotation_count": 1,
+      "preview": "每场比赛记录失败者，胜者继续晋级，最终冠军单独保存。"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b018.json",
+      "annotation_count": 0,
+      "preview": "2.1 七场比赛如何产生冠军"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b019.json",
+      "annotation_count": 0,
+      "preview": "讲师用《七龙珠》的八人淘汰赛作类比。每个叶子对应一名选手，每场比赛淘汰一人，直到选出冠军。"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "场次 | 对阵双方 | 留在该场的失败者 | 继续晋级的胜者"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "八人淘汰赛与败者树的对应关系"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b022.json",
+      "annotation_count": 7,
+      "preview": "叶子对应参赛者，实际归并时对应各个归并段。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2.2 冠军换人后，只重赛受影响的路径"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b024.json",
+      "annotation_count": 2,
+      "preview": "天津饭退赛，派大星接替他的叶子位置。原来天津饭沿途击败的阿乐、成龙、孙悟空，已经保存在对应的失败者节点中。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "ordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b025.json",
+      "annotation_count": 0,
+      "preview": "派大星与阿乐比赛，假设派大星获胜。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "冠军替换后沿原路径重新比赛"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b027.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉\n未变化的分支复用结果。新选手逐层与原冠军路径上保存的对手比较，就能产生新的全局冠军。"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2.3 冠军位置与比赛树根要分清"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b029.json",
+      "annotation_count": 2,
+      "preview": "课程提到，不同教材对“根节点”的叫法存在差异。读图时，应结合节点实际保存的内容判断。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b030.json",
+      "annotation_count": 2,
+      "preview": "位置 | 保存内容 | 后文数组表示"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:01:31",
+      "file": "blocks/b031.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷\n计算调整路径长度时，统计需要进行比较的失败者节点。冠军位置不增加比较。"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b032.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:01:31",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "3. 八路归并的构造与调整"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b034.json",
+      "annotation_count": 1,
+      "preview": "升序归并时，较小关键字晋级，失败者节点记录较大关键字所在的归并段编号。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "3.1 把参赛者替换为各段当前元素"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b036.json",
+      "annotation_count": 2,
+      "preview": "现在把“最能打的选手”换成“关键字最小的元素”。课程中的八个归并段，当前候选元素如下。"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "归并段编号 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b038.json",
+      "annotation_count": 5,
+      "preview": "每个逻辑叶子对应一个归并段。"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "3.2 自底向上完成初始构造"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "八路归并败者树初始构造"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "构造阶段 | 比较过程 | 保存的失败者段编号 | 晋级关键字"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b042.json",
+      "annotation_count": 4,
+      "preview": "共进行7 次关键字比较。"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "3.3 输出 `1` 后，用同一段的 `6` 补位"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b044.json",
+      "annotation_count": 2,
+      "preview": "输出来自3号段的 `1` 后，只有3号段的当前元素发生变化。将该段下一个元素 `6` 放到原叶子位置，再沿路径向上调整。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "调整次序 | 当前晋级者 | 遇到的已存失败者 | 比较后留在节点中的段编号 | 继续晋级者"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "animation",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b046.json",
+      "annotation_count": 0,
+      "preview": "八路归并输出与路径调整"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([读取冠军段编号]) --> B[输出该段当前元素]\n    B --> C[用该段下一元素补位]\n    C --> D"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:06:09",
+      "file": "blocks/b048.json",
+      "annotation_count": 5,
+      "preview": "⚠️ 易错排雷\n上行过程中，晋级者可能换人。本例最后一次比较后，继续晋级的是5号段的 `2`，3号段的 `6` 留在最高失败者节点中。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:06:09",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "4. 每次调整最多比较多少次"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b051.json",
+      "annotation_count": 1,
+      "preview": "平衡构造的 k 路败者树，每次调整最多比较 ⌈log₂k⌉ 次。"
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b052.json",
+      "annotation_count": 0,
+      "preview": "4.1 比较次数由叶子到根的路径决定"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b053.json",
+      "annotation_count": 5,
+      "preview": "一次调整只经过补位叶子的祖先节点。每经过一个比赛节点，进行一次关键字比较，因此路径长度决定次数。"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b054.json",
+      "annotation_count": 3,
+      "preview": "设 `k ≥ 2`，比赛树采用课程中的完全二叉树形态，树高为 `h`，并且不把额外冠军位置计入树高。"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b055.json",
+      "annotation_count": 2,
+      "preview": "比赛树有 `k` 个叶子，每个内部节点都有两个孩子。"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b056.json",
+      "annotation_count": 0,
+      "preview": "$$ 2^{h-2}<k\\leq 2^{h-1} $$"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b057.json",
+      "annotation_count": 0,
+      "preview": "$$ h-2<\\log_2 k\\leq h-1 \\quad\\Longrightarrow\\quad h-1=\\lceil\\log_2 k\\rceil $$"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b058.json",
+      "annotation_count": 0,
+      "preview": "编者说明\n这里补全了推导的下界条件。仅由 $k\\leq 2^{h-1}$，只能推出 $h-1\\geq\\lceil\\log_2 k\\rceil$；等式还依赖上述平"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "4.2 初始构造与后续调整分别计数"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b060.json",
+      "annotation_count": 4,
+      "preview": "操作 | 关键字比较次数 | 时间复杂度"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b061.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷\n首次构造仍需比较 $k-1$ 次。对数级的比较次数对应构造完成后的单次路径调整。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.3 1024 路归并的差距"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b063.json",
+      "annotation_count": 3,
+      "preview": "当归并路数达到 `1024`，直接扫描的每次选择需要比较全部候选元素，败者树则沿高度为对数级的路径调整。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b064.json",
+      "annotation_count": 2,
+      "preview": "方法 | 计算式 | 每次比较次数"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:10:24",
+      "file": "blocks/b065.json",
+      "annotation_count": 3,
+      "preview": "败者树的直接收益是减少关键字比较。"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:10:24",
+      "file": "blocks/b067.json",
+      "annotation_count": 0,
+      "preview": "5. 用数组保存败者树"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b068.json",
+      "annotation_count": 1,
+      "preview": "长度为 k 的 ls 数组，可以保存 k−1 个失败者段编号和一个冠军段编号。"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "5.1 `ls[0]` 与 `ls[1..k−1]` 各存什么"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b070.json",
+      "annotation_count": 2,
+      "preview": "比赛树采用完全二叉树的顺序编号。内部节点从下标 `1` 开始，额外利用下标 `0` 保存冠军。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b071.json",
+      "annotation_count": 7,
+      "preview": "数组位置或辅助数据 | 内容 | 作用"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b072.json",
+      "annotation_count": 3,
+      "preview": "💡 核心直觉\n叶子可以逻辑存在而不占数组项。归并段及其当前元素由其他结构管理，`ls` 集中保存比赛结果。"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b073.json",
+      "annotation_count": 3,
+      "preview": "对前面的八路例子，按完全二叉树层序存放失败者，初始数组为下表。这里继续使用课程中的 `1～8` 段编号。"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "数组下标 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7"
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "5.2 五路归并为何有时比较两次，有时三次"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b076.json",
+      "annotation_count": 1,
+      "preview": "课本五路示例将归并段编号写为 `b0～b4`。当最小元素来自 `b3` 时，`ls[0]` 保存整数 `3`。"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b077.json",
+      "annotation_count": 0,
+      "preview": "五路败者树的数组与虚拟叶子映射"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b078.json",
+      "annotation_count": 3,
+      "preview": "补位位置 | 经过的比赛节点数 | 关键字比较次数"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b079.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷\n$\\lceil\\log_2 k\\rceil$ 是单次比较次数上界。当 `k` 不是2的整数次幂时，不同叶子的调整路径可能长短不同。"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "5.3 路径调整的代码思路"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b081.json",
+      "annotation_count": 0,
+      "preview": "编者说明\n以下补充 Python 调整函数。段编号统一从 `0` 开始，段 `i` 对应虚拟叶子 `k+i`，并假定 `ls` 已按同一映射正确构造。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "code",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "def replace_winner(ls, heads, next_key):\n    \"\"\"替换当前冠军段的元素，返回新冠军的段编号。\"\"\"\n    k ="
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "ordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b083.json",
+      "annotation_count": 6,
+      "preview": "读取 `ls[0]`，确定刚输出元素所在的归并段。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:12:45",
+      "file": "blocks/b084.json",
+      "annotation_count": 4,
+      "preview": "`heads[i]` 保存第 `i` 段的当前关键字，`ls` 保存段编号。"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b085.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:12:45",
+      "file": "blocks/b086.json",
+      "annotation_count": 0,
+      "preview": "6. 手算要求与课程收束"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b087.json",
+      "annotation_count": 1,
+      "preview": "掌握败者树，应能从段首元素构造树，并沿冠军替换路径完成一次调整。"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "6.1 考研手算的检查顺序"
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b089.json",
+      "annotation_count": 2,
+      "preview": "讲师指出，败者树在考研中的考查频率相对较低，出现时通常侧重手算。应能识别节点内容、完成构造，并正确统计比较次数。"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "ordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b090.json",
+      "annotation_count": 12,
+      "preview": "确认比较规则。升序归并时，较小关键字获胜。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b091.json",
+      "annotation_count": 4,
+      "preview": "📌 408 速记口诀\n叶子对应段，节点留败者；胜者往上走，冠军单独存；输出同段补，沿路再比较。"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b092.json",
+      "annotation_count": 2,
+      "preview": "手算时需区分的对象 | 具体含义"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b093.json",
+      "annotation_count": 4,
+      "preview": "🎯 掌握目标\n构造与调整手算应能独立完成。讲师还建议动手模拟，并尝试将败者树用于多路归并的实现。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "6.2 从漫画收藏到坚持备考"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b095.json",
+      "annotation_count": 1,
+      "preview": "课程最后回到《七龙珠》。讲师回忆，小学时每天有两元零花钱，只花五角、存下一元五角，为购买每本三元的漫画坚持攒钱约一年。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:15:25",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "支撑这段经历的是对作品的热爱，以及持续实现目标的愿望。"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b097.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:15:25",
+      "file": "blocks/b098.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:15:25",
+      "file": "blocks/b099.json",
+      "annotation_count": 0,
+      "preview": "结构、操作与比较次数"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:15:25",
+      "file": "blocks/b100.json",
+      "annotation_count": 6,
+      "preview": "速记项 | 结论"
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "unordered_list",
+      "section_id": "sec_07",
+      "timestamp": "00:15:25",
+      "file": "blocks/b101.json",
+      "annotation_count": 5,
+      "preview": "保留比较信息使未变化分支的结果得以复用。"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:54+08:00"
+}

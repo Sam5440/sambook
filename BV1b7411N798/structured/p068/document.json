@@ -1,0 +1,1085 @@
+{
+  "schema_version": "2.3",
+  "collection_id": "BV1b7411N798",
+  "episode_tag": "p068",
+  "title": "6.4.2 3 最短路径问题 Floyd算法",
+  "source_sha256": "120ad1155049e105d7fa0d6d",
+  "block_count": 106,
+  "annotation_count": 161,
+  "level_counts": {
+    "2": 118,
+    "3": 14,
+    "4": 23,
+    "5": 6
+  },
+  "style_counts": {
+    "bold": 22,
+    "blue_bold": 91,
+    "highlight": 31,
+    "underline": 12,
+    "wavy": 5
+  },
+  "block_refs": [
+    {
+      "id": "b001",
+      "order": 1,
+      "type": "heading",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b001.json",
+      "annotation_count": 0,
+      "preview": "6.4.2 3 最短路径问题 Floyd算法"
+    },
+    {
+      "id": "b002",
+      "order": 2,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b002.json",
+      "annotation_count": 0,
+      "preview": "⏱ 23 分钟 ｜ [▶ 观看原视频](https://www.bilibili.com/video/BV1b7411N798?p=68)"
+    },
+    {
+      "id": "b003",
+      "order": 3,
+      "type": "callout",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b003.json",
+      "annotation_count": 17,
+      "preview": "🎯 本讲速览"
+    },
+    {
+      "id": "b004",
+      "order": 4,
+      "type": "divider",
+      "section_id": "sec_00",
+      "timestamp": "",
+      "file": "blocks/b004.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b005",
+      "order": 5,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b005.json",
+      "annotation_count": 0,
+      "preview": "1. Floyd算法定位与动态规划思想"
+    },
+    {
+      "id": "b006",
+      "order": 6,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b006.json",
+      "annotation_count": 1,
+      "preview": "Floyd算法用动态规划逐轮放宽中转顶点，求所有顶点对之间的最短路径。"
+    },
+    {
+      "id": "b007",
+      "order": 7,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b007.json",
+      "annotation_count": 0,
+      "preview": "1.1 命名与考研定位"
+    },
+    {
+      "id": "b008",
+      "order": 8,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b008.json",
+      "annotation_count": 9,
+      "preview": "Floyd算法 以图灵奖得主 Robert Floyd 命名，是考研中需要掌握的经典算法。"
+    },
+    {
+      "id": "b009",
+      "order": 9,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b009.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：Floyd 求“全源”，Dijkstra 求“单源”，BFS 求“无权单源”。"
+    },
+    {
+      "id": "b010",
+      "order": 10,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b010.json",
+      "annotation_count": 0,
+      "preview": "1.2 动态规划：把问题拆成 n 个阶段"
+    },
+    {
+      "id": "b011",
+      "order": 11,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b011.json",
+      "annotation_count": 1,
+      "preview": "动态规划 的核心是把大问题拆成多个阶段，阶段之间逐级递进。"
+    },
+    {
+      "id": "b012",
+      "order": 12,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b012.json",
+      "annotation_count": 9,
+      "preview": "初始阶段：不允许任何中转顶点，路径只能由直接边构成。"
+    },
+    {
+      "id": "b013",
+      "order": 13,
+      "type": "visual",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b013.json",
+      "annotation_count": 0,
+      "preview": "Floyd算法动态规划阶段递进示意图"
+    },
+    {
+      "id": "b014",
+      "order": 14,
+      "type": "mermaid",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b014.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"求所有顶点对最短路径\"] --> B[\"划分为 n 个阶段\"]\n    B --> C[\"初始阶段：不允许中转\"]\n  "
+    },
+    {
+      "id": "b015",
+      "order": 15,
+      "type": "heading",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b015.json",
+      "annotation_count": 0,
+      "preview": "1.3 核心递推式"
+    },
+    {
+      "id": "b016",
+      "order": 16,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b016.json",
+      "annotation_count": 3,
+      "preview": "第 `k` 轮只新增一个中转点 `vk`，因此只需比较“旧路径”和“经 `vk` 中转的新路径”。"
+    },
+    {
+      "id": "b017",
+      "order": 17,
+      "type": "paragraph",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b017.json",
+      "annotation_count": 0,
+      "preview": "$$A^{(k)}[i][j] = \\min\\left(A^{(k-1)}[i][j],\\ A^{(k-1)}[i][k] + A^{(k-1)}[k][j]\\"
+    },
+    {
+      "id": "b018",
+      "order": 18,
+      "type": "unordered_list",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b018.json",
+      "annotation_count": 5,
+      "preview": "若新路径更短，则 更新 A[i][j]，并令 `path[i][j] = k`。"
+    },
+    {
+      "id": "b019",
+      "order": 19,
+      "type": "callout",
+      "section_id": "sec_01",
+      "timestamp": "00:00:00",
+      "file": "blocks/b019.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉：每一轮都在问一句话——“如果允许经过 `vk`，`i` 到 `j` 会不会更近？”"
+    },
+    {
+      "id": "b020",
+      "order": 20,
+      "type": "divider",
+      "section_id": "sec_01",
+      "timestamp": "",
+      "file": "blocks/b020.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b021",
+      "order": 21,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:00:00",
+      "file": "blocks/b021.json",
+      "annotation_count": 0,
+      "preview": "2. 三顶点示例：初始矩阵与逐轮递推"
+    },
+    {
+      "id": "b022",
+      "order": 22,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b022.json",
+      "annotation_count": 3,
+      "preview": "`A` 初始为邻接矩阵，`path` 初始全为 `-1`；每轮只更新满足“经 k 中转更短”的位置。"
+    },
+    {
+      "id": "b023",
+      "order": 23,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b023.json",
+      "annotation_count": 0,
+      "preview": "2.1 初始状态：A 与 path"
+    },
+    {
+      "id": "b024",
+      "order": 24,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b024.json",
+      "annotation_count": 3,
+      "preview": "以《王道单科书》的三顶点有向图为例，先建立两个二维数组。"
+    },
+    {
+      "id": "b025",
+      "order": 25,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b025.json",
+      "annotation_count": 6,
+      "preview": "`A` 矩阵：初始就是图的 邻接矩阵，表示当前能找到的最短路径长度。"
+    },
+    {
+      "id": "b026",
+      "order": 26,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:09",
+      "file": "blocks/b026.json",
+      "annotation_count": 0,
+      "preview": "展示有向图及初始A、path矩阵"
+    },
+    {
+      "id": "b027",
+      "order": 27,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b027.json",
+      "annotation_count": 0,
+      "preview": "轮次 | 允许中转 | 更新位置 | 旧值 → 新值 | `path` 记录"
+    },
+    {
+      "id": "b028",
+      "order": 28,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b028.json",
+      "annotation_count": 0,
+      "preview": "2.2 k=0：允许 v0 中转"
+    },
+    {
+      "id": "b029",
+      "order": 29,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b029.json",
+      "annotation_count": 3,
+      "preview": "检查 `v2 → v1`：原来没有直接边，长度为 `∞`。"
+    },
+    {
+      "id": "b030",
+      "order": 30,
+      "type": "callout",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b030.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：`path` 记录的是“这一轮新增的中转点”，不是整条路径的全部顶点。"
+    },
+    {
+      "id": "b031",
+      "order": 31,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b031.json",
+      "annotation_count": 0,
+      "preview": "2.3 k=1：允许 v1 中转"
+    },
+    {
+      "id": "b032",
+      "order": 32,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b032.json",
+      "annotation_count": 3,
+      "preview": "检查 `v0 → v2`：原来直接边长度为 `13`。"
+    },
+    {
+      "id": "b033",
+      "order": 33,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b033.json",
+      "annotation_count": 0,
+      "preview": "2.4 k=2：允许 v2 中转"
+    },
+    {
+      "id": "b034",
+      "order": 34,
+      "type": "unordered_list",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b034.json",
+      "annotation_count": 3,
+      "preview": "检查 `v1 → v0`：原来长度为 `10`。"
+    },
+    {
+      "id": "b035",
+      "order": 35,
+      "type": "visual",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b035.json",
+      "annotation_count": 0,
+      "preview": "三顶点有向图与初始矩阵及更新位置示意图"
+    },
+    {
+      "id": "b036",
+      "order": 36,
+      "type": "animation",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b036.json",
+      "annotation_count": 0,
+      "preview": "动态演示：三顶点Floyd逐轮更新"
+    },
+    {
+      "id": "b037",
+      "order": 37,
+      "type": "mermaid",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b037.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"初始 A 与 path\"] --> B[\"k=0 允许 v0\"]\n    B --> C[\"更新 (2,1): ∞→11"
+    },
+    {
+      "id": "b038",
+      "order": 38,
+      "type": "heading",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b038.json",
+      "annotation_count": 0,
+      "preview": "2.5 最终矩阵"
+    },
+    {
+      "id": "b039",
+      "order": 39,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b039.json",
+      "annotation_count": 0,
+      "preview": "`A` | `v0` | `v1` | `v2`"
+    },
+    {
+      "id": "b040",
+      "order": 40,
+      "type": "table",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b040.json",
+      "annotation_count": 0,
+      "preview": "`path` | `v0` | `v1` | `v2`"
+    },
+    {
+      "id": "b041",
+      "order": 41,
+      "type": "paragraph",
+      "section_id": "sec_02",
+      "timestamp": "00:02:03",
+      "file": "blocks/b041.json",
+      "annotation_count": 0,
+      "preview": "经过 `n` 轮递推，得到 `A^(n-1)` 与 `path^(n-1)`；本例 `n=3`，所以最终是 `A^(2)` 与 `path^(2)`。"
+    },
+    {
+      "id": "b042",
+      "order": 42,
+      "type": "divider",
+      "section_id": "sec_02",
+      "timestamp": "",
+      "file": "blocks/b042.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b043",
+      "order": 43,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:02:03",
+      "file": "blocks/b043.json",
+      "annotation_count": 0,
+      "preview": "3. 路径还原、核心代码与复杂度"
+    },
+    {
+      "id": "b044",
+      "order": 44,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b044.json",
+      "annotation_count": 3,
+      "preview": "最终 `A` 给出最短路径长度，`path` 给出中转点；核心代码是三重循环六行。"
+    },
+    {
+      "id": "b045",
+      "order": 45,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b045.json",
+      "annotation_count": 0,
+      "preview": "3.1 用 A 和 path 查路径"
+    },
+    {
+      "id": "b046",
+      "order": 46,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b046.json",
+      "annotation_count": 3,
+      "preview": "先查 `A[i][j]`，得到最短路径长度。"
+    },
+    {
+      "id": "b047",
+      "order": 47,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b047.json",
+      "annotation_count": 0,
+      "preview": "查询 | `A` 值 | `path` 值 | 还原路径"
+    },
+    {
+      "id": "b048",
+      "order": 48,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b048.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉：`path[i][j]=k` 的意思是“从 `i` 到 `j` 的最短路径，在 `k` 处中转”。"
+    },
+    {
+      "id": "b049",
+      "order": 49,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b049.json",
+      "annotation_count": 0,
+      "preview": "3.2 六行核心代码"
+    },
+    {
+      "id": "b050",
+      "order": 50,
+      "type": "paragraph",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b050.json",
+      "annotation_count": 0,
+      "preview": "初始化时，`A` 复制邻接矩阵，`path` 全部置为 `-1`。"
+    },
+    {
+      "id": "b051",
+      "order": 51,
+      "type": "code",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b051.json",
+      "annotation_count": 0,
+      "preview": "// 初始化：A 复制邻接矩阵，path 全部置 -1\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < "
+    },
+    {
+      "id": "b052",
+      "order": 52,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b052.json",
+      "annotation_count": 2,
+      "preview": "外层 `k`：枚举新增的 中转顶点。"
+    },
+    {
+      "id": "b053",
+      "order": 53,
+      "type": "visual",
+      "section_id": "sec_03",
+      "timestamp": "00:10:25",
+      "file": "blocks/b053.json",
+      "annotation_count": 0,
+      "preview": "展示Floyd核心六行代码"
+    },
+    {
+      "id": "b054",
+      "order": 54,
+      "type": "mermaid",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b054.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A([\"开始\"]) --> B[\"k = 0..n-1\"]\n    B --> C[\"i = 0..n-1\"]\n    C -"
+    },
+    {
+      "id": "b055",
+      "order": 55,
+      "type": "heading",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b055.json",
+      "annotation_count": 0,
+      "preview": "3.3 复杂度与考试提醒"
+    },
+    {
+      "id": "b056",
+      "order": 56,
+      "type": "table",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b056.json",
+      "annotation_count": 2,
+      "preview": "指标 | 结果 | 原因"
+    },
+    {
+      "id": "b057",
+      "order": 57,
+      "type": "unordered_list",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b057.json",
+      "annotation_count": 1,
+      "preview": "408 高频：Floyd 的手算、代码填空、复杂度判断都常考。"
+    },
+    {
+      "id": "b058",
+      "order": 58,
+      "type": "callout",
+      "section_id": "sec_03",
+      "timestamp": "00:09:02",
+      "file": "blocks/b058.json",
+      "annotation_count": 1,
+      "preview": "⚠️ 易错排雷：代码中的 `A[i][k] + A[k][j]` 用的是当前矩阵值；不要误写成“只比较直接边”。"
+    },
+    {
+      "id": "b059",
+      "order": 59,
+      "type": "divider",
+      "section_id": "sec_03",
+      "timestamp": "",
+      "file": "blocks/b059.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b060",
+      "order": 60,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:09:02",
+      "file": "blocks/b060.json",
+      "annotation_count": 0,
+      "preview": "4. 五顶点示例：多轮中转与递归还原路径"
+    },
+    {
+      "id": "b061",
+      "order": 61,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b061.json",
+      "annotation_count": 2,
+      "preview": "五顶点示例展示“基于上一轮最优继续放宽中转点”，最终 `path` 需递归展开才能还原完整路径。"
+    },
+    {
+      "id": "b062",
+      "order": 62,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b062.json",
+      "annotation_count": 0,
+      "preview": "4.1 五顶点图与初始矩阵"
+    },
+    {
+      "id": "b063",
+      "order": 63,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b063.json",
+      "annotation_count": 1,
+      "preview": "三顶点示例中，任意路径最多经过两条边，理解起来较容易，但不足以体现 Floyd 的多轮中转能力。"
+    },
+    {
+      "id": "b064",
+      "order": 64,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b064.json",
+      "annotation_count": 1,
+      "preview": "五顶点示例中，初始 `A` 仍是邻接矩阵，`path` 仍全为 `-1`。"
+    },
+    {
+      "id": "b065",
+      "order": 65,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b065.json",
+      "annotation_count": 0,
+      "preview": "4.2 逐轮更新概览"
+    },
+    {
+      "id": "b066",
+      "order": 66,
+      "type": "table",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b066.json",
+      "annotation_count": 0,
+      "preview": "轮次 `k` | 允许中转 | 关键更新位置 | 说明"
+    },
+    {
+      "id": "b067",
+      "order": 67,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b067.json",
+      "annotation_count": 1,
+      "preview": "💡 核心直觉：`k=2` 时得到的 `v0→v3`，并不是“直接边”，而是建立在 `k=1` 已经算出的 `v2→v3` 之上。"
+    },
+    {
+      "id": "b068",
+      "order": 68,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b068.json",
+      "annotation_count": 0,
+      "preview": "4.3 递归还原 v0 → v4"
+    },
+    {
+      "id": "b069",
+      "order": 69,
+      "type": "paragraph",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b069.json",
+      "annotation_count": 0,
+      "preview": "最终 `A[0][4]=4`，`path[0][4]=3`，说明 `v0 → v4` 要经过 `v3`。"
+    },
+    {
+      "id": "b070",
+      "order": 70,
+      "type": "ordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b070.json",
+      "annotation_count": 1,
+      "preview": "先拆成 `v0 → v3` 与 `v3 → v4`。"
+    },
+    {
+      "id": "b071",
+      "order": 71,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:17:13",
+      "file": "blocks/b071.json",
+      "annotation_count": 0,
+      "preview": "最终A、path矩阵及v0到v4路径还原"
+    },
+    {
+      "id": "b072",
+      "order": 72,
+      "type": "visual",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b072.json",
+      "annotation_count": 0,
+      "preview": "五顶点示例最终路径与递归中转关系示意图"
+    },
+    {
+      "id": "b073",
+      "order": 73,
+      "type": "animation",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b073.json",
+      "annotation_count": 0,
+      "preview": "动态演示：五顶点path递归还原完整路径"
+    },
+    {
+      "id": "b074",
+      "order": 74,
+      "type": "code",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b074.json",
+      "annotation_count": 0,
+      "preview": "// 递归还原路径的示意代码\nvoid printPath(int i, int j) {\n    if (path[i][j] == -1) {\n      "
+    },
+    {
+      "id": "b075",
+      "order": 75,
+      "type": "mermaid",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b075.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"最终 A 与 path\"] --> B[\"查 A[0][4]=4\"]\n    B --> C[\"path[0][4]=3"
+    },
+    {
+      "id": "b076",
+      "order": 76,
+      "type": "heading",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b076.json",
+      "annotation_count": 0,
+      "preview": "4.4 手算规模与考试策略"
+    },
+    {
+      "id": "b077",
+      "order": 77,
+      "type": "unordered_list",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b077.json",
+      "annotation_count": 1,
+      "preview": "五阶矩阵完整模拟需要 `5^3 = 125` 次检查。"
+    },
+    {
+      "id": "b078",
+      "order": 78,
+      "type": "callout",
+      "section_id": "sec_04",
+      "timestamp": "00:12:11",
+      "file": "blocks/b078.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：`path` 只记录“当前这一层的中转点”；完整路径必须继续查 `path[i][k]` 与 `path[k][j]`。"
+    },
+    {
+      "id": "b079",
+      "order": 79,
+      "type": "divider",
+      "section_id": "sec_04",
+      "timestamp": "",
+      "file": "blocks/b079.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b080",
+      "order": 80,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:12:11",
+      "file": "blocks/b080.json",
+      "annotation_count": 0,
+      "preview": "5. 负权边与负权回路的限制"
+    },
+    {
+      "id": "b081",
+      "order": 81,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b081.json",
+      "annotation_count": 1,
+      "preview": "Floyd 能处理负权边，但不能处理负权回路；负权回路会让最短路径不存在。"
+    },
+    {
+      "id": "b082",
+      "order": 82,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b082.json",
+      "annotation_count": 0,
+      "preview": "5.1 负权边：Floyd 的优势"
+    },
+    {
+      "id": "b083",
+      "order": 83,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b083.json",
+      "annotation_count": 6,
+      "preview": "Dijkstra算法 不能处理带负权边的图。"
+    },
+    {
+      "id": "b084",
+      "order": 84,
+      "type": "heading",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b084.json",
+      "annotation_count": 0,
+      "preview": "5.2 负权回路：为什么无最短路径"
+    },
+    {
+      "id": "b085",
+      "order": 85,
+      "type": "paragraph",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b085.json",
+      "annotation_count": 3,
+      "preview": "若图中存在 负权回路，绕行回路会让路径长度不断减小。"
+    },
+    {
+      "id": "b086",
+      "order": 86,
+      "type": "unordered_list",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b086.json",
+      "annotation_count": 4,
+      "preview": "示例回路中，两条正权边总和为 `7`，一条负权边为 `-9`。"
+    },
+    {
+      "id": "b087",
+      "order": 87,
+      "type": "visual",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b087.json",
+      "annotation_count": 0,
+      "preview": "负权回路导致路径长度趋于负无穷示意图"
+    },
+    {
+      "id": "b088",
+      "order": 88,
+      "type": "mermaid",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b088.json",
+      "annotation_count": 0,
+      "preview": "flowchart LR\n    A[\"负权边 + 正权边构成回路\"] --> B[\"回路总权为负\"]\n    B --> C[\"每绕一圈路径更短\"]\n    "
+    },
+    {
+      "id": "b089",
+      "order": 89,
+      "type": "table",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b089.json",
+      "annotation_count": 2,
+      "preview": "情形 | Dijkstra | Floyd | 结论"
+    },
+    {
+      "id": "b090",
+      "order": 90,
+      "type": "callout",
+      "section_id": "sec_05",
+      "timestamp": "00:19:13",
+      "file": "blocks/b090.json",
+      "annotation_count": 3,
+      "preview": "⚠️ 易错排雷：不要把“有负权边”和“有负权回路”混为一谈；前者 Floyd 可以，后者谁都不行。"
+    },
+    {
+      "id": "b091",
+      "order": 91,
+      "type": "divider",
+      "section_id": "sec_05",
+      "timestamp": "",
+      "file": "blocks/b091.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b092",
+      "order": 92,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:19:13",
+      "file": "blocks/b092.json",
+      "annotation_count": 0,
+      "preview": "6. 与其他最短路径算法的复杂度比较"
+    },
+    {
+      "id": "b093",
+      "order": 93,
+      "type": "paragraph",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b093.json",
+      "annotation_count": 1,
+      "preview": "所有顶点对最短路径：Floyd O(V^3)，重复 Dijkstra O(V^3)，BFS 视存储结构为 O(V^2) 或 O(V+E)。"
+    },
+    {
+      "id": "b094",
+      "order": 94,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b094.json",
+      "annotation_count": 0,
+      "preview": "6.1 重复 Dijkstra"
+    },
+    {
+      "id": "b095",
+      "order": 95,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b095.json",
+      "annotation_count": 4,
+      "preview": "以每个顶点分别作为源点，重复执行 `n` 次 Dijkstra。"
+    },
+    {
+      "id": "b096",
+      "order": 96,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b096.json",
+      "annotation_count": 0,
+      "preview": "6.2 BFS 用于无权图"
+    },
+    {
+      "id": "b097",
+      "order": 97,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b097.json",
+      "annotation_count": 9,
+      "preview": "BFS 本质是广度优先遍历，适合无权图的最短路径。"
+    },
+    {
+      "id": "b098",
+      "order": 98,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b098.json",
+      "annotation_count": 3,
+      "preview": "编者说明：BFS 本身通常求单源无权最短路径；若要求所有顶点对，需对每个源点重复执行。"
+    },
+    {
+      "id": "b099",
+      "order": 99,
+      "type": "table",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b099.json",
+      "annotation_count": 10,
+      "preview": "算法 | 目标 | 适用图 | 时间复杂度 | 空间复杂度 | 负权边"
+    },
+    {
+      "id": "b100",
+      "order": 100,
+      "type": "mermaid",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b100.json",
+      "annotation_count": 0,
+      "preview": "flowchart TD\n    A[\"所有顶点对最短路径\"] --> B[\"Floyd\"]\n    A --> C[\"重复 Dijkstra\"]\n    A "
+    },
+    {
+      "id": "b101",
+      "order": 101,
+      "type": "heading",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b101.json",
+      "annotation_count": 0,
+      "preview": "6.3 选型速查"
+    },
+    {
+      "id": "b102",
+      "order": 102,
+      "type": "unordered_list",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b102.json",
+      "annotation_count": 7,
+      "preview": "求所有顶点对且图可能带负权边：优先 Floyd。"
+    },
+    {
+      "id": "b103",
+      "order": 103,
+      "type": "callout",
+      "section_id": "sec_06",
+      "timestamp": "00:21:12",
+      "file": "blocks/b103.json",
+      "annotation_count": 2,
+      "preview": "📌 408 速记口诀：全源 Floyd 三次方，单源 Dijkstra 看实现，无权 BFS 看存储。"
+    },
+    {
+      "id": "b104",
+      "order": 104,
+      "type": "divider",
+      "section_id": "sec_06",
+      "timestamp": "",
+      "file": "blocks/b104.json",
+      "annotation_count": 0,
+      "preview": "divider"
+    },
+    {
+      "id": "b105",
+      "order": 105,
+      "type": "heading",
+      "section_id": "sec_07",
+      "timestamp": "00:21:12",
+      "file": "blocks/b105.json",
+      "annotation_count": 0,
+      "preview": "本讲核心速记"
+    },
+    {
+      "id": "b106",
+      "order": 106,
+      "type": "table",
+      "section_id": "sec_07",
+      "timestamp": "00:21:12",
+      "file": "blocks/b106.json",
+      "annotation_count": 11,
+      "preview": "关键词 | 一句话速记"
+    }
+  ],
+  "updated_at": "2027-01-01T18:32:22+08:00"
+}

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：删除 50 并用直接后继 60 替代</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --stage: #f7faf8;
+    --ink: #1c2622;
+    --muted: #52635a;
+    --accent: #1f6f54;
+    --blue: #225fa3;
+    --line: #dfe6df;
+    --branch: #98a99f;
+    --green: #176649;
+    --mint: #e0f3e9;
+    --red: #a5313a;
+    --rose: #fff0ef;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --paper: #18221d;
+    --stage: #111b16;
+    --ink: #edf4ef;
+    --muted: #b4c4b9;
+    --accent: #83d7b1;
+    --blue: #a4caff;
+    --line: #35463b;
+    --branch: #74897b;
+    --green: #93e3ba;
+    --mint: #203f30;
+    --red: #ffadb2;
+    --rose: #42282c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  main {
+    max-width: 920px;
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  header, footer, .caption { padding: 14px clamp(14px, 3vw, 26px); }
+  .meta, footer, .dots { display: flex; align-items: center; gap: 9px; }
+  .meta { flex-wrap: wrap; color: var(--muted); font-size: .85rem; }
+  #badge { margin-left: auto; color: var(--accent); font-weight: 750; }
+  .dots { gap: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 8px; background: var(--line); }
+  .dot.done { background: var(--branch); }
+  .dot.current { width: 18px; background: var(--accent); }
+  h1 { font-size: clamp(19px, 3vw, 28px); line-height: 1.35; margin: 8px 0 0; }
+  .stage {
+    background: var(--stage);
+    border-block: 1px solid var(--line);
+    padding: 8px 12px 10px;
+  }
+  svg { display: block; width: 100%; max-width: 550px; margin: auto; }
+  svg text { fill: var(--ink); text-anchor: middle; }
+  .edge { stroke: var(--branch); stroke-width: 2.3; }
+  .node circle { fill: var(--paper); stroke: var(--branch); stroke-width: 2; transition: fill .25s, stroke .25s; }
+  .node text { font: 650 20px "IBM Plex Mono", ui-monospace, monospace; }
+  .target circle { fill: var(--rose); stroke: var(--red); stroke-width: 3; stroke-dasharray: 5 3; }
+  .target text { fill: var(--red); }
+  .selected circle { fill: var(--mint); stroke: var(--green); stroke-width: 3; }
+  .selected text, .label { fill: var(--green); }
+  .label { font-weight: 750; font-size: 16px; }
+  .label.red { fill: var(--red); }
+  .route {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 3;
+    stroke-dasharray: 1;
+    animation: trace .4s ease-out backwards;
+  }
+  .route.second { animation-delay: .36s; }
+  @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .removed { animation: remove .75s ease-in forwards; }
+  .removed circle { fill: var(--line); stroke: var(--muted); stroke-dasharray: 4 3; }
+  .removed text { fill: var(--muted); }
+  @keyframes remove { 35% { opacity: .7; } to { opacity: 0; } }
+  .absent { opacity: 0; }
+  .readout {
+    text-align: center;
+    color: var(--blue);
+    font-size: clamp(13px, 2.3vw, 16px);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .caption { border-bottom: 1px solid var(--line); }
+  .caption strong { color: var(--accent); }
+  .caption p { margin: 3px 0 0; }
+  footer { flex-wrap: wrap; }
+  button {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 8px 15px;
+    min-height: 40px;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  button:hover:enabled { border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  button:disabled { opacity: .4; cursor: default; }
+  #play { background: var(--mint); color: var(--green); border-color: var(--green); }
+  #reset { margin-left: auto; }
+  @media (max-width: 460px) {
+    header, footer, .caption { padding: 12px; }
+    footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    button { padding-inline: 3px; font-size: 14px; }
+    #reset { margin: 0; }
+    .stage { padding-inline: 2px; }
+    .dots { gap: 3px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="meta">
+      <span>7.3.1 · 二叉排序树</span>
+      <span id="badge">步骤 1 / 6</span>
+      <span class="dots" id="dots" aria-hidden="true"></span>
+    </div>
+    <h1>删除 50 并用直接后继 60 替代</h1>
+  </header>
+  <section class="stage" aria-label="二叉排序树变化">
+    <svg viewBox="0 0 480 246" role="img" aria-labelledby="treeTitle treeDesc">
+      <title id="treeTitle">删除根节点 50</title>
+      <desc id="treeDesc"></desc>
+      <g id="edges"></g>
+      <g id="routes"></g>
+      <g id="nodes"></g>
+      <g id="labels"></g>
+    </svg>
+    <div class="readout" id="readout"></div>
+  </section>
+  <section class="caption" aria-live="polite" aria-atomic="true">
+    <strong id="heading"></strong>
+    <p id="explanation"></p>
+  </section>
+  <footer aria-label="动画控制">
+    <button type="button" id="prev">上一步</button>
+    <button type="button" id="play">播放</button>
+    <button type="button" id="next">下一步</button>
+    <button type="button" id="reset">重置</button>
+  </footer>
+</main>
+<script>
+  "use strict";
+
+  function postHeight() {
+    if (window.parent && window.parent !== window) {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'vb-theme') {
+      document.documentElement.classList.toggle('dark', !!e.data.dark);
+      if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+    }
+  });
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+
+  const byId = id => document.getElementById(id);
+  function svgElement(tag, attrs, parent, text) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
+    if (text !== undefined) element.textContent = text;
+    parent.appendChild(element);
+    return element;
+  }
+
+  // 节点身份固定，复制关键字只修改根节点的显示值。
+  const positions = {
+    50: [240, 32], 26: [120, 93], 66: [360, 93],
+    21: [57, 155], 30: [183, 155], 60: [297, 155],
+    70: [426, 155], 68: [375, 217]
+  };
+  const children = {50: [26, 66], 26: [21, 30], 66: [60, 70], 70: [68, null]};
+  const nodeViews = {};
+  const edgeViews = {};
+  for (const [parent, pair] of Object.entries(children)) {
+    const [x1, y1] = positions[parent];
+    for (const child of pair.filter(Boolean)) {
+      const [x2, y2] = positions[child];
+      edgeViews[child] = svgElement("line", {x1, y1, x2, y2, class: "edge"}, byId("edges"));
+    }
+  }
+  for (const [id, [x, y]] of Object.entries(positions)) {
+    const group = svgElement("g", {transform: `translate(${x} ${y})`, class: "node"}, byId("nodes"));
+    svgElement("circle", {r: 20}, group);
+    const value = svgElement("text", {y: 7}, group, id);
+    nodeViews[id] = {group, value};
+  }
+
+  const steps = [
+    ["定位待删节点", "50 同时有左右子树，先到它的右子树里找最小值。"],
+    ["寻找直接后继", "从右孩子 66 向左走到 60，它没有左孩子，所以 60 就是直接后继。"],
+    ["改写根节点", "把根节点的值从 50 改为 60，此时树中暂时有两个值为 60 的节点。"],
+    ["删除原来的 60", "原 60 没有左子树，按情形二用它的右子树接替它；这里右子树为空，66 的左孩子置空。"],
+    ["校验整棵树", "中序遍历严格递增，整棵树仍满足左小右大，双子树删除已退化为情形二。"],
+    ["方案二 · 改用直接前驱", "从原树的左孩子 26 向右找到最大值 30，用它改写根节点，再删除原来的叶子 30（情形一）。"]
+  ];
+  const notes = [
+    "左孩子 26　←　50　→　右孩子 66",
+    "50 → 右孩子 66 → 左孩子 60",
+    "根节点 50 → 60",
+    "66 的左孩子　60 → 空",
+    "",
+    "从原树出发　50 → 26 → 30"
+  ];
+  let step = 0;
+  let timer = null;
+  let alternateTimer = null;
+  let alternateDone = false;
+  const dots = steps.map(() => {
+    const dot = document.createElement("i");
+    byId("dots").appendChild(dot);
+    return dot;
+  });
+
+  function label(x, y, text, red = false) {
+    svgElement("text", {x, y, class: red ? "label red" : "label"}, byId("labels"), text);
+  }
+  function showRoute(ids) {
+    for (let index = 1; index < ids.length; index++) {
+      const start = positions[ids[index - 1]];
+      const end = positions[ids[index]];
+      svgElement("path", {
+        d: `M ${start.join(" ")} L ${end.join(" ")}`,
+        pathLength: 1,
+        class: index === 2 ? "route second" : "route"
+      }, byId("routes"));
+    }
+  }
+  function inorder(rootValue, removed) {
+    const values = [];
+    function visit(id) {
+      if (!id || id === removed) return;
+      const [left, right] = children[id] || [];
+      visit(left);
+      values.push(id === 50 ? rootValue : id);
+      visit(right);
+    }
+    visit(50);
+    return values;
+  }
+  function render() {
+    const alternative = step === 5;
+    const rootValue = alternative ? (alternateDone ? 30 : 50) : (step >= 2 ? 60 : 50);
+    const removed = alternative && alternateDone ? 30 : ([3, 4].includes(step) ? 60 : null);
+    byId("routes").replaceChildren();
+    byId("labels").replaceChildren();
+    for (const {group} of Object.values(nodeViews)) group.setAttribute("class", "node");
+    for (const edge of Object.values(edgeViews)) edge.setAttribute("class", "edge");
+    nodeViews[50].value.textContent = rootValue;
+    nodeViews[50].group.classList.add(rootValue === 50 ? "target" : "selected");
+    if (removed) {
+      nodeViews[removed].group.classList.add(step === 4 ? "absent" : "removed");
+      edgeViews[removed].classList.add(step === 4 ? "absent" : "removed");
+    }
+    if (step === 0) label(309, 38, "待删除", true);
+    if (step === 1) {
+      showRoute([50, 66, 60]);
+      nodeViews[60].group.classList.add("selected");
+      label(297, 194, "直接后继");
+    }
+    if (step === 2) {
+      label(319, 38, "已改写");
+      label(297, 194, "原 60");
+    }
+    if (step === 3) label(297, 194, "左孩子置空");
+    if (alternative && !alternateDone) {
+      showRoute([50, 26, 30]);
+      nodeViews[30].group.classList.add("selected");
+      label(183, 194, "直接前驱");
+    }
+    if (alternative && alternateDone) {
+      label(319, 38, "前驱替代");
+      label(183, 194, "原 30 已删");
+    }
+
+    let readout = notes[step];
+    if (step === 4 || (alternative && alternateDone)) {
+      const order = inorder(rootValue, removed);
+      const sorted = order.every((value, i) => i === 0 || order[i - 1] < value);
+      readout = `${sorted ? "✓ " : ""}中序　${order.join(" < ")}`;
+    }
+    byId("readout").textContent = readout;
+    byId("treeDesc").textContent = `根节点为 ${rootValue}，${steps[step][1]} ${readout}`;
+    byId("heading").textContent = steps[step][0];
+    byId("explanation").textContent = steps[step][1];
+    byId("badge").textContent = `步骤 ${step + 1} / ${steps.length}`;
+    dots.forEach((dot, index) => {
+      dot.className = "dot" + (index === step ? " current" : index < step ? " done" : "");
+    });
+    byId("prev").disabled = step === 0;
+    byId("next").disabled = step === steps.length - 1;
+    byId("play").textContent = timer === null ? "播放" : "暂停";
+    postHeight();
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    byId("play").textContent = "播放";
+  }
+  function go(index) {
+    clearTimeout(alternateTimer);
+    step = index;
+    alternateDone = false;
+    render();
+    if (step === 5) {
+      alternateTimer = setTimeout(() => {
+        alternateDone = true;
+        render();
+      }, 1100);
+    }
+  }
+  function manual(index) {
+    stop();
+    go(index);
+  }
+  byId("prev").addEventListener("click", () => manual(Math.max(0, step - 1)));
+  byId("next").addEventListener("click", () => manual(Math.min(5, step + 1)));
+  byId("reset").addEventListener("click", () => manual(0));
+  byId("play").addEventListener("click", () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (step === 5) go(0);
+    timer = setInterval(() => {
+      if (step === 4) stop();
+      go(step + 1);
+    }, 1800);
+    byId("play").textContent = "暂停";
+  });
+  go(0);
+</script>
+</body>
+</html>

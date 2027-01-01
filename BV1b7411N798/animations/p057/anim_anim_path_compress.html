@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：find(l) 的路径压缩全过程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #1c2622;
+  --muted: #54655d;
+  --accent: #1f6f54;
+  --blue: #225fa3;
+  --focus: #b36b00;
+  --line: #dfe6df;
+  --panel: #f6f9f7;
+  --node: #edf4fc;
+  --root: #e5f4ec;
+  --selected: #fff1d8;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #18211e;
+  --ink: #ecf4ef;
+  --muted: #b2c3b9;
+  --accent: #86dab2;
+  --blue: #94c4ff;
+  --focus: #ffbd56;
+  --line: #415148;
+  --panel: #202d27;
+  --node: #223547;
+  --root: #254035;
+  --selected: #483723;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 Inter, system-ui, "Microsoft YaHei", sans-serif;
+}
+main {
+  max-width: 920px;
+  margin: auto;
+  padding: clamp(14px, 2.5vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+header, .progress, footer, .status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header { justify-content: space-between; }
+h1 { margin: 0; font-size: clamp(18px, 2.6vw, 26px); }
+code, .register, td { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--root);
+  color: var(--accent);
+  font-weight: 700;
+}
+.progress { gap: 5px; margin: 12px 0 18px; }
+.dot { width: 15px; height: 5px; background: var(--line); border-radius: 5px; }
+.dot.done { background: var(--accent); }
+.dot.current { width: 30px; background: var(--focus); }
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(200px, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+figure { margin: 0; padding: 15px; background: var(--panel); }
+figcaption, caption { font-weight: 700; text-align: left; }
+svg { width: 100%; height: auto; display: block; max-height: 205px; }
+svg text { fill: var(--ink); text-anchor: middle; }
+.edge { fill: none; stroke: var(--blue); stroke-width: 2.8; }
+.node rect { fill: var(--node); stroke: var(--blue); stroke-width: 2; transition: fill .22s, stroke .22s; }
+.node.root rect { fill: var(--root); stroke: var(--accent); }
+.node.active rect { fill: var(--selected); stroke: var(--focus); stroke-width: 4; }
+.name { font: bold 25px ui-monospace, monospace; }
+.index { font-size: 13px; fill: var(--muted); }
+.tag { font: bold 15px ui-monospace, monospace; }
+.array { padding: 15px; border-left: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; text-align: center; }
+caption { padding-bottom: 7px; }
+th, td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+thead { color: var(--muted); font-size: 13px; }
+tr.active { background: var(--selected); font-weight: bold; }
+.status { padding: 10px 0; gap: 6px; }
+.register {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 9px;
+}
+.explanation {
+  padding: 11px 15px;
+  border-left: 4px solid var(--accent);
+  background: var(--root);
+  border-radius: 0 9px 9px 0;
+}
+.explanation strong { color: var(--accent); }
+.explanation p { margin: 3px 0 0; }
+footer { margin-top: 16px; gap: 8px; }
+button {
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+button.primary { background: var(--ink); color: var(--bg); }
+button:disabled { opacity: .42; cursor: default; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button:hover:enabled { border-color: var(--accent); }
+#reset { margin-left: auto; }
+@media(max-width: 590px) {
+  .stage { grid-template-columns: 1fr; }
+  .array { border-left: 0; border-top: 1px solid var(--line); padding: 8px 14px; }
+  figure { padding: 10px; }
+  svg { max-height: 155px; }
+  th, td { padding: 1px 6px; }
+  button { padding: 7px 9px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .node rect { transition: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>动态演示：<code>find(l)</code> 的路径压缩全过程</h1>
+    <span id="badge" class="badge"></span>
+  </header>
+  <div id="progress" class="progress" aria-hidden="true"></div>
+  <section class="stage" aria-label="父指针与数组同步演示">
+    <figure>
+      <figcaption>父指针 <span style="color:var(--muted);font-weight:400">· 箭头指向父节点</span></figcaption>
+      <svg id="graph" viewBox="0 0 440 165" role="img" aria-labelledby="graphTitle">
+        <title id="graphTitle"></title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0 0 L10 5 L0 10 Z" fill="var(--blue)"/>
+          </marker>
+        </defs>
+        <g id="edges"></g>
+        <g id="nodes"></g>
+      </svg>
+    </figure>
+    <div class="array">
+      <table>
+        <caption>数组 <code>s[]</code> · 路径上的项</caption>
+        <thead><tr><th>节点</th><th>下标 i</th><th>s[i]</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <div class="status" aria-label="变量当前值">
+    <span id="xValue" class="register"></span>
+    <span id="rootValue" class="register"></span>
+    <span id="parentValue" class="register"></span>
+  </div>
+  <section class="explanation" aria-live="polite" aria-atomic="true">
+    <strong id="phase"></strong>
+    <p id="message"></p>
+  </section>
+  <footer aria-label="动画控制">
+    <button id="prev" type="button">上一步</button>
+    <button id="play" class="primary" type="button">播放</button>
+    <button id="next" type="button">下一步</button>
+    <button id="reset" type="button">重置</button>
+  </footer>
+</main>
+<script>
+"use strict";
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+
+const get = id => document.getElementById(id);
+const names = ["l", "e", "b", "a"];
+const indices = [11, 4, 1, 0];
+const centers = [50, 160, 270, 380];
+const phases = ["初始路径", "第一次 while · 寻根", "第二次 while · 处理 l",
+                "第二次 while · 处理 e", "第二次 while · 处理 b", "返回根节点"];
+const durations = [
+  [1800], [390, 390, 390, 690],
+  [640, 680, 500], [640, 680, 500], [640, 680, 500], [1800]
+];
+let step = 0;
+let frame = 0;
+let playing = false;
+let timer = null;
+let deadline = 0;
+let remaining = 0;
+
+names.forEach((name, i) => {
+  get("nodes").insertAdjacentHTML("beforeend", `
+    <g id="node-${name}" class="node ${name === "a" ? "root" : ""}" transform="translate(${centers[i]} 101)">
+      <rect x="-28" y="-25" width="56" height="50" rx="9"/>
+      <text class="name" y="-2">${name}</text>
+      <text class="index" y="17">${indices[i]} 号</text>
+      <text id="tag-${name}" class="tag" y="48"></text>
+    </g>`);
+  get("rows").insertAdjacentHTML("beforeend",
+    `<tr id="row-${name}"><td>${name}</td><td>${indices[i]}</td><td id="cell-${name}"></td></tr>`);
+  if (i < 3) get("edges").insertAdjacentHTML("beforeend",
+    `<path id="edge-${i}" class="edge" marker-end="url(#arrow)"/>`);
+});
+phases.forEach(() => get("progress").insertAdjacentHTML("beforeend", '<span class="dot"></span>'));
+
+function render() {
+  const parents = [1, 2, 3];
+  let x = 0, root = 0, parent = null, focus = 0, tag = "x", message;
+  if (step === 0) {
+    message = "从 x = l 出发，沿 l → e → b → a 找根，一共要走 3 步。";
+  } else if (step === 1) {
+    root = focus = frame;
+    tag = "root";
+    message = frame === 3
+      ? "已找到根。s[a] 为负，root 停在 a，x 仍在起点 l。"
+      : `s[${names[root]}] 指向 ${names[root + 1]}，root 接下来沿这条指针上行。`;
+  } else {
+    root = 3;
+    const round = step - 2;
+    for (let i = 0; i < Math.min(round, 3); i++) parents[i] = 3;
+    if (step === 5) {
+      x = focus = 3;
+      tag = "return";
+      message = "返回 root = a。下次 find(l) 只需 1 步，路径长度由 3 压缩为 1。";
+    } else {
+      x = focus = round;
+      parent = round + 1;
+      const current = names[round], saved = names[parent];
+      if (frame >= 1) parents[round] = 3;
+      if (frame === 0) {
+        message = `先把 ${current} 的原父节点 ${saved} 记在 parent 里，下一轮就能沿原路径继续。`;
+      } else if (frame === 1) {
+        message = round === 2
+          ? "写入 s[b] = 0。b 原本就指向 a，这次数组值仍为 0。"
+          : `写入 s[${current}] = 0，${current} 的父指针现在直接指向根 a。`;
+      } else {
+        x = focus = parent;
+        message = round === 2
+          ? "让 x 移到保存的 parent = a，此时 x 等于 root，第二次 while 结束。"
+          : `让 x 移到保存的 parent = ${saved}，继续处理 ${current} 的原父节点。`;
+      }
+    }
+  }
+  parents.forEach((target, i) => {
+    const from = centers[i], to = centers[target];
+    let d = `M ${from + 29} 101 H ${to - 31}`;
+    if (target > i + 1) {
+      const top = i === 0 ? 5 : 39;
+      const end = to - (i === 0 ? 2 : 17);
+      d = `M ${from} 75 C ${from} ${top}, ${end} ${top}, ${end} 74`;
+    }
+    get(`edge-${i}`).setAttribute("d", d);
+  });
+  names.forEach((name, i) => {
+    get(`node-${name}`).classList.toggle("active", i === focus);
+    get(`row-${name}`).classList.toggle("active", i === focus);
+    get(`tag-${name}`).textContent = i === focus ? tag : (i === 3 ? "根" : "");
+    get(`cell-${name}`).textContent = i === 3 ? "< 0" : indices[parents[i]];
+  });
+  get("graphTitle").textContent = parents.map((p, i) => `${names[i]} 指向 ${names[p]}`).join("，") + "，a 为根。";
+  get("badge").textContent = `步骤 ${step + 1} / 6`;
+  Array.from(get("progress").children).forEach((dot, i) => {
+    dot.className = "dot" + (i === step ? " current" : i < step ? " done" : "");
+  });
+  get("xValue").textContent = `x = ${names[x]}`;
+  get("rootValue").textContent = `root = ${names[root]}`;
+  get("parentValue").textContent = `parent = ${parent === null ? "—" : names[parent]}`;
+  get("phase").textContent = phases[step];
+  get("message").textContent = message;
+  get("prev").disabled = step === 0;
+  get("next").disabled = step === 5;
+  get("play").textContent = playing ? "暂停" : "播放";
+  postHeight();
+}
+
+// 手动切步只演示本步内部动作，连续播放才进入下一步。
+function schedule(delay = durations[step][frame]) {
+  clearTimeout(timer);
+  timer = null;
+  if (frame === durations[step].length - 1 && !playing) return;
+  deadline = performance.now() + delay;
+  timer = setTimeout(() => {
+    timer = null;
+    if (frame + 1 < durations[step].length) {
+      frame++;
+    } else if (playing && step < 5) {
+      step++;
+      frame = 0;
+    }
+    if (step === 5) playing = false;
+    render();
+    schedule();
+  }, delay);
+}
+function goTo(target) {
+  clearTimeout(timer);
+  playing = false;
+  remaining = 0;
+  step = target;
+  frame = 0;
+  render();
+  schedule();
+}
+get("prev").onclick = () => goTo(Math.max(0, step - 1));
+get("next").onclick = () => goTo(Math.min(5, step + 1));
+get("reset").onclick = () => goTo(0);
+get("play").onclick = () => {
+  if (playing) {
+    remaining = Math.max(1, deadline - performance.now());
+    clearTimeout(timer);
+    timer = null;
+    playing = false;
+    render();
+    return;
+  }
+  if (step === 5) goTo(0);
+  const delay = timer !== null ? Math.max(1, deadline - performance.now())
+                               : remaining || durations[step][frame];
+  remaining = 0;
+  playing = true;
+  render();
+  schedule(delay);
+};
+goTo(0);
+</script>
+</body>
+</html>

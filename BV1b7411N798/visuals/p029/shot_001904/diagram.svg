@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="中缀表达式的双栈求值示例。A+B-C*D/E+F 的五次运算依次为加、乘、除、减、加。求值结束后运算符栈为空，操作数栈只保留最终结果。">
+  <title>中缀表达式的计算（用栈实现）</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1f6f54"/>
+    </marker>
+    <g id="step">
+      <circle r="10" fill="#e4f1ea" stroke="#9cbdaa"/>
+    </g>
+    <style>
+      .heading { font-size:17px; font-weight:700; }
+      .note { font-size:13px; fill:#53615b; }
+      .formula { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:25px; }
+      .order { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; font-weight:700; fill:#1f6f54; text-anchor:middle; }
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif" fill="#1c2622">
+    <text x="32" y="40" font-size="22" font-weight="700">中缀表达式的计算（用栈实现）</text>
+    <text x="32" y="64" class="note">从左到右扫描表达式。运算符的出栈顺序，决定了每一步先算什么。</text>
+
+    <rect x="32" y="83" width="896" height="94" rx="12" fill="#e4f1ea"/>
+    <text x="52" y="111" font-size="16" font-weight="700" fill="#1f6f54">初始化两个空栈</text>
+    <text x="213" y="111" font-size="15">遇到操作数就压入操作数栈，遇到运算符或括号就按中缀转后缀的规则处理。</text>
+    <path d="M52 126 H908" stroke="#bcd3c5"/>
+    <text x="52" y="153" font-size="15"><tspan font-weight="700" fill="#1f6f54">每弹出一个运算符</tspan><tspan dx="18">从操作数栈先弹出右操作数，再弹出左操作数，计算后将结果压回操作数栈。</tspan></text>
+
+    <rect x="32" y="193" width="460" height="253" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="52" y="223" class="heading">同一算例的两种写法</text>
+    <text x="471" y="222" text-anchor="end" class="note">圆圈数字表示运算次序</text>
+    <text x="52" y="255" font-size="14" font-weight="700" fill="#225fa3">中缀表达式</text>
+    <g class="formula" text-anchor="middle">
+      <text y="286"><tspan x="70">A</tspan><tspan x="108">+</tspan><tspan x="146">B</tspan><tspan x="184">−</tspan><tspan x="222">C</tspan><tspan x="260">*</tspan><tspan x="298">D</tspan><tspan x="336">/</tspan><tspan x="374">E</tspan><tspan x="412">+</tspan><tspan x="450">F</tspan></text>
+    </g>
+    <g class="order">
+      <use href="#step" x="108" y="308"/><text x="108" y="312">1</text>
+      <use href="#step" x="184" y="308"/><text x="184" y="312">4</text>
+      <use href="#step" x="260" y="308"/><text x="260" y="312">2</text>
+      <use href="#step" x="336" y="308"/><text x="336" y="312">3</text>
+      <use href="#step" x="412" y="308"/><text x="412" y="312">5</text>
+    </g>
+    <path d="M52 332 H472" stroke="#d2ddd5"/>
+    <text x="52" y="358" font-size="14" font-weight="700" fill="#225fa3">对应的后缀表达式</text>
+    <g class="formula" text-anchor="middle">
+      <text y="390"><tspan x="70">A</tspan><tspan x="108">B</tspan><tspan x="146">+</tspan><tspan x="184">C</tspan><tspan x="222">D</tspan><tspan x="260">*</tspan><tspan x="298">E</tspan><tspan x="336">/</tspan><tspan x="374">−</tspan><tspan x="412">F</tspan><tspan x="450">+</tspan></text>
+    </g>
+    <g class="order">
+      <use href="#step" x="146" y="414"/><text x="146" y="418">1</text>
+      <use href="#step" x="260" y="414"/><text x="260" y="418">2</text>
+      <use href="#step" x="336" y="414"/><text x="336" y="418">3</text>
+      <use href="#step" x="374" y="414"/><text x="374" y="418">4</text>
+      <use href="#step" x="450" y="414"/><text x="450" y="418">5</text>
+    </g>
+
+    <rect x="508" y="193" width="420" height="253" rx="12" fill="#fff" stroke="#d2ddd5"/>
+    <text x="528" y="223" class="heading">最后一次加法完成后</text>
+    <g text-anchor="middle" font-size="15" font-weight="700">
+      <text x="581" y="258">运算符栈</text>
+      <text x="786" y="258">操作数栈</text>
+    </g>
+    <g stroke="#b5c6bd">
+      <rect x="534" y="273" width="94" height="125" fill="#f4f7f5"/>
+      <rect x="664" y="273" width="244" height="125" fill="#f4f7f5"/>
+      <rect x="664" y="373" width="244" height="25" fill="#e3eefb" stroke="#7897b9"/>
+      <path d="M534 298 H628 M534 323 H628 M534 348 H628 M534 373 H628 M664 298 H908 M664 323 H908 M664 348 H908" fill="none"/>
+    </g>
+    <text x="786" y="391" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="17" font-weight="700" fill="#225fa3">((A+B)-(C*D)/E)+F</text>
+    <g text-anchor="middle" class="note">
+      <text x="581" y="425">空栈</text>
+      <text x="786" y="425">栈底仅剩最终结果</text>
+    </g>
+
+    <rect x="32" y="463" width="896" height="56" rx="12" fill="#e4f1ea"/>
+    <text x="52" y="498" font-size="16" font-weight="700" fill="#1f6f54">从表达式到 CPU 指令</text>
+    <path d="M232 491 H261" fill="none" stroke="#1f6f54" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="279" y="497" font-size="15">编译程序可以把这个表达式拆成五次基本算术运算，由 CPU 按求值顺序执行。</text>
+  </g>
+</svg>

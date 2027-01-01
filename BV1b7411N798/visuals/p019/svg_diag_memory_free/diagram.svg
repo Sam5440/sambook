@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="内存回收路径：栈区局部变量和静态区数组在生命周期结束后自动回收，堆区链表节点和动态数组需要手动调用 free。malloc 与 free 成对出现，只清零长度而丢失内存指针会导致内存泄漏。">
+  <defs>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f6f54"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#be123c"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#0d8076"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#225fa3"/>
+    </marker>
+    <style>
+      text{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;fill:#1c2622}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+      .muted{fill:#53615b}
+      .green{fill:#1f6f54}
+      .blue{fill:#225fa3}
+      .teal{fill:#096b63}
+      .red{fill:#be123c}
+      .bold{font-weight:700}
+      .medium{font-weight:600}
+      .center{text-anchor:middle}
+      .small{font-size:12px}
+      .note{font-size:13px}
+      .body{font-size:14px}
+      .section{font-size:18px;font-weight:700}
+      .cell{fill:#e3eefb;stroke:#a8c5e5;stroke-width:1.2}
+      .pointer{fill:#e0f7f5;stroke:#8acdc5;stroke-width:1.2}
+      .link{fill:none;stroke:#0d8076;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrowTeal)}
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+
+  <g>
+    <rect x="28" y="23" width="5" height="25" rx="2.5" fill="#1f6f54"/>
+    <text x="45" y="43" font-size="22" font-weight="700">内存回收路径：栈区自动回收与堆区手动 free</text>
+    <text x="45" y="67" class="note muted">判断是否需要手动释放，先看这块内存是怎样获得的。</text>
+    <rect x="735" y="24" width="197" height="29" rx="14.5" fill="#e4f1ea"/>
+    <text x="833.5" y="43.5" class="note green medium center">2.3.6　顺序表和链表的比较</text>
+  </g>
+
+  <g>
+    <rect x="28" y="85" width="375" height="345" rx="12" fill="#ffffff" stroke="#d2ddd5" stroke-width="1.3"/>
+    <path d="M40 85 H391 Q403 85 403 97 V135 H28 V97 Q28 85 40 85Z" fill="#e4f1ea"/>
+    <g transform="translate(48 98)" fill="none" stroke="#1f6f54" stroke-width="1.7" stroke-linejoin="round">
+      <path d="M0 6 L12 0 L24 6 L12 12Z"/>
+      <path d="M0 12 L12 18 L24 12 M0 18 L12 24 L24 18"/>
+    </g>
+    <text x="84" y="117" class="section green">栈区 / 静态区</text>
+    <rect x="290" y="98" width="95" height="24" rx="12" fill="#ffffff"/>
+    <text x="337.5" y="114.5" class="note green bold center">自动回收</text>
+
+    <text x="47" y="160" class="body bold">静态数组</text>
+    <text x="132" y="160" class="mono note blue">static int a[4]</text>
+
+    <g class="mono small muted center">
+      <text x="86" y="181" class="mono muted">0</text>
+      <text x="172" y="181" class="mono muted">1</text>
+      <text x="258" y="181" class="mono muted">2</text>
+      <text x="344" y="181" class="mono muted">3</text>
+    </g>
+    <g>
+      <rect x="47" y="188" width="78" height="34" rx="5" class="cell"/>
+      <rect x="133" y="188" width="78" height="34" rx="5" class="cell"/>
+      <rect x="219" y="188" width="78" height="34" rx="5" class="cell"/>
+      <rect x="305" y="188" width="78" height="34" rx="5" class="cell"/>
+      <g font-size="16" font-weight="600" text-anchor="middle">
+        <text x="86" y="210.5" class="mono blue">12</text>
+        <text x="172" y="210.5" class="mono blue">25</text>
+        <text x="258" y="210.5" class="mono blue">38</text>
+        <text x="344" y="210.5" class="mono blue">46</text>
+      </g>
+    </g>
+    <g font-size="11" text-anchor="middle">
+      <text x="86" y="237" class="mono muted">&amp;a[0]</text>
+      <text x="172" y="237" class="mono muted">&amp;a[1]</text>
+      <text x="258" y="237" class="mono muted">&amp;a[2]</text>
+      <text x="344" y="237" class="mono muted">&amp;a[3]</text>
+    </g>
+    <text x="47" y="259" class="note muted">静态存储期：程序结束时回收。</text>
+
+    <path d="M47 272 H384" stroke="#d2ddd5" stroke-dasharray="4 4"/>
+
+    <text x="47" y="296" class="body bold">局部变量</text>
+    <text x="132" y="296" class="mono note blue">int i = 3</text>
+    <rect x="300" y="281" width="83" height="34" rx="6" fill="#e3eefb" stroke="#a8c5e5"/>
+    <path d="M334 281 V315" stroke="#a8c5e5"/>
+    <text x="317" y="303" class="mono blue body center">i</text>
+    <text x="358" y="303" class="mono blue bold center" font-size="16">3</text>
+    <text x="47" y="323" class="note muted">自动存储期：离开所在代码块时回收。</text>
+
+    <rect x="46" y="344" width="339" height="67" rx="9" fill="#e4f1ea"/>
+    <text x="62" y="372" class="body green medium">生命周期结束</text>
+    <path d="M157 367 H207" fill="none" stroke="#1f6f54" stroke-width="2.3" stroke-linecap="round" marker-end="url(#arrowGreen)"/>
+    <text x="222" y="373" class="green bold" font-size="17">系统自动回收</text>
+    <text x="62" y="395" class="note green">无需调用 free，也不能对这些对象调用 free。</text>
+  </g>
+
+  <g>
+    <rect x="417" y="85" width="126" height="345" rx="12" fill="#f0f5fb" stroke="#d1e0f1" stroke-width="1.2"/>
+    <text x="480" y="117" class="blue bold center" font-size="16">申请与释放</text>
+    <path d="M433 134 H527" stroke="#c6d9ec"/>
+
+    <rect x="430" y="154" width="100" height="44" rx="9" fill="#ffffff" stroke="#9dbde0" stroke-width="1.3"/>
+    <text x="480" y="181" class="mono blue center bold" font-size="17">malloc</text>
+    <text x="480" y="219" class="note muted center">申请内存</text>
+
+    <path d="M480 232 V286" fill="none" stroke="#225fa3" stroke-width="2.2" stroke-linecap="round" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)"/>
+    <rect x="437" y="246" width="86" height="26" rx="13" fill="#e3eefb"/>
+    <text x="480" y="264" class="body blue bold center">成对出现</text>
+
+    <text x="480" y="308" class="note muted center">释放内存</text>
+    <rect x="430" y="319" width="100" height="44" rx="9" fill="#ffffff" stroke="#e6a2b3" stroke-width="1.3"/>
+    <text x="480" y="346" class="mono red center bold" font-size="17">free</text>
+
+    <text x="480" y="388" class="small muted center">每块已申请的内存</text>
+    <text x="480" y="406" class="small muted center">只释放一次</text>
+  </g>
+
+  <g>
+    <rect x="557" y="85" width="375" height="345" rx="12" fill="#ffffff" stroke="#d2ddd5" stroke-width="1.3"/>
+    <path d="M569 85 H920 Q932 85 932 97 V135 H557 V97 Q557 85 569 85Z" fill="#e3eefb"/>
+    <g transform="translate(576 98)" fill="none" stroke="#225fa3" stroke-width="1.6">
+      <rect x="0" y="0" width="10" height="10" rx="2"/>
+      <rect x="14" y="0" width="10" height="10" rx="2"/>
+      <rect x="0" y="14" width="10" height="10" rx="2"/>
+      <rect x="14" y="14" width="10" height="10" rx="2"/>
+    </g>
+    <text x="613" y="117" class="section blue">堆区</text>
+    <rect x="791" y="98" width="123" height="24" rx="12" fill="#ffffff"/>
+    <text x="852.5" y="114.5" class="note red bold center">必须手动 free</text>
+
+    <text x="576" y="160" class="body bold">链表节点</text>
+    <text x="662" y="160" class="note muted">每个节点分别用 malloc 申请</text>
+
+    <g>
+      <rect x="576" y="181" width="49" height="26" rx="13" class="pointer"/>
+      <text x="600.5" y="198.5" class="mono teal small center medium">head</text>
+      <path d="M625 194 C631 194 635 194 641 194" class="link"/>
+
+      <g transform="translate(643 176)">
+        <rect width="65" height="36" rx="5" class="cell"/>
+        <path d="M39 0 H60 Q65 0 65 5 V31 Q65 36 60 36 H39Z" fill="#e0f7f5"/>
+        <path d="M39 0 V36" stroke="#8acdc5"/>
+        <text x="19.5" y="23" class="mono blue bold center" font-size="15">12</text>
+        <circle cx="52" cy="18" r="3.4" fill="#0d8076"/>
+      </g>
+      <path d="M695 194 C707 194 719 194 733 194" class="link"/>
+
+      <g transform="translate(735 176)">
+        <rect width="65" height="36" rx="5" class="cell"/>
+        <path d="M39 0 H60 Q65 0 65 5 V31 Q65 36 60 36 H39Z" fill="#e0f7f5"/>
+        <path d="M39 0 V36" stroke="#8acdc5"/>
+        <text x="19.5" y="23" class="mono blue bold center" font-size="15">25</text>
+        <circle cx="52" cy="18" r="3.4" fill="#0d8076"/>
+      </g>
+      <path d="M787 194 C799 194 812 194 825 194" class="link"/>
+
+      <g transform="translate(827 176)">
+        <rect width="86" height="36" rx="5" class="cell"/>
+        <path d="M39 0 H81 Q86 0 86 5 V31 Q86 36 81 36 H39Z" fill="#e0f7f5"/>
+        <path d="M39 0 V36" stroke="#8acdc5"/>
+        <text x="19.5" y="23" class="mono blue bold center" font-size="15">38</text>
+        <text x="62.5" y="22" class="mono teal center" font-size="11">NULL</text>
+      </g>
+    </g>
+
+    <g fill="none" stroke="#be123c" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrowRed)">
+      <path d="M675.5 215 V229"/>
+      <path d="M767.5 215 V229"/>
+      <path d="M870 215 V229"/>
+    </g>
+    <g font-size="12" text-anchor="middle" font-weight="600">
+      <text x="675.5" y="243" class="mono red">free</text>
+      <text x="767.5" y="243" class="mono red">free</text>
+      <text x="870" y="243" class="mono red">free</text>
+    </g>
+    <text x="576" y="243" class="note red medium">逐个释放</text>
+    <path d="M576 256 H913" stroke="#d2ddd5" stroke-dasharray="4 4"/>
+
+    <text x="576" y="279" class="body bold">动态顺序表</text>
+    <text x="675" y="279" class="note muted">整块数组由 malloc 申请</text>
+    <g font-size="11" text-anchor="middle">
+      <text x="688" y="299" class="mono muted">0</text>
+      <text x="752" y="299" class="mono muted">1</text>
+      <text x="816" y="299" class="mono muted">2</text>
+      <text x="880" y="299" class="mono muted">3</text>
+    </g>
+    <rect x="576" y="308" width="55" height="26" rx="13" class="pointer"/>
+    <text x="603.5" y="325.5" class="mono teal center medium" font-size="13">data</text>
+    <path d="M631 321 C641 321 646 321 657 321" class="link"/>
+
+    <g>
+      <rect x="659" y="305" width="58" height="32" rx="5" class="cell"/>
+      <rect x="723" y="305" width="58" height="32" rx="5" class="cell"/>
+      <rect x="787" y="305" width="58" height="32" rx="5" class="cell"/>
+      <rect x="851" y="305" width="58" height="32" rx="5" class="cell"/>
+      <g font-size="15" font-weight="600" text-anchor="middle">
+        <text x="688" y="326.5" class="mono blue">12</text>
+        <text x="752" y="326.5" class="mono blue">25</text>
+        <text x="816" y="326.5" class="mono blue">38</text>
+        <text x="880" y="326.5" class="mono blue">46</text>
+      </g>
+    </g>
+    <g font-size="10.5" text-anchor="middle">
+      <text x="688" y="351" class="mono teal">data</text>
+      <text x="752" y="351" class="mono teal">data+1</text>
+      <text x="816" y="351" class="mono teal">data+2</text>
+      <text x="880" y="351" class="mono teal">data+3</text>
+    </g>
+    <path d="M659 357 V363 H909 V357 M784 363 V374" stroke="#be123c" stroke-width="1.6" fill="none" stroke-linejoin="round" marker-end="url(#arrowRed)"/>
+    <rect x="575" y="378" width="339" height="33" rx="8" fill="#ffe4e6"/>
+    <text x="592" y="400" class="body red medium">整块释放</text>
+    <path d="M664 394.5 H705" stroke="#be123c" stroke-width="1.8" fill="none" marker-end="url(#arrowRed)"/>
+    <text x="723" y="400" class="mono red bold" font-size="16">free(data)</text>
+  </g>
+
+  <g>
+    <rect x="28" y="445" width="904" height="76" rx="12" fill="#fff0f1" stroke="#efb7c3" stroke-width="1.2"/>
+    <g transform="translate(48 464)">
+      <path d="M17 2 Q19 -1 21 2 L37 32 Q39 36 34 36 H4 Q-1 36 1 32Z" fill="#be123c"/>
+      <path d="M19 12 V23" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="19" cy="29" r="1.8" fill="#ffffff"/>
+    </g>
+    <text x="102" y="475" class="red bold" font-size="17">销毁时只置 <tspan class="mono red">length = 0</tspan>，不调用 <tspan class="mono red">free</tspan></text>
+    <path d="M464 469 H509" stroke="#be123c" stroke-width="2.3" fill="none" stroke-linecap="round" marker-end="url(#arrowRed)"/>
+    <text x="525" y="475" class="red bold" font-size="17">丢失最后一个指针后，内存泄漏</text>
+    <text x="102" y="501" class="body muted">清空长度只改变逻辑状态，堆内存仍被占用。若要销毁动态顺序表，应先释放 data 指向的空间。</text>
+  </g>
+</svg>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态演示：矩阵乘法中两段路径的拼接与计数</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--text:#1c2622;--accent:#1f6f54;--blue:#225fa3;--warn:#b36b00;--border:#dfe6df;--soft:#f4f7f4;--muted:#58675e;--selected:#e4f1e9;--warm:#fff0cf}
+:root.dark{color-scheme:dark;--bg:#17201c;--text:#e8eee9;--accent:#79c9a7;--blue:#8bbaf1;--warn:#f5bd61;--border:#3b4b41;--soft:#202d25;--muted:#b0bdb3;--selected:#284836;--warm:#4a3820}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}.card{max-width:960px;margin:auto;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg)}header{padding:19px 22px 12px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{margin:0;font-size:20px;line-height:1.5}.badge{white-space:nowrap;background:var(--selected);color:var(--accent);padding:6px 11px;border-radius:20px;font-size:13px;font-weight:700}.subtitle{margin:7px 0 12px;color:var(--muted);font-size:12px;line-height:1.7}.dots{display:flex;gap:7px}.dot{height:5px;flex:1;border-radius:4px;background:var(--border);transition:background .25s}.dot.past{background:var(--accent)}.stage{overflow-x:auto;background:var(--soft);border-block:1px solid var(--border)}svg{display:block;width:100%;min-width:620px;height:auto;max-height:300px}svg text{font-family:inherit;fill:var(--text)}.edge{stroke:var(--border);stroke-width:4;fill:none;transition:stroke .25s,stroke-width .25s}.edge.active{stroke:var(--accent);stroke-width:7}.edge.join{stroke:var(--blue);stroke-width:7}.node circle{fill:var(--bg);stroke:var(--border);stroke-width:2;transition:fill .25s,stroke .25s}.node.active circle{fill:var(--selected);stroke:var(--accent);stroke-width:3}.node text{font-size:19px;font-weight:700;text-anchor:middle;dominant-baseline:central}.cell{fill:var(--bg);stroke:var(--border);transition:fill .25s,stroke .25s}.cell.band{fill:var(--selected)}.cell.focus{fill:var(--warm);stroke:var(--warn);stroke-width:2}.matrix-number{text-anchor:middle;dominant-baseline:central;font-size:17px}.axis{font-size:14px;fill:var(--muted);text-anchor:middle;dominant-baseline:central}.matrix-title{font-size:18px;font-weight:700;text-anchor:middle}.graph-label{font-size:13px;fill:var(--muted)}.terms{padding:12px 20px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.term{border:1px solid var(--border);border-radius:8px;padding:7px 4px;text-align:center;font-size:13px;line-height:1.7;transition:background .25s,border-color .25s}.term small{display:block;color:var(--muted);font-size:11px}.term.active{border-color:var(--warn);background:var(--warm)}.term.hit{color:var(--accent);font-weight:700}.explanation{margin:12px 20px;padding:12px 14px;background:var(--selected);border-left:4px solid var(--accent);border-radius:6px;min-height:70px;line-height:1.65;font-size:15px}.explanation strong{color:var(--accent)}.route{display:block;font-size:13px;color:var(--muted);margin-top:3px}.controls{display:flex;gap:9px;padding:0 20px 12px}button{border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);padding:10px 15px;min-height:42px;font:inherit;font-size:14px;cursor:pointer;transition:background .2s}button:hover:not(:disabled){background:var(--selected)}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.4;cursor:default}#play{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700;flex:1}#play:hover{filter:brightness(.94)}.footnote{margin:0;padding:0 20px 15px;color:var(--muted);font-size:11px;line-height:1.6}@media(max-width:540px){body{padding:6px}header{padding:15px 13px 10px}h1{font-size:17px}.heading{align-items:flex-start}.terms{padding-inline:12px;gap:4px}.term{font-size:11px}.explanation{margin-inline:12px;font-size:14px}.controls{padding-inline:12px;gap:6px}button{padding:9px 10px}.footnote{padding-inline:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="邻接矩阵幂与路径计数交互演示">
+<header>
+<div class="heading"><h1>两段路径怎样拼接与计数</h1><span class="badge" id="badge">步骤 1 / 6</span></div>
+<p class="subtitle">6.2.1 邻接矩阵法 · 示例采用无向图，边为 ab、ac、bc、bd。矩阵行是起点，列是终点。</p>
+<div class="dots" id="dots" aria-label="演示进度"></div>
+</header>
+<div class="stage" tabindex="0" aria-label="图与矩阵舞台，窄屏可左右滑动">
+<svg id="scene" viewBox="0 0 800 280" role="img" aria-labelledby="scene-title scene-desc"><title id="scene-title">邻接矩阵路径计数</title><desc id="scene-desc">无向图包含四个顶点 a、b、c、d，逐步展示矩阵乘法的中间顶点和对应路径。</desc><g id="drawing"></g></svg>
+</div>
+<div class="terms" id="terms" aria-label="按中间顶点展开的四项乘积"></div>
+<div class="explanation" aria-live="polite" aria-atomic="true"><span id="explanation"></span><span class="route" id="route"></span></div>
+<nav class="controls" aria-label="动画控制">
+<button id="previous" type="button">上一步</button><button id="play" type="button" aria-pressed="false">播放</button><button id="next" type="button">下一步</button><button id="reset" type="button">重置</button>
+</nav>
+<p class="footnote">这里“路径”按游走计数，允许重复顶点和边，长度按经过的边数计算。每步约 1.8 秒，暂停可定格当前项。</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  const names = ['a', 'b', 'c', 'd'];
+  const A = [[0,1,1,0],[1,0,1,1],[1,1,0,0],[0,1,0,0]];
+  function multiply(left, right) {
+    return left.map(row => right[0].map((_, column) =>
+      row.reduce((sum, value, k) => sum + value * right[k][column], 0)));
+  }
+  const A2 = multiply(A, A);
+  const A3 = multiply(A2, A);
+  const positions = [[65,75],[185,145],[65,220],[265,65]];
+  const edges = [[0,1],[0,2],[1,2],[1,3]];
+  const drawing = document.getElementById('drawing');
+  const terms = document.getElementById('terms');
+  const badge = document.getElementById('badge');
+  const explanation = document.getElementById('explanation');
+  const routeLabel = document.getElementById('route');
+  const previous = document.getElementById('previous');
+  const next = document.getElementById('next');
+  const play = document.getElementById('play');
+  const dots = document.getElementById('dots');
+  const ns = 'http://www.w3.org/2000/svg';
+  let step = 0;
+  let phase = 0;
+  let playing = false;
+  let timer = null;
+  let elapsed = 0;
+  let lastTick = 0;
+
+  function svgElement(tag, attributes, text) {
+    const element = document.createElementNS(ns, tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    if (text !== undefined) element.textContent = text;
+    drawing.appendChild(element);
+    return element;
+  }
+
+  for (let i = 0; i < 6; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dots.appendChild(dot);
+  }
+
+  function drawMatrix(matrix, x, title, selectedRow, selectedColumn, activeRow, activeColumn) {
+    const y = 82;
+    const size = 34;
+    svgElement('text', {x:x+68,y:34,class:'matrix-title'}, title);
+    names.forEach((name, i) => {
+      svgElement('text', {x:x+i*size+17,y:y-15,class:'axis'}, name);
+      svgElement('text', {x:x-17,y:y+i*size+17,class:'axis'}, name);
+    });
+    matrix.forEach((row, r) => row.forEach((value, c) => {
+      let className = 'cell';
+      if (r === selectedRow || c === selectedColumn) className += ' band';
+      if (r === activeRow && c === activeColumn) className += ' focus';
+      svgElement('rect', {x:x+c*size,y:y+r*size,width:size,height:size,rx:3,class:className});
+      svgElement('text', {x:x+c*size+17,y:y+r*size+17,class:'matrix-number'}, value);
+    }));
+  }
+
+  function drawGraph(path) {
+    edges.forEach(([from, to]) => {
+      let segment = -1;
+      for (let i = 0; i < path.length - 1; i++) {
+        if ((path[i] === from && path[i+1] === to) || (path[i] === to && path[i+1] === from)) segment = i;
+      }
+      const join = step >= 4 && segment === 2;
+      svgElement('line', {x1:positions[from][0],y1:positions[from][1],x2:positions[to][0],y2:positions[to][1],class:'edge' + (segment >= 0 ? (join ? ' join' : ' active') : '')});
+    });
+    positions.forEach(([x,y], i) => {
+      const node = svgElement('g', {class:'node' + (path.includes(i) ? ' active' : '')});
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', x); circle.setAttribute('cy', y); circle.setAttribute('r', 20);
+      const text = document.createElementNS(ns, 'text');
+      text.setAttribute('x', x); text.setAttribute('y', y); text.textContent = names[i];
+      node.append(circle, text);
+    });
+    svgElement('text', {x:25,y:262,class:'graph-label'}, step >= 4 ? '绿色两步 + 蓝色一步 = 三步' : '沿高亮边，按下方顺序行走');
+  }
+
+  function render() {
+    drawing.replaceChildren();
+    const isCube = step >= 4;
+    const left = isCube ? A2 : A;
+    const row = step === 3 ? 1 : 0;
+    const column = step === 3 ? 1 : 3;
+    const expanding = step === 1 || step === 3 || step === 4;
+    const k = expanding ? phase : -1;
+    let path = [];
+    let message = '';
+    let route = '';
+
+    if (step === 0) {
+      message = '有边填 <strong>1</strong>，无边填 <strong>0</strong>，得到邻接矩阵 A。';
+      route = '例如 a 与 b 相连，所以 A 的 a 行 b 列为 1。';
+    } else if (step === 1) {
+      const product = A[0][k] * A[k][3];
+      if (product) path = [0,k,3];
+      message = '固定 <strong>a 行、d 列</strong>，让中间顶点 k 依次取 a、b、c、d。';
+      route = '当前 k = ' + names[k] + '，Aₐₖ × Aₖd = ' + A[0][k] + ' × ' + A[k][3] + ' = ' + product + (product ? '，拼成 a → b → d。' : '，这一项无法拼成两步路径。');
+    } else if (step === 2) {
+      path = [0,1,3];
+      message = '四项相加，<strong>(A²)ₐd = 0 + 1 + 0 + 0 = ' + A2[0][3] + '</strong>。';
+      route = '从 a 到 d，长度恰好为 2 的路径只有 a → b → d。';
+    } else if (step === 3) {
+      const count = A[1].slice(0,k+1).reduce((sum,value,index) => sum + value * A[index][1],0);
+      if (A[1][k] * A[k][1]) path = [1,k,1];
+      message = '改看 <strong>b 行、b 列</strong>，每选中一个可往返的邻点，就多计一条。';
+      route = 'k = ' + names[k] + (path.length ? '，b → ' + names[k] + ' → b' : '，b 没有自环，此项为 0') + '；累计 ' + count + ' 条' + (k === 3 ? '，(A²)bb = 3。' : '。');
+    } else if (step === 4) {
+      const product = A2[0][k] * A[k][3];
+      if (product) path = [0,2,1,3];
+      message = '用 <strong>A² 的 a 行 × A 的 d 列</strong>，把两步路径再接一步。';
+      route = 'k = ' + names[k] + '，' + A2[0][k] + ' × ' + A[k][3] + ' = ' + product + (product ? '；a → c → b 接上 b → d。' : '，这一项贡献 0 条。');
+    } else {
+      path = [0,2,1,3];
+      message = '<strong>(A³)ₐd = 2×0 + 1×1 + 1×0 + 1×0 = ' + A3[0][3] + '</strong>。Aⁿ 元素 = 长度为 n 的路径数目。';
+      route = '唯一的三步路径是 a → c → b → d；一般地，(Aⁿ)ᵢⱼ 统计从 i 到 j 恰好走 n 条边的游走数。';
+    }
+
+    drawGraph(path);
+    if (step === 0) {
+      drawMatrix(A, 470, '邻接矩阵 A', -1,-1,-1,-1);
+    } else {
+      drawMatrix(left,365,isCube ? 'A² · 取 a 行' : 'A · 取 ' + names[row] + ' 行',row,-1,expanding ? row : -1,k);
+      svgElement('text', {x:540,y:151,class:'matrix-title'}, '×');
+      drawMatrix(A,605,'A · 取 ' + names[column] + ' 列',-1,column,k,expanding ? column : -1);
+    }
+
+    terms.replaceChildren();
+    names.forEach((name,index) => {
+      const term = document.createElement('div');
+      const value = left[row][index] * A[index][column];
+      term.className = 'term' + (index === k ? ' active' : '') + (value && step !== 0 ? ' hit' : '');
+      const label = document.createElement('small');
+      label.textContent = 'k = ' + name;
+      const text = document.createElement('span');
+      text.textContent = step === 0 ? '经由 ' + name : left[row][index] + ' × ' + A[index][column] + ' = ' + value;
+      term.append(label,text);
+      terms.appendChild(term);
+    });
+    badge.textContent = '步骤 ' + (step+1) + ' / 6';
+    Array.from(dots.children).forEach((dot,index) => {
+      dot.classList.toggle('past',index <= step);
+      if (index === step) dot.setAttribute('aria-current','step');
+      else dot.removeAttribute('aria-current');
+    });
+    explanation.innerHTML = message;
+    routeLabel.textContent = route;
+    previous.disabled = step === 0;
+    next.disabled = step === 5;
+    play.textContent = playing ? '暂停' : (step === 5 ? '重新播放' : '播放');
+    play.setAttribute('aria-pressed',String(playing));
+    document.getElementById('scene-desc').textContent = explanation.textContent + ' ' + route;
+    postHeight();
+  }
+
+  function stop() {
+    playing = false;
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function selectStep(value) {
+    stop();
+    step = value;
+    phase = 0;
+    elapsed = 0;
+    render();
+    // 手动进入步骤后展示逐项变化，读者可随时按暂停定格。
+    if (step === 1 || step === 3 || step === 4) start(false);
+  }
+
+  function start(advanceSteps) {
+    playing = true;
+    lastTick = performance.now();
+    render();
+    timer = setInterval(() => {
+      const now = performance.now();
+      elapsed += now - lastTick;
+      lastTick = now;
+      const newPhase = Math.min(3,Math.floor(elapsed / 420));
+      if (newPhase !== phase) { phase = newPhase; render(); }
+      if (elapsed >= 1800) {
+        if (!advanceSteps || step === 5) { stop(); render(); return; }
+        step++;
+        phase = 0;
+        elapsed = 0;
+        render();
+      }
+    },60);
+  }
+
+  previous.addEventListener('click',() => selectStep(Math.max(0,step-1)));
+  next.addEventListener('click',() => selectStep(Math.min(5,step+1)));
+  document.getElementById('reset').addEventListener('click',() => selectStep(0));
+  play.addEventListener('click',() => {
+    if (playing) { stop(); render(); return; }
+    if (step === 5) { step = 0; phase = 0; elapsed = 0; }
+    if (elapsed >= 1800) { elapsed = 0; phase = 0; }
+    start(true);
+  });
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden && playing) { stop(); render(); }
+  });
+  render();
+})();
+function postHeight() {
+  if (window.parent && window.parent !== window) {
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({ type: 'vb-anim-resize', height: h }, '*');
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'vb-theme') {
+    document.documentElement.classList.toggle('dark', !!e.data.dark);
+    if (e.data.accent) document.documentElement.style.setProperty('--accent', e.data.accent);
+  }
+});
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+</script>
+</body>
+</html>

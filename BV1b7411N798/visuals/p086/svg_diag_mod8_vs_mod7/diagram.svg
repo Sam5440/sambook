@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="表长为 8 时，同一组偶数关键字对 8 取余后集中在 3 个地址，对 7 取余后分散在 6 个地址。">
+  <title>对合数 8 取余与对质数 7 取余的地址分布</title>
+  <desc>对 8 取余时，2 和 10 同在地址 2，4 和 12 同在地址 4，6 和 14 同在地址 6。奇数地址不可达，地址 0 可达但本例未用。对 7 取余时，14、2、10、4、12、6 分别落在地址 0、2、3、4、5、6。地址 1 可达但本例未用，地址 7 超出余数范围。</desc>
+  <defs>
+    <style>
+      text { font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif; fill: #1c2622; }
+      .mono { font-family: 'JetBrains Mono',ui-monospace,monospace; }
+      .note { font-size: 13px; fill: #53615b; }
+      .heading { font-size: 21px; font-weight: 700; }
+      .red { fill: #a91437; }
+      .green { fill: #1f6f54; }
+      .index { font-size: 16px; fill: #53615b; }
+      .key { font-size: 21px; font-weight: 700; }
+    </style>
+    <rect id="slot" width="47" height="82" rx="7"/>
+    <g id="indices" class="mono index" text-anchor="middle">
+      <text x="23.5">0</text><text x="73.5">1</text>
+      <text x="123.5">2</text><text x="173.5">3</text>
+      <text x="223.5">4</text><text x="273.5">5</text>
+      <text x="323.5">6</text><text x="373.5">7</text>
+    </g>
+    <path id="cross" d="M-5 -5 L5 5 M5 -5 L-5 5" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+    <pattern id="unreachable" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f2f5f3"/>
+      <path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" stroke="#d2ddd5" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+
+  <rect width="960" height="540" rx="16" fill="#fafcfa"/>
+  <text x="32" y="45" font-size="22" font-weight="700">同一组关键字，对 8 和对 7 取余后落在哪里？</text>
+  <text x="32" y="73" class="note">表长为 8，地址为 0～7。用关键字除以模数，所得余数就是散列地址。</text>
+  <rect x="32" y="93" width="896" height="43" rx="9" fill="#e3eefb"/>
+  <text x="50" y="120" font-size="15" font-weight="600" fill="#225fa3">待插入的关键字</text>
+  <text x="187" y="121" class="mono" font-size="19" font-weight="600" style="fill:#225fa3">2, 4, 6, 10, 12, 14</text>
+
+  <rect x="32" y="155" width="432" height="307" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <rect x="496" y="155" width="432" height="307" rx="12" fill="#fff" stroke="#d2ddd5"/>
+  <path d="M480 166 V451" stroke="#d2ddd5"/>
+
+  <g transform="translate(50 0)">
+    <text y="191" class="heading">对合数 8 取余</text>
+    <text y="217" class="note">格上方是地址，格内是落入该地址的关键字。</text>
+    <use href="#indices" y="253"/>
+    <g transform="translate(0 265)" stroke="#d2ddd5" fill="#eef2ef">
+      <use href="#slot" fill="#fff"/>
+      <use href="#slot" x="50"/>
+      <use href="#slot" x="100" fill="#ffe4e6" stroke="#e9acb9"/>
+      <use href="#slot" x="150"/>
+      <use href="#slot" x="200" fill="#ffe4e6" stroke="#e9acb9"/>
+      <use href="#slot" x="250"/>
+      <use href="#slot" x="300" fill="#ffe4e6" stroke="#e9acb9"/>
+      <use href="#slot" x="350"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="23.5" y="311" class="note">空</text>
+      <g class="mono key">
+        <text x="123.5" y="297" class="red">2</text><text x="123.5" y="331" class="red">10</text>
+        <text x="223.5" y="297" class="red">4</text><text x="223.5" y="331" class="red">12</text>
+        <text x="323.5" y="297" class="red">6</text><text x="323.5" y="331" class="red">14</text>
+      </g>
+    </g>
+    <path d="M110 306 H137 M210 306 H237 M310 306 H337" stroke="#e9acb9"/>
+    <use href="#cross" x="73.5" y="306"/><use href="#cross" x="173.5" y="306"/>
+    <use href="#cross" x="273.5" y="306"/><use href="#cross" x="373.5" y="306"/>
+    <text y="373" class="note">× 表示偶数关键字无法落到该地址。</text>
+    <rect y="389" width="396" height="57" rx="8" fill="#fff0f2"/>
+    <text x="15" y="413" class="red" font-size="17" font-weight="700">3 个地址，每个地址都有一对关键字冲突</text>
+    <text x="15" y="434" class="red" font-size="13">关键字与 8 都有因子 2，余数只能是偶数。</text>
+  </g>
+
+  <g transform="translate(514 0)">
+    <text y="191" class="heading">对质数 7 取余</text>
+    <text y="217" class="note">格内的算式给出每个关键字的散列地址。</text>
+    <use href="#indices" y="253"/>
+    <g transform="translate(0 265)" fill="#e4f1ea" stroke="#b8d5c5">
+      <use href="#slot"/>
+      <use href="#slot" x="50" fill="#fff" stroke="#d2ddd5"/>
+      <use href="#slot" x="100"/><use href="#slot" x="150"/>
+      <use href="#slot" x="200"/><use href="#slot" x="250"/>
+      <use href="#slot" x="300"/>
+      <use href="#slot" x="350" fill="url(#unreachable)" stroke="#d2ddd5"/>
+    </g>
+    <g text-anchor="middle">
+      <g class="mono" font-size="15">
+        <text x="23.5" y="298" class="green">14%7</text><text x="123.5" y="298" class="green">2%7</text>
+        <text x="173.5" y="298" class="green">10%7</text><text x="223.5" y="298" class="green">4%7</text>
+        <text x="273.5" y="298" class="green">12%7</text><text x="323.5" y="298" class="green">6%7</text>
+      </g>
+      <g class="mono key">
+        <text x="23.5" y="328" class="green">=0</text><text x="123.5" y="328" class="green">=2</text>
+        <text x="173.5" y="328" class="green">=3</text><text x="223.5" y="328" class="green">=4</text>
+        <text x="273.5" y="328" class="green">=5</text><text x="323.5" y="328" class="green">=6</text>
+      </g>
+      <text x="73.5" y="311" class="note">空</text>
+    </g>
+    <text y="373" class="note">对 7 取余的结果为 0～6，因此地址 7 不可达。</text>
+    <rect y="389" width="396" height="57" rx="8" fill="#e4f1ea"/>
+    <path d="M16 406 L21 411 L31 400" fill="none" stroke="#1f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="41" y="413" class="green" font-size="17" font-weight="700">6 个地址，本组关键字无冲突</text>
+    <text x="16" y="434" class="green" font-size="13">六个余数各不相同，每个关键字各占一格。</text>
+  </g>
+
+  <rect x="32" y="480" width="896" height="42" rx="9" fill="#edf2ee"/>
+  <text x="480" y="506" text-anchor="middle" font-size="15">取余分布受公因子影响。本例中，7 与偶数序列的步长 2 互质，关键字分布更均匀。</text>
+</svg>
